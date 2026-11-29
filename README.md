@@ -20,7 +20,13 @@
 </div>
 
 ---
-
+> [!IMPORTANT]
+> **WINTER FORGE 2026 — Release Delay**
+>
+> Rhythm Forge v0.4.0 has been postponed to
+> **December 6, 2026**.
+>
+> Stay tuned. The Lost Aurora awaits.
 ## Table of contents
 
 - [Overview](#overview)
