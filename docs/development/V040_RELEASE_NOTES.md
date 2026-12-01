@@ -2,7 +2,7 @@
 
 WINTER FORGE 2026 · The Lost Aurora
 
-These notes describe the local v0.4.0 build. Production qualification is tracked in the development requirements and QA evidence.
+These notes describe the official v0.4.0 version. Production qualification is tracked in the development requirements and QA evidence.
 
 ## Editions
 
@@ -46,8 +46,4 @@ Results shows one canonical Play RP and a new Post-play insights card. Open the 
 
 ## Qualification
 
-Human playtesting, the physical device matrix and the full release gate matrix remain open. Track verified evidence and supported limitations in the development handoff. This package is a local release candidate. No GitHub or hosting publication is part of this checkpoint.
-
-## Distribution locations
-
-The full-content Web build and downloadable Full HTML belong to [Rhythm-Forge](https://github.com/TLongzuize/Rhythm-Forge). The generated Lite site belongs to [Rthythm-Forge-Lite](https://github.com/TLongzuize/Rthythm-Forge-Lite). Use RF-USP to move a profile between these sites. The browsers store each origin separately.
+Human playtesting, the physical device matrix and the full release gate matrix remain open. Track verified evidence and supported limitations in the development handoff.

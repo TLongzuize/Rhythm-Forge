@@ -1,12 +1,13 @@
 <div align="center">
   <img src="public/favicon.svg" width="88" alt="Rhythm Forge logo" />
 
-  # Rhythm Forge v0.4.0 — WINTER FORGE 2026
+  # Rhythm Forge v0.4.0
+
+  **WINTER FORGE 2026**
 
   **A four-lane rhythm game that turns your music into playable charts — right in your browser.**
 
-  ![Candidate v0.4.0](https://img.shields.io/badge/candidate-v0.4.0-ff66aa)
-  ![Status: release qualification open](https://img.shields.io/badge/status-release%20qualification%20open-orange)
+  ![Official release v0.4.0](https://img.shields.io/badge/release-v0.4.0-ff66aa)
   ![Runtime dependencies: zero](https://img.shields.io/badge/runtime%20dependencies-0-brightgreen)
   ![MIT license](https://img.shields.io/badge/license-MIT-blue)
 
@@ -54,7 +55,7 @@
 | Keep the entire event offline | Full | Download the Full HTML and open it in a browser. About 96.62 MB. | Included in the file |
 | Play the demo or build a personal song library | Lite | Open the Lite site or download the Lite HTML. About 7.19 MB. | Seasonal progress is retained in backups |
 
-This repository owns the game engine and all three builds. The separate [Lite distribution repository](https://github.com/TLongzuize/Rthythm-Forge-Lite) serves the generated Lite entry point. A release tag and the in-game version have different roles: the package currently identifies itself as 0.4.0, while the release checklist records which hardware and playtests have been completed.
+This repository owns the game engine and all three builds. The separate [Lite distribution repository](https://github.com/TLongzuize/Rthythm-Forge-Lite) serves the generated Lite entry point. Version 0.4.0 is the official Winter Forge 2026 edition. The release checklist records device and playtest coverage.
 
 ### Your first session
 

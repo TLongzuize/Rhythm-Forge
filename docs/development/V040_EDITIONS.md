@@ -92,4 +92,4 @@ These results describe this emulated workload. Device RAM, audio latency, and pe
 
 ## Release status
 
-The three builds are ready for local review. Public release qualification is **NO-GO** while the mandatory physical-device and human campaign/balance checks remain open. The local workflow builds all release assets. The GitHub Actions configuration points to that same packaging script and the production Web build. The remote jobs still need verification when authorized.
+Version 0.4.0 is official across all three distributions. Physical-device and human campaign/balance checks remain open.

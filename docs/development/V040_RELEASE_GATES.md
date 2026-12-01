@@ -1,6 +1,6 @@
 # Winter Forge v0.4.0 release qualification
 
-Status **Development candidate. Production release gates remain open.**
+Status **Official v0.4.0. Remaining verification is listed below.**
 
 The build metadata is `0.4.0`. Local artifacts live under `artifacts/v0.4.0/` and the Web build lives under `dist/`. The ZIP must contain both named standalone files and the production Web build. [Edition checklist and measurements](V040_EDITIONS.md) Release qualification applies to the exact generated artifacts and requires the entire browser, device, gameplay, save and event matrix.
 
