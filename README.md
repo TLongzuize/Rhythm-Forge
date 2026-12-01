@@ -390,9 +390,41 @@ For bug reports, include the browser and version, device/operating system, repro
 
 ## Credits
 
-- Inspired by the gameplay and interface conventions of **osu!mania** and **osu!lazer**. Rhythm Forge is an independent project and is not affiliated with or endorsed by osu! or ppy Pty Ltd.
-- The bundled **NEON CIRCUIT** demo is an original synthesized sample created for this project.
-- Typography uses Orbitron and Nunito when the Google Fonts service is available. Local fallback fonts are used otherwise.
+- **Project and code** — TLongzuize. [MIT license](LICENSE)
+- **Gameplay and interface inspiration** — osu!mania and osu!lazer.
+- **NEON CIRCUIT** — original synthesized demo created for Rhythm Forge.
+- **Winter Forge artwork** — the Expedition and Frost Warden paintings were generated for Rhythm Forge with OpenAI image generation. The stage illustrations combine those paintings with original foreground drawings. [Artwork credits](public/winter/CREDITS.txt)
+- **Bundled fonts** — Nunito by the Nunito Project Authors and Orbitron by the Orbitron Project Authors, both under the SIL Open Font License 1.1. [Nunito license](public/fonts/nunito-OFL.txt) · [Orbitron license](public/fonts/orbitron-OFL.txt)
+
+### Winter Forge soundtrack
+
+Web and Full include these 23 recordings. Rhythm Forge encodes the full recordings as 112 kbps MP3s. The table lists the terms for each recording. [Full attribution](public/winter/CREDITS.txt) · [Recording manifest and checksums](public/winter/recordings.json)
+
+| Track | Recording artist and ISRC where available | License | Source |
+|---|---|---|---|
+| Dance of the Sugar Plum Fairy | Kevin MacLeod · USUAN1100625 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [Recording](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100625) |
+| We Wish you a Merry Christmas | Kevin MacLeod · USUAN1100369 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [Recording](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100369) |
+| Deck the Halls B | Kevin MacLeod · USUAN1100368 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [Recording](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100368) |
+| Jingle Bells (Calm) | Kevin MacLeod · USUAN1100188 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [Recording](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100188) |
+| Jingle Bells | Kevin MacLeod · USUAN1100187 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [Recording](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100187) |
+| Silent Night | Kevin MacLeod · USUAN1100075 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [Recording](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100075) |
+| O Little Town of Bethlehem | Jason Silver | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) | [Recording](https://commons.wikimedia.org/wiki/File:Jason_Silver_-_Oh_Little_Town_of_Bethlehem.ogg) |
+| Carol of the Bells | U.S. Air Force Heritage of America Band | Public domain (U.S. government) | [Recording](https://commons.wikimedia.org/wiki/File:Carol_of_the_Bells%2C_Ukrainian_-_Concert_Band_-_United_States_Air_Force_Heritage_of_America_Band.mp3) |
+| Mary Christmas | Nexto | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [Recording](https://freemusicarchive.org/music/nexto-1/mary-christmas-ep/mary-christmasmp3/) |
+| Up on a Housetop | Kevin MacLeod · USUAN1100365 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [Recording](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100365) |
+| Holiday Weasel | Kevin MacLeod · USUAN1900028 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [Recording](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1900028) |
+| Krampus Workshop | Kevin MacLeod · USUAN1900029 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [Recording](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1900029) |
+| The Machine Thinks | Kevin MacLeod · USUAN1100351 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [Recording](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100351) |
+| Hall of the Mountain King | Kevin MacLeod · USUAN1200072 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [Recording](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1200072) |
+| The Snow Queen | Kevin MacLeod · USUAN1100872 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [Recording](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100872) |
+| The Ice Giants | Kevin MacLeod · USUAN1900053 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [Recording](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1900053) |
+| Mega Hyper Ultrastorm | Kevin MacLeod · USUAN1700003 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [Recording](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1700003) |
+| Volatile Reaction | Kevin MacLeod · USUAN1400039 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [Recording](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1400039) |
+| Reawakening | Kevin MacLeod · USUAN1400017 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [Recording](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1400017) |
+| Mountain Emperor | Kevin MacLeod · USUAN1700012 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [Recording](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1700012) |
+| Village Consort | Kevin MacLeod · USUAN1700007 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [Recording](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1700007) |
+| March of the Spoons | Kevin MacLeod · USUAN1700008 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [Recording](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1700008) |
+| Frozen Star | Kevin MacLeod · USUAN1100356 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [Recording](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100356) |
 
 ## License
 
