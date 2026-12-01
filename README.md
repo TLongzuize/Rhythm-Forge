@@ -1,51 +1,33 @@
 <div align="center">
-  <img src="public/favicon.svg" width="88" alt="Rhythm Forge logo" />
 
-  # Rhythm Forge v0.4.0
+<img src="public/favicon.svg" width="88" alt="Rhythm Forge logo" />
 
-  **WINTER FORGE 2026**
+# Rhythm Forge v0.4.0
 
-  **A four-lane rhythm game that turns your music into playable charts — right in your browser.**
+### WINTER FORGE 2026
 
-  ![Official release v0.4.0](https://img.shields.io/badge/release-v0.4.0-ff66aa)
-  ![Runtime dependencies: zero](https://img.shields.io/badge/runtime%20dependencies-0-brightgreen)
-  ![MIT license](https://img.shields.io/badge/license-MIT-blue)
+**A four-lane rhythm game, chart generator, and editor that runs in your browser.**
 
-  [![Play Rhythm Forge](https://img.shields.io/badge/PLAY%20ONLINE-Rhythm%20Forge-7a5cff?style=for-the-badge)](https://tlongzuize.github.io/Rhythm-Forge/)
+![Version 0.4.0](https://img.shields.io/badge/version-v0.4.0-7a5cff?style=flat-square)
+![Status Alpha](https://img.shields.io/badge/status-Alpha-f59e0b?style=flat-square)
+![License MIT](https://img.shields.io/badge/license-MIT-2563eb?style=flat-square)
 
-  [Download latest release](https://github.com/TLongzuize/Rhythm-Forge/releases/latest)
+[**Play online**](https://tlongzuize.github.io/Rhythm-Forge/) · [Downloads](https://github.com/TLongzuize/Rhythm-Forge/releases) · [Lite Edition](https://github.com/TLongzuize/Rthythm-Forge-Lite/tree/codex/winter-forge-v040) · [Changelog](CHANGELOG.md) · [Report an issue](https://github.com/TLongzuize/Rhythm-Forge/issues/new)
 
-  [Changelog](CHANGELOG.md) · [Report a bug](https://github.com/TLongzuize/Rhythm-Forge/issues/new) ·
-  [Source code](https://github.com/TLongzuize/Rhythm-Forge) ·
-  [Contributing](#contributing)
+<img src="public/winter/expedition.jpg" width="760" alt="The snowy Winter Forge expedition landscape" />
+
 </div>
 
----
+## Contents
 
-## Table of contents
-
-- [Overview](#overview)
-- [What's new in v0.4.0](#whats-new-in-v040)
-- [Features](#features)
-- [Play online](#play-online)
-- [Getting started](#getting-started)
-- [How to play](#how-to-play)
-- [Autoplay, replay, and Local rank](#autoplay-replay-and-local-rank)
-- [Chart generator](#chart-generator)
-- [Chart editor](#chart-editor)
-- [Scoring and performance analysis](#scoring-and-performance-analysis)
-- [Settings](#settings)
-- [Data and privacy](#data-and-privacy)
-- [Run and test locally](#run-and-test-locally)
-- [Deployment](#deployment)
-- [Project structure](#project-structure)
-- [Browser support](#browser-support)
-- [Troubleshooting](#troubleshooting)
-- [Known limitations](#known-limitations)
-- [Roadmap](#roadmap)
-- [Contributing](#contributing)
-- [Credits](#credits)
-- [License](#license)
+| Players | Creators | Project |
+|---|---|---|
+| [Choose an edition](#choose-an-edition) | [Chart generator](#chart-generator) | [Run and test locally](#run-and-test-locally) |
+| [What’s new](#whats-new-in-v040) | [Chart editor](#chart-editor) | [Deployment](#deployment) |
+| [Getting started](#getting-started) | [Scoring and timing](#scoring-and-performance-analysis) | [Project structure](#project-structure) |
+| [How to play](#how-to-play) | [Settings](#settings) | [Known limitations](#known-limitations) |
+| [Backups and privacy](#data-and-privacy) | [Autoplay and replays](#autoplay-replay-and-local-rank) | [Credits and license](#credits) |
+| [Troubleshooting](#troubleshooting) | [Feature overview](#features) | [Contributing](#contributing) |
 
 ## Choose an edition
 
@@ -55,7 +37,7 @@
 | Keep the entire event offline | Full | Download the Full HTML and open it in a browser. About 96.62 MB. | Included in the file |
 | Play the demo or build a personal song library | Lite | Open the Lite site or download the Lite HTML. About 7.19 MB. | Seasonal progress is retained in backups |
 
-This repository owns the game engine and all three builds. The separate [Lite distribution repository](https://github.com/TLongzuize/Rthythm-Forge-Lite) serves the generated Lite entry point. Version 0.4.0 is the official Winter Forge 2026 edition. The release checklist records device and playtest coverage.
+This repository owns the game engine and all three builds. The separate [Lite distribution repository](https://github.com/TLongzuize/Rthythm-Forge-Lite) serves the generated Lite entry point. Version 0.4.0 is the official Winter Forge 2026 build. The project is in Alpha. The release checklist records device and playtest coverage.
 
 ### Your first session
 
