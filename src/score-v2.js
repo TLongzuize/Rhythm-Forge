@@ -72,8 +72,13 @@ export function calculateScoreV2({ judgements = {}, judgementSequence = [], maxC
   let comboMaximum = 0;
   const comboObjects = Math.max(1, expected || sequence.length);
   for (let i = 1; i <= comboObjects; i++) comboMaximum += comboScoreFor('marvelous', i);
+  return scoreBreakdown({ length: sequence.length, expected, accuracyRatio, comboEarned, comboMaximum,
+    maxCombo, bonusScore, exact: Array.isArray(judgementSequence) && sequence.length > 0 });
+}
+
+function scoreBreakdown({ length, expected, accuracyRatio, comboEarned, comboMaximum, maxCombo, bonusScore, exact }) {
   const comboProgress = comboMaximum > 0 ? Math.max(0, Math.min(1, comboEarned / comboMaximum)) : 1;
-  const accuracyProgress = expected ? Math.min(1, sequence.length / expected) : 1;
+  const accuracyProgress = expected ? Math.min(1, length / expected) : 1;
   const accuracyExponent = 2 + 2 * accuracyRatio;
   const accuracyContribution = Math.pow(accuracyRatio, accuracyExponent) * accuracyProgress;
   const score = Math.max(0, Math.min(SCORE_V2_MAX, Math.round(
@@ -94,9 +99,29 @@ export function calculateScoreV2({ judgements = {}, judgementSequence = [], maxC
     comboRatio,
     comboContribution: Math.round(SCORE_V2_COMBO_PORTION * comboProgress),
     accuracyContribution: Math.round(SCORE_V2_ACCURACY_PORTION * accuracyContribution),
-    judgedObjects: sequence.length,
+    judgedObjects: length,
     expectedObjects: expected,
-    exactComboSequence: Array.isArray(judgementSequence) && judgementSequence.length > 0,
+    exactComboSequence: exact,
+  };
+}
+
+// The active engine retains an append-only sequence. Replays and practice resets
+// supply a new array, so the accumulator restarts on every seek or new loop.
+export function createScoreV2Recorder(target) {
+  let sequence = null, length = 0, combo = 0, earned = 0, maximum = 0, maximumObjects = 0;
+  return (judgements, next, maxCombo) => {
+    if (sequence !== next || length > next.length) { sequence = next; length = 0; combo = 0; earned = 0; }
+    for (; length < sequence.length; length++) {
+      const judgement = sequence[length];
+      combo = comboBreak(judgement) ? 0 : combo + 1;
+      earned += comboScoreFor(judgement, combo);
+    }
+    const expected = Math.max(target, length);
+    const bound = Math.max(1, expected);
+    if(maximumObjects>bound){maximum=0;maximumObjects=0;}
+    while (maximumObjects < bound) maximum += comboScoreFor('marvelous', ++maximumObjects);
+    return scoreBreakdown({ length, expected, accuracyRatio: getJudgementAccuracyRatio(judgements, length),
+      comboEarned: earned, comboMaximum: maximum, maxCombo, bonusScore: 0, exact: length > 0 });
   };
 }
 
@@ -108,4 +133,11 @@ export function gradeForScoreV2(accuracyPercent) {
   if (accuracy >= 80) return 'B';
   if (accuracy >= 70) return 'C';
   return 'D';
+}
+
+// Historical saves may contain a variant of the same grade.
+export function normalizeScoreGrade(grade) {
+  if (grade === 'SSH') return 'SS';
+  if (grade === 'SH') return 'S';
+  return grade;
 }

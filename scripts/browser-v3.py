@@ -7,7 +7,7 @@ from playwright.sync_api import sync_playwright, expect
 
 root = Path(__file__).resolve().parents[1]
 urls = sys.argv[1:] or [os.getenv("RHYTHM_FORGE_URL", "http://127.0.0.1:4174"),
-                        (root / "Rhythm-Forge-Standalone-v14.5.html").as_uri()]
+                        (root / "archive/releases/Rhythm-Forge-Standalone-v14.5.html").as_uri()]
 compact = os.getenv("RF_V3_COMPACT") == "1"
 backend = os.getenv("RF_V3_BROWSER", "chromium")
 with sync_playwright() as pw:

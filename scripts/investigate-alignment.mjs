@@ -2,12 +2,12 @@
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { analyzeSamples, generateChart } from '../core.js';
-import { buildTempoMap, getBeatPosition, getLocalBeatPeriod } from '../tempomap.js';
-import { generateRfV2 } from '../rfgen-v2.js';
+import { analyzeSamples, generateChart } from '../src/core.js';
+import { buildTempoMap, getBeatPosition, getLocalBeatPeriod } from '../src/tempomap.js';
+import { generateRfV2 } from '../src/rfgen-v2.js';
 
 const SR = 22050;
-const AUDIO_DIR = path.resolve('audio_file_to_test');
+const AUDIO_DIR = path.resolve('validation/audio_file_to_test');
 
 function decodeMp3(file) {
   const r = spawnSync('ffmpeg', ['-loglevel', 'error', '-i', file, '-ac', '1', '-ar', String(SR), '-f', 'f32le', '-'], { maxBuffer: 1 << 30 });

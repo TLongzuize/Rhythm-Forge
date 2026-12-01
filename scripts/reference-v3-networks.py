@@ -22,7 +22,7 @@ def main():
     jobs = []
     for cut in cuts:
         name = filenames[cut['track']]
-        file = (args.ogg_directory if name.endswith('.ogg') else Path('audio_file_to_test')) / name
+        file = (args.ogg_directory if name.endswith('.ogg') else Path('validation/audio_file_to_test')) / name
         assert hashlib.sha256(file.read_bytes()).hexdigest() == cut['sourceSha256']
         jobs.append((cut['track'], file, cut['start'], cut['end']))
     jobs.extend((file.stem, file, 0, None) for file in sorted(args.annotations.glob('*.wav')))

@@ -1,7 +1,7 @@
 // Section recognition and silence handling validation using synthetic audio.
-import { analyzeSamples } from '../core.js';
-import { buildTempoMap } from '../tempomap.js';
-import { generateRfV2 } from '../rfgen-v2.js';
+import { analyzeSamples } from '../src/core.js';
+import { buildTempoMap } from '../src/tempomap.js';
+import { generateRfV2 } from '../src/rfgen-v2.js';
 
 
 const SR = 22050;

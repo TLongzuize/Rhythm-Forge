@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { analyzeV3 } from '../v3/timeline.js';
-import { generateV3Set } from '../v3/engine.js';
+import { analyzeV3 } from '../src/v3/timeline.js';
+import { generateV3Set } from '../src/v3/engine.js';
 
 const [baseline, revision, isolated] = process.argv.slice(2);
 assert.ok(baseline, 'Supply a snapshot directory containing the previous v3/ and package.json.');
@@ -11,7 +11,7 @@ const { analyzeV3: analyzeBaseline } = await import(pathToFileURL(resolve(baseli
 const { generateV3Set: generateBaseline } = await import(pathToFileURL(resolve(baseline, 'v3/engine.js')));
 const sampleRate = 22050;
 function decode(file) {
-  const bytes = execFileSync('ffmpeg', ['-v', 'error', '-i', 'audio_file_to_test/' + file,
+  const bytes = execFileSync('ffmpeg', ['-v', 'error', '-i', 'validation/audio_file_to_test/' + file,
     '-ac', '1', '-ar', String(sampleRate), '-f', 'f32le', '-'], { maxBuffer: 64 * 1024 * 1024 });
   return new Float32Array(bytes.buffer, bytes.byteOffset, bytes.length / 4);
 }

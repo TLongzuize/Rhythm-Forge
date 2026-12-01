@@ -2,12 +2,12 @@
 import {readFileSync, readdirSync, mkdirSync, writeFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {analyzeSamples, validateChart} from '../core.js';
-import {generateRfV2} from '../rfgen-v2.js';
-import {analyzeV3, interpretTimeline} from '../v3/timeline.js';
-import {generateV3} from '../v3/engine.js';
-import {assessV3} from '../v3/quality.js';
-import {V3_PROFILES} from '../v3/composer.js';
+import {analyzeSamples, validateChart} from '../src/core.js';
+import {generateRfV2} from '../src/rfgen-v2.js';
+import {analyzeV3, interpretTimeline} from '../src/v3/timeline.js';
+import {generateV3} from '../src/v3/engine.js';
+import {assessV3} from '../src/v3/quality.js';
+import {V3_PROFILES} from '../src/v3/composer.js';
 import {synthClicks} from '../tests/helpers.js';
 import {mkdtempSync, rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
@@ -27,8 +27,8 @@ for(const prefix of ['OnlyMP3_to_-__-_Galaxy','𝙕𝙈𝘼𝙅𝙊𝙍','fixtur
     pcm=synthClicks({segments:[{ms:24000,bpm:180}],sr,eighths:true,accentEvery:4}).samples;
     hash=createHash('sha256').update(Buffer.from(pcm.buffer)).digest('hex');
   }else{
-    title=readdirSync('audio_file_to_test').find(f=>f.startsWith(prefix));
-    const file='audio_file_to_test/'+title;
+    title=readdirSync('validation/audio_file_to_test').find(f=>f.startsWith(prefix));
+    const file='validation/audio_file_to_test/'+title;
     hash=createHash('sha256').update(readFileSync(file)).digest('hex');
     const bytes=execFileSync('ffmpeg',['-v','error','-i',file,'-ac','1','-ar',String(sr),'-f','f32le','-'],{maxBuffer:128*1024*1024});
     pcm=new Float32Array(bytes.buffer,bytes.byteOffset,bytes.length/4);

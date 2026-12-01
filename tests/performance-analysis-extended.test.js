@@ -5,7 +5,7 @@ import {
   analyzePatterns, calculateRFPerformanceRating, generatePracticeRecommendations,
   normalizePerformanceEvents, getPerformanceHistory, migrateLegacyPerformanceRecord,
   updatePlayerSkillProfile,
-} from '../performance-analysis.js';
+} from '../src/performance-analysis.js';
 
 function makeEvents(count, options = {}) {
   const {

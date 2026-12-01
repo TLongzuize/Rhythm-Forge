@@ -1,13 +1,13 @@
 import { compareAttacks as compare } from './onset-matching.mjs';
-import { analyzeSamples, generateChart } from '../core.js';
-import { generateRfV2 } from '../rfgen-v2.js';
+import { analyzeSamples, generateChart } from '../src/core.js';
+import { generateRfV2 } from '../src/rfgen-v2.js';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { generateV3 } from '../v3/engine.js';
-import { analyzeV3, interpretTimeline } from '../v3/timeline.js';
+import { generateV3 } from '../src/v3/engine.js';
+import { analyzeV3, interpretTimeline } from '../src/v3/timeline.js';
 
 const [directory, split = 'development'] = process.argv.slice(2);
 assert.ok(directory, 'Supply the Onset_Leveau WAV and labels directory.');

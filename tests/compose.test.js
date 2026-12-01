@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { demoAnalysis, validateChart } from '../core.js';
-import { PATTERN_LIBRARY, patternLanes, scorePattern, rng } from '../patterns.js';
-import { computeDifficulty } from '../difficulty.js';
-import { generateSmart, MODES } from '../smartgen.js';
-import { buildTempoMap } from '../tempomap.js';
+import { demoAnalysis, validateChart } from '../src/core.js';
+import { PATTERN_LIBRARY, patternLanes, scorePattern, rng } from '../src/patterns.js';
+import { computeDifficulty } from '../src/difficulty.js';
+import { generateSmart, MODES } from '../src/smartgen.js';
+import { buildTempoMap } from '../src/tempomap.js';
 
 const A = demoAnalysis(), gen = (difficulty, mode = 'balanced', seed = 5) => generateSmart(A, 't', { difficulty, mode, seed }).chart;
 test('mọi pattern có descriptor đầy đủ và sinh lane hợp lệ, không lặp lane liền nhau (trừ jack)', () => {

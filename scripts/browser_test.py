@@ -76,7 +76,7 @@ with sync_playwright() as p:
     persisted_cache = page.evaluate("async () => { const dbs = await indexedDB.databases(); return dbs.map(x => x.name); }")
     assert 'rhythm-forge-analysis' in persisted_cache, f"analysis cache database missing: {persisted_cache}"
     assert 'rhythm-forge-feature-cache' in persisted_cache, f"feature chunk cache database missing: {persisted_cache}"
-    cache_probe = page.evaluate("async () => { const mod = await import('/core.js'); const res = await fetch('/public/audio/forge-demo.wav'); const blob = await res.blob(); const file = new File([blob], 'forge-demo.wav', {type:'audio/wav'}); const before = window.__rfWorkerCreations; const a = await mod.analyzeAudioFile(file); return { bpm:a.bpm, before, after:window.__rfWorkerCreations, durationMs:a.durationMs }; }")
+    cache_probe = page.evaluate("async () => { const mod = await import('/src/core.js'); const res = await fetch('/public/audio/forge-demo.wav'); const blob = await res.blob(); const file = new File([blob], 'forge-demo.wav', {type:'audio/wav'}); const before = window.__rfWorkerCreations; const a = await mod.analyzeAudioFile(file); return { bpm:a.bpm, before, after:window.__rfWorkerCreations, durationMs:a.durationMs }; }")
     assert cache_probe['after'] == cache_probe['before'], f"repeat analysis did not hit IndexedDB cache: {cache_probe}"
     assert cache_probe['durationMs'] > 1000, f"cached analysis invalid: {cache_probe}"
     # Scroll speed is a visible, persistent slider with a unit-correct value readout.

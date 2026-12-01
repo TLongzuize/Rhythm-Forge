@@ -30,15 +30,13 @@ jobs:
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
-      - name: Build standalone game
-        run: |
-          mkdir -p "$RUNNER_TEMP/rhythm-forge-pages"
-          python scripts/build-artifact.py "$RUNNER_TEMP/rhythm-forge-pages/index.html"
+      - name: Build Web Edition
+        run: python3 scripts/build.py
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: ${{ runner.temp }}/rhythm-forge-pages
+          path: dist
 
   deploy:
     environment:

@@ -10,7 +10,7 @@ import { PATTERN_LIBRARY, patternById, rng, scorePattern, choosePattern, pattern
 import { computeDifficulty } from './difficulty.js';
 import { extraMetrics } from './quality-extra.js';
 
-export const V2_GEN_VERSION = '2.3.0';
+export const V2_GEN_VERSION = '2.4.0';
 export const ENGINE = 'rf-v2';
 export const NAME = 'RF Generator V2';
 
@@ -50,9 +50,50 @@ const V2_PATTERN_EXTRAS = [
   { id: 'flutter', name: 'flutter', category: 'advanced', minDifficulty: 2, maxDifficulty: 3, minSpacing: 65, maxDensity: 15, laneTransitions: 'moving', chordRatio: 0, jackIntensity: 0, rhythmicComplexity: 0.7, energyPreference: 0.8, compatibleModes: ['technical', 'balanced'], playabilityConstraints: { maxLaneJumpAtMinSpacing: 3, maxChordSize: 2 } },
   { id: 'rollFast', name: 'rollFast', category: 'advanced', minDifficulty: 2, maxDifficulty: 3, minSpacing: 70, maxDensity: 14, laneTransitions: 'moving', chordRatio: 0, jackIntensity: 0, rhythmicComplexity: 0.75, energyPreference: 0.85, compatibleModes: ['technical', 'melodic'], playabilityConstraints: { maxLaneJumpAtMinSpacing: 3, maxChordSize: 2 } },
 ];
-const V2_PATTERN_LIBRARY = [...PATTERN_LIBRARY, ...V2_PATTERN_EXTRAS];
+// Context-specific phrases use the existing selected timing grid. Their lane groups
+// may be reduced by local recovery or by the strength of the actual attack.
+const V2_PHRASES = [
+  ['trill', 2, 74, 0, 0, .65, .72, [[0],[2],[0],[2],[0],[2]]],
+  ['gallop', 2, 68, 0, 0, .73, .72, [[0],[3],[1],[2],[0],[3]]],
+  ['minijack', 2, 115, .6, 0, .68, .75, [[0],[0],[2],[3],[1],[1],[2],[3]]],
+  ['jumpstream', 2, 105, 0, .28, .72, .81, [[0,2],[1],[3],[2],[1,3],[0],[2],[1]]],
+  ['handstream', 3, 115, 0, .34, .88, .91, [[0,1,3],[2],[1],[3],[0,2,3],[1],[2],[0]]],
+  ['chordjack', 3, 145, .66, .65, .86, .91, [[0,2],[0,2],[1,3],[1,3]]],
+  ['splitRoll', 2, 74, 0, 0, .69, .8, [[0],[1],[3],[2],[0],[1],[3],[2]]],
+  ['lnHybrid', 2, 115, 0, 0, .66, .62, [[0],[2],[3],[1],[0],[3],[2],[1]]],
+].map(([id, minDifficulty, minSpacing, jackIntensity, chordRatio, rhythmicComplexity, energyPreference, rows]) => ({
+  id, rows, minDifficulty, maxDifficulty: 3, minSpacing, jackIntensity, chordRatio, rhythmicComplexity,
+  energyPreference, compatibleModes: id === 'lnHybrid' ? ['melodic', 'balanced'] : ['technical', 'balanced'],
+}));
+const V2_PATTERN_LIBRARY = [...PATTERN_LIBRARY, ...V2_PATTERN_EXTRAS, ...V2_PHRASES];
 const v2PatternById = id => V2_PATTERN_LIBRARY.find(p => p.id === id);
-const chooseV2Pattern = (ctx) => { let best = null, bs = -Infinity; for (const p of V2_PATTERN_LIBRARY) { const s = scorePattern(p, ctx); if (s > bs) { bs = s; best = p; } } return best || v2PatternById('single'); };
+function chooseV2Pattern(ctx, stats) {
+  let best = null, bestScore = -Infinity;
+  for (const pattern of V2_PATTERN_LIBRARY) {
+    if (pattern.id === 'gallop' && !ctx.gallop ||
+        pattern.id === 'lnHybrid' && !ctx.sustain ||
+        pattern.chordRatio > .2 && ctx.energy < .38) continue;
+    const score = scorePattern(pattern, ctx);
+    if (!Number.isFinite(score)) continue;
+    stats.eligible[pattern.id] = (stats.eligible[pattern.id] || 0) + 1;
+    const musical = pattern.rows ? .07 + .08 * ctx.energy : 0;
+    const rhythm = pattern.id === 'gallop' ? .18 : pattern.id === 'lnHybrid' ? .16 : 0;
+    const transition = stats.last === pattern.id ? -.35 : 0;
+    const adjusted = score + musical + rhythm + transition;
+    if (adjusted > bestScore) { best = pattern; bestScore = adjusted; }
+  }
+  return best || v2PatternById('single');
+}
+function v2PhraseRows(pattern, length, previous, rand) {
+  const mirror = rand() < .35;
+  if (!pattern.rows) return patternLanes(pattern, length, previous, rand, { mirror, chordEvery: 1e9 });
+  const shape = pattern.rows.map(row => row.map(lane => mirror ? 3 - lane : lane));
+  const rotate = shape.findIndex(row => !row.includes(previous));
+  // Families with a designated phrase onset keep their chord or rhythmic accent.
+  const start = ['trill', 'splitRoll', 'minijack'].includes(pattern.id) ? Math.max(0, rotate) : 0;
+  return Array.from({ length }, (_, index) => shape[(index + start) % shape.length]);
+}
+
 
 const resolveV2Mode = (mode, custom = {}) => ({ ...(V2_MODES[mode] || V2_MODES.balanced), ...(mode === 'custom' ? custom : {}) });
 const v2HashStr = (s) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
@@ -468,13 +509,23 @@ export function generateRfV2(analysis, title, opts = {}) {
   let id = 0;
   const makeId = () => `rf2-${(seed >>> 0).toString(16)}-${(id++).toString(36).padStart(4, '0')}`;
   const hist = [];
-  const patterns = [];   // recorded pattern usage for metadata + quality eval
+  const patterns = [];
+  const grammar = { eligible: {}, selected: {}, transitions: {}, recoverySubstitutions: 0, plannedChordRows: 0,
+    realizedChordRows: 0, realizedPatterns: {}, last: null };
+  const laneLast = [-Infinity, -Infinity, -Infinity, -Infinity];
+  const laneLoad = [0, 0, 0, 0];
   let curPat = null, curLanes = [], curPos = 0, curPatEndTime = -1, curPatFrom = 0;
   let prevNoteTime = -1e9, prevNoteLane = -1, sameLaneRun = 0;
 
-  const pickPattern = (energy, minGap) => {
-    const ctx = { energy, minGap, difficulty: DIFF_IDX[difficulty], mode, history: hist, variety: 1, randomness: 0.2, rand, jackOk: maxJack >= 2 };
-    return chooseV2Pattern(ctx) || v2PatternById('single');
+  const pickPattern = (energy, index, time) => {
+    const gaps = chosen.slice(index, index + 9).slice(1).map((slot, delta) => slot.time - chosen[index + delta].time).filter(gap => gap > 0);
+    const sorted = [...gaps].sort((a,b)=>a-b);
+    const minGap = sorted[Math.floor(sorted.length / 4)] || DC.gap;
+    const gallop = gaps.filter((gap, i) => i > 0 && Math.max(gap, gaps[i-1]) / Math.min(gap, gaps[i-1]) >= 1.65).length >= 2;
+    const sustain = absRms(time + Math.max(40, beatMs * .48)) > QUIET_PASSAGE_RMS && absRms(time) > QUIET_PASSAGE_RMS;
+    const ctx = { energy, minGap, difficulty: DIFF_IDX[difficulty], mode, history: hist, variety: 1.12, randomness: .18,
+      rand, jackOk: maxJack >= 2, gallop, sustain };
+    return chooseV2Pattern(ctx, grammar);
   };
 
 // Per-lane future-note index for same-lane lookups (built after all taps exist).
@@ -568,7 +619,8 @@ function sFor(t) {
 // ============================================================================
 // Pass 1 — Note head generation + lane assignment (all taps, no hold decisions).
 // ============================================================================
-for (const s of chosen) {
+for (let chosenIndex=0;chosenIndex<chosen.length;chosenIndex++) {
+  const s=chosen[chosenIndex];
   // Preserve the subdivision that produced the candidate. Re-quantising every
   // event to 1/4 erased valid triplet and 1/8/1/16 rhythmic detail.
   const t = Math.round(quantize(syncMap, s.time, { subdivision: s.subdivision || 4, tolerance: 0.3 }).time);
@@ -580,10 +632,14 @@ for (const s of chosen) {
 
   const isStrong = s.onset > ONSET_MODERATE && s.score > 0.45;
 
-  if (!curPat || t > curPatEndTime) {
-    const pat = pickPattern(energy, DC.gap);
-    const runLen = Math.min(10, Math.max(2, Math.round(beatMs * 2 / Math.max(DC.gap, 60))));
-    curLanes = patternLanes(pat, runLen, prevNoteLane, rng(v2HashStr(`${pat.id}-${t}-${sec.id}`) ^ seed), { mirror: rand() < 0.35, chordEvery: 1e9 });
+  if (!curPat || curPos >= curLanes.length || t > curPatEndTime + beatMs) {
+    const pat = pickPattern(energy, chosenIndex, t);
+    const runLen = Math.min(10, Math.max(pat.rows?.length || 2, Math.round(beatMs * 2 / Math.max(DC.gap, 60))));
+    curLanes = v2PhraseRows(pat, runLen, prevNoteLane, rng(v2HashStr(`${pat.id}-${t}-${sec.id}`) ^ seed));
+    const transition = grammar.last ? grammar.last + ' → ' + pat.id : '';
+    if (transition) grammar.transitions[transition] = (grammar.transitions[transition] || 0) + 1;
+    grammar.selected[pat.id] = (grammar.selected[pat.id] || 0) + 1;
+    grammar.last = pat.id;
     curPat = pat; curPos = 0;
     curPatFrom = t;
     curPatEndTime = t + runLen * Math.max(DC.gap, 70);
@@ -594,29 +650,38 @@ for (const s of chosen) {
   const lanes = curLanes[curPos % curLanes.length];
   curPos++;
   let lane = lanes[0];
-  const free = [0, 1, 2, 3];
-  if (lanes.length === 1 && lane === prevNoteLane && t - prevNoteTime < V2_MIN_JACK_GAP[difficulty] && maxJack < 2) {
-    const alts = free.filter(l => l !== lane);
-    if (alts.length) lane = alts[Math.floor(rand() * alts.length)];
+  const free = [0,1,2,3].filter(candidate => t - laneLast[candidate] >= 45);
+  if (!free.length) continue;
+  const recovery = difficulty === 'expert' ? 84 : (difficulty === 'hard' ? 102 : 135);
+  const alternatives = free.filter(candidate=>candidate!==lane&&t-laneLast[candidate]>=recovery)
+    .sort((a,b)=>laneLoad[a]-laneLoad[b]||a-b);
+  if ((!free.includes(lane) || t-laneLast[lane]<recovery ||
+      (lane===prevNoteLane&&sameLaneRun>=maxJack&&t-prevNoteTime<500)) && alternatives.length) {
+    lane=alternatives[0];
+    grammar.recoverySubstitutions++;
   }
-  if (!free.includes(lane)) {
-    if (!free.length) continue;
-    lane = free[0];
-  }
-  if (lane === prevNoteLane) sameLaneRun++; else sameLaneRun = 1;
-  if (sameLaneRun > maxJack && t - prevNoteTime < 500) {
-    const alts = free.filter(l => l !== lane);
-    if (alts.length) { lane = alts[Math.floor(rand() * alts.length)]; sameLaneRun = 1; }
-  }
+  if(!free.includes(lane))lane=free[0];
+  sameLaneRun=lane===prevNoteLane?sameLaneRun+1:1;
 
-  // Occasional jump chord on strong accents (metric downbeat + real onset).
-  if (isStrong && free.length >= 2 && rand() < DC.chord * 1.5) {
-    const jump = free.filter(l => l !== lane && Math.abs(l - lane) >= 2);
-    if (jump.length) notes.push({ id: makeId(), timeMs: t, lane: jump[0], type: 'tap' });
+  let extras=[];
+  const planned=lanes.length>1;
+  if(planned)grammar.plannedChordRows++;
+  if(planned&&isStrong&&s.onset>.23){
+    extras=lanes.filter(candidate=>candidate!==lane&&free.includes(candidate)&&t-laneLast[candidate]>=recovery);
+    extras=extras.slice(0,difficulty==='expert'&&energy>.63?2:1);
+    if(extras.length)grammar.realizedChordRows++;
   }
-
-  // Primary note: added as tap first; hold decision made in Pass 2.
-  notes.push({ id: makeId(), timeMs: t, lane, type: 'tap', subdivisionIndex: s.subdivisionIndex, gridSubdivision: s.subdivision || 4 });
+  if(!planned&&isStrong&&rand()<DC.chord*1.48){
+    const jump=free.filter(candidate=>candidate!==lane&&Math.abs(candidate-lane)>=2&&t-laneLast[candidate]>=recovery);
+    if(jump.length)extras=[jump.sort((a,b)=>laneLoad[a]-laneLoad[b]||a-b)[0]];
+  }
+  for(const extra of extras){
+    laneLast[extra]=t;laneLoad[extra]++;
+    notes.push({id:makeId(),timeMs:t,lane:extra,type:'tap',patternId:curPat.id});
+  }
+  laneLast[lane]=t;laneLoad[lane]++;
+  if(lane===lanes[0]||extras.length)grammar.realizedPatterns[curPat.id]=(grammar.realizedPatterns[curPat.id]||0)+1;
+  notes.push({id:makeId(),timeMs:t,lane,type:'tap',patternId:curPat.id,subdivisionIndex:s.subdivisionIndex,gridSubdivision:s.subdivision||4});
   prevNoteTime = t; prevNoteLane = lane;
 }
 
@@ -678,6 +743,8 @@ for (const n of notes) {
     maxActive: holdLim.maxActive,
   };
   const chart = chartSchema(analysis, title, difficulty, seed, bpm, offset, unique, syncMap, { mode, sections: secs, patterns, holdPlanning, tempoInterpretations: tempoInterpretations(analysis), rhythmicEvidence: ev, lowConfidence });
+  chart.generator.patternEngine='2.1';
+  chart.generator.patternDiagnostics={...grammar,holdInteractionCount:unique.filter(note=>note.type==='hold'&&note.patternId==='lnHybrid').length};
   chart.quality = evaluateV2Chart(chart, analysis, syncMap);
   chart.quality.difficultyModel = computeDifficulty(unique, dur, syncMap);
   chart.quality.lowConfidence = lowConfidence;

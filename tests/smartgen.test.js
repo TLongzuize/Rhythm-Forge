@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { demoAnalysis, validateChart, generateChart } from '../core.js';
-import { generateSmart, generateAllSmart, regenerateRange, analyzeStructure, tempoInterpretations, evaluateChart, MODES, sanitize } from '../smartgen.js';
+import { demoAnalysis, validateChart, generateChart } from '../src/core.js';
+import { generateSmart, generateAllSmart, regenerateRange, analyzeStructure, tempoInterpretations, evaluateChart, MODES, sanitize } from '../src/smartgen.js';
 
 const A = demoAnalysis();
 const sig = c => (c = c.chart || c) && c.notes.map(n => `${n.timeMs}:${n.lane}:${n.type}`).join('|');

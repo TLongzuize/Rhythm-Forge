@@ -3,8 +3,8 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { synthClicks, synthRamp } from '../tests/helpers.js';
-import { analyzeV3 } from '../v3/timeline.js';
-import { generateV3Set } from '../v3/engine.js';
+import { analyzeV3 } from '../src/v3/timeline.js';
+import { generateV3Set } from '../src/v3/engine.js';
 
 const [phase, baselinePath] = process.argv.slice(2);
 assert.ok(phase === 'before' || (phase === 'after' && baselinePath),

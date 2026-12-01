@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { analyzeV3, interpretTimeline } from '../v3/timeline.js';
-import { generateV3 } from '../v3/engine.js';
-import { recurringEnvelopes } from '../v3/attack-spectrum.js';
-import { validateChart } from '../core.js';
+import { analyzeV3, interpretTimeline } from '../src/v3/timeline.js';
+import { generateV3 } from '../src/v3/engine.js';
+import { recurringEnvelopes } from '../src/v3/attack-spectrum.js';
+import { validateChart } from '../src/core.js';
 import { matchAttacks, compareAttacks } from '../scripts/onset-matching.mjs';
-import { runV3 } from '../v3/client.js';
+import { runV3 } from '../src/v3/client.js';
 
 test('a pitch-only stationary recording has no recurring percussive sequence', () => {
   const rate = 16000, pcm = Float32Array.from({length:rate*3}, (_,i) =>
@@ -75,7 +75,7 @@ test('a stereo pair with inverted polarity retains its audible attacks in the Wo
 });
 
 test('physical rating distinguishes finger repeats and concentrated passages at equal whole-song NPS', async () => {
-  const {rateV3Difficulty} = await import('../v3/quality.js');
+  const {rateV3Difficulty} = await import('../src/v3/quality.js');
   const chart = (interval,lane) => Array.from({length:64},(_,i)=>({timeMs:100+i*interval,lane:lane(i),type:'tap'}));
   const alternating = chart(140,i=>i%4);
   assert.ok(rateV3Difficulty(chart(140,()=>0),12000) > rateV3Difficulty(alternating,12000));
@@ -84,7 +84,7 @@ test('physical rating distinguishes finger repeats and concentrated passages at 
 });
 
 test('a measured dyad may retain a second key at a reliable hold start', async () => {
-  const {composeV3} = await import('../v3/composer.js');
+  const {composeV3} = await import('../src/v3/composer.js');
   const times = [100,300,500,700,1000,1250,1450];
   const events = times.map((timeMs,i) => ({
     timeMs,period:450,phraseId:0,slot:i,pulse:.2,band:1,salience:.35,

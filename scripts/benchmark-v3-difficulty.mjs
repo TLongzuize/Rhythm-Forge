@@ -3,10 +3,10 @@ import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { analyzeSamples, validateChart } from '../core.js';
-import { generateRfV2 } from '../rfgen-v2.js';
-import { analyzeV3, interpretTimeline } from '../v3/timeline.js';
-import { generateV3 } from '../v3/engine.js';
+import { analyzeSamples, validateChart } from '../src/core.js';
+import { generateRfV2 } from '../src/rfgen-v2.js';
+import { analyzeV3, interpretTimeline } from '../src/v3/timeline.js';
+import { generateV3 } from '../src/v3/engine.js';
 
 const [stage, reference, cache, output, ...argumentsAfterOutput] = process.argv.slice(2);
 const checkControls = argumentsAfterOutput.includes('--controls');
@@ -176,7 +176,7 @@ const summary = [];
 for (const row of recordings) {
   const { track, filename } = row;
   if (onlyTracks.length && !onlyTracks.includes(track)) continue;
-  const input = join(filename.endsWith('.ogg') ? reference : 'audio_file_to_test', filename);
+  const input = join(filename.endsWith('.ogg') ? reference : 'validation/audio_file_to_test', filename);
   const recordingSha = createHash('sha256').update(readFileSync(input)).digest('hex');
   if (row.recordingSha) assert.equal(recordingSha, row.recordingSha);
   const bytes = execFileSync('ffmpeg', ['-v','error','-i',input,'-ac','1','-ar',String(sr),'-f','f32le','-'],

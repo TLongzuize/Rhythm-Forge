@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { validateChart } from '../core.js';
-import { composeV3, V3_PHRASE_REVISION } from '../v3/composer.js';
-import { generateV3, generateV3Set } from '../v3/engine.js';
-import { analyzeV3 } from '../v3/timeline.js';
+import { validateChart } from '../src/core.js';
+import { composeV3, V3_PHRASE_REVISION } from '../src/v3/composer.js';
+import { generateV3, generateV3Set } from '../src/v3/engine.js';
+import { analyzeV3 } from '../src/v3/timeline.js';
 
 const sampleRate = 22050;
 function maskedFixture(vibrato) {

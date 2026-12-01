@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { validateChart } from '../core.js';
-import { generateV3 } from '../v3/engine.js';
-import { addSustainEvidence } from '../v3/sustain.js';
-import { analyzeV3, interpretTimeline } from '../v3/timeline.js';
+import { validateChart } from '../src/core.js';
+import { generateV3 } from '../src/v3/engine.js';
+import { addSustainEvidence } from '../src/v3/sustain.js';
+import { analyzeV3, interpretTimeline } from '../src/v3/timeline.js';
 
 const rate = 16000;
 const startMs = 200;

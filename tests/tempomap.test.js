@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { analyzeSamples } from '../core.js';
-import { buildTempoMap, getBeatPosition, getBeatTime, getNearestBeat, getTempoAt, setSegmentBpm, splitSegment, mergeSegments, rhythmicEvidence } from '../tempomap.js';
+import { analyzeSamples } from '../src/core.js';
+import { buildTempoMap, getBeatPosition, getBeatTime, getNearestBeat, getTempoAt, setSegmentBpm, splitSegment, mergeSegments, rhythmicEvidence } from '../src/tempomap.js';
 import { synthClicks } from './helpers.js';
 
 function run(opts) { const a = synthClicks(opts), an = analyzeSamples(a.samples, a.sr), m = buildTempoMap(an); const errs = a.truth.filter(t => t > 1500 && t < a.durationMs - 500).map(t => getNearestBeat(m, t).errorMs), bias = errs.reduce((x, y) => x + y, 0) / errs.length, jit = errs.map(e => Math.abs(e - bias)); return { a, an, m, bias, mean: jit.reduce((x, y) => x + y, 0) / jit.length, max: Math.max(...jit) }; }

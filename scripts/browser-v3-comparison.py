@@ -20,7 +20,7 @@ with sync_playwright() as pw:
         page.goto(url,wait_until='domcontentloaded')
         page.locator('#rf-splash-logo').click()
         page.locator('[data-action="navigate"][data-screen="generator"]').first.click()
-        page.locator('[data-action="choose-audio"] input').set_input_files(Path(f'audio_file_to_test/rc-playtest/{track}.wav'))
+        page.locator('[data-action="choose-audio"] input').set_input_files(Path(f'validation/audio_file_to_test/rc-playtest/{track}.wav'))
         # Wait for the selected recording before importing the take.
         page.get_by_text('Loaded ' + track + '.wav. Analyze it to generate charts.', exact=True).wait_for(timeout=30000)
         expect(page.locator('.gen-row')).to_have_count(0)

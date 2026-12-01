@@ -1,6 +1,6 @@
 # RF Generator V3 development report
 
-**Status — NOT RELEASE READY.** The current experimental composition revision is `spectral-1`. V2 remains the default. The spectral envelope path measures frequency-specific arrivals, recurring intervals and simultaneous pitch evidence. The search can retain a supported chord on another finger at a measured hold start. Legacy revision options replay earlier charts. [Current evidence and reproduction commands](benchmarks/v3-event-validation/REPORT.md) · [Playable comparisons](benchmarks/v3-event-validation/README.md) · [Preserved phrase-1 report](benchmarks/v3-phrase-validation/REPORT.md)
+**Status — NOT RELEASE READY.** The current experimental composition revision is `spectral-1`. V2 remains the default. The spectral envelope path measures frequency-specific arrivals, recurring intervals and simultaneous pitch evidence. The search can retain a supported chord on another finger at a measured hold start. Legacy revision options replay earlier charts. [Current evidence and reproduction commands](../../../benchmarks/v3-event-validation/REPORT.md) · [Playable comparisons](../../../benchmarks/v3-event-validation/README.md) · [Preserved phrase-1 report](../../../benchmarks/v3-phrase-validation/REPORT.md)
 
 ## E.0 · Automatic generation policy
 
@@ -19,7 +19,7 @@ The paired benchmark covers the bundled demo, fractional clicks, a tempo ramp an
 
 Times cover generating four charts from existing analysis, including timeline interpretation. They exclude audio decoding. Across both classes, paired medians varied by up to about 7% in either direction, with no consistent slowdown. On the long fixture, pre-migration Max took 100–104 ms versus 23–32 ms for pre-migration Medium. Max changed the detailed layout on 12 of the 32 charts and increased the internal utility in those cases. There was no change to distinct head schedules or timing maps on these fixtures. Higher utility supplies no evidence of better gameplay. Users who previously regenerated with a non-Medium level may get different regenerated charts under automatic optimization.
 
-Peak RSS in the saved report covers the entire respective Node process with all fixtures, cached analysis and both tested policies. It does not isolate per-policy memory. No new cache or ongoing service was added. [Raw measurements](benchmarks/v3-automatic-e0.json)
+Peak RSS in the saved report covers the entire respective Node process with all fixtures, cached analysis and both tested policies. It does not isolate per-policy memory. No new cache or ongoing service was added. [Raw measurements](../../../benchmarks/v3-automatic-e0.json)
 
 Verification passed with 26 focused tests and JavaScript syntax checks. The static build and regenerated single-file HTML passed Chrome smoke tests for the V2 default, absence of the selector, ignoring a saved Max preference, cancellation before and during worker work, cache reuse, automatic metadata, legacy-chart import/export, editing and gameplay entry. Firefox, Safari and mobile performance were not tested in E.0. The old chart in that smoke test is a schema-compatible fixture with legacy Effort metadata.
 
@@ -98,7 +98,7 @@ For the browser check, serve the build with `npm run preview`, then run `python3
 
 ## V2 versus V3
 
-Each pair received the same decoded mono samples, Balanced mode, difficulties and seeds (1337 plus 7919 times the difficulty index). V3 used Medium effort and the standard resource class. The fresh report contains file hashes, separate analysis/generation durations, per-chart counts, candidate passes, structural checks, evaluator breakdown and temporal thirds for fixtures. [Raw measurements](benchmarks/v3-experimental.json)
+Each pair received the same decoded mono samples, Balanced mode, difficulties and seeds (1337 plus 7919 times the difficulty index). V3 used Medium effort and the standard resource class. The fresh report contains file hashes, separate analysis/generation durations, per-chart counts, candidate passes, structural checks, evaluator breakdown and temporal thirds for fixtures. [Raw measurements](../../../benchmarks/v3-experimental.json)
 
 **Independent timing.** The times programmed into each synthesizer are the reference. Each distinct chart head is compared with its nearest reference attack. Chords count once. Coverage counts distinct reference attacks within 35 ms of any head. This exposes charts that obtain low error by omitting most attacks. The table shows Normal. All four difficulties are in the raw report.
 

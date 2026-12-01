@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { analyzePlay, normalizePerformanceEvents, updatePlayerSkillProfile, comparePerformances } from '../performance-analysis.js';
+import { analyzePlay, normalizePerformanceEvents, updatePlayerSkillProfile, comparePerformances } from '../src/performance-analysis.js';
 
 const makeEvents = (n, error = 0) => Array.from({ length: n }, (_, i) => ({ id: String(i), noteId: String(i), expectedTimeMs: i * 125, actualTimeMs: i * 125 + error, lane: i % 4, type: i % 13 === 0 ? 'hold-head' : 'tap', judgement: Math.abs(error) < 10 ? 'marvelous' : 'great', combo: i + 1, difficulty: 'normal' }));
 

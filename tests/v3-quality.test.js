@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { assessV3 } from '../v3/quality.js';
-import { V3_PROFILES } from '../v3/composer.js';
+import { assessV3 } from '../src/v3/quality.js';
+import { V3_PROFILES } from '../src/v3/composer.js';
 
 test('evaluator distinguishes missing attack support, quiet heads, hold overrun and a lane collision', () => {
   const timeline = {

@@ -1,7 +1,7 @@
 import os from 'node:os';
 import { writeFileSync } from 'node:fs';
 import { performance } from 'node:perf_hooks';
-import { analyzePlay } from '../performance-analysis.js';
+import { analyzePlay } from '../src/performance-analysis.js';
 
 function dataset(size) {
   return Array.from({ length: size }, (_, index) => {
@@ -49,5 +49,5 @@ for (const size of [1_000, 10_000, 50_000, 100_000]) {
   });
   console.log(JSON.stringify(report.sizes.at(-1)));
 }
-writeFileSync('ADVANCED_PERFORMANCE_ANALYSIS_BENCHMARK.json', JSON.stringify(report, null, 2));
+writeFileSync(new URL('../docs/archive/performance/ADVANCED_PERFORMANCE_ANALYSIS_BENCHMARK.json', import.meta.url), JSON.stringify(report, null, 2));
 console.log(JSON.stringify(report, null, 2));

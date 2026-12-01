@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { analyzeV3, interpretTimeline } from '../v3/timeline.js';
+import { analyzeV3, interpretTimeline } from '../src/v3/timeline.js';
 import { synthClicks } from './helpers.js';
 
 test('repeated phrases share a motif and phase overrides preserve measured swing', () => {

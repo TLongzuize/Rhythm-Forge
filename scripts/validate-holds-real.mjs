@@ -3,15 +3,15 @@
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { analyzeSamples, generateChart } from '../core.js';
-import { generateRfV2, validateRfV2Chart } from '../rfgen-v2.js';
-import { buildTempoMap, getBeatPosition, getBeatTime, getLocalBeatPeriod } from '../tempomap.js';
+import { analyzeSamples, generateChart } from '../src/core.js';
+import { generateRfV2, validateRfV2Chart } from '../src/rfgen-v2.js';
+import { buildTempoMap, getBeatPosition, getBeatTime, getLocalBeatPeriod } from '../src/tempomap.js';
 
 const SR = 22050;
 const SCRIPT_DIR = path.dirname(new URL(import.meta.url).pathname);
 const PROJECT_ROOT = path.resolve(SCRIPT_DIR, '..');
-const AUDIO_DIR = path.resolve(PROJECT_ROOT, 'audio_file_to_test');
-const OUT_DIR = path.resolve(PROJECT_ROOT, 'hold-validation');
+const AUDIO_DIR = path.resolve(PROJECT_ROOT, 'validation/audio_file_to_test');
+const OUT_DIR = path.resolve(PROJECT_ROOT, 'validation/hold-validation');
 fs.mkdirSync(OUT_DIR, { recursive: true });
 
 function decodeMp3(file) {

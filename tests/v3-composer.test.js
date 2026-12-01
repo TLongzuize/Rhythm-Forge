@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { analyzeV3, interpretTimeline } from '../v3/timeline.js';
-import { composeV3, V3_COMPOSITION_REVISION, V3_PROFILES } from '../v3/composer.js';
+import { analyzeV3, interpretTimeline } from '../src/v3/timeline.js';
+import { composeV3, V3_COMPOSITION_REVISION, V3_PROFILES } from '../src/v3/composer.js';
 import { synthClicks } from './helpers.js';
 
 const { samples, sr } = synthClicks({
@@ -135,7 +135,7 @@ test('fast Expert transitions alternate hands when an opposite lane is free', ()
 });
 
 test('production timing selection compares competing accents across a phrase seam', async () => {
-  const { generateV3, V3_ENGINE_REVISION } = await import('../v3/engine.js');
+  const { generateV3, V3_ENGINE_REVISION } = await import('../src/v3/engine.js');
   const events = [100, 420, 465, 700, 950].map((timeMs, i) => ({
     timeMs, phraseId: Number(i >= 2), period: 500, band: 1, bandSpread: 0.1,
     pulse: 0, strength: 0.65, confidence: 0.6, salience: i === 1 ? 0.25 : 0.65,

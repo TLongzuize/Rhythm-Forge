@@ -3,12 +3,12 @@
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { analyzeSamples, generateChart, generateAllDifficulties, validateChart } from '../core.js';
-import { buildTempoMap, rhythmicEvidence, getBeatPosition, getLocalBeatPeriod, getTempoAt } from '../tempomap.js';
-import { generateRfV2, generateAllRfV2, validateRfV2Chart } from '../rfgen-v2.js';
+import { analyzeSamples, generateChart, generateAllDifficulties, validateChart } from '../src/core.js';
+import { buildTempoMap, rhythmicEvidence, getBeatPosition, getLocalBeatPeriod, getTempoAt } from '../src/tempomap.js';
+import { generateRfV2, generateAllRfV2, validateRfV2Chart } from '../src/rfgen-v2.js';
 
 const SR = 22050;
-const AUDIO_DIR = path.resolve('audio_file_to_test');
+const AUDIO_DIR = path.resolve('validation/audio_file_to_test');
 const OUT_DIR = path.resolve('benchmarks');
 fs.mkdirSync(OUT_DIR, { recursive: true });
 

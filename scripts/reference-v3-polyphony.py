@@ -49,7 +49,7 @@ def main(ogg_directory, output):
     rows = []
     for cut in json.loads((folder/'reference.json').read_text())['cuts']:
         filename = files[cut['track']]
-        file = (ogg_directory if filename.endswith('.ogg') else Path('audio_file_to_test'))/filename
+        file = (ogg_directory if filename.endswith('.ogg') else Path('validation/audio_file_to_test'))/filename
         b = subprocess.check_output(['ffmpeg','-v','error','-i',str(file),'-ac','1','-ar','22050','-f','f32le','-'])
         assert hashlib.sha256(b).hexdigest() == cut['pcmSha256']
         origin = cut['start']-2

@@ -109,7 +109,7 @@ def main():
     result = []
     for name, starts in CUTS.items():
         filename = sources[name]
-        path = (args.ogg_directory if filename.endswith('.ogg') else Path('audio_file_to_test')) / filename
+        path = (args.ogg_directory if filename.endswith('.ogg') else Path('validation/audio_file_to_test')) / filename
         raw = subprocess.check_output(['ffmpeg','-v','error','-i',str(path),'-ac','1','-ar',str(RATE),'-f','f32le','-'])
         samples = np.frombuffer(raw, '<f4')
         for start in starts:

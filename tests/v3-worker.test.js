@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { runV3 } from '../v3/client.js';
+import { runV3 } from '../src/v3/client.js';
 
 test('cancellation terminates the worker and a queued stale reply cannot overwrite cached features', async (t) => {
   const workers = [];
@@ -78,13 +78,13 @@ test('missing worker capability is an actionable error before decoding', async (
 });
 
 test('worker ignores obsolete effort options while reusing analysis and reporting progress', async () => {
-  const { analyzeV3 } = await import('../v3/timeline.js');
-  const { generateV3Set } = await import('../v3/engine.js');
+  const { analyzeV3 } = await import('../src/v3/timeline.js');
+  const { generateV3Set } = await import('../src/v3/engine.js');
   const previous = globalThis.self;
   const messages = [];
   globalThis.self = { postMessage: message => messages.push(message) };
   try {
-    await import('../v3/worker.js');
+    await import('../src/v3/worker.js');
     const analysis = analyzeV3(new Float32Array(22050), 22050);
     const opts = { effort:'max', difficulty:'expert', seed:27, resourceClass:'compact' };
     self.onmessage({data:{analysis,title:'Silence',opts}});

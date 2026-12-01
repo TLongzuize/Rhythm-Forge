@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { calculateScoreV2, gradeForScoreV2, SCORE_V2_MAX, SCORE_V2_VERSION } from '../score-v2.js';
+import { calculateScoreV2, gradeForScoreV2, SCORE_V2_MAX, SCORE_V2_VERSION } from '../src/score-v2.js';
 
 test('ScoreV2 perfect play reaches the standardised one-million cap', () => {
   const sequence = Array.from({ length: 100 }, () => 'marvelous');
@@ -39,4 +39,23 @@ test('SS grade begins at 99 percent, including plays containing a miss', () => {
   assert.equal(gradeForScoreV2(99), 'SS');
   assert.equal(gradeForScoreV2(99.01), 'SS');
   assert.equal(gradeForScoreV2(98.99), 'S');
+});
+
+test('session accumulator matches batch ScoreV2 through every hit and after seeking', async () => {
+  const { createScoreV2Recorder } = await import('../src/score-v2.js');
+  const totals = { marvelous: 0, perfect: 0, great: 0, good: 0, ok: 0, bad: 0, miss: 0 };
+  const record = createScoreV2Recorder(10);
+  for (const entries of [['marvelous','great','bad','miss','perfect','ok','good'],['marvelous','perfect','marvelous']]) {
+    const sequence = [], counts = { ...totals };
+    let combo = 0, maxCombo = 0;
+    for (const tier of entries) {
+      sequence.push(tier);
+      counts[tier]++;
+      combo = ['miss','bad'].includes(tier) ? 0 : combo + 1;
+      maxCombo = Math.max(maxCombo, combo);
+      assert.deepEqual(record(counts, sequence, maxCombo), calculateScoreV2({
+        judgements: counts, judgementSequence: sequence, maxCombo, maxPossibleCombo: 10, expectedObjects: 10,
+      }));
+    }
+  }
 });

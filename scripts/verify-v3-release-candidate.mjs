@@ -3,10 +3,10 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { validateChart } from '../core.js';
-import { generateV3Set } from '../v3/engine.js';
-import { analyzeV3, interpretTimeline } from '../v3/timeline.js';
-import { V3_PROFILES } from '../v3/composer.js';
+import { validateChart } from '../src/core.js';
+import { generateV3Set } from '../src/v3/engine.js';
+import { analyzeV3, interpretTimeline } from '../src/v3/timeline.js';
+import { V3_PROFILES } from '../src/v3/composer.js';
 import { physicalMetrics } from '../research/final-recovery/experiment.mjs';
 
 const [referenceDir, output, clipDir] = process.argv.slice(2);
@@ -44,7 +44,7 @@ function wavExcerpt(bytes) {
 
 for (const baseline of results) {
   const { track, filename, recordingSha } = baseline;
-  const path = join(filename.endsWith('.ogg') ? referenceDir : 'audio_file_to_test', filename);
+  const path = join(filename.endsWith('.ogg') ? referenceDir : 'validation/audio_file_to_test', filename);
   assert.equal(createHash('sha256').update(readFileSync(path)).digest('hex'), recordingSha);
   const bytes = execFileSync('ffmpeg', ['-v', 'error', '-i', path, '-ac', '1', '-ar', String(sr), '-f', 'f32le', '-'],
     { maxBuffer: 64 * 1024 * 1024 });

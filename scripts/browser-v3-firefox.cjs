@@ -21,7 +21,7 @@ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 for(const backend of process.argv.slice(2)){
  const browser=await ({firefox,webkit})[backend].launch();
  try{
-  for(const url of ['http://127.0.0.1:'+server.address().port,pathToFileURL(path.join(root,'Rhythm-Forge-Standalone-v14.5.html')).href]){
+  for(const url of ['http://127.0.0.1:'+server.address().port,pathToFileURL(path.join(root,'archive/releases/Rhythm-Forge-Standalone-v14.5.html')).href]){
    const page=await browser.newPage();
    const errors=[];
    page.on('pageerror',e=>errors.push(e.message));

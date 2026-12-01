@@ -168,7 +168,7 @@ export function analyzeSamples(samples, sampleRate) {
 // recomputed from the merged feature stream to preserve whole-track consistency.
 export async function analyzeSamplesIncremental(samples, sampleRate, {
   chunkMs = ANALYSIS_CHUNK_MS, contextMs = ANALYSIS_CONTEXT_MS, cache = featureChunkCache,
-  shouldCancel = () => false, onProgress = () => {},
+  shouldCancel = () => false, onProgress = () => {}, beforeMainThread,
 } = {}) {
   if (!(samples instanceof Float32Array) && !ArrayBuffer.isView(samples)) throw new TypeError('Audio samples must be a typed array.');
   if (!Number.isFinite(sampleRate) || sampleRate < 1000) throw new RangeError('Invalid audio sample rate.');
@@ -177,6 +177,7 @@ export async function analyzeSamplesIncremental(samples, sampleRate, {
   const durationMs = samples.length / sampleRate * 1000, hopSize = Math.max(1, Math.round(sampleRate * ANALYSIS_HOP_MS / 1000));
   const merged = []; let cacheHits = 0, computedChunks = 0, chunkCount = 0;
   for (let coreFromMs = 0; coreFromMs < durationMs; coreFromMs += chunkMs) {
+    if (beforeMainThread) await beforeMainThread();
     if (shouldCancel()) throw Object.assign(new Error('Analysis cancelled.'), { cancelled: true });
     const coreToMs = Math.min(durationMs, coreFromMs + chunkMs);
     const wantedFrom = Math.max(0, coreFromMs - contextMs), wantedTo = Math.min(durationMs, coreToMs + contextMs);
@@ -187,6 +188,7 @@ export async function analyzeSamplesIncremental(samples, sampleRate, {
     let frames = cache ? await cache.get(key) : null;
     if (frames) cacheHits++;
     else {
+      if (beforeMainThread) await beforeMainThread();
       frames = extractFeatureFrames(chunkSamples, sampleRate, ANALYSIS_FRAME_SIZE, hopSize, startMs).filter(f => f.timeMs >= coreFromMs && f.timeMs < coreToMs);
       if (cache) await cache.set(key, frames);
       computedChunks++;
@@ -195,12 +197,13 @@ export async function analyzeSamplesIncremental(samples, sampleRate, {
     onProgress(chunkCount / Math.ceil(durationMs / chunkMs) * 100);
     await Promise.resolve();
   }
+  if (beforeMainThread) await beforeMainThread();
   merged.sort((a, b) => a.timeMs - b.timeMs);
   const analysis = analyzeFeatureFrames(merged, sampleRate, durationMs);
   return { analysis, stats: { chunks: chunkCount, cacheHits, computedChunks, chunkMs, contextMs } };
 }
 
-export async function analyzeAudioFile(file, onProgress = () => {}, shouldCancel = () => false) {
+export async function analyzeAudioFile(file, onProgress = () => {}, shouldCancel = () => false, { signal, beforeMainThread } = {}) {
   if (!file || !file.size) throw Error('This audio file is empty.');
   if (file.size > 500 * 1024 * 1024) throw Error('Audio files are limited to 500 MB.');
   const AC = window.AudioContext || window.webkitAudioContext;
@@ -210,32 +213,46 @@ export async function analyzeAudioFile(file, onProgress = () => {}, shouldCancel
     onProgress(5); const arr = await file.arrayBuffer();
     const cKey = cacheKey(fingerprint(arr), { analysis: 'core-incremental' }), hit = await analysisCache.get(cKey);
     if (hit) { if (shouldCancel()) throw Error('Analysis cancelled.'); onProgress(100); return hit; }
-    onProgress(20); const buffer = await ctx.decodeAudioData(arr.slice(0)); onProgress(42);
-    const mono = new Float32Array(buffer.length);
-    for (let c = 0; c < buffer.numberOfChannels; c++) { const data = buffer.getChannelData(c); for (let i = 0; i < data.length; i++) mono[i] += data[i] / buffer.numberOfChannels; }
+    onProgress(20); const buffer = await ctx.decodeAudioData(arr); onProgress(42);
+    const mix = () => {
+      const mono = new Float32Array(buffer.length);
+      for (let c = 0; c < buffer.numberOfChannels; c++) { const data = buffer.getChannelData(c); for (let i = 0; i < data.length; i++) mono[i] += data[i] / buffer.numberOfChannels; }
+      return mono;
+    };
+    if (buffer.length * buffer.numberOfChannels > 3_000_000 && beforeMainThread) await beforeMainThread();
     if (shouldCancel()) throw Error('Analysis cancelled.'); onProgress(55);
-    const fallbackSamples = mono.slice();
     const runWorker = () => new Promise((resolve, reject) => {
       let worker;
+      const finish = (error, result) => {
+        worker?.terminate();
+        signal?.removeEventListener('abort', abort);
+        if (error) reject(error);
+        else resolve(result);
+      };
+      const abort = () => finish(signal.reason || Error('Analysis cancelled.'));
       try {
+        signal?.throwIfAborted();
         worker = new Worker(new URL('./analysis-worker.js', import.meta.url), { type: 'module' });
+        signal?.addEventListener('abort', abort, { once: true });
         worker.onmessage = event => {
           const data = event.data || {};
           if (Number.isFinite(data.progress)) { onProgress(55 + data.progress * .43); return; }
-          worker.terminate();
-          if (data.error) reject(new Error(data.error)); else resolve({ analysis: data.analysis, incrementalStats: data.incrementalStats || null });
+          finish(data.error ? Error(data.error) : null, { analysis: data.analysis, incrementalStats: data.incrementalStats || null });
         };
-        worker.onerror = event => { worker.terminate(); reject(new Error(event.message || 'Analysis Worker failed.')); };
+        worker.onerror = event => finish(Error(event.message || 'Analysis Worker failed.'));
+        worker.onmessageerror = () => finish(Error('Analysis Worker returned unreadable data.'));
+        const mono = mix();
         worker.postMessage({ samples: mono.buffer, sampleRate: buffer.sampleRate, durationMs: buffer.duration * 1000, incremental: true }, [mono.buffer]);
-      } catch (error) { if (worker) worker.terminate(); reject(error); }
+      } catch (error) { finish(error); }
     });
     let computed, workerStats = null;
     try { const result = await runWorker(); computed = result.analysis; workerStats = result.incrementalStats; }
     catch (workerError) {
       // Worker/CSP failure is recoverable; reuse feature chunks on the main thread.
       if (shouldCancel()) throw Error('Analysis cancelled.');
+      if (beforeMainThread) await beforeMainThread();
       onProgress(58);
-      const result = await analyzeSamplesIncremental(fallbackSamples, buffer.sampleRate, { shouldCancel, onProgress: p => onProgress(58 + p * .38) });
+      const result = await analyzeSamplesIncremental(mix(), buffer.sampleRate, { shouldCancel, beforeMainThread, onProgress: p => onProgress(58 + p * .38) });
       computed = result.analysis; computed.incrementalStats = { ...result.stats, fallback: true, workerError: workerError?.message || String(workerError) };
     }
     if (shouldCancel()) throw Error('Analysis cancelled.');

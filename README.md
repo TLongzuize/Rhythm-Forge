@@ -1,12 +1,12 @@
 <div align="center">
   <img src="public/favicon.svg" width="88" alt="Rhythm Forge logo" />
 
-  # Rhythm Forge
+  # Rhythm Forge v0.4.0 — WINTER FORGE 2026
 
   **A four-lane rhythm game that turns your music into playable charts — right in your browser.**
 
-  ![Version 0.3.0](https://img.shields.io/badge/version-v0.3.0-ff66aa)
-  ![Status Alpha](https://img.shields.io/badge/status-alpha-orange)
+  ![Candidate v0.4.0](https://img.shields.io/badge/candidate-v0.4.0-ff66aa)
+  ![Status: release qualification open](https://img.shields.io/badge/status-release%20qualification%20open-orange)
   ![Runtime dependencies: zero](https://img.shields.io/badge/runtime%20dependencies-0-brightgreen)
   ![MIT license](https://img.shields.io/badge/license-MIT-blue)
 
@@ -24,7 +24,7 @@
 ## Table of contents
 
 - [Overview](#overview)
-- [What's new in v0.3.0](#whats-new-in-v030)
+- [What's new in v0.4.0](#whats-new-in-v040)
 - [Features](#features)
 - [Play online](#play-online)
 - [Getting started](#getting-started)
@@ -46,21 +46,56 @@
 - [Credits](#credits)
 - [License](#license)
 
+## Choose an edition
+
+| What you want to do | Edition | How it opens | Winter campaign |
+|---|---|---|---|
+| Play the complete event on another device | Web | Open the hosted site. Media is requested as needed. | All chapters and three Frost Warden songs |
+| Keep the entire event offline | Full | Download the Full HTML and open it in a browser. About 96.62 MB. | Included in the file |
+| Play the demo or build a personal song library | Lite | Open the Lite site or download the Lite HTML. About 7.19 MB. | Seasonal progress is retained in backups |
+
+This repository owns the game engine and all three builds. The separate [Lite distribution repository](https://github.com/TLongzuize/Rthythm-Forge-Lite) serves the generated Lite entry point. A release tag and the in-game version have different roles: the package currently identifies itself as 0.4.0, while the release checklist records which hardware and playtests have been completed.
+
+### Your first session
+
+1. Open Song Select and choose Quick demo to check your audio, controls and timing. Skip intro and Reduced Motion are available independently.
+2. To play your music, open Generator, select a local audio file and generate charts. Start with V2 and Normal. Select another difficulty from the same song in the library.
+3. Use Practice & setlists to rehearse a section. Open the results screen after a play to inspect accuracy, combo, hit error and timing spread.
+4. For the event, open Winter Forge in Web or Full. Follow the expedition through four chapters. In boss rounds, watch the upper armor meter and your own HP. Misses cost HP and a clean streak can recover it.
+
+### Moving between devices or editions
+
+A local account belongs to the browser storage where you created it. Before switching sites, devices or HTML files, export an RF-USP backup in Save Manager. Include media if you want your imported songs on the other device. Open the destination edition, import the file and review the merge before applying it. Keep the original backup until you have checked the library and progress. Lite retains Winter progress for a later return to Full.
+
+### Phone orientation
+
+Open Song Select → Options → Screen orientation. Automatic follows the device and uses the browser viewport during play. Portrait and Landscape request the selected orientation when supported. If a touch browser refuses the lock, the game exits the requested fullscreen mode. Enable system auto-rotation to follow physical turns. Responsive input has automated browser coverage; real-device qualification is tracked below.
+
+### Building either website
+
+Run `npm run build` for the full-content Web site in `dist/`. Run `npm run release:local` for the versioned download files, ZIP and `Lite-Web/index.html`. Serve only the contents of `Lite-Web/` in the Lite repository. The generated index includes its own scripts, fonts and demo audio.
+
+- [Edition comparison, build instructions and benchmark](docs/development/V040_EDITIONS.md)
+- [Player guide](docs/development/V040_PLAYER_GUIDE.md)
+- [Release notes](docs/development/V040_RELEASE_NOTES.md)
+- [RF-USP 1.0 file format](docs/development/RF_USP_1_0.md)
+- [Winter audio and artwork credits](public/winter/CREDITS.txt)
+- [Release qualification and device coverage](docs/development/V040_RELEASE_GATES.md) · [Development handoff](docs/development/V040_HANDOFF.md) · [Refinement and cross-device QA](docs/development/V040_FINAL_REFINEMENT.md)
+
 ## Overview
 
 Rhythm Forge is a local-first, four-key browser rhythm game, chart generator, and editor. Import a song, analyze its rhythm, generate charts across four difficulties, and play or refine them without uploading your audio to a server.
 
 The project is built with plain HTML, CSS, and JavaScript. It has **no runtime package dependencies** and needs no application server or account. Your imported songs, charts, settings, and results stay in your browser.
 
-> **Version 0.3.0 — Alpha.** The project is actively evolving. Features, saved data formats, and balance may change; keep exports of charts you want to preserve.
+## What's new in v0.4.0
 
-## What's new in v0.3.0
-
-- **RF Generator V2** is the default and recommended engine. RF Generator V1 remains available for legacy generation. RF Generator V3 is available as **Experimental** and can miss attacks or chords and produce inconsistent difficulty on some tracks.
-- **Autoplay** plays the chart with 100% accuracy. **Autoplay like human** uses a configurable accuracy target and varies input timing. Both modes are unranked, with seeking and a five-second rewind.
-- **Watch replay** shows the recorded judgements of a manual play. Open a score from **Song select → Local rank** to view its result and replay when a recording is available.
-- Playback prepares audio during the loader and avoids redundant seeks at the start of a song. The gameplay HUD uses the bundled Orbitron font, including offline.
-- The welcome screen opens directly into the game. User-selected background images and videos remain available in Settings.
+- **Winter Forge.** The Lost Aurora has 18 stages across four chapters and the finale, branching routes, 23 active recordings and 88 playable charts. Explore the map, unlock all 30 Winter Journey milestones, craft cosmetics and play the encore.
+- **Frost Warden.** Fight three rounds with a separate boss armor meter and your standard HP bar. The Warden shifts receptor shells, warps note travel, veils distant notes and casts dashed decoys at higher difficulties. Whiteout and Overdrive also remap controls at announced phrase boundaries on Normal and above. Armor break ends all boss attacks while the music plays out.
+- **Local profiles and portable saves.** Switch between profiles, protect a profile with a local PIN, export encrypted RF-USP backups, preview a merge and restore a Time Machine checkpoint. Save manager can include chart audio in a full backup.
+- **Practice and progression.** Open Practice & setlists from the top menu. Use drills, adaptive retries and performance highlights to practice a weak section. Eligible playing earns Rhythm Points, Forge XP and achievements. Post-play insights show measured timing and practice targets. Share performance exports the current result as a PNG.
+- **Menus and playback.** Seasonal lights, snow and aurora decorate the menus. Skip the animated intro with a short fade. Song Select supports one continuous touch scroll with a fixed action bar. A single menu playlist keeps its position between screens. Switch between Classic and Winter Forge in Settings.
+- **Chart generation.** Queue charts and keep playing while tasks save to their original song. RF Generator V2 is the default. V1 remains available and V3 remains Experimental.
 
 See the [changelog](CHANGELOG.md) for release history.
 
@@ -84,7 +119,7 @@ The current V3 build combines measured spectral arrivals with recurring rhythmic
 
 **Experimental.** Select **Generate → RF Generator V3** to generate the four difficulties. V3 measures attacks in the decoded audio, groups them into phrases, and compares playable lane layouts. Search runs automatically within a deterministic budget tuned to song length and device resource limits. The difficulty determines spacing, chords and hold limits. V3 runs locally in a Web Worker, including in the standalone HTML.
 
-The development report includes measured V2 comparisons, timing-fixture results and the listening-test protocol. [V3 development report](RF_GENERATOR_V3.md)
+The development report includes measured V2 comparisons, timing-fixture results and the listening-test protocol. [V3 development report](docs/archive/generators/RF_GENERATOR_V3.md)
 
 ### Play
 
@@ -217,7 +252,7 @@ Rhythm Forge uses a documented adaptation of osu!lazer mania ScoreV2:
 - Skill indicators and practice suggestions when enough play data is available.
 - A confidence-aware **Rhythm Points (RP)** rating shared by the live HUD and result analysis. Older `showPP` preferences migrate automatically to `showRP`.
 
-The analysis and skill profile are local and provisional. They are intended as practice feedback, not as a ranked score or a universal measure of ability. See [RF_SCORE_V2_COMPATIBILITY.md](RF_SCORE_V2_COMPATIBILITY.md) and [ADVANCED_PERFORMANCE_ANALYSIS_DOCUMENTATION.md](ADVANCED_PERFORMANCE_ANALYSIS_DOCUMENTATION.md) for implementation details.
+The gameplay HUD projects RP during a run. Results shows the calculated Play RP for an eligible completed input record. Post-play insights show recorded timing and pattern evidence. See [RF_SCORE_V2_COMPATIBILITY.md](docs/archive/performance/RF_SCORE_V2_COMPATIBILITY.md) and [ADVANCED_PERFORMANCE_ANALYSIS_DOCUMENTATION.md](docs/archive/performance/ADVANCED_PERFORMANCE_ANALYSIS_DOCUMENTATION.md) for implementation details.
 
 ## Settings
 
@@ -257,10 +292,11 @@ cd Rhythm-Forge
 npm run dev
 ```
 
-Open <http://127.0.0.1:4173>. Do not open the source `index.html` directly with `file://`; the source app uses JavaScript modules and root-relative assets. For direct file opening, generate a standalone bundle:
+Open <http://127.0.0.1:4173>. Do not open the source `index.html` directly with `file://`; the source app uses JavaScript modules. For direct file opening, generate a standalone bundle:
 
 ```sh
-python3 scripts/build-artifact.py rhythm-forge.html
+python3 scripts/build-artifact.py rhythm-forge-full.html --edition full
+python3 scripts/build-artifact.py rhythm-forge-lite.html --edition lite
 ```
 
 ### Useful commands
@@ -269,46 +305,43 @@ python3 scripts/build-artifact.py rhythm-forge.html
 |---|---|
 | `npm run dev` | Start the local development server at port 4173 |
 | `npm run build` | Build the static source site into `dist/` |
+| `npm run release:local` | Build Web, Full and Lite and package them with notes and credits |
 | `npm run preview` | Preview `dist/` at port 4174 |
 | `npm test` | Run the Node.js automated test suite |
 | `npm run typecheck` | Syntax-check browser JavaScript modules |
 | `npm run browser:test` | Run browser smoke tests (requires Playwright and Chromium) |
 | `npm run benchmark` | Run chart-generator benchmarks |
-| `python3 scripts/build-artifact.py <output.html>` | Create a self-contained standalone HTML game |
+| `python3 scripts/build-artifact.py <output.html> --edition full\|lite` | Build a self-contained Full or Lite HTML |
 
 For browser smoke tests, install Playwright and Chromium in your development environment, start `npm run dev`, then run `npm run browser:test`.
 
 ## Deployment
 
-Before the first deployment, open the repository's [Pages settings](https://github.com/TLongzuize/Rhythm-Forge/settings/pages) and set **Build and deployment → Source** to **GitHub Actions**. The workflow in [`.github/workflows/pages.yml`](.github/workflows/pages.yml) then deploys automatically from pushes to `main`. It bundles the game and built-in demo into one `index.html`, then publishes it to:
+Before the first deployment, open the repository's [Pages settings](https://github.com/TLongzuize/Rhythm-Forge/settings/pages) and set **Build and deployment → Source** to **GitHub Actions**. The workflow in [`.github/workflows/pages.yml`](.github/workflows/pages.yml) then deploys automatically from pushes to `main`. It builds the production Web Edition and publishes `dist/` to the Pages site.
 
 <https://tlongzuize.github.io/Rhythm-Forge/>
 
-To host elsewhere, run the standalone build command and publish the resulting HTML file as the host's `index.html`. The regular source build uses root-relative asset paths and may need path changes when hosted below a domain subpath.
+To host Web Edition elsewhere, serve the contents of `dist/`. The production build also supports a subpath such as `/Rhythm-Forge/`.
 
-Public releases are created from tags such as `v0.3.0`; tags containing `-pre` create pre-releases. The [release workflow](.github/workflows/release.yml) and [pre-release workflow](.github/workflows/prerelease.yml) attach a standalone HTML game and a ZIP package containing the game, README, changelog, and MIT license to each GitHub Release.
+Public releases are created from qualified version tags. Tags containing `-pre` create pre-releases. The release workflow verifies the tag against the package version and attaches both standalone HTML files and the ZIP containing the Web build. Review the release gates before pushing `main` or a release tag. [Release workflow](.github/workflows/release.yml) · [Pre-release workflow](.github/workflows/prerelease.yml) · [Release gates](docs/development/V040_RELEASE_GATES.md)
 
 ## Project structure
 
 ```text
 .
 ├── index.html                 # Application shell
-├── app.js                     # UI, gameplay, editor, and local storage
-├── autoplay.js                # Autoplay and replay scheduling
-├── core.js                    # Audio analysis, settings, chart validation
-├── smartgen.js                # Chart generation orchestration
-├── tempomap.js, beatgrid.js   # Tempo and beat-grid analysis
-├── sections.js, patterns.js   # Song sections and note patterns
-├── difficulty.js, compose.js  # Difficulty profiles and chart composition
-├── autofix.js                 # Chart validation and repair
-├── score-v2.js                # ScoreV2-compatible scoring
-├── performance-analysis.js    # Post-play analysis
-├── rfgen-v2.js                # Quality-first RF Generator V2
-├── analysis-worker.js         # Audio-analysis worker
-├── gen-worker.js, genclient.js # Chart-generation worker and client
-├── src/                       # Application styles
-├── v3/                        # Experimental V3 engine and worker
-├── public/                    # Icons, bundled fonts, and demo audio
+├── rf-offline.js              # Web offline worker at site scope
+├── src/                       # UI, gameplay, generators, workers and styles
+├── src/v3/                    # V3 engine
+├── archive/releases/          # Historical HTML builds
+├── validation/                # Local test recordings, baselines and reports
+├── research/                  # Generator experiments
+├── benchmarks/                # Benchmark results and fixtures
+├── artifacts/                 # Local release packages and QA evidence
+├── dist/                      # Built Web edition
+├── public/                    # Icons, fonts, demo audio, and Winter media and credits
+├── docs/development/          # Player guide, RF-USP format, release gates, and mission
+├── docs/archive/              # Historical generator, performance, and standalone reports
 ├── scripts/                   # Build, server, test, and benchmark scripts
 └── tests/                     # Automated tests
 ```

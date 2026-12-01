@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { planAutoplay, planReplay } from '../autoplay.js';
-import { judgeDelta } from '../core.js';
-import { getJudgementAccuracyRatio } from '../score-v2.js';
+import { planAutoplay, planReplay } from '../src/autoplay.js';
+import { judgeDelta } from '../src/core.js';
+import { getJudgementAccuracyRatio } from '../src/score-v2.js';
 
 const notes = Array.from({ length: 180 }, (_, i) => {
   const timeMs = i * 130;

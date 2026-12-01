@@ -20,13 +20,17 @@ jobs:
         with:
           python-version: "3.x"
 
-      - name: Build standalone game
+      - name: Package Web, Full and Lite
+        id: package
         run: |
-          mkdir -p release
-          python scripts/build-artifact.py release/index.html
-          cp README.md CHANGELOG.md LICENSE release/
-          cd release
-          zip "../Rhythm-Forge-${GITHUB_REF_NAME}.zip" index.html README.md CHANGELOG.md LICENSE
+          version=$(python3 -c 'import json; print(json.load(open("package.json"))["version"])')
+          case "$GITHUB_REF_NAME" in
+            "v$version"-pre*) ;;
+            *) echo "Pre-release tag must use the package.json version $version."; exit 1 ;;
+          esac
+          python3 scripts/build-local-release.py
+          echo "directory=artifacts/v$version" >> "$GITHUB_OUTPUT"
+          echo "basename=Rhythm-Forge-v$version-WINTER-FORGE-2026" >> "$GITHUB_OUTPUT"
 
       - name: Publish GitHub pre-release
         uses: softprops/action-gh-release@v2
@@ -34,6 +38,8 @@ jobs:
           name: Rhythm Forge ${{ github.ref_name }}
           prerelease: true
           generate_release_notes: true
+          fail_on_unmatched_files: true
           files: |
-            release/index.html
-            Rhythm-Forge-${{ github.ref_name }}.zip
+            ${{ steps.package.outputs.directory }}/${{ steps.package.outputs.basename }}-Full.html
+            ${{ steps.package.outputs.directory }}/${{ steps.package.outputs.basename }}-Lite.html
+            ${{ steps.package.outputs.directory }}/${{ steps.package.outputs.basename }}.zip

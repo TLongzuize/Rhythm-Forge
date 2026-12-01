@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { analyzeSamples } from '../core.js';
-import { buildTempoMap } from '../tempomap.js';
-import { buildBeatGrid, quantize, rhythmicLevel } from '../beatgrid.js';
-import { generateSmart } from '../smartgen.js';
+import { analyzeSamples } from '../src/core.js';
+import { buildTempoMap } from '../src/tempomap.js';
+import { buildBeatGrid, quantize, rhythmicLevel } from '../src/beatgrid.js';
+import { generateSmart } from '../src/smartgen.js';
 import { synthClicks } from './helpers.js';
 
 const fixed = (bpm = 120) => ({ durationMs: 20000, segments: [{ startTime: 0, endTime: 20000, bpm, beatPeriod: 60000 / bpm, startBeat: 0, beatPhase: 0, confidence: 1 }] });

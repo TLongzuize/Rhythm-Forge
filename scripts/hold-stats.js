@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /** Prints hold-note length distribution and pattern variety for the demo WAV (or a WAV path given as argv[2]). */
 import fs from 'node:fs';
-import { analyzeSamples, generateAllDifficulties } from '../core.js';
+import { analyzeSamples, generateAllDifficulties } from '../src/core.js';
 const buf = fs.readFileSync(process.argv[2] || new URL('../public/audio/forge-demo.wav', import.meta.url));
 const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
 let p = 12, fmt, data;

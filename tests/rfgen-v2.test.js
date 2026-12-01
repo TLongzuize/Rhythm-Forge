@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { demoAnalysis, analyzeSamples, generateChart, validateChart } from '../core.js';
-import { buildTempoMap, getBeatPosition, rhythmicEvidence } from '../tempomap.js';
-import { generateRfV2, generateAllRfV2, generateVariationsRfV2, NAME, ENGINE, V2_MODES, validateRfV2Chart } from '../rfgen-v2.js';
+import { demoAnalysis, analyzeSamples, generateChart, validateChart } from '../src/core.js';
+import { buildTempoMap, getBeatPosition, rhythmicEvidence } from '../src/tempomap.js';
+import { generateRfV2, generateAllRfV2, generateVariationsRfV2, NAME, ENGINE, V2_MODES, validateRfV2Chart } from '../src/rfgen-v2.js';
 import { synthClicks, synthRamp } from './helpers.js';
 
 const A = demoAnalysis();

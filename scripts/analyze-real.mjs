@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Dùng: node scripts/analyze-real.mjs a.mp3 b.mp3 ...  (cần ffmpeg). Đo tempo map + độ khớp ĐỘC LẬP (đỉnh onset mạnh vs lưới 1/8).
 import { spawnSync } from 'node:child_process';
-import { analyzeSamples } from '../core.js'; import { buildTempoMap, rhythmicEvidence, getBeatPosition, getLocalBeatPeriod } from '../tempomap.js';
+import { analyzeSamples } from '../src/core.js'; import { buildTempoMap, rhythmicEvidence, getBeatPosition, getLocalBeatPeriod } from '../src/tempomap.js';
 for (const file of process.argv.slice(2)) {
   const r = spawnSync('ffmpeg', ['-loglevel', 'error', '-i', file, '-ac', '1', '-ar', '22050', '-f', 'f32le', '-'], { maxBuffer: 1 << 30 }); if (r.status) { console.error(file, 'ffmpeg lỗi:', r.stderr.toString()); continue; }
   const x = new Float32Array(r.stdout.buffer, r.stdout.byteOffset, r.stdout.length >> 2), an = analyzeSamples(x, 22050), m = buildTempoMap(an), f = an.features, pk = [];

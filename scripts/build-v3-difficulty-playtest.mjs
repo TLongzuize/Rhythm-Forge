@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { validateChart } from '../core.js';
+import { validateChart } from '../src/core.js';
 
 const [cache, output, stage = 'candidate'] = process.argv.slice(2);
 assert.ok(cache && output, 'Supply the matched-chart cache and a new output directory.');
@@ -23,7 +23,7 @@ const files = [];
 for (const [track, difficulty, order] of selections) {
   const { excerpt } = rows.find(row => row.track === track);
   const { fromMs, durationMs, start, end, audioSha } = excerpt;
-  const wav = readFileSync(join('audio_file_to_test/rc-playtest', track + '.wav'));
+  const wav = readFileSync(join('validation/audio_file_to_test/rc-playtest', track + '.wav'));
   assert.equal(createHash('sha256').update(wav).digest('hex'), audioSha);
   const stem = track + '-' + difficulty;
   const baseline = json(join(cache, stem + '.json'));

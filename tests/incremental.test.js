@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { analyzeSamples, analyzeSamplesIncremental } from '../core.js';
-import { createFeatureChunkCache, memoryStore } from '../cache.js';
+import { analyzeSamples, analyzeSamplesIncremental } from '../src/core.js';
+import { createFeatureChunkCache, memoryStore } from '../src/cache.js';
 import { synthClicks } from './helpers.js';
 
 test('incremental analysis: khớp full analysis, cache hit và chỉ tính lại chunk bị thay đổi', async () => {

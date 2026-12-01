@@ -3,10 +3,10 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { analyzeSamples, generateChart } from '../core.js';
-import { generateRfV2 } from '../rfgen-v2.js';
-import { generateV3 } from '../v3/engine.js';
-import { analyzeV3, interpretTimeline } from '../v3/timeline.js';
+import { analyzeSamples, generateChart } from '../src/core.js';
+import { generateRfV2 } from '../src/rfgen-v2.js';
+import { generateV3 } from '../src/v3/engine.js';
+import { analyzeV3, interpretTimeline } from '../src/v3/timeline.js';
 import { matchAttacks, compareAttacks } from './onset-matching.mjs';
 
 const [folder, ...splits] = process.argv.slice(2);

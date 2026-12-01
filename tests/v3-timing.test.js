@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { synthClicks } from './helpers.js';
-import { detectAttacks, trackTempo } from '../v3/timing.js';
+import { detectAttacks, trackTempo } from '../src/v3/timing.js';
 
 for (const [label, segments] of Object.entries({
   steady: [{ bpm: 120, ms: 24000 }],

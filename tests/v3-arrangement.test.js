@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { arrangeV3Technical } from '../v3/arrangement.js';
-import { V3_PROFILES } from '../v3/composer.js';
-import { assessV3 } from '../v3/quality.js';
+import { arrangeV3Technical } from '../src/v3/arrangement.js';
+import { V3_PROFILES } from '../src/v3/composer.js';
+import { assessV3 } from '../src/v3/quality.js';
 
 const attack = (timeMs, more = {}) => ({
   timeMs, salience: 0.18, confidence: 0.24, strength: 0.22,

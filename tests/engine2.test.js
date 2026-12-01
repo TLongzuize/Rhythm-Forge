@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { analyzeSamples, demoAnalysis, validateChart } from '../core.js';
-import { buildTempoMap, getNearestBeat } from '../tempomap.js';
-import { fingerprint, cacheKey, createAnalysisCache, memoryStore, ANALYSIS_VERSION } from '../cache.js';
-import { setSectionLocked, splitSection, mergeSectionWithNext, renameSection, applySavedSections, lockedRangesFrom } from '../sections.js';
-import { generateSmart, regenerateRange, regenerateSection, evaluateChart } from '../smartgen.js';
-import { suggestFixes, previewFixes, applyFixes, undoFixes } from '../autofix.js';
-import { generateAllSmartAsync, generateSmartAsync } from '../genclient.js';
+import { analyzeSamples, demoAnalysis, validateChart } from '../src/core.js';
+import { buildTempoMap, getNearestBeat } from '../src/tempomap.js';
+import { fingerprint, cacheKey, createAnalysisCache, memoryStore, ANALYSIS_VERSION } from '../src/cache.js';
+import { setSectionLocked, splitSection, mergeSectionWithNext, renameSection, applySavedSections, lockedRangesFrom } from '../src/sections.js';
+import { generateSmart, regenerateRange, regenerateSection, evaluateChart } from '../src/smartgen.js';
+import { suggestFixes, previewFixes, applyFixes, undoFixes } from '../src/autofix.js';
+import { generateAllSmartAsync, generateSmartAsync } from '../src/genclient.js';
 import { synthClicks, synthRamp } from './helpers.js';
 
 const A = demoAnalysis(), sig = c => c.notes.map(n => `${n.timeMs}:${n.lane}:${n.type}:${n.endTimeMs ?? ''}`).join('|');
@@ -118,14 +118,14 @@ test('triplet: click theo triplet 120 BPM → Hard tạo note trên ô triplet (
 
 /* ---- Worker client (Node không có Worker → fallback luồng chính, kết quả y hệt) ---- */
 test('genclient: fallback luồng chính cho kết quả giống hệt bản đồng bộ', async () => {
-  const { generateAllSmart, generateSmart: g1 } = await import('../smartgen.js');
+  const { generateAllSmart, generateSmart: g1 } = await import('../src/smartgen.js');
   const a = await generateAllSmartAsync(A, 't', 11, { mode: 'melodic' }), b = generateAllSmart(A, 't', 11, { mode: 'melodic' });
   assert.equal(a.map(c => sig(c.chart)).join('#'), b.map(c => sig(c.chart)).join('#'));
   assert.equal(sig((await generateSmartAsync(A, 't', { difficulty: 'hard', seed: 2 })).chart), sig(g1(A, 't', { difficulty: 'hard', seed: 2 }).chart));
 });
 
 /* ---- 3 kịch bản còn thiếu: dense electronic, ambient, near-silence ---- */
-import { rhythmicEvidence } from '../tempomap.js';
+import { rhythmicEvidence } from '../src/tempomap.js';
 const SR = 22050, lcg = (s => () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296 - .5) * 2)(11);
 const denseElectronic = (bpm = 140, sec = 40) => { const x = new Float32Array(SR * sec), p = 60000 / bpm; for (let b = 0; b * p / 4 < sec * 1000 - 300; b++) { const i0 = Math.round(b * p / 4 / 1000 * SR), kick = b % 4 === 0, snare = b % 4 === 2, n = Math.round((kick ? .12 : .03) * SR); for (let i = 0; i < n && i0 + i < x.length; i++) x[i0 + i] += kick ? .9 * Math.sin(2 * Math.PI * (120 - 50 * Math.min(1, i / (.05 * SR))) * i / SR) * Math.exp(-i / (.02 * SR)) : (snare ? .5 : .18) * lcg() * Math.exp(-i / (.004 * SR)); } for (let i = 0; i < x.length; i++) x[i] += .15 * Math.sin(2 * Math.PI * 220 * i / SR) * Math.sin(2 * Math.PI * .25 * i / SR); return x; };
 const ambient = (sec = 40) => { const x = new Float32Array(SR * sec); for (let i = 0; i < x.length; i++) { const t = i / SR; x[i] = .05 * (Math.sin(2 * Math.PI * 110 * t) * (.6 + .4 * Math.sin(2 * Math.PI * .07 * t)) + .7 * Math.sin(2 * Math.PI * 165 * t)); } return x; };

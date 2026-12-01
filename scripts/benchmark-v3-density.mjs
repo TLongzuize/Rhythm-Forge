@@ -3,10 +3,10 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { validateChart } from '../core.js';
-import { analyzeV3, interpretTimeline } from '../v3/timeline.js';
-import { composeV3, V3_PROFILES } from '../v3/composer.js';
-import { generateV3 } from '../v3/engine.js';
+import { validateChart } from '../src/core.js';
+import { analyzeV3, interpretTimeline } from '../src/v3/timeline.js';
+import { composeV3, V3_PROFILES } from '../src/v3/composer.js';
+import { generateV3 } from '../src/v3/engine.js';
 
 const [phase, split, referenceDir, baselinePath] = process.argv.slice(2);
 assert.ok(['before','after'].includes(phase) && ['development','held-out'].includes(split));
@@ -20,7 +20,7 @@ let traceCompose;
 if (phase==='before') {
   // Trace the frozen legacy path without changing production or counting an
   // event in several rejection categories.
-  const source = readFileSync('v3/composer.js','utf8')
+  const source = readFileSync('src/v3/composer.js','utf8')
     .replace('const eligible = rank >= threshold * (supported ? 0.72 : 1) && e.timeMs - previousTime >= gap;',
       `const validRank = rank >= threshold * (supported ? 0.72 : 1);
        const eligible = validRank && e.timeMs - previousTime >= gap;
@@ -59,7 +59,7 @@ if (phase==='before') {
 const baseline=phase==='after'?JSON.parse(readFileSync(baselinePath,'utf8')):null;
 for(const track of manifest.filter(t=>development.has(t.id)===(split==='development'))){
   const file=track.reference?join(referenceDir,track.id+'.ogg'):
-    join('audio_file_to_test',readdirSync('audio_file_to_test').find(f=>f.startsWith(track.prefix)));
+    join('validation/audio_file_to_test',readdirSync('validation/audio_file_to_test').find(f=>f.startsWith(track.prefix)));
   const recordingSha=sha(readFileSync(file));
   const bytes=execFileSync('ffmpeg',['-v','error','-i',file,'-ac','1','-ar','22050','-f','f32le','-'],
     {maxBuffer:64*1024*1024});

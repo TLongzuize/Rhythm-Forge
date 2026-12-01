@@ -3,12 +3,12 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { createHash } from 'node:crypto';
-import { analyzeSamples, validateChart } from '../core.js';
-import { generateRfV2 } from '../rfgen-v2.js';
-import { analyzeV3, interpretTimeline } from '../v3/timeline.js';
-import { generateV3 } from '../v3/engine.js';
-import { assessV3 } from '../v3/quality.js';
-import { V3_PROFILES } from '../v3/composer.js';
+import { analyzeSamples, validateChart } from '../src/core.js';
+import { generateRfV2 } from '../src/rfgen-v2.js';
+import { analyzeV3, interpretTimeline } from '../src/v3/timeline.js';
+import { generateV3 } from '../src/v3/engine.js';
+import { assessV3 } from '../src/v3/quality.js';
+import { V3_PROFILES } from '../src/v3/composer.js';
 import { synthClicks, synthRamp } from '../tests/helpers.js';
 
 const sr = 22050,
@@ -125,11 +125,11 @@ const args = process.argv.slice(2);
 let files = args;
 if (args.length === 1 && args[0] === '--synthetic') files = [];
 else if (!args.length) {
-  files = existsSync('audio_file_to_test')
-    ? readdirSync('audio_file_to_test')
+  files = existsSync('validation/audio_file_to_test')
+    ? readdirSync('validation/audio_file_to_test')
         .filter((f) => f.endsWith('.mp3'))
         .sort()
-        .map((f) => join('audio_file_to_test', f))
+        .map((f) => join('validation/audio_file_to_test', f))
     : [];
   if (!files.length) files = ['public/audio/forge-demo.wav'];
 }

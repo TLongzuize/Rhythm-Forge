@@ -65,7 +65,7 @@ with ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=root/'dist'))
           const data=new Map();return {get length(){return data.size},key:i=>[...data.keys()][i]??null,
           getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,String(v)),removeItem:k=>data.delete(k)};
         })()});</script>"""
-        bundle=(root/'Rhythm-Forge-Standalone-v14.5.html').read_bytes()
+        bundle=(root/'archive/releases/Rhythm-Forge-Standalone-v14.5.html').read_bytes()
         assert b'<head>' in bundle
         document.write_bytes(bundle.replace(b'<head>',b'<head>'+isolate,1)+
                              ('<script>window.onload=()=>{'+js.replace('CALLBACK',url+'/result')+'};</script>').encode())

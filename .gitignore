@@ -9,3 +9,6 @@ __pycache__/
 audio_file_to_test/
 baseline/
 hold-validation/
+
+# Local versioned release artifacts
+/artifacts/

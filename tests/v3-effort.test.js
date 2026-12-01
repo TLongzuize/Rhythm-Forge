@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { analyzeV3, interpretTimeline } from '../v3/timeline.js';
-import { generateV3 } from '../v3/engine.js';
-import { effortBudget } from '../v3/effort.js';
+import { analyzeV3, interpretTimeline } from '../src/v3/timeline.js';
+import { generateV3 } from '../src/v3/engine.js';
+import { effortBudget } from '../src/v3/effort.js';
 import { synthClicks } from './helpers.js';
-import { validateChart } from '../core.js';
+import { validateChart } from '../src/core.js';
 const { samples, sr } = synthClicks({ segments: [{ bpm: 160, ms: 32000 }], eighths: true, sr: 16000 });
 const t = interpretTimeline(analyzeV3(samples, sr));
 test('effort explores distinct layouts under fixed difficulty and retains its incumbent', () => {
@@ -23,7 +23,7 @@ test('effort explores distinct layouts under fixed difficulty and retains its in
 });
 
 test('automatic keeps Medium timing and layout with reproducible generation metadata', async () => {
-  const { generateV3Set } = await import('../v3/engine.js');
+  const { generateV3Set } = await import('../src/v3/engine.js');
   const analysis = analyzeV3(samples, sr);
   for (const resourceClass of ['standard', 'compact']) {
     const options = { seed: 41, mode: 'technical', densityScale: 0.8, bpmOverride: 160,

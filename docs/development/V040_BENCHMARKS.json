@@ -1,0 +1,1178 @@
+{
+  "baseline": "ad835c8",
+  "seed": 1337,
+  "sampleRate": 22050,
+  "tracks": [
+    {
+      "id": "forge-demo",
+      "segmentStartSeconds": 0,
+      "durationSeconds": 24,
+      "v3BroadBandEvents": 96,
+      "v3SpectralAttacks": 0,
+      "charts": [
+        {
+          "difficulty": "easy",
+          "v2Baseline": {
+            "notes": 47,
+            "heads": 47,
+            "chordRows": 0,
+            "holds": 0,
+            "lanes": [
+              11,
+              13,
+              13,
+              10
+            ],
+            "patternFamilies": 4,
+            "realizedPatternFamilies": 0,
+            "rating": 0.76
+          },
+          "v2Pattern21": {
+            "notes": 47,
+            "heads": 47,
+            "chordRows": 0,
+            "holds": 0,
+            "lanes": [
+              13,
+              12,
+              11,
+              11
+            ],
+            "patternFamilies": 4,
+            "realizedPatternFamilies": 4,
+            "plannedChords": 0,
+            "realizedChords": 0,
+            "rating": 0.76
+          },
+          "v3Experimental": {
+            "notes": 96,
+            "heads": 96,
+            "chordRows": 0,
+            "holds": 0,
+            "lanes": [
+              24,
+              24,
+              24,
+              24
+            ],
+            "patternFamilies": 0,
+            "realizedPatternFamilies": 0,
+            "rating": 1.5
+          },
+          "v3Revision": "spectral-1"
+        },
+        {
+          "difficulty": "normal",
+          "v2Baseline": {
+            "notes": 108,
+            "heads": 95,
+            "chordRows": 13,
+            "holds": 0,
+            "lanes": [
+              28,
+              32,
+              27,
+              21
+            ],
+            "patternFamilies": 6,
+            "realizedPatternFamilies": 0,
+            "rating": 1.85
+          },
+          "v2Pattern21": {
+            "notes": 107,
+            "heads": 95,
+            "chordRows": 12,
+            "holds": 0,
+            "lanes": [
+              29,
+              26,
+              26,
+              26
+            ],
+            "patternFamilies": 5,
+            "realizedPatternFamilies": 5,
+            "plannedChords": 0,
+            "realizedChords": 0,
+            "rating": 1.85
+          },
+          "v3Experimental": {
+            "notes": 120,
+            "heads": 96,
+            "chordRows": 24,
+            "holds": 0,
+            "lanes": [
+              24,
+              30,
+              26,
+              40
+            ],
+            "patternFamilies": 0,
+            "realizedPatternFamilies": 0,
+            "rating": 2.08
+          },
+          "v3Revision": "spectral-1"
+        },
+        {
+          "difficulty": "hard",
+          "v2Baseline": {
+            "notes": 123,
+            "heads": 101,
+            "chordRows": 22,
+            "holds": 1,
+            "lanes": [
+              31,
+              27,
+              38,
+              27
+            ],
+            "patternFamilies": 6,
+            "realizedPatternFamilies": 0,
+            "rating": 2.23
+          },
+          "v2Pattern21": {
+            "notes": 130,
+            "heads": 101,
+            "chordRows": 29,
+            "holds": 1,
+            "lanes": [
+              36,
+              28,
+              32,
+              34
+            ],
+            "patternFamilies": 7,
+            "realizedPatternFamilies": 7,
+            "plannedChords": 2,
+            "realizedChords": 2,
+            "rating": 2.36
+          },
+          "v3Experimental": {
+            "notes": 144,
+            "heads": 96,
+            "chordRows": 48,
+            "holds": 0,
+            "lanes": [
+              35,
+              37,
+              35,
+              37
+            ],
+            "patternFamilies": 0,
+            "realizedPatternFamilies": 0,
+            "rating": 2.6
+          },
+          "v3Revision": "spectral-1"
+        },
+        {
+          "difficulty": "expert",
+          "v2Baseline": {
+            "notes": 147,
+            "heads": 101,
+            "chordRows": 46,
+            "holds": 1,
+            "lanes": [
+              47,
+              30,
+              36,
+              34
+            ],
+            "patternFamilies": 4,
+            "realizedPatternFamilies": 0,
+            "rating": 2.69
+          },
+          "v2Pattern21": {
+            "notes": 152,
+            "heads": 101,
+            "chordRows": 47,
+            "holds": 1,
+            "lanes": [
+              44,
+              34,
+              36,
+              38
+            ],
+            "patternFamilies": 8,
+            "realizedPatternFamilies": 8,
+            "plannedChords": 27,
+            "realizedChords": 14,
+            "rating": 2.82
+          },
+          "v3Experimental": {
+            "notes": 144,
+            "heads": 96,
+            "chordRows": 48,
+            "holds": 0,
+            "lanes": [
+              50,
+              27,
+              26,
+              41
+            ],
+            "patternFamilies": 0,
+            "realizedPatternFamilies": 0,
+            "rating": 2.61
+          },
+          "v3Revision": "spectral-1"
+        }
+      ]
+    },
+    {
+      "id": "winter-village",
+      "segmentStartSeconds": 13,
+      "durationSeconds": 44,
+      "v3BroadBandEvents": 271,
+      "v3SpectralAttacks": 27,
+      "charts": [
+        {
+          "difficulty": "easy",
+          "v2Baseline": {
+            "notes": 77,
+            "heads": 77,
+            "chordRows": 0,
+            "holds": 3,
+            "lanes": [
+              20,
+              21,
+              20,
+              16
+            ],
+            "patternFamilies": 4,
+            "realizedPatternFamilies": 0,
+            "rating": 0.77
+          },
+          "v2Pattern21": {
+            "notes": 77,
+            "heads": 77,
+            "chordRows": 0,
+            "holds": 3,
+            "lanes": [
+              23,
+              20,
+              20,
+              14
+            ],
+            "patternFamilies": 4,
+            "realizedPatternFamilies": 4,
+            "plannedChords": 0,
+            "realizedChords": 0,
+            "rating": 0.77
+          },
+          "v3Experimental": {
+            "notes": 162,
+            "heads": 162,
+            "chordRows": 0,
+            "holds": 15,
+            "lanes": [
+              36,
+              43,
+              43,
+              40
+            ],
+            "patternFamilies": 0,
+            "realizedPatternFamilies": 0,
+            "rating": 1.49
+          },
+          "v3Revision": "spectral-1"
+        },
+        {
+          "difficulty": "normal",
+          "v2Baseline": {
+            "notes": 157,
+            "heads": 148,
+            "chordRows": 9,
+            "holds": 7,
+            "lanes": [
+              43,
+              35,
+              43,
+              36
+            ],
+            "patternFamilies": 6,
+            "realizedPatternFamilies": 0,
+            "rating": 1.63
+          },
+          "v2Pattern21": {
+            "notes": 159,
+            "heads": 148,
+            "chordRows": 11,
+            "holds": 8,
+            "lanes": [
+              40,
+              42,
+              39,
+              38
+            ],
+            "patternFamilies": 6,
+            "realizedPatternFamilies": 6,
+            "plannedChords": 0,
+            "realizedChords": 0,
+            "rating": 1.66
+          },
+          "v3Experimental": {
+            "notes": 198,
+            "heads": 165,
+            "chordRows": 33,
+            "holds": 15,
+            "lanes": [
+              49,
+              50,
+              45,
+              54
+            ],
+            "patternFamilies": 0,
+            "realizedPatternFamilies": 0,
+            "rating": 1.95
+          },
+          "v3Revision": "spectral-1"
+        },
+        {
+          "difficulty": "hard",
+          "v2Baseline": {
+            "notes": 199,
+            "heads": 156,
+            "chordRows": 43,
+            "holds": 6,
+            "lanes": [
+              50,
+              47,
+              58,
+              44
+            ],
+            "patternFamilies": 7,
+            "realizedPatternFamilies": 0,
+            "rating": 2.17
+          },
+          "v2Pattern21": {
+            "notes": 202,
+            "heads": 156,
+            "chordRows": 46,
+            "holds": 4,
+            "lanes": [
+              62,
+              39,
+              48,
+              53
+            ],
+            "patternFamilies": 6,
+            "realizedPatternFamilies": 6,
+            "plannedChords": 6,
+            "realizedChords": 4,
+            "rating": 2.17
+          },
+          "v3Experimental": {
+            "notes": 266,
+            "heads": 189,
+            "chordRows": 77,
+            "holds": 24,
+            "lanes": [
+              65,
+              64,
+              72,
+              65
+            ],
+            "patternFamilies": 0,
+            "realizedPatternFamilies": 0,
+            "rating": 2.83
+          },
+          "v3Revision": "spectral-1"
+        },
+        {
+          "difficulty": "expert",
+          "v2Baseline": {
+            "notes": 225,
+            "heads": 156,
+            "chordRows": 69,
+            "holds": 4,
+            "lanes": [
+              61,
+              49,
+              62,
+              53
+            ],
+            "patternFamilies": 4,
+            "realizedPatternFamilies": 0,
+            "rating": 2.39
+          },
+          "v2Pattern21": {
+            "notes": 231,
+            "heads": 156,
+            "chordRows": 69,
+            "holds": 6,
+            "lanes": [
+              66,
+              56,
+              53,
+              56
+            ],
+            "patternFamilies": 7,
+            "realizedPatternFamilies": 7,
+            "plannedChords": 33,
+            "realizedChords": 18,
+            "rating": 2.43
+          },
+          "v3Experimental": {
+            "notes": 285,
+            "heads": 200,
+            "chordRows": 78,
+            "holds": 24,
+            "lanes": [
+              76,
+              73,
+              67,
+              69
+            ],
+            "patternFamilies": 0,
+            "realizedPatternFamilies": 0,
+            "rating": 3
+          },
+          "v3Revision": "spectral-1"
+        }
+      ]
+    },
+    {
+      "id": "winter-warden",
+      "segmentStartSeconds": 0,
+      "durationSeconds": 48,
+      "v3BroadBandEvents": 438,
+      "v3SpectralAttacks": 61,
+      "charts": [
+        {
+          "difficulty": "easy",
+          "v2Baseline": {
+            "notes": 84,
+            "heads": 84,
+            "chordRows": 0,
+            "holds": 3,
+            "lanes": [
+              21,
+              21,
+              26,
+              16
+            ],
+            "patternFamilies": 4,
+            "realizedPatternFamilies": 0,
+            "rating": 0.8
+          },
+          "v2Pattern21": {
+            "notes": 84,
+            "heads": 84,
+            "chordRows": 0,
+            "holds": 3,
+            "lanes": [
+              21,
+              23,
+              17,
+              23
+            ],
+            "patternFamilies": 4,
+            "realizedPatternFamilies": 4,
+            "plannedChords": 0,
+            "realizedChords": 0,
+            "rating": 0.81
+          },
+          "v3Experimental": {
+            "notes": 98,
+            "heads": 98,
+            "chordRows": 0,
+            "holds": 7,
+            "lanes": [
+              24,
+              23,
+              25,
+              26
+            ],
+            "patternFamilies": 0,
+            "realizedPatternFamilies": 0,
+            "rating": 0.96
+          },
+          "v3Revision": "spectral-1"
+        },
+        {
+          "difficulty": "normal",
+          "v2Baseline": {
+            "notes": 148,
+            "heads": 137,
+            "chordRows": 11,
+            "holds": 8,
+            "lanes": [
+              34,
+              36,
+              41,
+              37
+            ],
+            "patternFamilies": 8,
+            "realizedPatternFamilies": 0,
+            "rating": 1.45
+          },
+          "v2Pattern21": {
+            "notes": 148,
+            "heads": 137,
+            "chordRows": 11,
+            "holds": 8,
+            "lanes": [
+              39,
+              36,
+              36,
+              37
+            ],
+            "patternFamilies": 8,
+            "realizedPatternFamilies": 8,
+            "plannedChords": 0,
+            "realizedChords": 0,
+            "rating": 1.44
+          },
+          "v3Experimental": {
+            "notes": 154,
+            "heads": 131,
+            "chordRows": 23,
+            "holds": 7,
+            "lanes": [
+              39,
+              38,
+              39,
+              38
+            ],
+            "patternFamilies": 0,
+            "realizedPatternFamilies": 0,
+            "rating": 1.55
+          },
+          "v3Revision": "spectral-1"
+        },
+        {
+          "difficulty": "hard",
+          "v2Baseline": {
+            "notes": 295,
+            "heads": 261,
+            "chordRows": 34,
+            "holds": 13,
+            "lanes": [
+              68,
+              76,
+              84,
+              67
+            ],
+            "patternFamilies": 5,
+            "realizedPatternFamilies": 0,
+            "rating": 2.79
+          },
+          "v2Pattern21": {
+            "notes": 287,
+            "heads": 261,
+            "chordRows": 26,
+            "holds": 13,
+            "lanes": [
+              85,
+              59,
+              71,
+              72
+            ],
+            "patternFamilies": 8,
+            "realizedPatternFamilies": 8,
+            "plannedChords": 6,
+            "realizedChords": 0,
+            "rating": 2.71
+          },
+          "v3Experimental": {
+            "notes": 234,
+            "heads": 186,
+            "chordRows": 48,
+            "holds": 10,
+            "lanes": [
+              56,
+              59,
+              64,
+              55
+            ],
+            "patternFamilies": 0,
+            "realizedPatternFamilies": 0,
+            "rating": 2.43
+          },
+          "v3Revision": "spectral-1"
+        },
+        {
+          "difficulty": "expert",
+          "v2Baseline": {
+            "notes": 301,
+            "heads": 258,
+            "chordRows": 43,
+            "holds": 12,
+            "lanes": [
+              68,
+              81,
+              91,
+              61
+            ],
+            "patternFamilies": 4,
+            "realizedPatternFamilies": 0,
+            "rating": 2.82
+          },
+          "v2Pattern21": {
+            "notes": 304,
+            "heads": 258,
+            "chordRows": 42,
+            "holds": 13,
+            "lanes": [
+              87,
+              73,
+              65,
+              79
+            ],
+            "patternFamilies": 7,
+            "realizedPatternFamilies": 7,
+            "plannedChords": 22,
+            "realizedChords": 6,
+            "rating": 2.91
+          },
+          "v3Experimental": {
+            "notes": 286,
+            "heads": 228,
+            "chordRows": 58,
+            "holds": 11,
+            "lanes": [
+              67,
+              75,
+              79,
+              65
+            ],
+            "patternFamilies": 0,
+            "realizedPatternFamilies": 0,
+            "rating": 3.02
+          },
+          "v3Revision": "spectral-1"
+        }
+      ]
+    },
+    {
+      "id": "galaxy-finale",
+      "segmentStartSeconds": 200,
+      "durationSeconds": 40,
+      "v3BroadBandEvents": 530,
+      "v3SpectralAttacks": 59,
+      "charts": [
+        {
+          "difficulty": "easy",
+          "v2Baseline": {
+            "notes": 101,
+            "heads": 101,
+            "chordRows": 0,
+            "holds": 2,
+            "lanes": [
+              18,
+              27,
+              29,
+              27
+            ],
+            "patternFamilies": 4,
+            "realizedPatternFamilies": 0,
+            "rating": 1.07
+          },
+          "v2Pattern21": {
+            "notes": 101,
+            "heads": 101,
+            "chordRows": 0,
+            "holds": 3,
+            "lanes": [
+              19,
+              25,
+              32,
+              25
+            ],
+            "patternFamilies": 4,
+            "realizedPatternFamilies": 4,
+            "plannedChords": 0,
+            "realizedChords": 0,
+            "rating": 1.07
+          },
+          "v3Experimental": {
+            "notes": 75,
+            "heads": 75,
+            "chordRows": 0,
+            "holds": 5,
+            "lanes": [
+              18,
+              20,
+              16,
+              21
+            ],
+            "patternFamilies": 0,
+            "realizedPatternFamilies": 0,
+            "rating": 0.85
+          },
+          "v3Revision": "spectral-1"
+        },
+        {
+          "difficulty": "normal",
+          "v2Baseline": {
+            "notes": 192,
+            "heads": 158,
+            "chordRows": 34,
+            "holds": 1,
+            "lanes": [
+              51,
+              42,
+              54,
+              45
+            ],
+            "patternFamilies": 6,
+            "realizedPatternFamilies": 0,
+            "rating": 2.14
+          },
+          "v2Pattern21": {
+            "notes": 198,
+            "heads": 158,
+            "chordRows": 40,
+            "holds": 1,
+            "lanes": [
+              50,
+              47,
+              50,
+              51
+            ],
+            "patternFamilies": 7,
+            "realizedPatternFamilies": 7,
+            "plannedChords": 0,
+            "realizedChords": 0,
+            "rating": 2.19
+          },
+          "v3Experimental": {
+            "notes": 120,
+            "heads": 108,
+            "chordRows": 12,
+            "holds": 5,
+            "lanes": [
+              31,
+              30,
+              29,
+              30
+            ],
+            "patternFamilies": 0,
+            "realizedPatternFamilies": 0,
+            "rating": 1.42
+          },
+          "v3Revision": "spectral-1"
+        },
+        {
+          "difficulty": "hard",
+          "v2Baseline": {
+            "notes": 496,
+            "heads": 335,
+            "chordRows": 161,
+            "holds": 5,
+            "lanes": [
+              157,
+              93,
+              128,
+              118
+            ],
+            "patternFamilies": 8,
+            "realizedPatternFamilies": 0,
+            "rating": 5.29
+          },
+          "v2Pattern21": {
+            "notes": 508,
+            "heads": 335,
+            "chordRows": 173,
+            "holds": 1,
+            "lanes": [
+              143,
+              110,
+              125,
+              130
+            ],
+            "patternFamilies": 7,
+            "realizedPatternFamilies": 7,
+            "plannedChords": 21,
+            "realizedChords": 17,
+            "rating": 5.56
+          },
+          "v3Experimental": {
+            "notes": 310,
+            "heads": 287,
+            "chordRows": 23,
+            "holds": 3,
+            "lanes": [
+              80,
+              78,
+              82,
+              70
+            ],
+            "patternFamilies": 0,
+            "realizedPatternFamilies": 0,
+            "rating": 3.2
+          },
+          "v3Revision": "spectral-1"
+        },
+        {
+          "difficulty": "expert",
+          "v2Baseline": {
+            "notes": 603,
+            "heads": 348,
+            "chordRows": 255,
+            "holds": 1,
+            "lanes": [
+              193,
+              109,
+              154,
+              147
+            ],
+            "patternFamilies": 4,
+            "realizedPatternFamilies": 0,
+            "rating": 6.46
+          },
+          "v2Pattern21": {
+            "notes": 589,
+            "heads": 348,
+            "chordRows": 241,
+            "holds": 1,
+            "lanes": [
+              163,
+              127,
+              142,
+              157
+            ],
+            "patternFamilies": 6,
+            "realizedPatternFamilies": 6,
+            "plannedChords": 21,
+            "realizedChords": 11,
+            "rating": 6.39
+          },
+          "v3Experimental": {
+            "notes": 361,
+            "heads": 320,
+            "chordRows": 41,
+            "holds": 5,
+            "lanes": [
+              84,
+              102,
+              87,
+              88
+            ],
+            "patternFamilies": 0,
+            "realizedPatternFamilies": 0,
+            "rating": 3.84
+          },
+          "v3Revision": "spectral-1"
+        }
+      ]
+    },
+    {
+      "id": "mutilator-figure",
+      "segmentStartSeconds": 0,
+      "durationSeconds": 1.2,
+      "v3BroadBandEvents": 15,
+      "v3SpectralAttacks": 0,
+      "charts": [
+        {
+          "difficulty": "easy",
+          "v2Baseline": {
+            "notes": 2,
+            "heads": 2,
+            "chordRows": 0,
+            "holds": 0,
+            "lanes": [
+              1,
+              1,
+              0,
+              0
+            ],
+            "patternFamilies": 1,
+            "realizedPatternFamilies": 0,
+            "rating": 0.62
+          },
+          "v2Pattern21": {
+            "notes": 2,
+            "heads": 2,
+            "chordRows": 0,
+            "holds": 0,
+            "lanes": [
+              1,
+              1,
+              0,
+              0
+            ],
+            "patternFamilies": 1,
+            "realizedPatternFamilies": 1,
+            "plannedChords": 0,
+            "realizedChords": 0,
+            "rating": 0.62
+          },
+          "v3Experimental": {
+            "notes": 4,
+            "heads": 4,
+            "chordRows": 0,
+            "holds": 1,
+            "lanes": [
+              1,
+              1,
+              1,
+              1
+            ],
+            "patternFamilies": 0,
+            "realizedPatternFamilies": 0,
+            "rating": 1.1
+          },
+          "v3Revision": "spectral-1"
+        },
+        {
+          "difficulty": "normal",
+          "v2Baseline": {
+            "notes": 3,
+            "heads": 3,
+            "chordRows": 0,
+            "holds": 0,
+            "lanes": [
+              1,
+              1,
+              1,
+              0
+            ],
+            "patternFamilies": 1,
+            "realizedPatternFamilies": 0,
+            "rating": 0.83
+          },
+          "v2Pattern21": {
+            "notes": 3,
+            "heads": 3,
+            "chordRows": 0,
+            "holds": 0,
+            "lanes": [
+              1,
+              1,
+              1,
+              0
+            ],
+            "patternFamilies": 1,
+            "realizedPatternFamilies": 1,
+            "plannedChords": 0,
+            "realizedChords": 0,
+            "rating": 0.83
+          },
+          "v3Experimental": {
+            "notes": 6,
+            "heads": 6,
+            "chordRows": 0,
+            "holds": 1,
+            "lanes": [
+              1,
+              2,
+              1,
+              2
+            ],
+            "patternFamilies": 0,
+            "realizedPatternFamilies": 0,
+            "rating": 1.6
+          },
+          "v3Revision": "spectral-1"
+        },
+        {
+          "difficulty": "hard",
+          "v2Baseline": {
+            "notes": 5,
+            "heads": 5,
+            "chordRows": 0,
+            "holds": 0,
+            "lanes": [
+              2,
+              1,
+              1,
+              1
+            ],
+            "patternFamilies": 1,
+            "realizedPatternFamilies": 0,
+            "rating": 1.34
+          },
+          "v2Pattern21": {
+            "notes": 5,
+            "heads": 5,
+            "chordRows": 0,
+            "holds": 0,
+            "lanes": [
+              1,
+              1,
+              1,
+              2
+            ],
+            "patternFamilies": 1,
+            "realizedPatternFamilies": 1,
+            "plannedChords": 0,
+            "realizedChords": 0,
+            "rating": 1.34
+          },
+          "v3Experimental": {
+            "notes": 9,
+            "heads": 8,
+            "chordRows": 1,
+            "holds": 0,
+            "lanes": [
+              3,
+              2,
+              2,
+              2
+            ],
+            "patternFamilies": 0,
+            "realizedPatternFamilies": 0,
+            "rating": 2.37
+          },
+          "v3Revision": "spectral-1"
+        },
+        {
+          "difficulty": "expert",
+          "v2Baseline": {
+            "notes": 5,
+            "heads": 5,
+            "chordRows": 0,
+            "holds": 0,
+            "lanes": [
+              2,
+              1,
+              1,
+              1
+            ],
+            "patternFamilies": 1,
+            "realizedPatternFamilies": 0,
+            "rating": 1.34
+          },
+          "v2Pattern21": {
+            "notes": 5,
+            "heads": 5,
+            "chordRows": 0,
+            "holds": 0,
+            "lanes": [
+              2,
+              1,
+              1,
+              1
+            ],
+            "patternFamilies": 1,
+            "realizedPatternFamilies": 1,
+            "plannedChords": 0,
+            "realizedChords": 0,
+            "rating": 1.34
+          },
+          "v3Experimental": {
+            "notes": 12,
+            "heads": 11,
+            "chordRows": 1,
+            "holds": 0,
+            "lanes": [
+              2,
+              3,
+              3,
+              4
+            ],
+            "patternFamilies": 0,
+            "realizedPatternFamilies": 0,
+            "rating": 3.15
+          },
+          "v3Revision": "spectral-1"
+        }
+      ]
+    }
+  ],
+  "rp": [
+    {
+      "difficulty": "easy",
+      "rating": 0.55,
+      "results": [
+        {
+          "accuracy": 72,
+          "rp": 1.89
+        },
+        {
+          "accuracy": 85,
+          "rp": 3.81
+        },
+        {
+          "accuracy": 92,
+          "rp": 5.36
+        },
+        {
+          "accuracy": 98,
+          "rp": 6.99
+        },
+        {
+          "accuracy": 100,
+          "rp": 7.64
+        }
+      ]
+    },
+    {
+      "difficulty": "normal",
+      "rating": 1.46,
+      "results": [
+        {
+          "accuracy": 72,
+          "rp": 6.39
+        },
+        {
+          "accuracy": 85,
+          "rp": 12.92
+        },
+        {
+          "accuracy": 92,
+          "rp": 18.11
+        },
+        {
+          "accuracy": 98,
+          "rp": 23.7
+        },
+        {
+          "accuracy": 100,
+          "rp": 25.86
+        }
+      ]
+    },
+    {
+      "difficulty": "hard",
+      "rating": 1.8,
+      "results": [
+        {
+          "accuracy": 72,
+          "rp": 8.19
+        },
+        {
+          "accuracy": 85,
+          "rp": 16.53
+        },
+        {
+          "accuracy": 92,
+          "rp": 23.17
+        },
+        {
+          "accuracy": 98,
+          "rp": 30.36
+        },
+        {
+          "accuracy": 100,
+          "rp": 33.1
+        }
+      ]
+    },
+    {
+      "difficulty": "expert",
+      "rating": 3.69,
+      "results": [
+        {
+          "accuracy": 72,
+          "rp": 19.1
+        },
+        {
+          "accuracy": 85,
+          "rp": 38.56
+        },
+        {
+          "accuracy": 92,
+          "rp": 54.02
+        },
+        {
+          "accuracy": 98,
+          "rp": 70.82
+        },
+        {
+          "accuracy": 100,
+          "rp": 77.22
+        }
+      ]
+    }
+  ]
+}

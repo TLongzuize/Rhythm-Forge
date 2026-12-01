@@ -10,17 +10,12 @@ body.rf-playing{touch-action:none;-webkit-user-select:none;user-select:none;-web
 .lz-logo svg,.rf-splash-logo svg{width:34%;height:auto;display:block;margin:0 auto 3%;filter:drop-shadow(0 3px 0 rgba(0,0,0,.18))}
 
 /* ---------- start screen ---------- */
-#rf-splash{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(14px,3vmin,26px);overflow:hidden;background:#0b0710;color:#fff;font-family:'Nunito',system-ui,sans-serif;transition:opacity .55s ease,transform .55s ease}
-#rf-splash.out{opacity:0;transform:scale(1.06);pointer-events:none}
+#rf-splash{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(14px,3vmin,26px);overflow:hidden;background:#0b0710;color:#fff;font-family:'Nunito',system-ui,sans-serif;isolation:isolate}
 .rf-splash-bg{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 42%,#6a2f86 0%,#2a123f 46%,#0b0710 100%)}
-.rf-tri{position:absolute;bottom:-14%;left:var(--x);width:var(--s);height:var(--s);clip-path:polygon(50% 0,0 100%,100% 100%);background:rgba(255,255,255,.07);animation:rf-rise var(--d) linear infinite;animation-delay:var(--dl)}
-@keyframes rf-rise{to{transform:translateY(-125vh) rotate(180deg)}}
-.rf-splash-logo{position:relative;z-index:2;width:clamp(230px,38vmin,430px);aspect-ratio:1;padding:0;border-radius:50%;border:clamp(10px,1.7vmin,19px) solid #fff;background:radial-gradient(circle at 40% 30%,#ff7ab8,#f0509e 55%,#cf3880);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 14px 60px rgba(0,0,0,.65),0 0 0 calc(var(--rf-beat,0)*24px) rgba(255,102,170,.2);scale:calc(1 + var(--rf-beat,0)*.05);animation:rf-idle 1.8s ease-in-out infinite;-webkit-tap-highlight-color:transparent}
-.rf-splash-logo:hover{filter:brightness(1.08)}.rf-splash-logo:active{scale:.96}
-@keyframes rf-idle{50%{filter:brightness(1.1)}}
+.rf-splash-logo{position:relative;z-index:2;width:clamp(230px,38vmin,430px);aspect-ratio:1;padding:0;border-radius:50%;border:clamp(10px,1.7vmin,19px) solid #fff;background:radial-gradient(circle at 40% 30%,#ff7ab8,#f0509e 55%,#cf3880);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 14px 60px rgba(0,0,0,.65),0 0 0 calc(var(--rf-beat,0)*24px) rgba(255,102,170,.2);scale:calc(1 + var(--rf-beat,0)*.05);-webkit-tap-highlight-color:transparent}
+.rf-splash-logo:focus-visible{outline:2px solid #fff3da;outline-offset:4px}
+.rf-splash-logo:disabled{opacity:1;cursor:default}
 .rf-splash-hint{position:relative;z-index:2;margin:0;font-size:clamp(13px,2vmin,17px);letter-spacing:.22em;text-transform:uppercase;color:rgba(255,255,255,.7)}
-#rf-splash.ready .rf-splash-hint{animation:rf-blink 1.6s ease-in-out infinite}
-@keyframes rf-blink{50%{opacity:.35}}
 .rf-splash-tip{position:absolute;z-index:2;left:50%;bottom:max(18px,env(safe-area-inset-bottom));translate:-50% 0;width:min(760px,92vw);padding:11px 20px 13px;border-radius:12px;background:rgba(18,18,24,.78);backdrop-filter:blur(6px);text-align:center;font-size:clamp(12px,1.9vmin,15px);line-height:1.5;display:grid;gap:3px}
 .rf-splash-tip b{color:#ff8ec4;font-size:.95em}
 .rf-splash-tip kbd{padding:1px 6px;border-radius:5px;background:rgba(255,255,255,.14);font:700 .9em system-ui}
@@ -42,9 +37,8 @@ body.rf-playing{touch-action:none;-webkit-user-select:none;user-select:none;-web
 .lz-card-icon{scale:calc(1 + var(--rf-beat,0)*.14);transition:none!important}
 .lz-card.active .lz-card-icon{scale:calc(1 + var(--rf-beat,0)*.24);filter:drop-shadow(0 0 calc(var(--rf-beat,0)*12px) #ff66aa)}
 .lz-card-icon svg{transform:none!important}
-.lz-corner{scale:calc(1 + var(--rf-beat,0)*.05)}
 .lz-ico svg,.lz-fb svg,.action-icon svg{scale:calc(1 + var(--rf-beat,0)*.1)}
-@media(prefers-reduced-motion:reduce){.rf-brand-mark,.lz-card-icon,.lz-corner,.lz-ico svg,.lz-fb svg,.app-shell .lz-logo{scale:1}}
+@media(prefers-reduced-motion:reduce){.rf-brand-mark,.lz-card-icon,.lz-ico svg,.lz-fb svg,.app-shell .lz-logo{scale:1}}
 
 /* ---------- delete confirmation (body-level, above everything) ---------- */
 .rf-modal-host{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.66);backdrop-filter:blur(5px)}
@@ -188,15 +182,12 @@ body.rf-playing{touch-action:none;-webkit-user-select:none;user-select:none;-web
 .rf-gameplay-studio{margin-top:22px;border-color:rgba(127,227,255,.2);background:linear-gradient(145deg,rgba(58,209,255,.07),rgba(128,82,255,.045))}
 .rf-gameplay-studio .settings-control-row{padding-inline:2px}
 .rf-skin-preview{display:block;width:calc(100% - 24px);height:auto;max-height:220px;margin:12px;border:1px solid rgba(255,255,255,.09);border-radius:12px;background:#080a12}
-#rf-splash{transition:opacity .48s ease,transform .55s cubic-bezier(.22,1,.36,1)}
-#rf-splash.out{transform:scale(1.025)}
-.rf-splash-logo-wrap{animation:rf-settle .65s cubic-bezier(.22,1,.36,1) both}
 .rf-enter .osu-content{animation:rf-settle .34s cubic-bezier(.22,1,.36,1) both}
 .rf-enter .lz-top{animation:none}
 .rf-enter .lz-card{animation:rf-settle .32s cubic-bezier(.22,1,.36,1) both}
 .rf-enter .lz-card:nth-child(n+4){animation-delay:130ms}
 @keyframes rf-settle{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
-.rf-reduced-motion :is(#rf-splash,.rf-splash-logo,.rf-tri,.rf-splash-hint,.rf-splash-logo-wrap,.rf-enter *){animation:none!important;transition:none!important}
+.rf-reduced-motion :is(.rf-splash-logo,.rf-splash-hint,.rf-splash-logo-wrap,.rf-enter *){animation:none!important;transition:none!important}
 .rf-calibration-modal{max-width:480px;text-align:center;overflow:hidden}
 .rf-calibration-modal>small{display:block;margin:10px 0 2px;color:var(--muted,#9aa4b7)}
 .rf-cal-pulse{width:76px;height:76px;margin:4px auto 20px;border-radius:50%;border:2px solid rgba(127,227,255,.45);box-shadow:0 0 0 0 rgba(127,227,255,.32),inset 0 0 20px rgba(127,227,255,.12)}
@@ -219,3 +210,886 @@ body.rf-playing{touch-action:none;-webkit-user-select:none;user-select:none;-web
 button.lz-rank{width:calc(100% - var(--o));text-align:left;color:#fff;cursor:pointer}
 button.lz-rank:hover{border-color:var(--pink)}
 button.lz-rank:focus-visible{outline:2px solid var(--pink);outline-offset:-2px}
+
+/* Winter Forge decoration is scoped to menus and the pre-play loader. */
+.osu-festival {
+  --festival-gold: #f5d79c;
+  --festival-ink: #101d23;
+  --festival-trim: #a38b60;
+}
+.osu-festival.osu {
+  --pink: var(--festival-gold);
+  --card: #13262bed;
+}
+.osu-festival.osu .osu-bg:not([style]) {
+  background-image: radial-gradient(ellipse at 19% 58%, #27564f 0, transparent 61%),
+    radial-gradient(ellipse at 87% 90%, #4d2742 0, transparent 57%),
+    linear-gradient(160deg, #142c37, #100f20);
+}
+.rf-winter-theme .osu-festival.osu .osu-bg:not([style]) {
+  background-image: linear-gradient(#101d2bb0, #101724ef), var(--winter-scene);
+}
+.osu-festival.osu .osu-dim { background: #0c111835; }
+.osu-festival.osu .lz-top {
+  background: linear-gradient(112deg, #192c32, #132122 65%, #251e2b);
+  border-bottom: 1px solid #baa47679;
+}
+.osu-festival .lz-top > .winter-festoon { inset: calc(100% - 1px) 2% auto; height: 11px; opacity: .66; }
+.osu-festival .lz-top > .winter-festoon i { width: 4px; height: 6px; }
+.osu-festival .lz-modes .osu-tab.active {
+  color: var(--festival-gold);
+  border-bottom-color: #edc575;
+  background: #f4cd8b20;
+}
+.osu-festival .rf-mobile-menu {
+  background: #14262bf7;
+  border-top-color: #bc9d69a1;
+}
+.osu-festival .rf-mobile-menu button[aria-current=page] {
+  color: var(--festival-gold);
+  background: linear-gradient(180deg, #3b4a42, #243937);
+}
+.osu-festival :focus-visible { outline: 3px solid #ffdea0; outline-offset: 2px; }
+
+/* A lit garland hangs above the original Home strip. */
+.osu-festival .winter-marquee {
+  --wire-height: clamp(23px,5vw,66px);
+  position: absolute; z-index: 1; pointer-events: none; inset: 0 0 auto; height: clamp(76px,18vh,178px);
+}
+.osu-festival .winter-marquee::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background:
+    radial-gradient(circle at 14% 62%, #f8dca06b 0 1px, transparent 3px),
+    radial-gradient(circle at 73% 70%, #ffe0a970 0 1px, transparent 3px),
+    radial-gradient(ellipse at 16% 8%, #cc9b563b, transparent 45%),
+    radial-gradient(ellipse at 88% 13%, #8ec4ad24, transparent 44%);
+  mask-image: linear-gradient(#000 5%, #000a 34%, transparent 100%);
+}
+.osu-festival .winter-marquee .winter-festoon {
+  inset: 0 2% auto; height: var(--wire-height);
+}
+.osu-festival .winter-marquee .winter-festoon path { stroke: #6c927d; stroke-width: 3px; }
+.osu-festival .winter-marquee .winter-festoon i { width: clamp(4px,.7vw,9px); height: clamp(6px,1vw,13px); }
+.osu-festival .winter-holly {
+  position: absolute; top: 10px; width: clamp(50px,9vw,132px); height: clamp(24px,5vw,62px);
+  background:
+    radial-gradient(circle at 68% 35%, #e19983 0 3%, #9b3548 4% 7%, transparent 8%),
+    radial-gradient(circle at 59% 48%, #ec9e8e 0 3%, #96354c 4% 7%, transparent 8%),
+    radial-gradient(circle at 71% 56%, #bf6e62 0 3%, #7d3448 4% 7%, transparent 8%),
+    repeating-linear-gradient(151deg,#9cb9a44f 0 1px,transparent 2px 5px),
+    linear-gradient(160deg,#5e8c6b,#173b32 75%);
+  clip-path: polygon(0 0,31% 11%,42% 2%,59% 21%,79% 20%,73% 31%,100% 39%,84% 57%,91% 68%,64% 72%,63% 91%,47% 77%,32% 97%,30% 76%,11% 87%,14% 59%,0 63%);
+}
+.osu-festival .winter-holly-left { left: 0; transform: rotate(-5deg); }
+.osu-festival .winter-holly-right { right: 0; transform: scaleX(-1) rotate(-5deg); }
+.osu-festival .winter-bauble {
+  --bauble-bright: #c85c6a; --bauble-dark: #5d1d38; --hang: 52px;
+  --cord: calc(var(--hang) - var(--wire-height) * var(--anchor,.31));
+  position: absolute; display: grid; place-items: center; inset: var(--hang) auto auto var(--left);
+  width: clamp(24px,3.8vw,54px); aspect-ratio: 1; border-radius: 50%; color: #ffedbf;
+  border: 1px solid #e5c68ebb; font: 700 clamp(12px,1.8vw,24px)/1 Nunito,sans-serif;
+  background: radial-gradient(circle at 33% 20%, #fff6cd70, transparent 36%), repeating-linear-gradient(-25deg, transparent 0 8px, #ffe9af27 8px 9px),
+    radial-gradient(circle at 30% 34%, var(--bauble-bright), var(--bauble-dark) 78%);
+  box-shadow: 0 9px 16px #0b121a80, inset 0 -4px 6px #110b1c45;
+}
+.osu-festival .winter-bauble::before {
+  content: ""; position: absolute; bottom: 100%; width: 1px; height: var(--cord); background: #ccaa72;
+}
+.osu-festival .winter-bauble::after {
+  content: ""; position: absolute; bottom: 98%; width: 29%; height: 12%; border-radius: 3px 3px 0 0;
+  background: repeating-linear-gradient(90deg,#dbb872 0 2px,#a9824c 2px 3px);
+}
+.winter-bauble-red { --left: 9%; }
+.osu-festival .winter-bauble-gold { --left: 18%; --anchor: .49; --hang: 79px; --bauble-bright: #c9a961; --bauble-dark: #794834; }
+.osu-festival .winter-bauble-green { --left: 79%; --anchor: .54; --hang: 73px; --bauble-bright: #52966a; --bauble-dark: #184943; }
+.osu-festival .winter-bauble-ice { --left: 89%; --bauble-bright: #7eabbe; --bauble-dark: #354e76; }
+
+/* Braided pine, berries and a satin bow around the existing logo button. */
+.osu-festival .winter-wreath {
+  position: absolute; z-index: 1; inset: -7%; pointer-events: none;
+}
+.osu-festival .winter-wreath::before {
+  content: ""; position: absolute; inset: 0; border-radius: 50%;
+  background:
+    radial-gradient(circle closest-side, transparent 87%, #0b211a80 97%, #0c2b26 100%),
+    repeating-conic-gradient(from 12deg,#123c2e 0deg 1.5deg,#39714d 2.5deg,#5d9468 3.2deg,#417557 4.2deg,#214c39 6deg),
+    #285a40;
+  mask-image: radial-gradient(circle closest-side, transparent 80%, #000 81% 98%, transparent 99%);
+  filter: drop-shadow(0 2px 5px #06090c);
+}
+.osu-festival .winter-wreath::after {
+  content: ""; position: absolute; inset: 0; border-radius: 50%;
+  background:
+    radial-gradient(circle at 15% 22%, #ffa983 0 .45%, #a62f41 .95% 1.55%, transparent 1.8%),
+    radial-gradient(circle at 13% 27%, #e87778 0 .65%, #922b3d 1.25% 1.65%, transparent 1.85%),
+    radial-gradient(circle at 28% 12%, #ffe2a0 0 .4%, #b38750 1% 1.45%, transparent 1.7%),
+    radial-gradient(circle at 80% 17%, #e77b74 0 .6%, #9c3040 1.1% 1.65%, transparent 1.85%),
+    radial-gradient(circle at 84% 22%, #ffe2a0 0 .4%, #b38750 1% 1.45%, transparent 1.7%),
+    radial-gradient(circle at 92% 70%, #e77b74 0 .7%, #933449 1.15% 1.65%, transparent 1.85%),
+    radial-gradient(circle at 81% 82%, #ffe2a0 0 .4%, #b38750 1% 1.45%, transparent 1.7%),
+    radial-gradient(circle at 16% 78%, #e77b74 0 .7%, #933449 1.15% 1.65%, transparent 1.85%),
+    radial-gradient(circle at 10% 70%, #ffe2a0 0 .4%, #b38750 1% 1.45%, transparent 1.7%);
+}
+.osu-festival .winter-wreath-bow {
+  z-index: 1; position: absolute; width: 26%; height: 10%; bottom: 0; left: 37%;
+  background: linear-gradient(112deg, #aa3245, #f47d78 33%, #9c263e 54%, #f07175 84%, #a4364c);
+  clip-path: polygon(0 6%,40% 22%,60% 22%,100% 6%,93% 74%,61% 65%,68% 100%,51% 86%,37% 100%,41% 65%,7% 75%);
+}
+.osu-festival .winter-wreath-bow::after {
+  content: ""; position: absolute; inset: 19% 41% 37%; border-radius: 30%;
+  background: linear-gradient(120deg,#fad99e,#ab644b);
+}
+.app-shell.osu-festival .lz-logo,
+#rf-splash.osu-festival .rf-splash-logo {
+  border-color: #f3d69b !important;
+  color: #fff3da;
+  background: radial-gradient(circle at 40% 27%, #aa4c53, #762d48 52%, #411d37 92%) !important;
+  box-shadow: inset 0 0 0 2px #fff1bd70, 0 16px 54px #030b118c !important;
+}
+.osu-festival .lz-strip {
+  background: linear-gradient(180deg, #3d4133, #1c2a29 38%, #171e22);
+  border-block: 1px solid #c7aa7178;
+}
+.osu-festival .lz-mb {
+  background: linear-gradient(165deg, #ffffff14, transparent 45%, #0003),
+    repeating-linear-gradient(-45deg, transparent 0 13px, #ffffff08 13px 14px), var(--c);
+  box-shadow: inset 0 2px #ffe4a371, inset 0 -4px #03060d45;
+  color: #fff4de;
+}
+.osu-festival .lz-gray { --c: #414853; }
+.osu-festival .lz-purple { --c: #69466f; }
+.osu-festival .lz-orange { --c: #7f512d; }
+.osu-festival .lz-green { --c: #20604d; }
+.osu-festival .lz-pink { --c: #8c3e54; }
+.osu-festival .lz-mb::after {
+  content: ""; position: absolute; inset: 11px 12px; pointer-events: none;
+  border: 1px solid #f9e0ae3e; border-inline-color: transparent;
+}
+.osu-festival .lz-mb-in { text-shadow: 0 2px 5px #0a080f88; }
+.osu-festival .lz-menu > .winter-spotlight {
+  top: max(67%, calc(46% + clamp(115px,13.5vw,200px) + 22px)); bottom: auto;
+  width: min(calc(100% - 24px), 41rem); padding: .75rem 62px .85rem 1.2rem;
+  border: 1px solid #c5a575; border-radius: 15px;
+  background: linear-gradient(90deg,#231c2bf2 0%,#1b2635d9 53%,#1b29325c), var(--winter-art) center 66% / cover;
+  box-shadow: inset 0 0 0 4px #e3bd731c, 0 14px 28px #02080e70;
+}
+.osu-festival .lz-menu.winter-banner-visible { padding-bottom: 148px; }
+.osu-festival .lz-menu > .winter-spotlight h2 { font-size: clamp(1.18rem,3vw,1.6rem); }
+.osu-festival .winter-spotlight .btn-primary { min-height: 44px; }
+
+@media (min-width: 821px) and (max-height: 760px) {
+  .osu-festival .lz-menu.winter-banner-visible { margin-bottom: 135px; }
+}
+@media (max-width: 820px) {
+  .app-shell.osu-festival .lz-menu { padding-bottom: calc(76px + env(safe-area-inset-bottom)) !important; }
+  .osu-festival .lz-strip { border: 0; }
+  .osu-festival .lz-mb::after { inset: 7px 9px; border-inline-color: #f9e0ae32; border-radius: 9px; }
+  .osu-festival .lz-menu > .winter-spotlight {
+    position: relative; inset: auto; transform: none; width: min(88vw,380px); margin: 8px auto 0;
+  }
+  .osu-festival .winter-marquee { height: 146px; }
+  .osu-festival .winter-bauble { --hang: 34px; }
+  .osu-festival .winter-bauble-gold, .osu-festival .winter-bauble-green { --hang: 53px; }
+}
+
+/* Each workspace has its own ornament and finish within the shared festive frame. */
+.osu-festival.osu-screen-library  { --festival-detail: #98d7d1; --festival-surface: #193739; }
+.osu-festival.osu-screen-generator,
+.osu-festival.osu-screen-editor   { --festival-detail: #e4b67d; --festival-surface: #39302c; }
+.osu-festival.osu-screen-tasks    { --festival-detail: #f2be79; --festival-surface: #352f35; }
+.osu-festival.osu-screen-profile  { --festival-detail: #f0a8b9; --festival-surface: #402d3a; }
+.osu-festival.osu-screen-saves    { --festival-detail: #d4abd9; --festival-surface: #362e44; }
+.osu-festival.osu-screen-settings { --festival-detail: #a1d8af; --festival-surface: #243c34; }
+.osu-festival.osu-screen-practice { --festival-detail: #a7d2eb; --festival-surface: #23394d; }
+.osu-festival.osu-screen-versions { --festival-detail: #efce83; --festival-surface: #3a332e; }
+.osu-festival.osu-screen-winter   { --festival-detail: #bbd5f2; --festival-surface: #1a3243; }
+.osu-festival.osu-screen-results  { --festival-detail: #f6cf89; --festival-surface: #352b3b; }
+.osu-festival .winter-page-seal {
+  position: relative; display: inline-grid; place-items: center; vertical-align: middle;
+  width: 1.13em; min-width: 30px; aspect-ratio: 1; margin: 0 .36em .09em .1em; padding: 0;
+  border: 1px solid var(--festival-detail); border-radius: 42% 42% 48% 48%;
+  background: radial-gradient(ellipse at 36% 25%, #ffffff28, transparent 75%), var(--festival-surface);
+  box-shadow: 0 0 0 2px #0d1924bb, 0 2px 8px #03080c60;
+  color: var(--festival-detail); font: inherit;
+}
+.osu-festival .winter-page-seal::before {
+  content: ""; position: absolute; bottom: 100%; width: 28%; height: 5px; border-radius: 2px 2px 0 0;
+  background: repeating-linear-gradient(90deg,#ebce8a 0 2px,#a78650 2px 3px);
+}
+.osu-festival .winter-page-seal > svg { width: 58%; height: auto; }
+.osu-festival .page-heading {
+  position: relative; padding: clamp(14px,2.5vw,27px) clamp(13px,2.6vw,28px);
+  row-gap: .75rem;
+  border: 1px solid color-mix(in srgb,var(--festival-detail) 53%,#1e2734);
+  border-radius: 12px;
+  background:
+    linear-gradient(120deg, #efddac70 0 10px, transparent 10px) left top / 20px 20px no-repeat,
+    linear-gradient(300deg, #efddac70 0 10px, transparent 10px) right bottom / 20px 20px no-repeat,
+    radial-gradient(ellipse at 98% 20%, #ebc98c20, transparent 40%),
+    linear-gradient(110deg,var(--festival-surface),#152327 72%,#1d242e);
+  box-shadow: inset 0 0 0 4px #bfaa7f14, 0 10px 20px #070d1240;
+}
+.osu-festival.osu :is(.panel,.large-empty-state,.editor-toolbar,.validation-report,.selected-note-panel) {
+  border-color: color-mix(in srgb,var(--festival-detail,#e3c48e) 33%,#1e2c37);
+  box-shadow: inset 0 1px #f3e3b92e, 0 8px 18px #060b102e;
+}
+.osu-festival.osu .btn-primary:not(:disabled) {
+  color: #201b20;
+  border-color: #edc57e;
+  background: linear-gradient(125deg,#ffedb6,#e8b973 89%);
+  box-shadow: inset 0 1px #fff7d8, 0 4px 12px #100d1166;
+}
+.osu-festival.osu .btn-primary:hover:not(:disabled) { filter: brightness(1.12); }
+.osu-festival.osu .btn-secondary {
+  border-color: #ac9a778c;
+}
+.osu-festival .large-empty-state {
+  background-image: linear-gradient(135deg,#f0d5a019 0 10px,transparent 10px);
+}
+.osu-festival .lz-info {
+  padding-inline-start: 14px;
+  background: repeating-linear-gradient(0deg,transparent 0 12px,#d7e8bd1d 12px 13px) left 3px top / 9px 100% no-repeat;
+  border-left: 1px solid #94c5bb84;
+}
+.osu-festival .lz-card {
+  background-image: repeating-linear-gradient(0deg,transparent 0 7px,#c5e9e91a 7px 8px);
+  background-size: 15% 100%;
+  background-position: right center;
+  background-repeat: no-repeat;
+}
+.osu-festival .lz-card.active { box-shadow: inset 0 1px #e8f2cb62, inset 0 -1px #89bea068; }
+.osu-festival .lz-foot-bar { background: #17272bef; border-top: 1px solid #d4c19170; }
+.osu-festival .gen-card :is(.gen-mode-picker,.gen-quick-start) { border-color: #ceac746e; }
+.osu-festival .gen-card { background-image: linear-gradient(120deg,#ad7c4142,transparent 40%); }
+.osu-festival .gen-go:not(:disabled) {
+  background: linear-gradient(125deg,#fff1c2,#e6b46d) !important;
+  color: #211b20;
+}
+.osu-festival .editor-toolbar {
+  border-top: 4px solid transparent;
+  background: linear-gradient(120deg,#3b2d27,#182326 73%) padding-box,
+    repeating-linear-gradient(90deg,#bf9a64 0 1px,#564432 1px 8px,#896b51 8px 9px,#564432 9px 16px) border-box;
+}
+.osu-festival .generation-task { border-inline-start: 4px double #d6ae71; }
+.osu-festival .generation-task progress { accent-color: #efc581; }
+.osu-festival .profile-overview {
+  border-top: 3px double #bc886e;
+  background-image: linear-gradient(123deg,color-mix(in srgb,var(--profile-banner,#743f56) 42%,#2d2335),#1b2934 72%);
+}
+.osu-festival .profile-overview .profile-avatar:not([data-frame]) {
+  outline: 1px dashed #e9b59e; outline-offset: 3px;
+  background: radial-gradient(ellipse at 33% 21%,#9e5262,#623b51 58%,#332a40);
+}
+.osu-festival .save-page .account-panel {
+  background-image: repeating-linear-gradient(125deg,#b75c71 0 6px,#20353b 6px 12px,#6eab95 12px 18px,#20353b 18px 24px);
+  background-position: left top; background-repeat: no-repeat; background-size: 100% 4px;
+}
+.osu-festival.osu-screen-versions .account-panel { border-block-start: 3px double #caaa80; }
+.osu-festival .save-page .account-panel h2 {
+  text-decoration: underline dashed #cfad7f5c;
+  text-underline-offset: .27em;
+}
+.osu-festival .lz-setnav { background: #19312e; box-shadow: inset 0 1px #c9d19a65; }
+.osu-festival.osu-screen-settings .lz-ico.danger { background: #385945; color: #ffe4aa; }
+.osu-festival .settings-panel {
+  background-image: linear-gradient(115deg,#759c6940,transparent 46%) !important;
+}
+.osu-festival.osu-screen-practice .panel { border-inline-start: 4px double #83aec9; }
+.osu-festival.osu-screen-practice .panel h2 {
+  background: repeating-linear-gradient(0deg,transparent 0 4px,#91c5dd40 4px 5px) right center / min(21%,92px) 15px no-repeat;
+}
+.osu-festival .winter-hero { border: 1px solid #dab47c; box-shadow: inset 0 0 0 5px #ffdfa330, 0 14px 27px #08101666; }
+.osu-festival :is(.winter-chapter,.winter-panel) {
+  border-color: #aeb7a078; background: linear-gradient(145deg,#243c42,#182b40 54%,#192135);
+  box-shadow: inset 0 1px #e5cb9440;
+}
+.osu-festival .winter-stage:not(.winter-boss-stage) { background: linear-gradient(110deg,#334d4ab8,#233349d9); }
+.osu-festival .winter-tabs button[aria-pressed=true] { background: #eee0b4; border-color: #ffedbd; color: #211d29; }
+.osu-festival .osu-res-rank {
+  position: relative; isolation: isolate;
+  background: radial-gradient(ellipse,#9c623545,transparent 67%);
+}
+.osu-festival .osu-res-rank::before {
+  content: ""; position: absolute; z-index: -1; pointer-events: none;
+  width: min(86%,440px); aspect-ratio: 1; border-radius: 50%; border: 5px double #a988578f;
+  box-shadow: inset 0 0 0 8px #ecc17b19,0 0 0 5px #e4b46716;
+}
+.osu-festival .osu-res-card {
+  border-color: #b1976f; box-shadow: inset 0 0 0 4px #e5bf811b, 0 12px 26px #0b0b13a6;
+  background: linear-gradient(133deg,#3d2d38,#1b293a 72%);
+}
+.osu-loader.osu-festival .ol-logo {
+  position: relative; border: 3px double #f0d79d;
+  background: radial-gradient(ellipse at 45% 20%,#a15058,#5d2b49 67%,#3a2340);
+}
+.osu-loader.osu-festival .ol-foot {
+  background: linear-gradient(110deg,#1f3534,#292432); border-top: 1px solid #bd9c69;
+}
+.osu-loader.osu-festival .ol-panel { border-inline-start: 1px solid #c4a4726e; }
+.osu-loader.osu-festival .ol-back { background: #6b3c50; border: 1px solid #edbe9175; }
+body:not(.rf-playing) .winter-intro-host .winter-intro-card {
+  border-color: #e0c594a6;
+  box-shadow: inset 0 0 0 5px #dfb77324,0 18px 48px #05070e9e;
+}
+@media (max-width: 740px) {
+  .osu-festival .page-heading { flex-wrap: wrap; }
+  .osu-festival .osu-res-rank::before { width: min(45vw,210px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .osu-festival .ol-logo { animation: none; }
+}
+.rf-reduced-motion .osu-festival .ol-logo { animation: none; }
+
+@media (max-width: 1100px) {
+  .lz-top-right .lz-clockbox { display: none; }
+  .lz-modes .osu-tab { padding-inline: 13px; }
+}
+@media (max-width: 900px) {
+  .lz-modes .osu-tab { padding-inline: 8px; }
+}
+@media (max-width: 760px) {
+  .lz-modes .osu-tab { min-height: 44px; justify-content: center; }
+  .lz-modes .osu-tab span { display: none; }
+}
+@media (max-width: 380px) {
+  .lz-modes .osu-tab { min-width: 34px; padding-inline: 4px; }
+}
+
+.osu-festival .winter-atmosphere {
+  position: fixed; z-index: 1; pointer-events: none; inset: 0; overflow: hidden;
+}
+.osu-festival.osu-loader .winter-atmosphere { z-index: auto; }
+.osu-festival .winter-atmosphere::before,
+.osu-festival .winter-atmosphere::after {
+  content: ""; position: absolute; inset: -160px -90px 0;
+  background:
+    radial-gradient(circle at 15% 12%, #fff5de70 0 1px, transparent 2px),
+    radial-gradient(circle at 68% 39%, #ffd89f73 0 .8px, transparent 2px),
+    radial-gradient(circle at 44% 83%, #cff7ed7a 0 .7px, transparent 2px);
+  background-size: 180px 160px; opacity: .42;
+}
+.osu-festival .winter-atmosphere::after {
+  background:
+    radial-gradient(circle at 25% 54%, #fff6e292 0 1px, transparent 2.5px),
+    radial-gradient(circle at 83% 23%, #cbedf184 0 1.3px, transparent 2.9px);
+  background-size: 244px 160px; opacity: .48;
+}
+.osu-festival .winter-bauble { transform-origin: 50% calc(-1 * var(--cord)); }
+.osu-festival .winter-wreath-bow { transform-origin: 50% 20%; }
+
+@media (prefers-reduced-motion: no-preference) {
+  :where(body:not(.rf-reduced-motion)) .osu-festival .winter-atmosphere::before {
+    animation: winter-snowfall 24s linear infinite;
+  }
+  :where(body:not(.rf-reduced-motion)) .osu-festival .winter-atmosphere::after {
+    animation: winter-snowfall 14s linear -7s infinite;
+  }
+  :where(body:not(.rf-reduced-motion)) .osu-festival .winter-bauble {
+    animation: winter-ornament-sway 7.5s ease-in-out infinite;
+  }
+  :where(body:not(.rf-reduced-motion)) .osu-festival .winter-bauble:nth-of-type(even) {
+    animation-duration: 9s; animation-delay: -4.5s;
+  }
+  :where(body:not(.rf-reduced-motion)) .osu-festival .winter-wreath-bow {
+    animation: winter-ribbon 7s ease-in-out infinite;
+  }
+  :where(body:not(.rf-reduced-motion)) .osu-festival .winter-wreath::after {
+    animation: winter-glimmer 6s ease-in-out -3s infinite;
+  }
+  :where(body:not(.rf-reduced-motion)) .osu-festival .winter-festoon i {
+    animation: winter-bulb-wave 6s var(--delay) ease-in-out infinite;
+  }
+  :where(body:not(.rf-reduced-motion)) .osu-festival .winter-page-seal::after,
+  :where(body:not(.rf-reduced-motion)) .osu-festival .winter-spotlight::after {
+    content: ""; position: absolute; pointer-events: none; inset: 0; border-radius: inherit;
+    background: linear-gradient(115deg,transparent 25%,#ffe8b62b 49%,transparent 72%) no-repeat;
+    background-size: 220% 100%; animation: winter-foil 9s ease-in-out infinite;
+  }
+}
+
+@keyframes winter-snowfall { to { transform: translateY(160px); } }
+@keyframes winter-ornament-sway { 0%,100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+@keyframes winter-ribbon { 0%,100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+@keyframes winter-glimmer { 0%,100% { opacity: 1; } 50% { opacity: .58; } }
+@keyframes winter-foil {
+  0%,28% { background-position: right center; opacity: 0; }
+  35%,47% { opacity: 1; }
+  58%,100% { background-position: left center; opacity: 0; }
+}
+
+.rf-reduced-motion .osu-festival :is(.osu-bg,.ol-logo,.lz-mb,.lz-mb-in svg,.rf-pulse-ring) {
+  animation: none !important;
+}
+.rf-reduced-motion .osu-festival :is(.lz-logo,.rf-splash-logo,.lz-ico svg,.rf-brand-mark) { scale: 1; }
+.rf-reduced-motion .osu-festival .rf-pulse-ring { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .osu-festival :is(.osu-bg,.ol-logo,.lz-mb,.lz-mb-in svg,.rf-pulse-ring) { animation: none !important; }
+  .osu-festival .rf-pulse-ring { display: none; }
+}
+
+/* Use the document as the single vertical scroller on phone and tablet. */
+@media (max-width: 900px), (hover: none) and (pointer: coarse) and (max-width: 1080px) {
+  .app-shell.osu-screen-library { overflow-x: clip; }
+  .osu-screen-library.rf-enter .osu-content { animation-name: fadein; }
+  .osu-screen-library :is(.lz-select,.lz-list,.lz-list-scroll,.lz-info) {
+    height: auto; max-height: none; overflow: visible;
+    touch-action: pan-y pinch-zoom;
+  }
+  .osu-screen-library .lz-select {
+    grid-template-columns: minmax(0, 1fr);
+    padding-bottom: calc(110px + env(safe-area-inset-bottom));
+  }
+  .osu-screen-library .lz-card { scroll-margin-block: 84px 148px; }
+}
+@media (max-width: 740px) {
+  .osu-screen-library .lz-select { padding-bottom: calc(154px + env(safe-area-inset-bottom)); }
+}
+
+@media (min-width: 821px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  body:not(.rf-reduced-motion) .lz-strip-btns .lz-mb {
+    flex: 0 1 var(--ow); min-width: 0;
+    transition: flex-basis 300ms cubic-bezier(.22,.75,.22,1), filter 160ms ease;
+  }
+  body:not(.rf-reduced-motion) .lz-strip-btns .lz-mb:is(:hover,:focus-visible) {
+    flex-basis: calc(var(--ow) + clamp(28px,4vw,70px));
+    z-index: 2;
+  }
+}
+@media (max-width: 820px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  body:not(.rf-reduced-motion) .lz-strip-btns .lz-mb { transition: width 260ms cubic-bezier(.22,.75,.22,1), filter 160ms ease; }
+  body:not(.rf-reduced-motion) .lz-strip-btns .lz-mb:is(:hover,:focus-visible) { width: min(94vw,420px) !important; }
+}
+
+.osu-festival .page-heading::after,
+.osu-festival .winter-spotlight::before {
+  content: ""; position: absolute; pointer-events: none; bottom: 0; left: 0; right: 0; height: 3px;
+  opacity: .57;
+  background: repeating-linear-gradient(90deg,#f4daa0 0 1px,transparent 1px 6px,#c1dfcc 6px 8px,transparent 8px 18px);
+  mask-image: linear-gradient(90deg,transparent 2%,#000 13%,#0005 58%,transparent 92%);
+}
+.osu-festival .winter-spotlight::before { left: 6px; right: 6px; bottom: 3px; }
+
+.rf-splash-footer {
+  position: absolute; z-index: 3; inset: auto 0 max(9px,env(safe-area-inset-bottom));
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+}
+.rf-splash-footer .rf-splash-ver { position: static; translate: none; backdrop-filter: none; }
+.rf-splash-skip {
+  min-height: 44px; padding: 0 13px; border-radius: 100px;
+  border: 1px solid #f9d8a27a; color: #fff0d8; background: #192b34ef;
+}
+.rf-splash-skip:is(:hover,:focus-visible) { background: #384844; }
+.rf-intro-lights { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
+.rf-intro-lights::before,
+.rf-intro-lights::after {
+  content: ""; position: absolute; inset: -12%;
+  background: radial-gradient(ellipse at 50% 48%,#b0e9d52c,transparent 61%),
+    radial-gradient(ellipse at 48% 51%,transparent 27%,#72c9b743 33%,transparent 54%);
+  transform: rotate(-12deg); opacity: .55;
+}
+.rf-intro-lights::after {
+  background: radial-gradient(ellipse at 48% 51%,transparent 33%,#e6ba6a45 39%,transparent 57%);
+  transform: rotate(19deg); opacity: .55;
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.rf-reduced-motion) .rf-intro-play .rf-intro-lights::before { animation: rf-intro-aurora 1730ms ease-in-out both; }
+  body:not(.rf-reduced-motion) .rf-intro-play .rf-intro-lights::after { animation: rf-intro-aurora 1470ms 110ms ease-in-out both; }
+  body:not(.rf-reduced-motion) .rf-intro-play .rf-splash-logo-wrap { animation: rf-intro-forge 1570ms ease-out both; }
+  body:not(.rf-reduced-motion) .rf-intro-play .rf-splash-logo > svg rect {
+    transform-box: fill-box; transform-origin: center bottom;
+    animation: rf-intro-notes 420ms cubic-bezier(.2,.78,.3,1) both;
+  }
+  body:not(.rf-reduced-motion) .rf-intro-play .rf-splash-logo > svg rect:nth-of-type(2) { animation-delay: 85ms; }
+  body:not(.rf-reduced-motion) .rf-intro-play .rf-splash-logo > svg rect:nth-of-type(3) { animation-delay: 155ms; }
+  body:not(.rf-reduced-motion) .rf-intro-play .rf-splash-logo > svg rect:nth-of-type(4) { animation-delay: 225ms; }
+  .rf-intro-play .rf-splash-hint { opacity: .45; transition: opacity .25s ease; }
+}
+
+@keyframes rf-intro-aurora {
+  0% { opacity: .55; }
+  45% { opacity: .9; }
+  100% { opacity: .45; }
+}
+@keyframes rf-intro-forge {
+  0% { scale: 1; }
+  16% { scale: .91; }
+  46% { scale: 1.085; }
+  100% { scale: 1; }
+}
+@keyframes rf-intro-notes {
+  0%,100% { transform: scaleY(1); }
+  35% { transform: scaleY(.45); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #rf-splash :is(.rf-splash-logo-wrap,.rf-splash-logo,.rf-splash-hint) { animation: none !important; }
+}
+
+/* Keep Song Select actions outside the animated content so they stay on the viewport edge. */
+.rf-library-dock {
+  position: fixed; z-index: 50; inset: auto 0 0;
+  padding-bottom: env(safe-area-inset-bottom);
+  background: #17272b;
+}
+.rf-library-dock .lz-foot-bar {
+  position: static; width: 100%; min-height: 56px; height: auto;
+  padding: 7px max(12px,env(safe-area-inset-right)) 7px max(12px,env(safe-area-inset-left));
+  align-items: center;
+}
+.osu-festival .rf-library-dock .lz-foot-bar {
+  background: linear-gradient(104deg,#21332f,#15252e 59%,#282335);
+}
+.osu-festival .rf-library-dock .lz-back {
+  background: linear-gradient(115deg,#86435a,#633952); color: #fff3e3;
+  box-shadow: inset 0 1px #f6d1a57a;
+}
+.osu-festival .rf-library-dock .lz-fb {
+  height: 56px;
+  box-shadow: inset 0 1px #ead4a765;
+}
+.osu-festival .rf-library-dock .lz-fb:nth-of-type(2) { background: linear-gradient(115deg,#2e626c,#28465e); }
+.osu-festival .rf-library-dock .lz-fb:nth-of-type(3) { background: linear-gradient(115deg,#594364,#463b60); }
+.osu-festival .rf-library-dock .lz-fb:nth-of-type(4) { background: linear-gradient(115deg,#426454,#314b40); }
+.rf-library-dock .lz-back { margin: 0; }
+@media (max-width: 740px) {
+  .rf-library-dock .rf-mobile-menu { position: static; min-height: 56px; padding-bottom: 0; }
+  .rf-library-dock .lz-foot-bar { padding-block: 4px; }
+  .rf-library-dock .lz-foot-bar :is(.lz-back,.lz-fb) { height: 48px; min-height: 48px; }
+}
+
+/* Restore the v0.3.0 play disc within the fixed Song Select dock. */
+.lz-corner { display: none; }
+@media (min-width: 901px) {
+  .osu-screen-library:has(.lz-corner) .lz-list-scroll {
+    padding-bottom: 19vh;
+  }
+  .lz-corner {
+    position: absolute; z-index: 1;
+    right: -9vh; bottom: -9vh;
+    width: 28vh; aspect-ratio: 1; padding: 0;
+    display: block; border-radius: 50%;
+    border: 1.6vh solid #fff;
+    background: radial-gradient(circle at 40% 30%, #ff6fb5, #e84f9c);
+    color: #fff; cursor: pointer;
+  }
+  .lz-corner .rf-brand-corner {
+    position: absolute; left: 20%; top: 21%;
+    width: min(var(--brand-size), 46%); height: auto; aspect-ratio: 1;
+    color: inherit; transform: rotate(-12deg);
+    scale: 1;
+  }
+  .lz-corner > i {
+    position: absolute; left: 62%; top: 58%;
+    width: min(42px, 26%); aspect-ratio: 1; border-radius: 50%;
+    display: grid; place-items: center;
+    background: rgba(12,14,26,.42); border: 1px solid #ffffff77;
+  }
+  .lz-corner > i svg { width: min(24px, 65%); height: auto; }
+  .lz-corner:focus-visible { outline: 3px solid #9ce5ff; outline-offset: -3px; }
+}
+@media (min-width: 901px) and (prefers-reduced-motion: no-preference) {
+  body:not(.rf-reduced-motion) .lz-corner {
+    scale: calc(1 + var(--rf-beat, 0) * .05);
+    transform: scale(calc(1 + var(--rf-audio-level, 0) * .04));
+    transition: transform .08s linear, right .25s ease, bottom .25s ease;
+  }
+  body:not(.rf-reduced-motion) .rf-enter .lz-corner { animation: slide-r .7s backwards; }
+  body:not(.rf-reduced-motion) .lz-corner:hover { right: -6vh; bottom: -6vh; }
+  body:not(.rf-reduced-motion) .lz-corner .rf-brand-corner { scale: calc(1 + var(--rf-beat, 0) * .16); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lz-corner .rf-brand-corner {
+    filter: drop-shadow(0 0 3px rgba(255,102,170,.8)) !important;
+  }
+}
+.rf-reduced-motion .lz-corner .rf-brand-corner {
+  filter: drop-shadow(0 0 3px rgba(255,102,170,.8)) !important;
+}
+
+/* Smaller details sit at the edges and behind the existing controls. */
+.osu-festival .winter-star {
+  position: absolute; top: 32px; left: 30%; font: 400 clamp(17px,2.3vw,32px)/1 Nunito,sans-serif;
+  color: #ffe5ac; text-shadow: 0 0 12px #ffd47e91; transform-origin: 50% -27px;
+}
+.osu-festival .winter-star-right { left: auto; right: 32%; top: 53px; color: #b9f8eb; text-shadow: 0 0 12px #88dfd681; }
+.osu-festival .winter-horizon {
+  position: absolute; z-index: 1; pointer-events: none; inset: auto 0 0; height: clamp(60px,15vh,150px);
+  background: radial-gradient(ellipse at 0 110%,#5479865c,transparent 40%),
+    radial-gradient(ellipse at 100% 110%,#5879884f,transparent 40%);
+  mask-image: linear-gradient(90deg,#000 3%,transparent 35% 65%,#000 97%);
+}
+.osu-festival .winter-horizon i {
+  position: absolute; bottom: 7%; left: var(--tree-x,3%); width: clamp(20px,7vw,92px); height: 92%;
+  background: linear-gradient(140deg,#b1dad18c 0,#58867b83 25%,#1d423a 82%);
+  clip-path: polygon(50% 0,70% 31%,63% 31%,83% 52%,72% 52%,96% 81%,58% 76%,58% 100%,42% 100%,42% 76%,4% 81%,28% 52%,17% 52%,37% 31%,30% 31%);
+  transform-origin: bottom; transform: scale(var(--tree-size,1));
+}
+.osu-festival .winter-horizon i:nth-child(2) { --tree-x: 8%; --tree-size: .62; }
+.osu-festival .winter-horizon i:nth-child(3) { --tree-x: 15%; --tree-size: .8; }
+.osu-festival .winter-horizon i:nth-child(4) { --tree-x: 80%; --tree-size: .66; }
+.osu-festival .winter-horizon i:nth-child(5) { --tree-x: 87%; --tree-size: .88; }
+.osu-festival .winter-horizon i:nth-child(6) { --tree-x: 95%; --tree-size: .74; }
+.osu-festival .winter-aurora {
+  position: absolute; inset: -25% -28% 12%; transform: rotate(-13deg); opacity: .64;
+  background: radial-gradient(ellipse at 38% 30%,transparent 28%,#7bb5ab24 35%,transparent 46%),
+    radial-gradient(ellipse at 58% 45%,transparent 28%,#8bd3b31b 35%,transparent 45%),
+    radial-gradient(ellipse at 68% 38%,transparent 26%,#b585bf24 37%,transparent 49%);
+  mask-image: radial-gradient(ellipse at 50% 46%,#000 15%,transparent 69%);
+}
+.osu-festival .winter-ice-corners {
+  position: absolute; inset: auto 0 0; height: min(20vh,180px);
+  background: repeating-conic-gradient(from 23deg at left bottom,#b0e0e91a 0deg 2deg,transparent 2deg 12deg) left / 19% 100% no-repeat,
+    repeating-conic-gradient(from 48deg at right bottom,#c6d3ec16 0deg 2deg,transparent 2deg 14deg) right / 19% 100% no-repeat;
+  mask-image: linear-gradient(transparent,#000);
+}
+.osu-festival .winter-spotlight {
+  border-radius: 17px;
+}
+.osu-festival .winter-spotlight h2 {
+  text-shadow: 0 2px 13px #13132b;
+}
+.osu-festival .lz-mb i, .osu-festival .winter-page-seal {
+  text-shadow: 0 0 8px #ffd8a44d;
+}
+.osu-festival .panel :is(.panel-heading,.rf-skin-heading) {
+  box-shadow: inset 0 1px #e8d0a624;
+}
+.osu-festival .winter-map {
+  box-shadow: inset 0 0 0 4px #b8d7e032, 0 8px 20px #080e1f76;
+}
+@media (max-width:740px) {
+  .osu-festival .winter-star { top: 56px; left: 25%; }
+  .osu-festival .winter-star-right { left: auto; right: 22%; top: 78px; }
+  .osu-festival .winter-horizon { opacity: .58; }
+}
+
+@keyframes winter-bulb-wave {
+  0%,100% { opacity: .57; scale: .94; }
+  34%,51% { opacity: 1; scale: 1.13; }
+}
+@keyframes winter-star-sway {
+  0%,100% { rotate: -7deg; opacity: .66; }
+  50% { rotate: 7deg; opacity: 1; }
+}
+@keyframes winter-aurora-drift {
+  from { translate: -4% 0; opacity: .46; }
+  to { translate: 4% 3%; opacity: .8; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  body:not(.rf-reduced-motion) .osu-festival .winter-star { animation: winter-star-sway 8s ease-in-out infinite; }
+  body:not(.rf-reduced-motion) .osu-festival .winter-star-right { animation-delay: -3s; }
+  body:not(.rf-reduced-motion) .osu-festival .winter-aurora { animation: winter-aurora-drift 18s ease-in-out infinite alternate; }
+}
+
+/* The compositor drives the same opacity fade for the full scene and Skip. */
+#rf-splash { opacity: 1; }
+/* Both scenes stay painted during the handoff. Pause only the covered menu's
+   decorations; the menu is already visible underneath the final fade. */
+#root.rf-welcome-covered { visibility: hidden; }
+#root.rf-behind-welcome :is(.winter-atmosphere,.winter-marquee,.winter-horizon,.winter-wreath,.winter-spotlight,.lz-logo-gap),
+#root.rf-behind-welcome :is(.winter-atmosphere,.winter-marquee,.winter-horizon,.winter-wreath,.winter-spotlight,.lz-logo-gap) *,
+#root.rf-behind-welcome :is(.osu-screen-home,.osu-screen-home *)::before,
+#root.rf-behind-welcome :is(.osu-screen-home,.osu-screen-home *)::after {
+  animation-play-state: paused !important;
+}
+#rf-splash { --rf-beat: 0; --rf-audio-level: 0; }
+#rf-splash.rf-intro-replay { transition: opacity 180ms ease-out; }
+#rf-splash.rf-intro-entering { opacity: 0; }
+#rf-splash.rf-intro-leaving {
+  opacity: 0; pointer-events: none;
+  transition: opacity var(--rf-splash-fade-duration,280ms) cubic-bezier(.42,0,.32,1) !important;
+}
+.rf-splash-decoration { display: contents; }
+.rf-splash-caption {
+  position: relative; z-index: 2; display: grid; text-align: center; gap: 8px;
+}
+.rf-splash-caption p { margin: 0; }
+.rf-splash-caption .winter-period { margin: 0; color: #f8dba7; text-shadow: 0 1px 8px #131922; }
+.rf-splash-caption .rf-splash-hint { letter-spacing: .13em; }
+@media (orientation: landscape) and (max-height: 440px) {
+  #rf-splash { gap: 8px; padding-bottom: max(56px,calc(48px + env(safe-area-inset-bottom))); }
+  .rf-splash-logo-wrap { --rs: min(48dvh, 204px); }
+  .rf-splash-logo { width: var(--rs); }
+  .rf-splash-caption { gap: 4px; }
+}
+.rf-intro-orbit {
+  --orbit-size: clamp(275px,50vmin,545px);
+  position: absolute; z-index: 1; pointer-events: none; left: 50%; top: 47%;
+  width: var(--orbit-size); aspect-ratio: 1;
+  transform: translate(-50%,-50%); opacity: .58;
+}
+.rf-intro-orbit > i {
+  position: absolute; inset: 3%; border: 1px solid #ffde9e74; transform: rotate(30deg);
+  clip-path: polygon(15% 0,85% 0,100% 15%,100% 85%,85% 100%,15% 100%,0 85%,0 15%);
+}
+.rf-intro-orbit > i:nth-child(2) { inset: 9%; transform: rotate(52deg); border-color: #ade9e179; }
+.rf-intro-orbit > i:nth-child(3) { inset: 14%; transform: rotate(74deg); border-color: #e9bb865c; }
+.rf-intro-orbit > i:nth-child(4) { inset: 0; transform: none; clip-path: none; border-radius: 50%; border: 3px double #fde3a95a; }
+.rf-intro-orbit > b {
+  position: absolute; left: calc(50% - 2px); top: 0; width: 4px; height: 10px; border-radius: 80%;
+  background: #ffe2a6; box-shadow: 0 0 9px #ffdba1a3; opacity: .58;
+  transform: rotate(var(--turn)); transform-origin: 50% calc(var(--orbit-size) / 2);
+}
+@keyframes rf-intro-etch {
+  0% { opacity: .58; transform: translate(-50%,-50%) rotate(0deg) scale(1); }
+  50% { opacity: .9; transform: translate(-50%,-50%) rotate(5deg) scale(1.10); }
+  100% { opacity: .49; transform: translate(-50%,-50%) rotate(8deg) scale(1.18); }
+}
+@keyframes rf-intro-spark {
+  0% { opacity: .58; }
+  35% { opacity: 1; }
+  100% { opacity: .36; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  body:not(.rf-reduced-motion) .rf-intro-play .rf-intro-orbit { animation: rf-intro-etch 1750ms ease-out both; }
+  body:not(.rf-reduced-motion) .rf-intro-play .rf-intro-orbit > b { animation: rf-intro-spark 980ms var(--delay) ease-out both; }
+}
+
+/* Local release candidate refinements. */
+.rf-song-options-panel {
+  max-height: min(86dvh,720px); width: min(96vw,660px);
+  overflow: auto; overscroll-behavior: contain; touch-action: pan-y;
+  padding: clamp(15px,4vw,28px);
+}
+.rf-song-options-panel header,.rf-insight-header { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+.rf-song-options-panel header h2,.rf-insight-header h3 { margin: 0; }
+.rf-song-options-panel output { display: block; padding: 12px 0; color: #b4f2d0; font-weight: 800; }
+.rf-song-options-panel .settings-control-row { min-height: 55px; }
+.rf-song-options-panel .settings-control-row > div:first-child { min-width: 0; }
+
+.rf-performance-card { display: grid; gap: 20px; border-top: 1px solid #ffffff24; margin-top: 23px; padding: 22px 0 8px; }
+.rf-insight-header > span,.rf-performance-grid span,.rf-skill-tags small { color: #c8cee0; font-size: .8rem; }
+.rf-performance-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; }
+.rf-performance-grid > div { display: grid; gap: 4px; align-content: start; padding: clamp(10px,2vw,16px); background: #12182dbc; border: 1px solid #ffffff23; border-radius: 10px; }
+.rf-performance-grid small { color: #d5deec; font-weight: 800; }
+.rf-performance-grid strong { font-size: clamp(1rem,3vw,1.5rem); font-variant-numeric: tabular-nums; }
+.rf-timing-chart h4,.rf-practice h4 { margin: 0 0 10px; }
+.rf-timing-bars { height: 70px; display: flex; gap: 2px; align-items: end; padding: 5px 0 0; border-bottom: 1px solid #ffffff4d; background: linear-gradient(90deg,transparent 49.8%,#ffffff36 50%,transparent 50.2%); }
+.rf-timing-bars i { flex: 1; background: #a7e4db; border-radius: 3px 3px 0 0; }
+.rf-timing-bars .early { background: #9fb5ff; }
+.rf-timing-bars .late { background: #ffd69e; }
+.rf-timing-axis { display: flex; justify-content: space-between; font-size: .75rem; padding-top: 4px; color: #d5deec; }
+.rf-skill-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+.rf-skill-tags span { display: grid; grid-template-columns: 1fr auto; gap: 3px 10px; align-items: baseline; padding: 7px 10px; border: 1px solid #ffffff29; border-radius: 8px; }
+.rf-skill-tags small { grid-column: 1 / -1; }
+.rf-practice p { display: grid; gap: 5px; background: #ffffff0a; padding: 10px; border-radius: 8px; }
+.rf-practice p button { justify-self: start; }
+
+.rf-rank-totals { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(5px,2vw,16px); }
+.rf-rank-totals > div { display: grid; align-content: start; justify-items: stretch; gap: 8px; text-align: center; }
+.rf-rank-totals .lz-grade { font-size: clamp(.85rem,4vw,1.45rem); padding: 4px 0; border-radius: 999px; transform: none; }
+.rf-rank-totals .g-ss,.lz-grade.g-ss { background: #c926a0; color: #fff7ff; text-shadow: none; box-shadow: none; }
+.rf-rank-totals .g-s,.lz-grade.g-s { background: #007a88; color: #f4ffff; }
+.rf-rank-totals .g-a,.lz-grade.g-a { background: #a8df47; color: #152509; }
+.profile-overview > dl { display: grid; grid-template-columns: repeat(auto-fit,minmax(106px,1fr)); width: 100%; gap: 8px; margin-top: 8px; }
+.profile-overview dl > div { padding: 10px; background: #12162980; border-radius: 9px; border: 1px solid #ffffff14; }
+.profile-overview dl dt { color: #d3d7e9; }
+.rf-achievements > .rf-achievement-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,188px),1fr)); gap: 10px; }
+.rf-achievement { display: grid; grid-template-columns: 34px 1fr; gap: 8px; background: #111a2fc4; padding: 11px; border: 1px solid #adbde738; border-radius: 10px; }
+.rf-achievement[aria-current=true] { border-color: #e7bc79a6; }
+.rf-achievement em { font-style: normal; font-weight: 800; color: #f5d792; }
+.rf-achievement p { margin: 4px 0; font-size: .82rem; color: #e1e8f4; }
+.rf-achievement i { display: grid; place-items: center; width: 32px; height: 32px; font-style: normal; background: #627cb040; border-radius: 8px; }
+.rf-achievement-section + .rf-achievement-section { margin-top: 18px; }
+
+.winter-stage[style] { background-image: linear-gradient(90deg,#152138f5,#162139dc 57%,#182344b5),var(--winter-stage-art) !important; background-size: cover !important; background-position: center 55% !important; }
+.winter-stage.winter-boss-stage[style] { background-image: linear-gradient(90deg,#2e2045fa,#202044df 68%,#1c215798),var(--winter-stage-art) !important; }
+.winter-credits { display: grid; justify-items: start; gap: 5px; padding: clamp(16px,4vw,32px); margin-top: 22px; border-block-start: 1px solid #ddc89680; }
+.winter-credits :is(h3,p) { margin: 0; }
+.winter-boss-hud[data-phase="3"] { border-color: #9cecd0; box-shadow: 0 0 22px #78e6c54d; }
+.winter-boss-hud[data-phase="3"] #winter-phase { color: #a8fadd; }
+.winter-victory { position: relative; isolation: isolate; overflow: clip; }
+.winter-victory-fragments { position: absolute; z-index: -1; inset: 0; pointer-events: none; }
+.winter-victory-fragments i { position: absolute; width: 16%; aspect-ratio: .72; right: 12%; top: 19%; opacity: .62; background: linear-gradient(126deg,#fdf0d3,#c1f5ed 29%,#9269e7 76%); clip-path: polygon(50% 0,100% 44%,70% 100%,30% 87%,0 39%); }
+.winter-victory-fragments i:nth-child(2) { --shatter-x: -170%; --shatter-y: -54%; --spin: -42deg; scale: .52; }
+.winter-victory-fragments i:nth-child(3) { --shatter-x: 65%; --shatter-y: 125%; --spin: 54deg; scale: .36; }
+.winter-victory-fragments i:nth-child(4) { --shatter-x: -165%; --shatter-y: 169%; --spin: -32deg; scale: .28; }
+.winter-victory-fragments i:nth-child(5) { --shatter-x: 137%; --shatter-y: -35%; --spin: 79deg; scale: .41; }
+.winter-victory-fragments i:nth-child(n+2) { translate: var(--shatter-x) var(--shatter-y); rotate: var(--spin); }
+.osu-festival .winter-wreath::before { opacity: .56; }
+.winter-wreath > svg { position: absolute; width: 100%; height: 100%; inset: 0; overflow: visible; }
+#rf-splash.osu-festival .rf-splash-bg {
+  background: radial-gradient(ellipse at 48% 52%,#204657,#141c32 71%,#101728);
+}
+.rf-splash-art {
+  position: absolute; inset: 0; display: block; width: 100%; height: 100%;
+  object-fit: cover; object-position: center 62%; opacity: 0;
+}
+#rf-splash.rf-splash-art-ready .rf-splash-art { opacity: .72; }
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.rf-reduced-motion) .rf-splash-art { transition: opacity .38s ease; }
+}
+#rf-splash.osu-festival .winter-atmosphere { position: absolute; }
+/* Keep the depth layers painted while the orbit, lights, ribbons and logo move.
+   Sliding two oversized snow textures beneath a full-screen opacity transition
+   makes replay especially expensive in software-rendered browsers. */
+#rf-splash.osu-festival .winter-aurora,
+#rf-splash.osu-festival .winter-atmosphere::before,
+#rf-splash.osu-festival .winter-atmosphere::after { animation: none; }
+#rf-splash .winter-wreath svg,
+#rf-splash .winter-wreath::before { filter: none; }
+.rf-intro-landscape { position: absolute; z-index: 1; inset: 0; pointer-events: none; overflow: hidden; }
+.rf-intro-landscape i { position: absolute; inset: 12% -7% 28%; border-top: 1px solid #c9fef2af; border-radius: 49% 64% 0 0; background: linear-gradient(#a6e8c925,transparent 36%); transform: rotate(-12deg); opacity: .42; }
+.rf-intro-landscape i:nth-child(2) { inset: 31% -4% 11%; transform: rotate(14deg); border-color: #e3b6fac4; background: linear-gradient(#e7a9f325,transparent 28%); }
+.rf-intro-landscape i:nth-child(3) { inset: 45% -5% 13%; transform: rotate(-5deg); border-color: #fde6a183; background: linear-gradient(#efbf741a,transparent 41%); }
+
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.rf-reduced-motion) .winter-wreath-light { animation: winter-wreath-twinkle 3.6s var(--delay) ease-in-out infinite; }
+  body:not(.rf-reduced-motion) .winter-victory-fragments i:nth-child(n+2) { animation: winter-victory-shatter 2100ms cubic-bezier(.18,.84,.28,1) both; }
+  body:not(.rf-reduced-motion) #rf-splash.rf-intro-play .rf-intro-landscape i { animation: winter-reveal-bands 2.05s ease-out both; }
+  body:not(.rf-reduced-motion) #rf-splash.rf-intro-play .rf-intro-landscape i:nth-child(2) { animation-delay: 70ms; }
+  body:not(.rf-reduced-motion) #rf-splash.rf-intro-play .rf-intro-landscape i:nth-child(3) { animation-delay: 170ms; }
+  body:not(.rf-reduced-motion) .osu-festival .lz-mb-in svg { transition: transform .24s ease,filter .24s ease; }
+  body:not(.rf-reduced-motion) .osu-festival .lz-mb:hover .lz-mb-in svg { transform: translateY(-4px) rotate(-5deg); filter: drop-shadow(0 4px 8px #fce5ac9e); }
+}
+@keyframes winter-wreath-twinkle { 0%,100% { opacity: .4; } 52% { opacity: 1; } }
+@keyframes winter-victory-shatter { from { translate: 0 0; rotate: 0deg; scale: .1; opacity: 0; } 24% { opacity: 1; } }
+@keyframes winter-reveal-bands { 0% { opacity: .42; } 45% { opacity: .72; } 100% { opacity: .36; } }
+@media (max-width: 480px) {
+  .rf-song-options-panel header { position: sticky; top: -15px; z-index: 1; padding: 8px 0; background: #161b2d; }
+  .rf-insight-header { flex-wrap: wrap; }
+  .rf-performance-grid { gap: 6px; }
+  .winter-stage[style] { background-position: 62% center !important; }
+}
+.rf-profile-showcase { display: flex; flex-wrap: wrap; gap: 7px; width: 100%; }
+.rf-profile-showcase > span { color: #fff0c8; background: #9b74333c; border: 1px solid #dbc0835c; border-radius: 6px; padding: 5px 9px; font-size: .86rem; }
+@media (max-width: 740px) {
+  html { scroll-padding-block: 60px calc(65px + env(safe-area-inset-bottom)); }
+  .osu-screen-home .lz-mb { scroll-margin-block: 8px; }
+  .winter-intro-card { scroll-padding-block: 14px; }
+}
+.lz-settings .lz-setnav button { min-height: 44px; }
+.settings-page .settings-panel { scroll-margin-top: 96px; }
+.osu-festival .settings-page .settings-panel { border-radius: 14px; box-shadow: inset 0 1px #d8e7ba3d,0 8px 20px #070f1d38; }
+.settings-page .settings-control-row > div:first-child { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width:740px) {
+  .lz-settings .lz-setnav { flex-wrap: wrap; }
+  .lz-settings .lz-setnav button { flex-grow: 1; padding: 9px 12px; font-size: .86rem; }
+}
+.rf-song-options-panel {
+  max-width: calc(100vw - 32px);
+  background: linear-gradient(145deg,#1f263a,#17192d 80%);
+}
+.rf-song-options-panel .settings-control-row > div > strong { font-size: .94rem; }
+.rf-song-options-panel .settings-control-row > div > span { color: #b8c2d8; font-size: .8rem; line-height: 1.4; }
+.rf-song-options-panel .settings-control-row :is(select,button) { flex-shrink: 0; }
+.rf-song-options-panel .settings-control-row select { min-height: 40px; }
+.rf-song-options-panel [role=switch] { position: relative; overflow: visible; }
+.rf-song-options-panel [role=switch]::after { content: ""; position: absolute; inset: -12px -6px; }
+.rf-insight-header h3 { font-size: clamp(1.1rem,3vw,1.4rem); }
+
+.winter-dialogue {
+  background-image: linear-gradient(105deg,#0b1026f2 0%,#0e183edd 52%,#14274a66 100%),var(--winter-art);
+  background-position: center;
+}
+.winter-dialogue dl { border-inline-start-color: #c3eafad9; }
+.winter-postcard-form {
+  border: 1px solid #d8b78580; border-radius: 14px; padding: clamp(14px,4vw,26px);
+  background: linear-gradient(145deg,#253249,#151b32 68%);
+  box-shadow: inset 0 1px #ffe3b744,0 14px 34px #080812a8;
+}
+.winter-postcard-form :is(select,.btn) { min-height: 44px; }
+@media (max-width:600px) {
+  .winter-dialogue {
+    background-image: linear-gradient(100deg,#0b1228ed,#171c45cf),var(--winter-art);
+  }
+}

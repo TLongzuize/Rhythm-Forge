@@ -3,11 +3,11 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { analyzeSamples, validateChart } from '../core.js';
-import { generateRfV2 } from '../rfgen-v2.js';
-import { analyzeV3, interpretTimeline } from '../v3/timeline.js';
-import { generateV3 } from '../v3/engine.js';
-import { V3_PROFILES } from '../v3/composer.js';
+import { analyzeSamples, validateChart } from '../src/core.js';
+import { generateRfV2 } from '../src/rfgen-v2.js';
+import { analyzeV3, interpretTimeline } from '../src/v3/timeline.js';
+import { generateV3 } from '../src/v3/engine.js';
+import { V3_PROFILES } from '../src/v3/composer.js';
 import { physicalMetrics } from '../research/final-recovery/experiment.mjs';
 
 const [referenceDir, holdoutDir, output, comparison = 'original'] = process.argv.slice(2);
@@ -46,9 +46,9 @@ function timed(run) {
 const artifacts = [], results = [];
 for (const track of tracks) {
   const previous = manifest.find(t => t.id === track.id);
-  const filename = previous?.prefix ? readdirSync('audio_file_to_test').find(f => f.startsWith(previous.prefix)) :
+  const filename = previous?.prefix ? readdirSync('validation/audio_file_to_test').find(f => f.startsWith(previous.prefix)) :
     `${track.id}.ogg`;
-  const path = join(track.gateAudio ? holdoutDir : previous?.reference ? referenceDir : 'audio_file_to_test', filename);
+  const path = join(track.gateAudio ? holdoutDir : previous?.reference ? referenceDir : 'validation/audio_file_to_test', filename);
   const recordingSha = hash(readFileSync(path));
   const bytes = execFileSync('ffmpeg', ['-v', 'error', '-i', path, '-ac', '1', '-ar', String(sampleRate), '-f', 'f32le', '-'],
     { maxBuffer: 64 * 1024 * 1024 });

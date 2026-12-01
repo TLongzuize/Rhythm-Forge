@@ -3,10 +3,10 @@ import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
-import { analyzeSamples, generateChart } from '../core.js';
-import { generateRfV2 } from '../rfgen-v2.js';
-import { analyzeV3, interpretTimeline } from '../v3/timeline.js';
-import { generateV3 } from '../v3/engine.js';
+import { analyzeSamples, generateChart } from '../src/core.js';
+import { generateRfV2 } from '../src/rfgen-v2.js';
+import { analyzeV3, interpretTimeline } from '../src/v3/timeline.js';
+import { generateV3 } from '../src/v3/engine.js';
 import { compareAttacks, matchAttacks } from './onset-matching.mjs';
 
 const [oggDir, output, ...tracks] = process.argv.slice(2);
@@ -22,7 +22,7 @@ files.set('abnormal','FUNK ABNORMAL (Slowed) - DJ V12.mp3');
 const rows = [];
 for (const [track, filename] of files) {
   if (tracks.length && !tracks.includes(track)) continue;
-  const path = join(filename.endsWith('.ogg') ? oggDir : 'audio_file_to_test', filename);
+  const path = join(filename.endsWith('.ogg') ? oggDir : 'validation/audio_file_to_test', filename);
   const pcm = execFileSync('ffmpeg',['-v','error','-i',path,'-ac','1','-ar','22050','-f','f32le','-'],{maxBuffer:64e6});
   const samples = new Float32Array(pcm.buffer, pcm.byteOffset, pcm.length/4);
   const raw = [];

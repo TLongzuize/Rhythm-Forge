@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { performance } from 'node:perf_hooks';
-import { analyzeSamples, generateAllDifficulties, validateChart } from '../core.js';
+import { analyzeSamples, generateAllDifficulties, validateChart } from '../src/core.js';
 
 const sampleRate = 22050;
 const durationSeconds = 20;

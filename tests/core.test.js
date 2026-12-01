@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { analyzeSamples, accuracyFor, createDemoCharts, demoAnalysis, extractFeatures, generateAllDifficulties, generateChart, gradeFor, inferTempo, judgeDelta, validateChart } from '../core.js';
+import { analyzeSamples, accuracyFor, createDemoCharts, demoAnalysis, extractFeatures, generateAllDifficulties, generateChart, gradeFor, inferTempo, judgeDelta, validateChart } from '../src/core.js';
 
 function syntheticPulseFeatures(beats = 48, bpm = 120) {
   const durationMs = beats * 60000 / bpm;
@@ -149,7 +149,7 @@ test('generated charts include multiple lane motifs and valid long notes', () =>
 });
 
 test('generator mixes short, medium and long holds and caps overlapping holds', async () => {
-  const { demoAnalysis, generateChart } = await import('../core.js');
+  const { demoAnalysis, generateChart } = await import('../src/core.js');
   const lens = [];
   for (const seed of [1, 2, 3, 4, 5, 6]) for (const difficulty of ['normal', 'hard', 'expert']) {
     const { chart } = generateChart(demoAnalysis(), 't', { difficulty, seed });
