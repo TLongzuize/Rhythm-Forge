@@ -12,7 +12,7 @@
 ![Status Alpha](https://img.shields.io/badge/status-Alpha-f59e0b?style=flat-square)
 ![License MIT](https://img.shields.io/badge/license-MIT-2563eb?style=flat-square)
 
-[**Play online**](https://tlongzuize.github.io/Rhythm-Forge/) · [Downloads](https://github.com/TLongzuize/Rhythm-Forge/releases) · [Lite Edition](https://github.com/TLongzuize/Rthythm-Forge-Lite/tree/codex/winter-forge-v040) · [Changelog](CHANGELOG.md) · [Report an issue](https://github.com/TLongzuize/Rhythm-Forge/issues/new)
+[**Play online**](https://tlongzuize.github.io/Rhythm-Forge/) · [Downloads](https://github.com/TLongzuize/Rhythm-Forge/releases) · [Lite Edition](https://github.com/TLongzuize/Rthythm-Forge-Lite/tree/main) · [Changelog](CHANGELOG.md) · [Report an issue](https://github.com/TLongzuize/Rhythm-Forge/issues/new)
 
 <img src="public/winter/expedition.jpg" width="760" alt="The snowy Winter Forge expedition landscape" />
 
