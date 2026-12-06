@@ -1,0 +1,74 @@
+name: Verify Forge Universe v0.5.0 mid-hold Pause
+
+on:
+  push:
+    branches:
+      - codex/verify-v050-16a009af
+    paths:
+      - '.github/workflows/verify-v050-midhold.yml'
+
+permissions:
+  contents: read
+
+env:
+  CANDIDATE_SHA: '81c3a19ff7ceeb36244fb28b974c56cc46653003'
+  APPROVED_ZIP_SHA: '16a009afd741d7b185e4bf51aa6bb7423b79e3142aabf69ad350fd1036de372a'
+
+jobs:
+  playback:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.CANDIDATE_SHA }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Rebuild and extract the approved Full and Lite editions
+        shell: bash
+        run: |
+          candidate=$(git rev-parse HEAD)
+          test "$candidate" = "$CANDIDATE_SHA"
+          echo "Candidate commit: $candidate"
+          npm run release:local
+          basename=$(python3 scripts/build-local-release.py --basename)
+          source="artifacts/v0.5.0"
+          zip="$source/$basename.zip"
+          python3 scripts/verify-release-artifact.py "$zip" --approved-sha256 "$APPROVED_ZIP_SHA" --web dist
+          extracted="$RUNNER_TEMP/rf-midhold"
+          mkdir -p "$extracted"
+          for edition in Full Lite; do
+            standalone="$basename-$edition.html"
+            unzip -q "$zip" "$standalone" -d "$extracted"
+            cmp "$source/$standalone" "$extracted/$standalone"
+            shasum -a 256 "$extracted/$standalone"
+          done
+      - name: Install Chromium, Firefox and WebKit
+        shell: bash
+        run: |
+          npm install --prefix "$RUNNER_TEMP/rf-browser" --no-save playwright-core@1.57.0
+          "$RUNNER_TEMP/rf-browser/node_modules/.bin/playwright-core" install chromium firefox webkit
+      - name: Run all six mid-hold Pause and Resume checks
+        shell: bash
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/rf-browser/node_modules"
+          basename=$(python3 scripts/build-local-release.py --basename)
+          failed=0
+          for edition in Full Lite; do
+            for engine in chromium firefox webkit; do
+              echo "::group::$edition / $engine"
+              if node scripts/browser-v040-playback.cjs "$RUNNER_TEMP/rf-midhold/$basename-$edition.html" regression "$engine"; then
+                echo "PASS mid-hold $edition $engine"
+              else
+                echo "::error::Mid-hold regression failed for $edition / $engine"
+                failed=1
+              fi
+              echo "::endgroup::"
+            done
+          done
+          exit "$failed"

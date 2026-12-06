@@ -4,6 +4,10 @@ on:
   push:
     branches:
       - codex/verify-v050-16a009af
+    paths-ignore:
+      - '.github/workflows/verify-v050-16a009af.yml'
+      - '.github/workflows/verify-v050-midhold.yml'
+      - 'docs/development/V050_QUALIFICATION.md'
 
 permissions:
   contents: read
