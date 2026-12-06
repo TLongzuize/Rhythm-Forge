@@ -1,0 +1,16 @@
+name: Verify Forge Universe v0.5.0 checksum
+
+on:
+  push:
+    branches:
+      - codex/verify-v050-16a009af
+
+permissions:
+  contents: read
+
+jobs:
+  qualify:
+    uses: ./.github/workflows/verify-release.yml
+    with:
+      candidate_ref: '81c3a19ff7ceeb36244fb28b974c56cc46653003'
+      approved_sha256: '16a009afd741d7b185e4bf51aa6bb7423b79e3142aabf69ad350fd1036de372a'
