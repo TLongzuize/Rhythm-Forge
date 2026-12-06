@@ -1,5 +1,26 @@
 export const RESUME_COUNTDOWN_MS = 3000;
 
+export function pausePlaybackMedia(media) {
+  if (media.paused) return null;
+  if (!media.seeking) {
+    media.pause();
+    return null;
+  }
+
+  // Pausing the native player during a seek can leave WebKit's media clock
+  // stalled after the next play(). The game can freeze before the seek ends.
+  const pending = new AbortController();
+  const cancel = () => pending.abort();
+  const options = { signal: pending.signal };
+  media.addEventListener('seeked', () => {
+    if (media.seeking) return;
+    cancel();
+    media.pause();
+  }, options);
+  for (const event of ['emptied', 'error', 'ended']) media.addEventListener(event, cancel, options);
+  return pending;
+}
+
 export function createPlaybackSession() {
   return {
     phase: 'playing',

@@ -3,7 +3,8 @@ const { pathToFileURL } = require('node:url');
 const { resolve } = require('node:path');
 const { chromium } = require('playwright-core');
 const { version } = require('../package.json');
-const dir = resolve('artifacts', `v${version}`);
+const dir = resolve(process.env.RF_VERIFY_ARTIFACT_DIR || `artifacts/v${version}`);
+const basename = process.env.RF_VERIFY_BASENAME || `Rhythm-Forge-v${version}-WINTER-FORGE-2026`;
 (async()=>{
   const browser=await chromium.launch();
   const context=await browser.newContext({offline:true, hasTouch:true, viewport:{width:390,height:844}});
@@ -12,7 +13,8 @@ const dir = resolve('artifacts', `v${version}`);
   page.on('pageerror',error=>errors.push(error.message));
   const action=(name,id)=>page.locator(`[data-action="${name}"]${id?'[data-id="'+id+'"]':''}`);
   try {
-    await page.goto(pathToFileURL(resolve(dir,`Rhythm-Forge-v${version}-WINTER-FORGE-2026.html`)).href);
+    await context.addInitScript(()=>localStorage.setItem('rf-settings',JSON.stringify({theme:'winter-forge'})));
+    await page.goto(pathToFileURL(resolve(dir,`${basename}${process.env.RF_VERIFY_ARTIFACT_DIR ? '-Full' : ''}.html`)).href);
     await page.getByText('Click the logo to start').waitFor();
     await page.locator('#rf-splash-logo').tap();
     await action('dismiss-winter').tap();

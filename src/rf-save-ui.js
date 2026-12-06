@@ -1,14 +1,24 @@
-export function rfSaveMarkup({ busy, status, capabilities, file, encrypted, preview, checkpoints, account }, escape) {
+import { savedPackContentMessage } from './packs/save-content.js';
+
+export function rfSaveMarkup({ busy, status, capabilities, file, encrypted, preview, checkpoints, account, packContent = [] }, escape) {
   const disabled = busy ? 'disabled' : '';
   const incompatible = capabilities.integrity && capabilities.compression ? '' : 'disabled';
   const conflicts = preview?.merge.conflicts || [];
   const hard = conflicts.some(conflict => conflict.hard);
+  const availability = packContent.filter(ref => !['available', 'compatible-version'].includes(ref.status));
+  const compatible = packContent.filter(ref => ref.status === 'compatible-version');
   return `<div class="subpage account-page save-page">
     <div class="page-heading"><div><h1>Save manager</h1><p>Back up this account and transfer progress with an RF-USP file.</p></div>
       <button class="btn btn-secondary" data-action="navigate" data-screen="profile">Player profile</button></div>
     <p id="save-operation-status" class="account-status" role="status">${escape(status)}</p>
     ${busy ? '<button class="btn btn-secondary" data-action="cancel-save-operation">Cancel operation</button>' : ''}
     ${incompatible ? '<p class="inline-error">This browser cannot open or export RF-USP files. Compression and Web Crypto support are required.</p>' : ''}
+    ${availability.length ? `<section class="panel account-panel"><h2>Unavailable content</h2>
+      <p>Your scores and progress are saved. To restore access, enable or reinstall a compatible pack.</p>
+      <ul>${availability.slice(0, 16).map(ref => `<li>${escape(savedPackContentMessage(ref))}</li>`).join('')}</ul>
+      <button class="btn btn-secondary" data-action="navigate" data-screen="packs">Content Packs</button></section>` : ''}
+    ${compatible.length ? `<section class="panel account-panel"><h2>Compatible pack updates</h2>
+      <ul>${compatible.slice(0,16).map(ref => `<li>${escape(savedPackContentMessage(ref))}</li>`).join('')}</ul></section>` : ''}
     <div class="account-grid">
       <section class="panel account-panel"><h2>Export</h2>
         <form data-save-form="export">

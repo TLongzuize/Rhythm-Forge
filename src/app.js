@@ -1,13 +1,23 @@
-import { createTrainerChart, measurePracticeGoal, nextAdaptiveRate, practiceHighlights, practicePageMarkup, trainerMetronome } from './rf-practice.js';
+import { LUNAR_COSMETICS, LUNAR_DIFFICULTIES, LUNAR_EVENT_ID, LUNAR_ID, LUNAR_STORY } from './lunar/story.js';
+import { LUNAR_ACHIEVEMENTS, lunarAchievements, lunarClaimSeal, lunarEquip, lunarPassport, lunarRecordIsTrusted, lunarStage, lunarStageUnlocked, nextLunarProgress } from './lunar/event.js';
+import { createLunarBoss, drawLunarBossCue, lunarBossWindow, resolveLunarStrike } from './lunar/boss.js';
+import { lunarHubMarkup, lunarLineMarkup, lunarPackInvitation, lunarResultsMarkup } from './lunar/interface.js';
+import { LUNAR_PORTRAITS } from './lunar/portraits.js';
+import { resolveSavedPackContent, savedPackContentMessage } from './packs/save-content.js';
+import { comparePackVersions, isPackId, matchesPackRange, slicePackAsset } from './packs/format.js';
+import { canMarkPackDamaged, createPackRegistry } from './packs/registry.js';
+import { officialDemoProject, officialPackProviders, officialWinterProject, WINTER_PACK_ID } from './packs/official.js';
+import { packManagerMarkup, selectedPackRecord } from './packs/manager-ui.js';
+import { createTrainerChart, measurePracticeGoal, nextAdaptiveRate, practiceHighlights, practicePageMarkup, setlistChart, setlistDifficulties, trainerMetronome } from './rf-practice.js';
 import { WINTER_CHARTS } from './winter-charts.js';
 import { distributionEdition } from './rf-edition.js';
-import { craftWinterCosmetic, createWinterBoss, discoverWinterSnowflake, eventIsAvailable, findWinterStage, strikeWinterBoss, WINTER_COSMETICS, WINTER_EVENT, WINTER_TRACKS, winterAsset, winterBossPhase, winterPlayProgress, winterStageUnlocked, winterState } from './rf-winter.js';
+import { craftWinterCosmetic, createWinterBoss, discoverWinterSnowflake, findWinterStage, strikeWinterBoss, WINTER_COSMETICS, WINTER_EVENT, WINTER_TRACKS, winterAsset, winterBossPhase, winterPlayProgress, winterStageUnlocked, winterState } from './rf-winter.js';
 import { advanceWinterBoss, WINTER_BOSS_IDS, WINTER_CLUES, WINTER_MUSIC_GUIDE, winterBossJournal, winterLyricAt, winterStoryChange, winterStoryLines, winterSurveyWeek } from './rf-winter.js';
 import { WINTER_FEATURED_VOCALS, winterTrackAvailable } from './rf-winter.js';
 import { WINTER_ATTACK_NAMES, winterAttackVisual, winterControlAt, winterInterference, winterNoteVisual, winterReceptorVisual } from './rf-winter.js';
 import { winterDialogueMarkup, winterIntroMarkup, winterMarkup, winterSpotlight } from './rf-winter-ui.js';
 import { winterAtmosphere, winterFestoon, winterHomeOrnaments, winterIntroOrbit, winterWreath } from './rf-winter-ui.js';
-import { calculatePlayRp, hashRfChart, projectLiveRp, rankedPlayEligibility, rfSongGroup, RF_DIFFICULTY_VERSION, RF_REPLAY_VERSION, RF_RP_VERSION, totalRfPoints, unifiedDifficulty } from './rf-points.js';
+import { calculatePlayRp, hashRfChart, isPackChartId, projectLiveRp, rankedPlayEligibility, rfSongGroup, RF_DIFFICULTY_VERSION, RF_REPLAY_VERSION, RF_RP_VERSION, totalRfPoints, unifiedDifficulty } from './rf-points.js';
 import { awardsForForgePlay, deriveForgeProgression, forgeEarnedProfileRewards } from './rf-progression.js';
 import { rfCheckpointMarkup, rfSaveMarkup } from './rf-save-ui.js';
 import { inspectRfSave, rfSaveCapabilities } from './rf-save.js';
@@ -16,7 +26,7 @@ import { runRfSaveTask } from './rf-save-client.js';
 import { accountMarkup } from './rf-account-ui.js';
 import { accountUuid, bgmTrackBlob, commitRfAccountSnapshot, commitRfPlayRecord, createAccountRecord, createLocalPin, deleteRfAccount, duplicateRfAccount, getRfGuest, insertRfAccount, isAccountId, migrateLegacyRfAccount, normalizeAccountText, openRfAccountDb, readLegacyRfRecords, readRfStore, readRfAccountSnapshot, saveRfBestResult, saveRfCheckpoint, scopedRfRequest, storeBgmTrackMedia, updateRfAccount, verifyLocalPin, writeRfProject } from './rf-accounts.js';
 import { planAutoplay, planReplay } from './autoplay.js';
-import { beginPlaybackCountdown, completePlaybackResume, createPlaybackSession, playbackCountdownLabel, RESUME_COUNTDOWN_MS, suspendPlayback } from './playback-session.js';
+import { beginPlaybackCountdown, completePlaybackResume, createPlaybackSession, pausePlaybackMedia, playbackCountdownLabel, RESUME_COUNTDOWN_MS, suspendPlayback } from './playback-session.js';
 import { checkGenerationDestination, createGenerationManager, generationIsActive, projectRevision } from './generation-manager.js';
 import { DEFAULT_SETTINGS, DIFFICULTIES, JUDGEMENT_TIERS, LANE_COLORS, analyzeAudioFile, clamp, createDemoCharts, judgeDelta, validateChart } from './core.js';
 import { calculateScoreV2, createScoreV2Recorder, getJudgementAccuracyRatio, gradeForScoreV2, normalizeScoreGrade, SCORE_V2_VERSION } from './score-v2.js';
@@ -34,8 +44,12 @@ function autoplayAccuracy(value){
 const AUDIO_DEMO = './public/audio/forge-demo.wav';
 const APP_VERSION = document.querySelector('meta[name="application-version"]')?.content;
 const edition = distributionEdition(document.querySelector('meta[name="rhythm-forge-edition"]')?.content);
-const winterBrandAvailable = eventIsAvailable(WINTER_EVENT,APP_VERSION);
-const winterCampaignAvailable = winterBrandAvailable && edition.winterCampaign;
+const packRegistry = createPackRegistry({ gameVersion: APP_VERSION, builtins: officialPackProviders(edition, AUDIO_DEMO) });
+let packCatalog = packRegistry.builtins(), packRefreshGeneration = 0, packPreviewGeneration = 0;
+const packPreviewUrls = new Set();
+const packUi = { query: '', filter: 'all', sort: 'featured', selected: null };
+const winterBrandAvailable = packCatalog.has(WINTER_PACK_ID);
+const winterCampaignAvailable = () => !!packCatalog.get(WINTER_PACK_ID)?.active;
 const winterLiteNotice = "You're playing Rhythm Forge Lite Edition. The complete Winter Forge 2026 experience is available in the Web and Full editions.";
 const GENERATOR_OPTIONS = {
   v1: { name: 'RF Generator V1', subtitle: 'Our Legacy Generator' },
@@ -154,8 +168,16 @@ const winterAudio=document.createElement('audio');winterAudio.preload='none';win
 const bgmAudio=document.createElement('audio');bgmAudio.preload='auto';bgmAudio.loop=false;bgmAudio.volume=state.settings.bgmVolume??.22;bgmAudio.crossOrigin='anonymous';bgmAudio.id='menu-bgm-audio';bgmAudio.style.display='none';document.body.append(bgmAudio);
 audio.addEventListener('ended', () => { if(state.screen!=='game'||game?.playback.phase!=='playing'||!audio.ended)return;if(game.settings.practiceMode&&!game.autoplay?.replay)resetPracticeLoop();else finishGame(); });
 previewAudio.addEventListener('ended',()=>{stopSongPreview();resumeMenuMusic();});
+audio.addEventListener('error',()=>{
+  if(!state.project?.packRecord||audio.currentSrc!==state.audioSrc||!['loader','game'].includes(state.screen))return;
+  if(state.screen==='loader')clearLoader();
+  route('library');
+  showToast('This browser could not decode the pack recording.');
+});
 bgmAudio.addEventListener('ended',()=>{if(currentBgmUrl)URL.revokeObjectURL(currentBgmUrl);currentBgmUrl='';void playNextBgm();});
-for(const media of [audio,previewAudio,bgmAudio]){media.addEventListener('play',()=>{attachAudioPulse(media);startAudioPulse();});media.addEventListener('pause',startAudioPulse);}
+// Only menu audio drives the pulse. Keep gameplay on the native media path so
+// WebKit can pause and resume a recording without the Web Audio source graph.
+for(const media of [previewAudio,bgmAudio]){media.addEventListener('play',()=>{attachAudioPulse(media);startAudioPulse();});media.addEventListener('pause',startAudioPulse);}
 
 
 function attachAudioPulse(media){
@@ -205,7 +227,10 @@ function startAudioPulse(){
 }
 async function loadBgmTracks(owner){
   const saved=await dbRequest('bgmTracks','readonly','getAll',undefined,owner);
-  if(!winterCampaignAvailable)return saved.filter(track=>!track.winterFile);
+  return mergeBuiltInBgm(saved);
+}
+function mergeBuiltInBgm(saved){
+  if(!winterCampaignAvailable())return saved.filter(track=>!track.winterFile);
   const soundtrack=winterMusicOrder.map(index=>WINTER_TRACKS[index]).map(track=>({
     id:'winter-bgm-'+track.id,name:track.title,winterFile:track.file,builtIn:true,
   }));
@@ -214,7 +239,7 @@ async function loadBgmTracks(owner){
 }
 function pauseMenuBgm(){if(!bgmAudio.paused)bgmAudio.pause();}
 function menuMusicAllowed(){
-  return bgmUnlocked&&state.settings.bgmEnabled&&!['game','loader'].includes(state.screen)&&previewAudio.paused;
+  return bgmUnlocked&&state.settings.bgmEnabled&&!['game','loader'].includes(state.screen)&&previewAudio.paused&&(root.querySelector('[data-pack-audio]')?.paused ?? true);
 }
 function resumeMenuBgm(){
   if(!currentBgmId||!bgmAudio.src||bgmAudio.ended){void playNextBgm();return;}
@@ -295,8 +320,28 @@ async function removeBgmTrack(id){
   }
   render();
 }
-function stopSongPreview(){stopWinterPreview();previewAudio.pause();previewAudio.removeAttribute('src');previewAudio.load();if(currentPreviewUrl){URL.revokeObjectURL(currentPreviewUrl);currentPreviewUrl='';}currentPreviewId=null;}
-function previewProject(id){bgmUnlocked=true;const project=state.projects.find(item=>item.id===id);if(!project)return;if(currentPreviewId===id&&!previewAudio.paused)return;stopSongPreview();pauseMenuBgm();pauseWinterMusic();let src=null;if(project.audioBlob){currentPreviewUrl=URL.createObjectURL(project.audioBlob);src=currentPreviewUrl;}else if(project.audioName==='forge-demo.wav')src=AUDIO_DEMO;else if(state.project?.id===id&&state.audioSrc)src=state.audioSrc;if(!src){showToast('Preview audio is unavailable. Re-import the original track to listen.');return;}currentPreviewId=id;previewAudio.src=src;previewAudio.currentTime=0;previewAudio.volume=state.settings.volume*.82;void previewAudio.play().catch(()=>showToast('Tap the song again to start its preview.'));}
+let previewGeneration=0;
+function stopSongPreview(){previewGeneration++;stopWinterPreview();previewAudio.pause();previewAudio.removeAttribute('src');previewAudio.load();if(currentPreviewUrl){URL.revokeObjectURL(currentPreviewUrl);currentPreviewUrl='';}currentPreviewId=null;}
+async function previewProject(id){
+  bgmUnlocked=true;
+  const project=libraryProjects().find(item=>item.id===id);
+  if(!project||currentPreviewId===id&&!previewAudio.paused)return;
+  stopSongPreview();
+  const generation=previewGeneration;
+  let blob=project.audioBlob,src;
+  try{
+    if(project.packRecord)blob=await packRegistry.asset(project.packRecord,project.packSong.audio,{verify:true});
+    if(generation!==previewGeneration||state.screen!=='library')return;
+    if(blob){currentPreviewUrl=URL.createObjectURL(blob);src=currentPreviewUrl;}
+    else if(project.sourceUrl)src=project.sourceUrl(project.audioName);
+    else if(project.audioName==='forge-demo.wav')src=AUDIO_DEMO;
+    else if(state.project?.id===id&&state.audioSrc)src=state.audioSrc;
+    if(!src)throw Error('Preview audio is unavailable. Re-import the original track to listen.');
+    pauseMenuBgm();pauseWinterMusic();currentPreviewId=id;previewAudio.src=src;
+    previewAudio.currentTime=0;previewAudio.volume=state.settings.volume*.82;
+    await previewAudio.play();
+  }catch(error){if(generation===previewGeneration)showToast(error.message);}
+}
 
 document.addEventListener('click', onClick);
 document.addEventListener('pointerup',e=>{const laneButton=e.target.closest?.('[data-action="touch-lane"]');if(laneButton&&game)releaseHoldsForLane(Number(laneButton.dataset.lane));});
@@ -313,6 +358,7 @@ function icon(name, size = 16) {
     wand: '<path d="m15 4 5 5M3 21l12-12M5 3v4M3 5h4M17 15v4m-2-2h4"/>', grid: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
     game: '<path d="M6 12h4m-2-2v4m7-3h.01M18 13h.01"/><path d="M7 7h10a4 4 0 0 1 3.8 2.8l1.2 4.4A3 3 0 0 1 19.1 18a3 3 0 0 1-2.1-.9l-2-2.1H9l-2 2.1A3 3 0 0 1 1.9 14l1.3-4.2A4 4 0 0 1 7 7z"/>',
     settings: '<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
+    lantern: '<path d="M12 2v3M8 5h8M8 18h8M12 18v4M8 5c-4 2-4 10 0 13m8-13c4 2 4 10 0 13M9 6c-1 5-1 7 0 11m6-11c1 5 1 7 0 11"/>',
     snow: '<path d="M12 2v20M3.3 7l17.4 10M3.3 17l17.4-10M9 5l3 2 3-2M9 19l3-2 3 2"/>',
     user: '<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>',
     play: '<path d="m7 4 13 8-13 8z" fill="currentColor" stroke="none"/>', pause: '<path d="M7 4h4v16H7zM15 4h4v16h-4z" fill="currentColor" stroke="none"/>',
@@ -354,12 +400,12 @@ function playbackBounds(){
   return game?.autoplay?.replay?.bounds ?? practiceBounds();
 }
 function firstNoteIndexAt(timeMs,notes=game?.chart?.notes||[]){let lo=0,hi=notes.length;while(lo<hi){const mid=(lo+hi)>>1;if(notes[mid].timeMs<timeMs)lo=mid+1;else hi=mid;}return lo;}
-function screenName(screen) { return ({profile:'Profile',tasks:'Generation tasks',home:'Menu',library:'Song select',generator:'Chart generator',editor:'Chart editor',settings:'Settings',game:'Play mode',results:'Run results'})[screen]||'Overview'; }
+function screenName(screen) { return ({packs:'Content Packs',profile:'Profile',tasks:'Generation tasks',home:'Menu',library:'Song select',generator:'Chart generator',editor:'Chart editor',settings:'Settings',game:'Play mode',results:'Run results'})[screen]||'Overview'; }
 function loadSettings(input){
   let source;
   try{source=input??JSON.parse(localStorage.getItem('rf-settings')||'{}');}catch{source={};}
   const settings={...DEFAULT_SETTINGS,keys:[...DEFAULT_SETTINGS.keys],laneColors:[...DEFAULT_SETTINGS.laneColors]};
-  const candidates={theme:'winter-forge',...source};
+  const candidates={...source};
   if(candidates.layoutV!==3){delete candidates.line;delete candidates.speed;}
   if(candidates.showRP===undefined&&typeof candidates.showPP==='boolean')candidates.showRP=candidates.showPP;
   for(const [key,initial] of Object.entries(DEFAULT_SETTINGS)){
@@ -381,6 +427,7 @@ function loadSettings(input){
   settings.orientation=['auto','portrait','landscape'].includes(candidates.orientation)?candidates.orientation:'auto';
   settings.favoriteIds=Array.isArray(candidates.favoriteIds)?candidates.favoriteIds.filter(item=>typeof item==='string'&&item.length<256).slice(0,1800):[];
   settings.librarySort=['recent','title','difficulty','accuracy','rp','last-played'].includes(candidates.librarySort)?candidates.librarySort:'recent';
+  settings.contentAccentPack=isPackId(candidates.contentAccentPack)?candidates.contentAccentPack:'';
   settings.winterSnow=candidates.winterSnow!==false;settings.winterCinematic=candidates.winterCinematic!==false;
   for(const modifier of ['mirror','hidden','sudden','showRival','adaptivePractice']){
     settings[modifier]=!!candidates[modifier];
@@ -576,10 +623,15 @@ async function savePlayRecord(record,owner,session){
   try{
     next.chartHash=await hashRfChart(session.sourceChart);
     const db=await openDb(),saved=await commitRfPlayRecord(db,owner,next,(play,prior,ledger,library,account)=>{
+      if(session.extras.lunarStage && play.contentPackId===LUNAR_ID){
+        return nextLunarProgress(play,account,session.extras.lunarStage,session.lunarBoss?.hp);
+      }
+      if(isPackChartId(play.chartId))return {awards:[],seasonal:account.seasonal};
       const seasonal=winterPlayProgress(play,account,ledger,prior);
       return {...seasonal,awards:[...awardsForForgePlay(play,prior,ledger,library,seasonal.seasonal?.[WINTER_EVENT.id]),...seasonal.awards]};
     });
     if(accountId()!==owner)return;
+    const priorLunar=lunarAchievements(currentLunarPassport());
     state.account=saved.account;
     state.localPlays=[saved.record,...saved.prior].sort((a,b)=>b.completedAt-a.completedAt);
     if(state.result?.playId===next.id){
@@ -594,8 +646,13 @@ async function savePlayRecord(record,owner,session){
       if(unlocked.length)showToast(unlocked.length===1?'Achievement unlocked · '+unlocked[0].rewardId.replaceAll('-',' '):
         unlocked.length+' achievements unlocked · View your profile');
       state.result.eventCleared=saved.cleared;
+      if(session.extras.lunarStage){
+        const nextLunar=lunarAchievements(currentLunarPassport());
+        state.result.lunarNewAchievements=LUNAR_ACHIEVEMENTS.filter(([id])=>nextLunar.has(id)&&!priorLunar.has(id)).map(([,name])=>name);
+        state.result.lunarNewCosmetics=LUNAR_COSMETICS.filter(([, , ,id])=>nextLunar.has(id)&&!priorLunar.has(id)).map(([,name])=>name);
+      }
       if(saved.cleared&&next.eventStageId===WINTER_EVENT.finale.id&&state.screen==='results')showWinterEnding();
-      if(state.screen==='results'&&!document.querySelector('.winter-victory-host'))render();
+      if(state.screen==='results'&&!document.querySelector('.winter-victory-host,#lf-dialog'))render();
       if(saved.cleared&&game?.id===next.id&&session.extras.eventStage?.bossRound<3&&state.screen==='results')showWinterTransition(state.result);
     }
   }catch{if(accountId()===owner)showToast('Local play history could not be saved. The current result is still available.');}
@@ -610,7 +667,7 @@ async function saveResult(result,owner){
     const stored=await saveRfBestResult(db,owner,key,result);
     if(accountId()===owner){
       state.bestResults=[stored,...state.bestResults.filter(play=>play.chartId!==result.chartId||play.difficulty!==result.difficulty)];
-      if(state.screen==='results'&&state.result===result&&!document.querySelector('.winter-victory-host'))render();
+      if(state.screen==='results'&&state.result===result&&!document.querySelector('.winter-victory-host,#lf-dialog'))render();
     }
   }catch{if(owner===accountId())showToast('The result is available for this session. Its best score could not be saved.');}
 }
@@ -642,13 +699,16 @@ function shell(content,libraryActions=''){const rfEnter=lastShellScreen!==state.
   const mobileButton=(route,label,glyph,related=[])=>`<button data-action="navigate" data-screen="${route}" aria-current="${[route,...related].includes(nav)?'page':'false'}">${icon(glyph,19)}<span>${label}</span></button>`;
   const mobileMenu=`<nav class="rf-mobile-menu" aria-label="Rhythm Forge">${mobileButton('home','Home','home')}${mobileButton('library','Play','game',['practice','results'])}
     ${winterBrandAvailable?mobileButton('winter','Event','snow'):''}${mobileButton('generator','Create','wand',['editor','tasks'])}${mobileButton('profile','Profile','user',['settings','saves'])}</nav>`;
+  const packAccent = selectedPackTheme()?.accent;
+  const packStyle = packAccent ? ` style="--accent:${safeHexColor(packAccent)};--rf-pack-accent:${safeHexColor(packAccent)}"` : '';
   const bgStyle=state.backgroundType==='image'&&state.backgroundUrl?` style="background-image:url('${state.backgroundUrl}')"`:'';
-  root.innerHTML=`<div class="app-shell osu theme-${escapeHtml(state.settings.theme)} osu-screen-${state.screen}${festival?' osu-festival':''}${rfEnter?' rf-enter':''}" data-skin="${escapeHtml(state.settings.skin||'midnight')}"><div class="osu-bg"${bgStyle}></div><div class="osu-dim"></div>${festival?winterAtmosphere:''}<header class="osu-top lz-top"><button class="lz-ico ${nav==='settings'?'danger':''}" data-action="navigate" data-screen="settings" title="Settings" aria-label="Settings">${icon('settings',22)}</button><button class="lz-ico ${nav==='home'?'on':''}" data-action="navigate" data-screen="home" title="Menu">${icon('home',22)}</button><nav class="lz-modes" aria-label="Workspace">${tab('library','Song select','library')}${tab('practice','Practice & setlists','gauge')}${winterBrandAvailable?tab('winter','Winter Forge','snow'):''}${tab('generator','Generator','wand')}${tab('editor','Edit','grid')}${tab('tasks','Tasks','clock')}</nav><div class="lz-top-right"><button class="lz-ico lz-user-button" data-action="navigate" data-screen="profile" aria-label="Profile and local accounts" title="Profile and local accounts">${icon('user',21)}</button><span class="lz-clockbox">${icon('clock',22)}<span><b class="lz-clock">${new Date().toLocaleTimeString('en-GB')}</b><small class="lz-run">running 00:00:00</small></span></span></div>${festival&&state.screen!=='home'?winterFestoon():''}</header><main class="content-area osu-content" id="main-content">${content}</main><footer class="osu-bottom lz-bottom"><span>${icon('wave',13)} ${escapeHtml(state.project?.title||'Nothing playing')}</span><span>${state.projects.length} songs · ${state.bestResults.length} scores</span><span>Rhythm Forge</span></footer>${libraryActions?`<div class="rf-library-dock">${libraryActions}${mobileMenu}</div>`:mobileMenu}</div>`;
+  root.innerHTML=`<div class="app-shell osu theme-${escapeHtml(state.settings.theme)} osu-screen-${state.screen}${festival?' osu-festival':''}${rfEnter?' rf-enter':''}" data-skin="${escapeHtml(state.settings.skin||'midnight')}"${packStyle}><div class="osu-bg"${bgStyle}></div><div class="osu-dim"></div>${festival?winterAtmosphere:''}<header class="osu-top lz-top"><button class="lz-ico ${nav==='settings'?'danger':''}" data-action="navigate" data-screen="settings" title="Settings" aria-label="Settings">${icon('settings',22)}</button><button class="lz-ico ${nav==='home'?'on':''}" data-action="navigate" data-screen="home" title="Menu">${icon('home',22)}</button><nav class="lz-modes" aria-label="Workspace">${tab('library','Song select','library')}${tab('practice','Practice & setlists','gauge')}${winterBrandAvailable?tab('winter','Winter Forge','snow'):''}${lunarAvailable()?tab('lunar','Lunar Forge 2027','lantern'):''}${tab('generator','Generator','wand')}${tab('editor','Edit','grid')}${tab('tasks','Tasks','clock')}</nav><div class="lz-top-right"><button class="lz-ico lz-user-button" data-action="navigate" data-screen="profile" aria-label="Profile and local accounts" title="Profile and local accounts">${icon('user',21)}</button><span class="lz-clockbox">${icon('clock',22)}<span><b class="lz-clock">${new Date().toLocaleTimeString('en-GB')}</b><small class="lz-run">running 00:00:00</small></span></span></div>${festival&&state.screen!=='home'?winterFestoon():''}</header><main class="content-area osu-content" id="main-content">${content}</main><footer class="osu-bottom lz-bottom"><span>${icon('wave',13)} ${escapeHtml(state.project?.title||'Nothing playing')}</span><span>${state.projects.length} songs · ${state.bestResults.length} scores</span><span>Rhythm Forge</span></footer>${libraryActions?`<div class="rf-library-dock">${libraryActions}${mobileMenu}</div>`:mobileMenu}</div>`;
   if(festival)mountWinterPageSeal();
   if(state.screen==='game')mountGame();if(state.screen==='editor'&&state.chart)mountEditor();if(state.screen==='settings'){mountSettingsEnhancements();mountGameplayEnhancements();}const previewVideo=document.getElementById('background-preview-video');if(previewVideo&&state.backgroundUrl){previewVideo.src=state.backgroundUrl;previewVideo.muted=true;previewVideo.loop=true;previewVideo.playsInline=true;void previewVideo.play().catch(()=>{});}renderToast();}
 function render(){
-  document.body.classList.toggle('rf-winter-theme',winterCampaignAvailable&&state.settings.theme==='winter-forge');
-  if(winterCampaignAvailable&&usesWinterTheme()&&!document.body.style.getPropertyValue('--winter-scene')){
+  releasePackPreviews();
+  document.body.classList.toggle('rf-winter-theme',winterCampaignAvailable()&&state.settings.theme==='winter-forge');
+  if(winterCampaignAvailable()&&usesWinterTheme()&&!document.body.style.getPropertyValue('--winter-scene')){
     document.body.style.setProperty('--winter-scene',`url('${winterAsset('expedition.jpg')}')`);
   }
   document.body.classList.toggle('rf-reduced-motion',!!state.settings.reducedMotion);
@@ -656,7 +716,19 @@ function render(){
   if(state.screen==='loader'){renderLoader();return;}
   if(state.screen==='game'){renderFullscreenGame();return;}
   if(state.screen==='library'){const {content,actions}=library();shell(content,actions);return;}
-  let content='';if(state.screen==='home')content=dashboard();else if(state.screen==='generator')content=generator();else if(state.screen==='tasks')content=generationTasksPage();else if(state.screen==='profile')content=accountPage();else if(state.screen==='saves')content=saveManagerPage();else if(state.screen==='winter')content=winterEventPage();else if(state.screen==='practice')content=practiceStudioPage();else if(state.screen==='versions')content=versionPage();else if(state.screen==='editor')content=state.chart?editorPage():'<div class="large-empty-state"><div class="empty-icon">'+icon('grid',22)+'</div><h2>No chart open</h2><p>Generate a chart from audio or open a project from your song library.</p><button class="btn btn-primary" data-action="navigate" data-screen="generator">Open generator ↗</button></div>';else if(state.screen==='settings')content=settingsPage();else if(state.screen==='results')content=resultsPage();shell(content);
+  if(state.screen==='packs'){
+    shell(packManagerMarkup(packCatalog,{
+      ...packUi,activeTheme:state.settings.contentAccentPack,lunarEventPackId:lunarAvailable()?LUNAR_ID:null,
+    },escapeHtml));
+    mountPackPreviews();
+    return;
+  }
+  if(state.screen==='lunar'){
+    shell(lunarHubMarkup({passport:currentLunarPassport(),available:lunarAvailable(),installed:!!lunarPack(),...lunarView},escapeHtml));
+    mountLunarArtwork();
+    return;
+  }
+  let content='';if(state.screen==='home')content=dashboard();else if(state.screen==='generator')content=generator();else if(state.screen==='tasks')content=generationTasksPage();else if(state.screen==='profile')content=accountPage()+lunarProfileMarkup();else if(state.screen==='saves')content=saveManagerPage();else if(state.screen==='winter')content=winterEventPage();else if(state.screen==='practice')content=practiceStudioPage();else if(state.screen==='versions')content=versionPage();else if(state.screen==='editor')content=state.chart?editorPage():'<div class="large-empty-state"><div class="empty-icon">'+icon('grid',22)+'</div><h2>No chart open</h2><p>Generate a chart from audio or open a project from your song library.</p><button class="btn btn-primary" data-action="navigate" data-screen="generator">Open generator ↗</button></div>';else if(state.screen==='settings')content=settingsPage();else if(state.screen==='results')content=resultsPage();shell(content);
 }
 function mountSettingsEnhancements(){
   const host=document.getElementById('set-2');if(!host||host.querySelector('.rf-skin-studio'))return;
@@ -696,9 +768,9 @@ function refreshSongOptions(){
   const host=document.getElementById('rf-song-options');
   if(!host)return;
   const s=state.settings;
-  const charts=state.projects.find(project=>project.id===selId)?.charts;
+  const charts=libraryProjects().find(project=>project.id===selId)?.charts;
   const chart=charts?.find(chart=>chart.metadata.difficulty===(state.diffFilter==='all'?s.difficulty:state.diffFilter))||charts?.[0];
-  const rank=chart&&rankedPlayEligibility({difficulty:unifiedDifficulty(chart),practice:s.practiceMode,noFail:s.noFail,rate:s.rate});
+  const rank=chart&&rankedPlayEligibility({chartId:chart.chartId,difficulty:unifiedDifficulty(chart),practice:s.practiceMode,noFail:s.noFail,rate:s.rate});
   for(const slider of host.querySelectorAll('[type=range][data-setting]'))slider.value=s[slider.dataset.setting];
   host.querySelector('output').textContent=rank?(rank.eligible?s.noFail?'Ranked while HP stays above zero':'Ranked configuration':'Unranked · '+rank.reason):'Select a chart to check ranked eligibility';
   for(const button of host.querySelectorAll('[role="switch"]')){
@@ -715,8 +787,8 @@ function showSongOptions(){
   host.innerHTML=`<section class="rf-modal rf-song-options-panel"><header><h2 id="rf-song-options-title">Song options</h2>
     <button class="btn btn-quiet" data-action="close-song-options">Done</button></header><output aria-live="polite"></output>
       ${selectSetting('Screen orientation','orientation',state.settings.orientation,[['auto','Automatic'],['portrait','Portrait'],['landscape','Landscape']])}
-      ${winterCampaignAvailable?toggleRow('Winter ambient effects','Show the aurora glow during Winter Forge play.','winterSnow',state.settings.winterSnow):''}
-      ${winterCampaignAvailable?toggleRow('Winter cinematics','Show the introduction and concert ending.','winterCinematic',state.settings.winterCinematic):''}
+      ${winterCampaignAvailable()?toggleRow('Winter ambient effects','Show the aurora glow during Winter Forge play.','winterSnow',state.settings.winterSnow):''}
+      ${winterCampaignAvailable()?toggleRow('Winter cinematics','Show the introduction and concert ending.','winterCinematic',state.settings.winterCinematic):''}
       ${toggleRow('Adaptive practice','Adjust retry speed according to your accuracy goal.','adaptivePractice',state.settings.adaptivePractice)}
       ${toggleRow('PB Rival','Compare score and accuracy to your recorded personal best.','showRival',state.settings.showRival)}
       ${toggleRow('Mirror','Reflect the chart lanes. Ranked runs keep the same RP formula.','mirror',state.settings.mirror)}
@@ -791,11 +863,11 @@ function dashboard(){
   const festival=usesWinterTheme();
   const banner=festival&&readLocal('rfv040-winter-banner:'+(accountId()||'guest'))!==false;
   const b=(cls,act,ico,label,extra='')=>`<button class="lz-mb ${cls}" ${act} ><span class="lz-mb-in">${ico==='logo'?rfLogoSvg(40):icon(ico,38)}<em>${label}</em></span></button>`;
-  return `<div class="osu-menu lz-menu open${banner?' winter-banner-visible':''}">${festival?winterHomeOrnaments():''}<div class="lz-strip"><div class="lz-strip-btns">${b('lz-gray','data-action="navigate" data-screen="settings"','settings','settings')}<span class="lz-logo-gap"><button class="lz-logo" data-action="logo" aria-label="Rhythm Forge menu">${festival?winterWreath():''}${rfLogoSvg(96)}<span class="lz-wm">rhythm<b>forge</b></span></button></span>${b('lz-purple','data-action="navigate" data-screen="library"','logo','play')}${b('lz-orange','data-action="navigate" data-screen="editor"','grid','edit')}${b('lz-green','data-action="navigate" data-screen="generator"','wand','generate')}${b('lz-pink','data-action="choose-audio"','plus','import')}</div></div>${festival?'':Array.from({length:14},(_,i)=>`<i class="lz-tri" style="--x:${(i*37)%100}%;--s:${28+(i*23)%60}px;--d:${9+(i*7)%9}s;--dl:-${(i*5)%11}s"></i>`).join('')}<i class="lz-ring r1"></i><i class="lz-ring r2"></i><i class="lz-ring r3"></i>${banner?winterSpotlight(currentWinterProgress(),escapeHtml,winterCampaignAvailable?'':winterLiteNotice):''}</div>`; }
+  return `<div class="osu-menu lz-menu open${banner?' winter-banner-visible':''}">${festival?winterHomeOrnaments():''}<div class="lz-strip"><div class="lz-strip-btns">${b('lz-gray','data-action="navigate" data-screen="settings"','settings','settings')}<span class="lz-logo-gap"><button class="lz-logo" data-action="logo" aria-label="Rhythm Forge menu">${festival?winterWreath():''}${rfLogoSvg(96)}<span class="lz-wm">rhythm<b>forge</b></span></button></span>${b('lz-purple','data-action="navigate" data-screen="library"','logo','play')}${b('lz-orange','data-action="navigate" data-screen="editor"','grid','edit')}${b('lz-green','data-action="navigate" data-screen="generator"','wand','generate')}${b('lz-pink','data-action="choose-audio"','plus','import')}</div></div>${festival?'':Array.from({length:14},(_,i)=>`<i class="lz-tri" style="--x:${(i*37)%100}%;--s:${28+(i*23)%60}px;--d:${9+(i*7)%9}s;--dl:-${(i*5)%11}s"></i>`).join('')}<i class="lz-ring r1"></i><i class="lz-ring r2"></i><i class="lz-ring r3"></i>${banner?winterSpotlight(currentWinterProgress(),escapeHtml,winterCampaignAvailable()?'':winterLiteNotice):''}</div>`; }
 function statCard(ico,label,value,foot){return `<div class="stat-card"><div class="stat-top"><span class="stat-icon">${icon(ico,17)}</span><span class="stat-label">${label}</span></div><strong class="stat-value">${value}</strong><span class="stat-foot">${foot}</span></div>`;}
 function actionCard(no,ico,title,copy,tag,action){return `<button class="action-card" data-action="${action}"><div class="action-card-top"><span class="action-icon">${icon(ico,19)}</span><span class="action-number">/${no}</span></div><h3>${title}</h3><p>${copy}</p><div class="action-card-footer"><span>${tag}</span><span class="action-arrow">↗</span></div></button>`;}
 function projectRow(p){return `<button class="project-row" data-action="open-project" data-id="${escapeHtml(p.id)}"><div class="project-art">${icon('wave',20)}</div><div class="project-main"><strong>${escapeHtml(p.title)}</strong><span>${[p.audioName].filter(Boolean).map(escapeHtml).join(' · ')}</span></div><div class="project-chart-count"><b>${(p.charts||[]).length}</b><span>CHARTS</span></div><div class="project-duration">${icon('clock',13)} ${formatDuration(p.audioDurationMs)}</div><span class="project-open">↗</span></button>`;}
-function diffStars(chart){return unifiedDifficulty(chart).rating;}
+function diffStars(chart){return chart.rating??unifiedDifficulty(chart).rating;}
 import { runV3 } from './v3/client.js';
 import { V2_MODES as MODES } from './rfgen-v2.js';
 import { generateAllRfV2Async, generateRfV2Async, generateV1Async } from './genclient.js';
@@ -812,18 +884,25 @@ function localRankEntries(chart){
     }));
   return [...plays,...legacy].sort((a,b)=>b.score-a.score||(b.completedAt||0)-(a.completedAt||0)).slice(0,10);
 }
-function openRankResult(projectId,chartId,entryId){
-  const project=state.projects.find(item=>item.id===projectId);
-  const chart=project?.charts?.find(item=>item.chartId===chartId);
+async function openRankResult(projectId,chartId,entryId){
+  const initial=libraryProjects().find(item=>item.id===projectId);
+  if(!initial)return;
+  const owner=accountId(), screen=state.screen;
+  let project;
+  try { project=await loadPlayableProject(initial); }
+  catch(error){showToast(error.message);return;}
+  if(owner!==accountId()||screen!==state.screen)return;
+  const chart=project.charts?.find(item=>item.chartId===chartId);
   const entry=localRankEntries(chart).find(item=>item.id===entryId);
   if(!entry)return;
-
+  const replayMatches=!entry.chartHash||await hashRfChart(chart)===entry.chartHash;
+  if(owner!==accountId()||screen!==state.screen)return;
   loadProjectChart(project,chart);
   selId=projectId;
   const saved=entry.result??entry;
   state.result={...saved,grade:normalizeScoreGrade(saved.grade),rp:Object.hasOwn(entry,'rp')?entry.rp:saved.rp,ranked:entry.ranked??saved.ranked,performance:saved.performance??entry.analysis};
   resultReplay=null;
-  if(Array.isArray(entry.events)&&entry.events.length){
+  if(replayMatches&&!entry.replaySuspended&&Array.isArray(entry.events)&&entry.events.length){
     const end=chart.metadata.audioDurationMs;
     const replay=entry.replay??{};
     const recordedEnd=entry.events.reduce((latest,event)=>
@@ -840,11 +919,11 @@ function openRankResult(projectId,chartId,entryId){
   render();
 }
 function audioForProject(project){
-  return !!(project?.audioBlob||project?.audioName==='forge-demo.wav');
+  return !!(project?.audioBlob||project?.sourceUrl||project?.packRecord||project?.audioName==='forge-demo.wav');
 }
-function libraryProjectStats(){
+function libraryProjectStats(projects){
   const byProject=new Map(),ids=new Map();
-  for(const project of state.projects){
+  for(const project of projects){
     byProject.set(project.id,{accuracy:0,rp:0,last:0,mastery:null,lastPlay:null});
     for(const chart of project.charts||[])if(!ids.has(chart.chartId))ids.set(chart.chartId,project.id);
   }
@@ -861,7 +940,11 @@ function libraryProjectStats(){
   }
   return byProject;
 }
-function library(){const stats=libraryProjectStats();let ps=[...state.projects];const favorites=state.settings.favoriteIds||[];
+function library(){let ps=libraryProjects();const stats=libraryProjectStats(ps);
+  const source=state.librarySource||'all';
+  if(source==='imported')ps=ps.filter(project=>!project.packOrigin);
+  else if(source!=='all')ps=ps.filter(project=>project.packOrigin===source||project.packId===source);
+  const favorites=state.settings.favoriteIds||[];
   const sort=state.settings.librarySort;
   if(sort==='title')ps.sort((a,b)=>a.title.localeCompare(b.title));
   if(sort==='difficulty')ps.sort((a,b)=>Math.max(0,...(b.charts||[]).map(diffStars))-Math.max(0,...(a.charts||[]).map(diffStars)));
@@ -877,7 +960,7 @@ function library(){const stats=libraryProjectStats();let ps=[...state.projects];
   const diffRows=x=>DIFFICULTIES.map(d=>{const c=(x.charts||[]).find(y=>y.metadata.difficulty===d);return c?`<div class="lz-diff ${ch&&c.chartId===ch.chartId?'active':''}" style="--dc:${DIFF_COLORS[d]}" data-action="select-diff" data-difficulty="${d}" data-id="${escapeHtml(x.id)}"><i></i><b>[4K] ${d}</b><span>★ ${diffStars(c).toFixed(2)}</span></div>`:'';}).join('');
   const list=ps.length?ps.map(x=>{const on=p&&x.id===p.id;return `<div class="lz-card ${on?'active':''}" ${matches(x)?'':'hidden'} data-difficulties="${(x.charts||[]).map(c=>c.metadata.difficulty).join(',')}" data-search="${escapeHtml(`${x.title} ${x.artist||''} ${x.audioName||''} ${(x.charts||[]).map(c=>c.metadata.difficulty).join(' ')}`.toLowerCase())}" data-action="select-song" data-id="${escapeHtml(x.id)}"><div class="lz-card-icon">${brandMark(32)}</div><div class="lz-card-t"><strong>${escapeHtml(x.title)}</strong><div class="library-song-state">
     ${favorites.includes(x.id)?'<span>Favorite</span>':''}${stats.get(x.id)?.mastery?`<span>${stats.get(x.id).mastery}</span>`:''}${!audioForProject(x)?'<span>Missing audio</span>':''}
-    ${activeGeneration(x.id)?'<span>Generating</span>':''}${stats.get(x.id)?.last?'<span>Played</span>':''}</div><div class="lz-card-tags">${DIFFICULTIES.map(d=>(x.charts||[]).some(c=>c.metadata.difficulty===d)?`<i style="background:${DIFF_COLORS[d]}"></i>`:'').join('')}</div></div>${on?`<div class="lz-diffs">${diffRows(x)}</div>`:''}<button class="lz-card-delete" data-action="delete-project" data-id="${escapeHtml(x.id)}" aria-label="Delete ${escapeHtml(x.title)}" title="Delete song">${icon('trash',15)}</button></div>`;}).join(''):`<div class="lz-card active" data-action="demo"><div class="lz-card-t"><strong>Quick demo · Neon Circuit</strong></div></div>`;
+    ${activeGeneration(x.id)?'<span>Generating</span>':''}${stats.get(x.id)?.last?'<span>Played</span>':''}</div><div class="lz-card-tags">${DIFFICULTIES.map(d=>(x.charts||[]).some(c=>c.metadata.difficulty===d)?`<i style="background:${DIFF_COLORS[d]}"></i>`:'').join('')}</div></div>${on?`<div class="lz-diffs">${diffRows(x)}</div>`:''}${x.packOrigin?'':`<button class="lz-card-delete" data-action="delete-project" data-id="${escapeHtml(x.id)}" aria-label="Delete ${escapeHtml(x.title)}" title="Delete song">${icon('trash',15)}</button>`}</div>`;}).join(''):`<div class="lz-card active" data-action="demo"><div class="lz-card-t"><strong>Quick demo · Neon Circuit</strong></div></div>`;
   let left;
   if(!p&&ps.length)left=`<div class="lz-info"><div class="lz-title"><h2>No matches</h2><p>No songs match the current search or difficulty filter.</p></div><div class="osu-actions"><button class="btn btn-secondary btn-lg" data-action="clear-filters">Clear filters</button></div></div>`;
   else if(!p)left=`<div class="lz-info"><div class="lz-title"><h2>No songs yet</h2><p>Import an audio file, generate a chart, then play it here.</p></div><div class="osu-actions"><button class="btn btn-primary btn-lg" data-action="choose-audio">${icon('plus',16)} Import song</button><button class="btn btn-secondary btn-lg" data-action="demo">${icon('play',16)} Quick demo</button></div></div>`;
@@ -886,7 +969,7 @@ function library(){const stats=libraryProjectStats();let ps=[...state.projects];
     const shift=prior?.accuracy>=96?1:prior?.accuracy<70?-1:0;
     const target=DIFFICULTIES[clamp(DIFFICULTIES.indexOf(prior?.difficulty||sd)+shift,0,3)];
     const recommendation=(p.charts||[]).find(item=>item.metadata.difficulty===target)?.metadata.difficulty||ch?.metadata.difficulty||'';
-    const holds=ch?ch.notes.filter(n=>n.type==='hold').length:0;
+    const holds=ch?(ch.holdCount??ch.notes.filter(n=>n.type==='hold').length):0;
     const localEntries=localRankEntries(ch);
     const rank=localEntries.length?localEntries.map((entry,i)=>{
       const r=entry.result??entry;
@@ -900,18 +983,24 @@ function library(){const stats=libraryProjectStats();let ps=[...state.projects];
     left=`<div class="lz-info"><div class="lz-title"><h2>${escapeHtml(p.title)}</h2></div><div class="library-detail-status">
     ${recommendation?`<span>Recommended ${escapeHtml(recommendation)}</span>`:''}
     ${rs.length?`<span>PB ${rs[0].score.toLocaleString()} · ${rs[0].accuracy.toFixed(1)}%</span>`:''}
-    ${!audioForProject(p)?'<span>Original audio is missing.</span>':''}</div><div class="lz-meta"><span>${icon('play',12)} ${state.bestResults.filter(r=>ch&&r.chartId===ch.chartId).length}</span><span>${icon('clock',13)} ${formatDuration(p.audioDurationMs)}</span><span>${icon('wave',13)} ${escapeHtml(ch?.metadata.bpm||'—')} BPM</span></div>${ch?`<div class="lz-diffbar" style="--dc:${DIFF_COLORS[ch.metadata.difficulty]}"><span class="lz-star">★ ${diffStars(ch).toFixed(2)}</span><b>${ch.metadata.difficulty}</b> generated by ${escapeHtml(GENERATOR_OPTIONS[ch.generator?.engine?.replace(/^rf-/, '')]?.name||ch.generator?.name||GENERATOR_OPTIONS.v1.name)}</div><div class="lz-stats"><span><small>Notes</small>${ch.notes.length-holds}</span><span><small>Hold notes</small>${holds}</span><span><small>Keys</small>4</span><span><small>Seed</small>${escapeHtml(ch.generator?.seed??'—')}</span></div>`:''}<div class="lz-tabs"><button class="${lzTab==='details'?'on':''}" data-action="lz-tab" data-tab="details">Details</button><button class="${lzTab==='rank'?'on':''}" data-action="lz-tab" data-tab="rank">Local rank</button></div><div class="lz-tab-body">${lzTab==='rank'?rank:`<div class="lz-actions"><button class="btn btn-secondary" data-action="open-project" data-id="${escapeHtml(p.id)}">${icon('grid',15)} Edit</button><button class="btn btn-secondary" data-action="gen-project" data-id="${escapeHtml(p.id)}">${icon('wand',15)} Regenerate</button><button class="btn btn-secondary" data-action="favorite-song" data-id="${escapeHtml(p.id)}" aria-pressed="${favorites.includes(p.id)}">${favorites.includes(p.id)?'Remove favorite':'Favorite'}</button>
+    ${p.packOrigin==='community'?'<span>Community · Unranked</span>':''}
+    ${!audioForProject(p)?'<span>Original audio is missing.</span>':''}</div><div class="lz-meta"><span>${icon('play',12)} ${state.bestResults.filter(r=>ch&&r.chartId===ch.chartId).length}</span><span>${icon('clock',13)} ${formatDuration(p.audioDurationMs)}</span><span>${icon('wave',13)} ${escapeHtml(ch?.metadata.bpm||'—')} BPM</span></div>${ch?`<div class="lz-diffbar" style="--dc:${DIFF_COLORS[ch.metadata.difficulty]}"><span class="lz-star">★ ${diffStars(ch).toFixed(2)}</span><b>${ch.metadata.difficulty}</b> ${p.packOrigin==='community'?'· Community chart':'generated by '+escapeHtml(GENERATOR_OPTIONS[ch.generator?.engine?.replace(/^rf-/, '')]?.name||ch.generator?.name||GENERATOR_OPTIONS.v1.name)}</div><div class="lz-stats"><span><small>Notes</small>${(ch.noteCount??ch.notes.length)-holds}</span><span><small>Hold notes</small>${holds}</span><span><small>Keys</small>4</span><span><small>Seed</small>${escapeHtml(ch.generator?.seed??'—')}</span></div>`:''}<div class="lz-tabs"><button class="${lzTab==='details'?'on':''}" data-action="lz-tab" data-tab="details">Details</button><button class="${lzTab==='rank'?'on':''}" data-action="lz-tab" data-tab="rank">Local rank</button></div><div class="lz-tab-body">${lzTab==='rank'?rank:`<div class="lz-actions">${p.packOrigin?'':`<button class="btn btn-secondary" data-action="open-project" data-id="${escapeHtml(p.id)}">${icon('grid',15)} Edit</button><button class="btn btn-secondary" data-action="gen-project" data-id="${escapeHtml(p.id)}">${icon('wand',15)} Regenerate</button>`}<button class="btn btn-secondary" data-action="favorite-song" data-id="${escapeHtml(p.id)}" aria-pressed="${favorites.includes(p.id)}">${favorites.includes(p.id)?'Remove favorite':'Favorite'}</button>
     ${ch&&audioForProject(p)?`<button class="btn btn-secondary" data-action="quick-practice-song" data-id="${escapeHtml(p.id)}">Quick practice</button>
-      <button class="btn btn-secondary" data-action="play-project" data-id="${escapeHtml(p.id)}">Quick retry</button>`:''}
+      <button class="btn btn-secondary" data-action="${p.id===officialDemoProject().id?'demo':'play-project'}" data-id="${escapeHtml(p.id)}">${p.id===officialDemoProject().id?'Quick demo':'Quick retry'}</button>`:''}
     ${!audioForProject(p)?'<label class="btn btn-secondary file-button">Relink audio<input type="file" data-field="relink-audio" accept="audio/*" hidden></label>':''}
-    <button class="btn btn-danger" data-action="delete-project" data-id="${escapeHtml(p.id)}" >${icon('trash',15)}</button></div>`}</div></div>`;}
+    ${p.packOrigin?'':`<button class="btn btn-danger" data-action="delete-project" data-id="${escapeHtml(p.id)}" aria-label="Delete song">${icon('trash',15)}</button>`}</div>`}</div></div>`;}
   const pid=p?escapeHtml(p.id):'';
   const autoControls=ch?'<div class="lz-autoplay">'+
     ['perfect','human'].map(mode=>`<button class="lz-pill" data-action="autoplay-project" data-id="${pid}" data-mode="${mode}">${AUTOPLAY_LABELS[mode]}</button>`).join('')+
     `<label class="lz-pill">Target accuracy <input id="autoplay-accuracy" type="number" min="0" max="100" step="0.1" value="${autoplayAccuracy(state.settings.autoplayAccuracy)}">%</label></div>`:'';
 
   const content=`<div class="osu-select lz-select">${left}<div class="osu-list lz-list"><div class="lz-search"><input id="song-search" type="search" placeholder="Search songs, artists, difficulty…" aria-label="Search songs" autocomplete="off" value="${escapeHtml(state.searchQuery)}"><small id="song-count">${vis.length} song${vis.length===1?'':'s'}</small></div><div class="lz-filters"><label class="lz-pill lz-filter-select">Sort <select id="song-sort" aria-label="Sort songs">${[['recent','Recently added'],['title','Title'],['difficulty','Difficulty'],['accuracy','Accuracy'],['rp','Best RP'],['last-played','Last played']].map(([id,label])=>`<option value="${id}" ${sort===id?'selected':''}>${label}</option>`).join('')}</select></label>
-    <button class="lz-pill" data-action="favorite-filter" aria-pressed="${!!state.libraryFavorites}">Favorites</button><button class="lz-pill" data-action="navigate" data-screen="practice">Practice studio</button><label class="lz-pill lz-filter-select">Difficulty <select id="song-difficulty-filter" aria-label="Filter by difficulty"><option value="all" ${df==='all'?'selected':''}>All</option>${DIFFICULTIES.map(d=>`<option value="${d}" ${df===d?'selected':''}>${d}</option>`).join('')}</select></label><button class="lz-pill blue" data-action="choose-audio">${icon('plus',13)} Import</button></div>${autoControls}<div class="lz-list-scroll">${list}<div class="lz-search-empty" id="song-search-empty" ${ps.length&&!vis.length?'':'hidden'}>No songs match your search.</div></div></div></div>`;
+    <button class="lz-pill" data-action="favorite-filter" aria-pressed="${!!state.libraryFavorites}">Favorites</button><button class="lz-pill" data-action="navigate" data-screen="practice">Practice studio</button>
+    <button class="lz-pill" data-action="navigate" data-screen="packs">Content Packs</button>
+    <label class="lz-pill lz-filter-select">Source <select id="song-source-filter" aria-label="Filter by source">${[
+      ['all','All songs'],['imported','Imported songs'],['official','Official content'],['community','Community content'],
+      ...[...packCatalog.values()].filter(pack=>pack.active).map(pack=>[pack.id,pack.manifest.name])
+    ].map(([id,label])=>`<option value="${escapeHtml(id)}" ${source===id?'selected':''}>${escapeHtml(label)}</option>`).join('')}</select></label><label class="lz-pill lz-filter-select">Difficulty <select id="song-difficulty-filter" aria-label="Filter by difficulty"><option value="all" ${df==='all'?'selected':''}>All</option>${DIFFICULTIES.map(d=>`<option value="${d}" ${df===d?'selected':''}>${d}</option>`).join('')}</select></label><button class="lz-pill blue" data-action="choose-audio">${icon('plus',13)} Import</button></div>${autoControls}<div class="lz-list-scroll">${list}<div class="lz-search-empty" id="song-search-empty" ${ps.length&&!vis.length?'':'hidden'}>No songs match your search.</div></div></div></div>`;
   const actions=`<div class="lz-foot-bar"><button class="lz-back" data-action="navigate" data-screen="home">${icon('arrow',20)} Back</button><button class="lz-fb" ${p&&p.charts?.length?`data-action="play-project" data-id="${pid}"`:'disabled'}>${icon('play',22)}<span>Play</span></button><button class="lz-fb" data-action="random-song">${icon('redo',22)}<span>Random</span></button><button class="lz-fb" data-action="song-options">${icon('settings',22)}<span>Options</span></button></div>${p&&p.charts?.length?`<button type="button" class="lz-corner" data-action="play-project" data-id="${pid}" aria-label="Play selected song">${brandMark(88,'rf-brand-corner')}<i aria-hidden="true">${icon('play',24)}</i></button>`:''}`;
   return {content,actions};
 }
@@ -956,7 +1045,7 @@ function editorPage(){const c=state.chart,v=validateChart(c);return `<div class=
 function selectedNotePanel(n){const duration=n.type==='hold'?Math.max(0,n.endTimeMs-n.timeMs):0;return `<div class="selected-note-panel"><div class="selected-note-copy"><span class="eyebrow">SELECTED NOTE</span><strong>Lane ${n.lane+1} <i style="background:#fff"></i></strong><span>${(n.timeMs/1000).toFixed(3)}s · ${n.type.toUpperCase()}${n.type==='hold'?` · ${(duration/1000).toFixed(2)}s`:''}</span></div><div class="selected-note-actions"><button class="icon-btn" data-action="nudge" data-delta="-1" title="Move earlier">←</button><button class="icon-btn" data-action="nudge" data-delta="1" title="Move later">→</button><button class="icon-btn" data-action="nudge-lane" data-delta="-1" title="Previous lane">↑</button><button class="icon-btn" data-action="nudge-lane" data-delta="1" title="Next lane">↓</button>${n.type==='hold'?`<button class="btn btn-secondary btn-sm" data-action="hold-duration" data-delta="-1">− 1 beat</button><button class="btn btn-secondary btn-sm" data-action="hold-duration" data-delta="1">+ 1 beat</button>`:`<button class="btn btn-secondary btn-sm" data-action="convert-hold">${icon('clock',13)} Convert to Hold</button>`}<button class="btn btn-danger btn-sm" data-action="delete-note">${icon('trash',13)} Delete</button></div></div>`;}
 function validationPanel(v){const issues=[...v.errors,...v.warnings];return `<div class="validation-report"><div class="report-heading"><strong>Validation report</strong><span>${v.errors.length} errors · ${v.warnings.length} warnings</span></div>${!issues.length?'<p class="success-copy">No structural errors or quality warnings detected.</p>':`<div class="validation-list">${issues.slice(0,30).map(i=>`<div class="validation-item"><span class="issue-kind ${i.severity}">${i.severity}</span><span>${escapeHtml(i.message)}</span></div>`).join('')}</div>`}</div>`;}
 
-function settingsPage(){const s=state.settings;return `<div class="subpage settings-page"><div class="page-heading"><div><span class="eyebrow">MAKE THE GAME FEEL RIGHT</span><h1>Settings</h1><p>Calibrate timing and presentation for your setup. Preferences save automatically.</p></div><button class="btn btn-secondary" data-action="reset-settings">${icon('redo',15)} Reset defaults</button></div><div class="settings-layout lz-settings"><nav class="lz-setnav"><button data-action="scroll-to" data-target="set-1">Input & timing</button><button data-action="scroll-to" data-target="set-2">Layout & skin</button><button data-action="scroll-to" data-target="set-3">HUD</button><button data-action="scroll-to" data-target="set-4">Audio</button><button data-action="scroll-to" data-target="set-5">Background</button><button data-action="scroll-to" data-target="set-6">Menu music</button><button data-action="scroll-to" data-target="set-7">Data</button></nav><div class="settings-main"><section class="panel settings-panel" id="set-1"><div class="panel-heading"><div class="panel-heading-icon violet">${icon('keyboard',18)}</div><div><h3>Input & timing</h3><p>Four lanes, one consistent timing convention.</p></div></div><div class="key-map-grid">${s.keys.map((k,i)=>`<div class="key-map"><span>LANE ${i+1}</span><button class="key-cap ${state.captureKey===i?'capturing':''}" data-action="capture-key" data-lane="${i}">${state.captureKey===i?'PRESS KEY':escapeHtml(k.toUpperCase())}</button><small>${['LEFT','DOWN','UP','RIGHT'][i]}</small></div>`).join('')}</div>${numberSetting('Global timing offset','Positive values shift judgement forward.','offset',s.offset,'ms',-250,250,1)}${scrollSpeedSetting(s.speed)}${sliderSetting('Hit position','Vertical position of the receptors.','line',s.line,.3,.98,.01)}${toggleRow('Upscroll','Notes travel from bottom to top instead of top to bottom.','upscroll',s.upscroll)}</section><section class="panel settings-panel" id="set-2"><div class="panel-heading"><div class="panel-heading-icon amber">${icon('disc',18)}</div><div><h3>Layout & skin</h3><p>Sizes are a percentage of screen height, so they scale on any display.</p></div></div>${sliderSetting('Note size','Diameter of notes.','noteSize',s.noteSize,4,25,.1)}${sliderSetting('Receptor size','Diameter of the hit buttons.','receptorSize',s.receptorSize,4,25,.1)}${sliderSetting('Lane spacing','Distance between lane centres.','laneSpacing',s.laneSpacing,6,30,.1)}${sliderSetting('Receptor outline','Thickness of the hit button ring.','receptorThickness',s.receptorThickness,1,12,.5)}${sliderSetting('Note opacity','Transparency of notes.','noteOpacity',s.noteOpacity,.2,1,.05)}${sliderSetting('HUD scale','Size of score, combo, health and other overlays.','hudScale',s.hudScale,.5,1.8,.05)}</section><section class="panel settings-panel" id="set-3"><div class="panel-heading"><div class="panel-heading-icon violet">${icon('keyboard',18)}</div><div><h3>HUD elements</h3><p>Show or hide each part of the play screen.</p></div></div>${toggleRow('Hit error bar','osu!-style timing bar at the top.','showHitError',s.showHitError)}${sliderSetting('Hit error bar width','Width of the timing bar.','hitErrorWidth',s.hitErrorWidth,150,800,10)}${toggleRow('Score & accuracy','Score boxes and accuracy (top right).','showScore',s.showScore)}${toggleRow('Combo','Combo counter.','showCombo',s.showCombo)}${toggleRow('Judgement text','Perfect / Great / Good / Miss popups.','showJudgement',s.showJudgement)}${toggleRow('BPM','BPM readout (bottom right).','showBPM',s.showBPM)}${toggleRow('Clicks per second','Live hit rate.','showCPS',s.showCPS)}${toggleRow('Song progress','Thin progress line at the bottom.','showProgress',s.showProgress)}</section><section class="panel settings-panel" id="set-4"><div class="panel-heading"><div class="panel-heading-icon cyan">${icon('wave',18)}</div><div><h3>Audio & effects</h3><p>Keep note readability ahead of decoration.</p></div></div>${rangeSetting('Audio volume','volume',s.volume,0,1,.05,'%')}${rangeSetting('Background dimming','dim',s.dim,0,.9,.05,'%')}${rangeSetting('Sound effects volume','sfx',s.sfx,0,1,.05,'%')}${toggleRow('Visual effects','Glow and hit flashes.','effects',s.effects)}${toggleRow('Reduced motion','Reduce ambient movement and effects.','reducedMotion',s.reducedMotion)}</section><section class="panel settings-panel" id="set-5"><div class="panel-heading"><div class="panel-heading-icon amber">${icon('disc',18)}</div><div><h3>Background media</h3><p>Use an image or video from your device for this session.</p></div></div>${state.backgroundUrl?`<div class="background-preview" style="${state.backgroundType==='image'?`background-image:url('${state.backgroundUrl}')`:''}">${state.backgroundType==='video'?'<video id="background-preview-video" muted autoplay loop playsinline></video>':''}<span>${state.backgroundType.toUpperCase()} BACKGROUND SELECTED</span><button class="btn btn-danger btn-sm" data-action="clear-background">${icon('trash',13)} Remove</button></div>`:`<div class="background-empty"><div>${icon('disc',20)}</div><span>No custom background selected.</span><button class="btn btn-secondary btn-sm" data-action="choose-background">${icon('upload',14)} Choose image / video</button></div>`}${selectSetting('Game skin','skin',s.skin||'midnight',[['midnight','Midnight'],['aurora','Aurora'],['sunset','Sunset'],['neon','Neon Circuit'],['graphite','Graphite'],['rose','Rose Quartz'],['ocean','Deep Ocean']])}${selectSetting('Interface theme','theme',s.theme,[['winter-forge','Winter Forge 2026'],['violet','Classic'],['cyan','Cyan'],['amber','Amber']])}${selectSetting('Default difficulty','difficulty',s.difficulty,DIFFICULTIES.map(d=>[d,d]))}<p class="settings-note">${icon('shield',14)} Preferences save locally. Background media is session-only; it is not embedded in exported charts.</p></section><section class="panel settings-panel" id="set-6"><div class="panel-heading"><div class="panel-heading-icon cyan">${icon('wave',18)}</div><div><h3>Menu background music</h3><p>${winterCampaignAvailable?'The Winter Forge soundtrack is included. Add your own tracks to the rotation.':'Add your own tracks to the rotation.'}</p></div></div>${toggleRow('Enable background music','Music plays in menus and pauses during gameplay.','bgmEnabled',s.bgmEnabled!==false)}${rangeSetting('Background music volume','bgmVolume',s.bgmVolume??.22,0,1,.02,'%')}${winterBrandAvailable?`<div class="settings-control-row"><div><strong>Winter Forge banner</strong><span>Show the event card on Home.</span></div><button class="btn btn-secondary" data-action="winter-show-banner" ${readLocal('rfv040-winter-banner:'+(accountId()||'guest'))===false?'':'disabled'}>Show banner</button></div>`:''}<div class="bgm-toolbar"><button class="btn btn-secondary btn-sm" data-action="add-bgm">${icon('plus',14)} Add music files</button><span>${state.bgmTracks.length} track(s) available</span></div><div class="bgm-track-list">${state.bgmTracks.map(track=>`<div class="bgm-track"><span class="bgm-track-icon">${icon('disc',15)}</span><strong title="${escapeHtml(track.name)}">${escapeHtml(track.name)}</strong>${track.builtIn?'<small class="bgm-built-in">WINTER FORGE</small>':`<button class="icon-btn" data-action="remove-bgm" data-id="${escapeHtml(track.id)}" aria-label="Remove ${escapeHtml(track.name)}">${icon('trash',13)}</button>`}</div>`).join('')||'<p class="table-muted">No background music added yet.</p>'}</div><p class="settings-note">Your added tracks are stored locally.${winterCampaignAvailable?' The event soundtrack is included.':''}</p></section><section class="panel settings-panel" id="set-7"><div class="panel-heading"><div class="panel-heading-icon amber">${icon('trash',18)}</div><div><h3>Data</h3><p>Manage what Rhythm Forge stores in this browser.</p></div></div><div class="settings-control-row"><div><strong>Reset data</strong><span>Clears scores, play history, skill profile and timing offsets. Songs and settings are kept.</span></div><button class="btn btn-danger btn-sm" data-action="reset-data">${icon('redo',14)} Reset data</button></div><div class="settings-control-row"><div><strong>Delete all songs</strong><span>Removes every imported song with its charts and scores (${state.projects.length} song${state.projects.length===1?'':'s'}).</span></div><button class="btn btn-danger btn-sm" data-action="delete-all-songs" ${state.projects.length?'':'disabled'}>${icon('trash',14)} Delete all songs</button></div></section></div><aside class="settings-side"><div class="panel settings-summary"><span class="eyebrow">CURRENT CONFIGURATION</span><h3>Ready to play.</h3><p>Your settings are saved as you change them.</p><div class="summary-row"><span>KEY MAP</span><strong>${s.keys.map(k=>k.toUpperCase()).join(' · ')}</strong></div><div class="summary-row"><span>TIMING OFFSET</span><strong>${s.offset>0?'+':''}${s.offset} ms</strong></div><div class="summary-row"><span>NOTE SPEED</span><strong>${s.speed.toFixed(1)}×</strong></div><div class="summary-row"><span>DEFAULT DIFFICULTY</span><strong>${s.difficulty.toUpperCase()}</strong></div><div class="settings-side-note">${icon('activity',16)}<span>Browser audio timing can vary by device. Adjust offset by 5 ms steps to fine-tune.</span></div></div><div class="panel calibration-card"><div class="calibration-visual"><div class="calibration-ring"></div><div class="calibration-dot"></div></div><strong>Timing calibration</strong><p>Auto output-latency compensation: ${Math.round(outputLatencyMs())} ms (applied before your offset).</p><p>Play a chart and adjust the offset until your hits line up with audio.</p><div class="calibration-buttons"><button class="btn btn-secondary btn-sm" data-action="adjust-offset" data-delta="-5">− 5 ms</button><button class="btn btn-secondary btn-sm" data-action="adjust-offset" data-delta="5">+ 5 ms</button></div></div></aside></div></div>`;}
+function settingsPage(){const s=state.settings;return `<div class="subpage settings-page"><div class="page-heading"><div><span class="eyebrow">MAKE THE GAME FEEL RIGHT</span><h1>Settings</h1><p>Calibrate timing and presentation for your setup. Preferences save automatically.</p></div><button class="btn btn-secondary" data-action="reset-settings">${icon('redo',15)} Reset defaults</button></div><div class="settings-layout lz-settings"><nav class="lz-setnav"><button data-action="scroll-to" data-target="set-1">Input & timing</button><button data-action="scroll-to" data-target="set-2">Layout & skin</button><button data-action="scroll-to" data-target="set-3">HUD</button><button data-action="scroll-to" data-target="set-4">Audio</button><button data-action="scroll-to" data-target="set-5">Background</button><button data-action="scroll-to" data-target="set-6">Menu music</button><button data-action="scroll-to" data-target="set-7">Data</button></nav><div class="settings-main"><section class="panel settings-panel" id="set-1"><div class="panel-heading"><div class="panel-heading-icon violet">${icon('keyboard',18)}</div><div><h3>Input & timing</h3><p>Four lanes, one consistent timing convention.</p></div></div><div class="key-map-grid">${s.keys.map((k,i)=>`<div class="key-map"><span>LANE ${i+1}</span><button class="key-cap ${state.captureKey===i?'capturing':''}" data-action="capture-key" data-lane="${i}">${state.captureKey===i?'PRESS KEY':escapeHtml(k.toUpperCase())}</button><small>${['LEFT','DOWN','UP','RIGHT'][i]}</small></div>`).join('')}</div>${numberSetting('Global timing offset','Positive values shift judgement forward.','offset',s.offset,'ms',-250,250,1)}${scrollSpeedSetting(s.speed)}${sliderSetting('Hit position','Vertical position of the receptors.','line',s.line,.3,.98,.01)}${toggleRow('Upscroll','Notes travel from bottom to top instead of top to bottom.','upscroll',s.upscroll)}</section><section class="panel settings-panel" id="set-2"><div class="panel-heading"><div class="panel-heading-icon amber">${icon('disc',18)}</div><div><h3>Layout & skin</h3><p>Sizes are a percentage of screen height, so they scale on any display.</p></div></div>${sliderSetting('Note size','Diameter of notes.','noteSize',s.noteSize,4,25,.1)}${sliderSetting('Receptor size','Diameter of the hit buttons.','receptorSize',s.receptorSize,4,25,.1)}${sliderSetting('Lane spacing','Distance between lane centres.','laneSpacing',s.laneSpacing,6,30,.1)}${sliderSetting('Receptor outline','Thickness of the hit button ring.','receptorThickness',s.receptorThickness,1,12,.5)}${sliderSetting('Note opacity','Transparency of notes.','noteOpacity',s.noteOpacity,.2,1,.05)}${sliderSetting('HUD scale','Size of score, combo, health and other overlays.','hudScale',s.hudScale,.5,1.8,.05)}</section><section class="panel settings-panel" id="set-3"><div class="panel-heading"><div class="panel-heading-icon violet">${icon('keyboard',18)}</div><div><h3>HUD elements</h3><p>Show or hide each part of the play screen.</p></div></div>${toggleRow('Hit error bar','osu!-style timing bar at the top.','showHitError',s.showHitError)}${sliderSetting('Hit error bar width','Width of the timing bar.','hitErrorWidth',s.hitErrorWidth,150,800,10)}${toggleRow('Score & accuracy','Score boxes and accuracy (top right).','showScore',s.showScore)}${toggleRow('Combo','Combo counter.','showCombo',s.showCombo)}${toggleRow('Judgement text','Perfect / Great / Good / Miss popups.','showJudgement',s.showJudgement)}${toggleRow('BPM','BPM readout (bottom right).','showBPM',s.showBPM)}${toggleRow('Clicks per second','Live hit rate.','showCPS',s.showCPS)}${toggleRow('Song progress','Thin progress line at the bottom.','showProgress',s.showProgress)}</section><section class="panel settings-panel" id="set-4"><div class="panel-heading"><div class="panel-heading-icon cyan">${icon('wave',18)}</div><div><h3>Audio & effects</h3><p>Keep note readability ahead of decoration.</p></div></div>${rangeSetting('Audio volume','volume',s.volume,0,1,.05,'%')}${rangeSetting('Background dimming','dim',s.dim,0,.9,.05,'%')}${rangeSetting('Sound effects volume','sfx',s.sfx,0,1,.05,'%')}${toggleRow('Visual effects','Glow and hit flashes.','effects',s.effects)}${toggleRow('Reduced motion','Reduce ambient movement and effects.','reducedMotion',s.reducedMotion)}</section><section class="panel settings-panel" id="set-5"><div class="panel-heading"><div class="panel-heading-icon amber">${icon('disc',18)}</div><div><h3>Background media</h3><p>Use an image or video from your device for this session.</p></div></div>${state.backgroundUrl?`<div class="background-preview" style="${state.backgroundType==='image'?`background-image:url('${state.backgroundUrl}')`:''}">${state.backgroundType==='video'?'<video id="background-preview-video" muted autoplay loop playsinline></video>':''}<span>${state.backgroundType.toUpperCase()} BACKGROUND SELECTED</span><button class="btn btn-danger btn-sm" data-action="clear-background">${icon('trash',13)} Remove</button></div>`:`<div class="background-empty"><div>${icon('disc',20)}</div><span>No custom background selected.</span><button class="btn btn-secondary btn-sm" data-action="choose-background">${icon('upload',14)} Choose image / video</button></div>`}${selectSetting('Game skin','skin',s.skin||'midnight',[['midnight','Midnight'],['aurora','Aurora'],['sunset','Sunset'],['neon','Neon Circuit'],['graphite','Graphite'],['rose','Rose Quartz'],['ocean','Deep Ocean']])}${selectSetting('Interface theme','theme',s.theme,[['winter-forge','Winter Forge 2026'],['violet','Classic'],['cyan','Cyan'],['amber','Amber']])}${selectSetting('Default difficulty','difficulty',s.difficulty,DIFFICULTIES.map(d=>[d,d]))}<p class="settings-note">${icon('shield',14)} Preferences save locally. Background media is session-only; it is not embedded in exported charts.</p></section><section class="panel settings-panel" id="set-6"><div class="panel-heading"><div class="panel-heading-icon cyan">${icon('wave',18)}</div><div><h3>Menu background music</h3><p>${winterCampaignAvailable()?'The Winter Forge soundtrack is included. Add your own tracks to the rotation.':'Add your own tracks to the rotation.'}</p></div></div>${toggleRow('Enable background music','Music plays in menus and pauses during gameplay.','bgmEnabled',s.bgmEnabled!==false)}${rangeSetting('Background music volume','bgmVolume',s.bgmVolume??.22,0,1,.02,'%')}${winterBrandAvailable?`<div class="settings-control-row"><div><strong>Winter Forge banner</strong><span>Show the event card on Home.</span></div><button class="btn btn-secondary" data-action="winter-show-banner" ${readLocal('rfv040-winter-banner:'+(accountId()||'guest'))===false?'':'disabled'}>Show banner</button></div>`:''}<div class="bgm-toolbar"><button class="btn btn-secondary btn-sm" data-action="add-bgm">${icon('plus',14)} Add music files</button><span>${state.bgmTracks.length} track(s) available</span></div><div class="bgm-track-list">${state.bgmTracks.map(track=>`<div class="bgm-track"><span class="bgm-track-icon">${icon('disc',15)}</span><strong title="${escapeHtml(track.name)}">${escapeHtml(track.name)}</strong>${track.builtIn?'<small class="bgm-built-in">WINTER FORGE</small>':`<button class="icon-btn" data-action="remove-bgm" data-id="${escapeHtml(track.id)}" aria-label="Remove ${escapeHtml(track.name)}">${icon('trash',13)}</button>`}</div>`).join('')||'<p class="table-muted">No background music added yet.</p>'}</div><p class="settings-note">Your added tracks are stored locally.${winterCampaignAvailable()?' The event soundtrack is included.':''}</p></section><section class="panel settings-panel" id="set-7"><div class="panel-heading"><div class="panel-heading-icon amber">${icon('trash',18)}</div><div><h3>Data</h3><p>Manage what Rhythm Forge stores in this browser.</p></div></div><div class="settings-control-row"><div><strong>Reset data</strong><span>Clears scores, play history, skill profile and timing offsets. Songs and settings are kept.</span></div><button class="btn btn-danger btn-sm" data-action="reset-data">${icon('redo',14)} Reset data</button></div><div class="settings-control-row"><div><strong>Delete all songs</strong><span>Removes every imported song with its charts and scores (${state.projects.length} song${state.projects.length===1?'':'s'}).</span></div><button class="btn btn-danger btn-sm" data-action="delete-all-songs" ${state.projects.length?'':'disabled'}>${icon('trash',14)} Delete all songs</button></div></section></div><aside class="settings-side"><div class="panel settings-summary"><span class="eyebrow">CURRENT CONFIGURATION</span><h3>Ready to play.</h3><p>Your settings are saved as you change them.</p><div class="summary-row"><span>KEY MAP</span><strong>${s.keys.map(k=>k.toUpperCase()).join(' · ')}</strong></div><div class="summary-row"><span>TIMING OFFSET</span><strong>${s.offset>0?'+':''}${s.offset} ms</strong></div><div class="summary-row"><span>NOTE SPEED</span><strong>${s.speed.toFixed(1)}×</strong></div><div class="summary-row"><span>DEFAULT DIFFICULTY</span><strong>${s.difficulty.toUpperCase()}</strong></div><div class="settings-side-note">${icon('activity',16)}<span>Browser audio timing can vary by device. Adjust offset by 5 ms steps to fine-tune.</span></div></div><div class="panel calibration-card"><div class="calibration-visual"><div class="calibration-ring"></div><div class="calibration-dot"></div></div><strong>Timing calibration</strong><p>Auto output-latency compensation: ${Math.round(outputLatencyMs())} ms (applied before your offset).</p><p>Play a chart and adjust the offset until your hits line up with audio.</p><div class="calibration-buttons"><button class="btn btn-secondary btn-sm" data-action="adjust-offset" data-delta="-5">− 5 ms</button><button class="btn btn-secondary btn-sm" data-action="adjust-offset" data-delta="5">+ 5 ms</button></div></div></aside></div></div>`;}
 function numberSetting(label,desc,key,value,unit,min,max,step){return `<div class="settings-control-row"><div><strong>${label}</strong><span>${desc}</span></div><label class="value-control"><input type="number" data-setting="${key}" min="${min}" max="${max}" step="${step}" value="${value}"><span>${unit}</span></label></div>`;}
 function sliderSetting(label,desc,key,value,min,max,step){return `<div class="scroll-speed-setting"><div class="scroll-speed-heading"><div><strong>${label}</strong><span>${desc}</span></div><label class="value-control"><input id="setting-${key}-num" type="number" data-setting="${key}" min="${min}" max="${max}" step="${step}" value="${Number(value)}"><output id="setting-${key}-value">${fmtSetting(key,Number(value))}</output></label></div><input aria-label="${label}" type="range" data-setting="${key}" min="${min}" max="${max}" step="${step}" value="${value}"></div>`;}
 function scrollSpeedSetting(value){return sliderSetting('Note scroll speed','Fine control from 0.10× (very slow) to 10× (extreme). Default 1.00×.','speed',value,.1,10,.05)+`<div class="speed-presets">${[.5,.75,1,1.5,2,3,5,8].map(v=>`<button class="btn btn-quiet btn-sm ${Math.abs(v-value)<.001?'active':''}" data-action="set-speed" data-value="${v}">${v}×</button>`).join('')}</div>`;}
@@ -994,6 +1083,7 @@ function gamePage(){
       <progress id="winter-boss-health" max="1" value="${game.bossHp}" aria-label="Frost Warden armor"></progress>
       <span id="winter-phase">Exposed</span>
     </aside>`:''}
+    ${game.lunarBoss?'<aside class="lf-boss-hud" id="lf-boss-hud" aria-label="Lunar boss status"><strong data-lf-boss-title></strong><meter min="0" max="1" value="1" aria-label="Boss health"></meter><span data-lf-boss-caption></span></aside>':''}
     ${spectatorControls()}
     <div class="play-hud">
       <div class="play-metric score-metric"><span>SCORE</span><strong id="hud-score">${(game?.score||0).toLocaleString('en-US')}</strong></div>
@@ -1055,15 +1145,449 @@ function resultTitle(result){
 }
 function resultsPage(){if(!state.result)return dashboard();const r=state.result,c=r.judgements??{},best=!r.autoplay&&state.bestResults.find(x=>x.chartId===r.chartId&&x.difficulty===r.difficulty);return `<div class="osu-results"><div class="osu-res-rank"><span class="g-${escapeHtml(String(r.grade).toLowerCase())}">${r.grade}</span></div><div class="osu-res-card"><div class="osu-res-title"><h2>${escapeHtml(resultTitle(r))}</h2><span style="--dc:${DIFF_COLORS[r.difficulty]||'#ff66aa'}">${r.difficulty}</span></div><div class="osu-res-score"><strong>${r.score.toLocaleString()}</strong><em>Max ${SCORE_V2_VERSION.includes('lazer')?'1,000,000':''}</em></div><div class="osu-res-row"><div><small>ACCURACY</small><b>${r.accuracy.toFixed(2)}%</b></div><div><small>MAX COMBO</small><b>${r.maxCombo.toLocaleString()}x</b></div><div><small>GRADE</small><b>${r.grade}</b></div></div><div class="osu-res-judge">${JUDGEMENT_TIERS.map(t=>`<div class="result-judgement ${t.key}"><span>${t.label}</span><strong>${c[t.key]||0}</strong></div>`).join('')}</div>${best&&best.score===r.score?`<div class="personal-best">${icon('check',15)} New personal best</div>`:''}${r.playId&&!r.autoplay?`<div class="osu-res-row"><div><small>PLAY RP</small><b>${r.rp==null?'—':r.rp.toFixed(2)}</b></div><div><small>TOTAL RP GAIN</small><b>${r.ranked&&r.rpGain!=null?'+'+r.rpGain.toFixed(2):'—'}</b></div><div><small>FORGE XP</small><b>${r.xpGain==null?'—':'+'+r.xpGain}</b></div></div>${!r.ranked?`<p>${escapeHtml(r.rankReason)}</p>`:''}${r.level?`<p>Level ${r.level} · ${Math.round(r.levelProgress*100)}% to next level${r.mastery?' · '+escapeHtml(r.mastery)+' mastery':''}</p>`:''}
     ${r.awards?.length?`<p>Unlocked ${r.awards.map(award=>escapeHtml(award.replaceAll('-',' '))).join(', ')}</p>`:''}
-    ${r.eventStageId?winterResultMarkup(r):''}`:''}${r.autoplay?`<p class="autoplay-result">${AUTOPLAY_LABELS[r.autoplay.mode]}${r.autoplay.mode==='human'?` · ${r.autoplay.accuracy}% target`:''} · Unranked</p>`:performanceSummaryMarkup(r)}${!r.autoplay?resultPracticeTools(r):''}<div class="results-actions">${resultReplay?.result===r?`<button class="btn btn-secondary btn-lg" data-action="watch-replay">${icon('play',16)} Watch replay</button>`:''}<button class="btn btn-primary btn-lg" data-action="restart-game">${icon('redo',16)} Retry</button>${r.eventStageId?`<button class="btn btn-secondary btn-lg" data-action="navigate" data-screen="winter">Return to expedition</button>`:`<button class="btn btn-secondary btn-lg" data-action="navigate" data-screen="library">${icon('library',16)} Song select</button>`}<button class="btn btn-quiet btn-lg" data-action="open-editor">${icon('grid',16)} Inspect</button></div></div></div>`;}
-function route(screen){if(switchingAccount||saveUi.controller)return;if(screen==='saves')void refreshSaveCheckpoints();if(screen==='home'&&state.screen==='home'){state.mobileNavOpen=false;showSplash(true);return;}if(screen===state.screen&&screen!=='game'){state.mobileNavOpen=false;return;}if(screen==='library'&&state.screen==='home')primeLatency();if(state.screen==='game'&&screen!=='game'){stopGameplayPlayback();exitBrowserFullscreen();}if(screen==='game'){if(state.chart)startGame(state.chart);else startDemo();return;}if(screen==='editor'&&!state.chart){state.screen='generator';showToast('Open a chart or generate one first.');}else state.screen=screen;state.mobileNavOpen=false;if(screen==='game'){pauseMenuBgm();stopSongPreview();}render();if(screen!=='game')resumeMenuMusic();}
+     ${r.eventStageId?winterResultMarkup(r):''}${lunarResultsMarkup(r,escapeHtml)}`:''}${r.autoplay?`<p class="autoplay-result">${AUTOPLAY_LABELS[r.autoplay.mode]}${r.autoplay.mode==='human'?` · ${r.autoplay.accuracy}% target`:''} · Unranked</p>`:performanceSummaryMarkup(r)}${!r.autoplay?resultPracticeTools(r):''}<div class="results-actions">${resultReplay?.result===r?`<button class="btn btn-secondary btn-lg" data-action="watch-replay">${icon('play',16)} Watch replay</button>`:''}<button class="btn btn-primary btn-lg" data-action="restart-game">${icon('redo',16)} Retry</button>${r.eventStageId?`<button class="btn btn-secondary btn-lg" data-action="navigate" data-screen="winter">Return to expedition</button>`:`<button class="btn btn-secondary btn-lg" data-action="navigate" data-screen="library">${icon('library',16)} Song select</button>`}<button class="btn btn-quiet btn-lg" data-action="open-editor">${icon('grid',16)} Inspect</button></div></div></div>`;}
+function updatePackScreen(focus) {
+  if (state.screen !== 'packs') return;
+  render();
+  if (focus) root.querySelector(focus)?.focus({ preventScroll: true });
+  if (focus === '.rf-pack-status' && packUi.candidate && !packUi.busy && innerWidth <= 710) {
+    root.querySelector('.rf-pack-dossier h2')?.scrollIntoView({ block: 'start' });
+  }
+}
+
+function packProgress({ phase, completed, total }) {
+  const status = root.querySelector('.rf-pack-status');
+  if (status) status.textContent = `${phase === 'storage' ? 'Preparing pack storage' : 'Checking pack assets'} · ${completed} / ${total}`;
+}
+
+async function refreshContentPacks() {
+  const generation = ++packRefreshGeneration;
+  let changed = false, lunarAvailabilityChanged = false;
+  try {
+    const catalog = await withTimeout(packRegistry.list(), 4000, 'Pack storage could not be opened.');
+    if (generation !== packRefreshGeneration) return;
+    const wasWinter = winterCampaignAvailable();
+    const wasLunar = lunarAvailable();
+    changed = !!packUi.storageError || catalog.size !== packCatalog.size || [...catalog].some(([id, item]) => {
+      const prior = packCatalog.get(id);
+      return !prior || item.key !== prior.key || item.active !== prior.active || item.enabled !== prior.enabled ||
+        item.readiness !== prior.readiness || item.issues.join('') !== prior.issues.join('');
+    });
+    packCatalog = catalog;
+    lunarAvailabilityChanged = wasLunar !== lunarAvailable();
+    if (state.librarySource && !['all','imported','official','community'].includes(state.librarySource) &&
+      !packCatalog.get(state.librarySource)?.active) state.librarySource = 'all';
+    packUi.storageError = '';
+    if (wasWinter !== winterCampaignAvailable()) {
+      state.bgmTracks = mergeBuiltInBgm(state.bgmTracks.filter(track => !track.builtIn));
+      if (!winterCampaignAvailable()) {
+        stopWinterPreview();
+        pauseWinterMusic();
+        winterView.music.enabled = false;
+        if(currentBgmId?.startsWith('winter-bgm-')){
+          pauseMenuBgm();
+          currentBgmId=null;
+          bgmAudio.removeAttribute('src');
+        }
+      }
+      resumeMenuMusic();
+    }
+  } catch (error) {
+    if (generation !== packRefreshGeneration) return;
+    changed = packUi.storageError !== error.message;
+    packUi.storageError = error.message;
+  }
+  if (!changed) return;
+  if (state.screen === 'packs') {
+    if (!packUi.busy) updatePackScreen();
+  } else if (['home','library','practice','winter','lunar'].includes(state.screen) &&
+      (state.screen !== 'home' || lunarAvailabilityChanged)) render();
+}
+
+function releasePackPreviews() {
+  packPreviewGeneration++;
+  const audioPreview = root.querySelector('[data-pack-audio]');
+  if (audioPreview?.src) {
+    audioPreview.pause();
+    audioPreview.removeAttribute('src');
+    audioPreview.load();
+  }
+  for (const url of packPreviewUrls) {
+    // Give file-origin media requests time to release their last reference.
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  packPreviewUrls.clear();
+}
+
+function mountPackPreviews() {
+  const generation = packPreviewGeneration;
+  const candidate = packUi.candidate;
+  const record = candidate ?? selectedPackRecord(packCatalog,packUi);
+  if (!record) return;
+  async function mount(selector, path, embedded) {
+    const host = root.querySelector(selector);
+    if (!host || !path && !(embedded && record.readiness === 'ready')) return;
+    try {
+      let url;
+      if (embedded && record.readiness === 'ready') url = embedded();
+      else {
+        const blob = candidate ? slicePackAsset(packUi.file, record.entries[path]) : await packRegistry.asset(record, path, { verify: true });
+        if (generation !== packPreviewGeneration || !host.isConnected) return;
+        url = URL.createObjectURL(blob);
+        packPreviewUrls.add(url);
+      }
+      if (!url || !host.isConnected) return;
+      if (host instanceof HTMLAudioElement) {
+        host.src = url;
+        host.addEventListener('play', () => { pauseMenuBgm(); pauseWinterMusic(); });
+        host.addEventListener('pause', resumeMenuMusic);
+      } else {
+        const img = document.createElement('img');
+        img.alt = '';
+        img.src = url;
+        host.replaceChildren(img);
+        host.hidden = false;
+      }
+    } catch (error) {
+      if (host.isConnected) {
+        host.hidden = true;
+        const status = root.querySelector('.rf-pack-status');
+        if (status) status.textContent = error.message;
+      }
+    }
+  }
+  void mount('[data-pack-art]', record.manifest.artwork, record.artworkUrl);
+  void mount('[data-pack-audio]', record.manifest.preview, record.previewUrl);
+}
+
+function packReview(file, scanned) {
+  const existing = packCatalog.get(scanned.manifest.id);
+  const repair = !!existing && (existing.readiness === 'damaged' || existing.manifest.version === scanned.manifest.version);
+  packUi.file = file;
+  packUi.candidate = scanned;
+  packUi.candidateLabel = repair ? 'Repair pack' : existing ? 'Install update' : 'Install pack';
+  packUi.expectedKey = existing?.key ?? null;
+  packUi.repair = repair;
+  const dependencyIssues = scanned.manifest.dependencies.flatMap(({ id, range }) => {
+    const dep = packCatalog.get(id);
+    return dep?.active && matchesPackRange(dep.manifest.version, range) ? [] : [`Install or enable a compatible version of ${id}.`];
+  });
+  const oldVersion = existing?.readiness === 'damaged' ? null : existing?.manifest.version;
+  if (oldVersion && comparePackVersions(scanned.manifest.version, oldVersion) < 0) {
+    dependencyIssues.push('A newer version is installed. Use Roll back if a previous version is available.');
+  }
+  packUi.candidateBlocked = dependencyIssues.join(' ');
+}
+
+function clearPackReview() {
+  packUi.candidate = null;
+  packUi.file = null;
+}
+
+async function runPackOperation(label, work) {
+  if (packUi.busy) return;
+  packUi.busy = new AbortController();
+  packUi.status = label;
+  updatePackScreen('.rf-pack-status');
+  try { packUi.status = await work(packUi.busy.signal); }
+  catch (error) { packUi.status = error.name === 'AbortError' ? 'Pack operation cancelled.' : error.message; }
+  finally {
+    packUi.busy = null;
+    updatePackScreen('.rf-pack-status');
+  }
+}
+
+function openPackFile(file) {
+  return runPackOperation('Reading pack manifest…', async signal => {
+    clearPackReview();
+    const scanned = await packRegistry.inspect(file, { signal, progress: packProgress });
+    packReview(file, scanned);
+    return 'File validated. Review the pack before applying changes.';
+  });
+}
+
+function downloadPackBlob(blob, name) {
+  const url = URL.createObjectURL(blob), link = document.createElement('a');
+  link.href = url;
+  link.download = name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function packAction(action, target) {
+  if (action === 'cancel') { packUi.busy?.abort(); return; }
+  if (packUi.busy) return;
+  if (action === 'select') {
+    packUi.selected = target.dataset.id;
+    clearPackReview();
+    updatePackScreen('[data-action="pack-select"][aria-current="true"]');
+    if (innerWidth <= 710) root.querySelector('.rf-pack-dossier h2')?.scrollIntoView({ block: 'start' });
+    return;
+  }
+  if (action === 'discard') { clearPackReview(); packUi.status = ''; updatePackScreen('[data-pack-file]'); return; }
+  if (action === 'install' && packUi.candidate && !packUi.candidateBlocked) {
+    void runPackOperation('Writing pack and registry together…', async signal => {
+      const record = await packRegistry.install(packUi.file, { signal, repair: packUi.repair, expectedKey: packUi.expectedKey, progress: packProgress });
+      packUi.selected = record.id;
+      clearPackReview();
+      await refreshContentPacks();
+      return `${record.manifest.name} v${record.manifest.version} is installed.`;
+    });
+    return;
+  }
+  const record = selectedPackRecord(packCatalog,packUi);
+  if (action === 'refresh' || action === 'cleanup') {
+    void runPackOperation('Checking storage…', async () => {
+      const cleaned = action === 'cleanup' ? await packRegistry.cleanup() : null;
+      packUi.quota = await packRegistry.estimate();
+      await refreshContentPacks();
+      return cleaned === null ? packUi.storageError || 'Storage refreshed.' : `Removed ${cleaned} unused archive entries.`;
+    });
+  } else if (action === 'theme' && record.active) {
+    changeSetting('contentAccentPack', state.settings.contentAccentPack === record.id ? '' : record.id, false);
+    render();
+  } else if (action === 'validate') {
+    void runPackOperation('Validating installed assets…', async signal => {
+      try { await packRegistry.validate(record, { signal, progress: packProgress }); }
+      catch (error) {
+        if (canMarkPackDamaged(error)) {
+          await packRegistry.markDamaged(record);
+          await refreshContentPacks();
+        }
+        throw error;
+      }
+      return 'All installed assets passed validation.';
+    });
+  } else if (action === 'export') {
+    void runPackOperation('Checking archive and export permissions…', async () => {
+      let archive;
+      try { archive = await packRegistry.export(record); }
+      catch (error) {
+        if (canMarkPackDamaged(error)) {
+          await packRegistry.markDamaged(record);
+          await refreshContentPacks();
+        }
+        throw error;
+      }
+      downloadPackBlob(archive, `${record.id}-${record.manifest.version}.rfpack`);
+      return 'Pack download started.';
+    });
+  } else if (['enable', 'disable', 'ask-uninstall', 'ask-rollback'].includes(action)) {
+    const next = action.replace('ask-', '');
+    const change = () => runPackOperation('Updating content registry…', async () => {
+      await packRegistry.change(record.id, next, { expectedKey: record.key ?? null });
+      if (next === 'uninstall') packUi.selected = null;
+      await refreshContentPacks();
+      return { enable: 'Pack enabled.', disable: 'Pack disabled.', uninstall: 'Pack files removed. Your play records have been kept.', rollback: 'Previous pack version restored.' }[next];
+    });
+    if (next === 'uninstall' || next === 'rollback') {
+      showConfirmModal(next === 'uninstall' ? 'Uninstall this pack?' : 'Restore the previous pack version?',
+        next === 'uninstall' ? 'All local accounts will lose access to these pack files. Scores, replays and progress stay in your saves.' :
+          'The current pack version will be replaced. Records from other chart revisions will stay in your history.',
+        next === 'uninstall' ? 'Uninstall' : 'Roll back', change);
+    } else void change();
+  }
+}
+
+document.addEventListener('submit', event => {
+  if (!event.target.matches('[data-pack-search]')) return;
+  event.preventDefault();
+  packUi.query = String(new FormData(event.target).get('query')).slice(0, 120);
+  packUi.selected = null;
+  updatePackScreen('[data-pack-search] input');
+});
+
+window.addEventListener('focus', () => {
+  if (['library', 'practice', 'winter'].includes(state.screen)) void refreshContentPacks();
+});
+
+function libraryProjects() {
+  const list = [...state.projects];
+  if (!list.some(item => item.id === officialDemoProject().id)) list.push(officialDemoProject());
+  if (winterCampaignAvailable()) {
+    const progress = currentWinterProgress();
+    for (const track of WINTER_TRACKS) {
+      if (track.archived || !winterTrackAvailable(track, progress)) continue;
+      const item = officialWinterProject(track);
+      if (item) list.push(item);
+    }
+  }
+  for (const record of packCatalog.values()) {
+    if (record.source !== 'installed' || !record.active) continue;
+    for (const song of record.songs) list.push({
+      id: 'rfpack:' + record.id + ':' + song.id, packId: record.id, packOrigin: 'community',
+      title: song.title, artist: song.artist, audioName: song.audio.split('/').at(-1),
+      audioDurationMs: song.charts[0].metadata.audioDurationMs, charts: song.charts,
+      packRecord: record, packSong: song,
+    });
+  }
+  return list;
+}
+
+async function loadPlayableProject(project) {
+  if (!project.packRecord) return project;
+  const current = packCatalog.get(project.packId);
+  if (!current?.active || current.key !== project.packRecord.key) throw Error('The pack changed. Select the song again.');
+  try {
+    const playable = await packRegistry.loadSong(current, project.packSong);
+    if (!audio.canPlayType(playable.audioBlob.type)) throw Error('This browser does not support the recording format.');
+    return { ...project, ...playable, audioHash: project.charts[0].recording };
+  } catch (error) {
+    if (['MISSING_ASSET', 'INTEGRITY'].includes(error.code)) {
+      void packRegistry.markDamaged(current).then(refreshContentPacks).catch(() => {});
+    }
+    throw error;
+  }
+}
+
+
+const lunarView={tab:'expedition',difficulty:'normal',loading:false};
+let lunarArtUrl;
+const currentLunarPassport=()=>lunarPassport(state.account?.seasonal);
+const lunarPack=()=>packCatalog.get(LUNAR_ID);
+const lunarAvailable=()=>lunarRecordIsTrusted(lunarPack());
+
+function mountLunarArtwork(){
+  const record=lunarPack(), generation=packPreviewGeneration;
+  if(!lunarRecordIsTrusted(record))return;
+  for(const image of root.querySelectorAll('[data-lunar-art]')){
+    void packRegistry.asset(record,image.dataset.lunarArt,{verify:true}).then(blob=>{
+      if(generation!==packPreviewGeneration||!image.isConnected)return;
+      const url=URL.createObjectURL(blob);
+      packPreviewUrls.add(url);
+      image.src=url;
+    }).catch(()=>{if(image.isConnected)image.remove();});
+  }
+}
+
+function showLunarDialogue(id, activate, after){
+  const scene=LUNAR_STORY[id];
+  if(!scene){activate?.();after?.();return;}
+  if(document.getElementById('lf-dialog'))return;
+  const host=document.createElement('div');
+  host.id='lf-dialog';
+  host.className='lf-dialog';
+  host.setAttribute('role','dialog');
+  host.setAttribute('aria-modal','true');
+  host.setAttribute('aria-labelledby','lunar-dialog-title');
+  let position=0;
+  const close=()=>{clearLocalDialog(host);after?.();};
+  const draw=()=>{
+    host.innerHTML=lunarLineMarkup(scene,position,!!activate,escapeHtml);
+    host.querySelector('[data-lunar-dialog="next"]').focus();
+  };
+  host.addEventListener('click',event=>{
+    const action=event.target.closest('[data-lunar-dialog]')?.dataset.lunarDialog;
+    if(action==='back'&&position>0){position--;draw();}
+    if(action==='next'&&position<scene.length-1){position++;draw();return;}
+    if(action==='next'||action==='skip'){close();activate?.();}
+  });
+  document.body.append(host);
+  setupLocalDialog(host,close);
+  draw();
+}
+
+async function playLunarStage(id){
+  const stage=lunarStage(id), record=lunarPack(), owner=accountId(), difficulty=lunarView.difficulty;
+  if(lunarView.loading||!stage||!lunarRecordIsTrusted(record)||!lunarStageUnlocked(currentLunarPassport(),id))return;
+  lunarView.loading=true;
+  try{
+    const song=record.songs.find(item=>item.id===id);
+    const palette=currentLunarPassport().equipped ?? {};
+    const artwork=palette.background==='first-dawn'?'artwork/the-first-dawn.jpg':'artwork/'+id+'.jpg';
+    const [loaded,art] = await Promise.all([
+      packRegistry.loadSong(record,song),packRegistry.asset(record,artwork,{verify:true}),
+    ]);
+    if(state.screen!=='lunar'||accountId()!==owner||lunarPack()?.key!==record.key||!lunarAvailable())return;
+    const chart=loaded.charts.find(item=>item.metadata.difficulty===difficulty);
+    if(!chart||!audio.canPlayType(loaded.audioBlob.type))throw Error('The selected Lunar Forge chart or recording cannot be played.');
+    if(lunarArtUrl)URL.revokeObjectURL(lunarArtUrl);
+    lunarArtUrl=URL.createObjectURL(art);
+    loadProjectChart({id:'rfpack:'+LUNAR_ID+':'+id,packId:LUNAR_ID,packOrigin:'community',
+      packRecord:record,packSong:song,title:stage.title,artist:song.artist,
+      audioName:song.audio.split('/').at(-1),...loaded},chart);
+    startGame(chart,true,null,{lunarStage:stage,lunarPackKey:record.key,lunarArtwork:lunarArtUrl,
+      title:stage.title,artist:song.artist,rate:1});
+  }catch(error){if(accountId()===owner)showToast(error.message);}
+  finally{lunarView.loading=false;}
+}
+
+async function changeLunarPassport(action,id){
+  const owner=accountId();
+  if(!owner||!lunarAvailable())return;
+  try{
+    const db=await openDb();
+    const account=await updateRfAccount(db,owner,current=>{
+      const passport=lunarPassport(current.seasonal);
+      const updated=action==='seal'?lunarClaimSeal(passport,id,Date.now()):lunarEquip(passport,id);
+      return {seasonal:{...current.seasonal,[LUNAR_EVENT_ID]:updated}};
+    });
+    if(accountId()===owner){state.account=account;render();}
+  }catch(error){if(accountId()===owner)showToast(error.message);}
+}
+
+function lunarProfileMarkup(){
+  if(!lunarAvailable())return '';
+  const cosmetics=currentLunarPassport().equipped ?? {};
+  const avatar=cosmetics.avatar&&LUNAR_PORTRAITS.goat;
+  const title=cosmetics.title&&LUNAR_COSMETICS.find(([id])=>id===cosmetics.title)?.[1];
+  if(!avatar&&!title&&!cosmetics.frame)return '';
+  return `<section class="panel account-panel lf-profile ${cosmetics.frame?'lf-profile-framed':''}">
+    ${avatar?`<img class="lf-portrait" src="${avatar}" alt="Mộc Dương profile avatar">`:''}
+    <div><h2>Lunar Forge cosmetics</h2>${title?`<p>${escapeHtml(title)}</p>`:''}${lunarPackInvitation()}</div>
+  </section>`;
+}
+
+function updateLunarBossHud(current){
+  const boss=game.lunarBoss, host=document.getElementById('lf-boss-hud');
+  if(!boss||!host)return;
+  const window=lunarBossWindow(boss,current);
+  const captions={opening:'Get ready',warning:'Warning',attack:'Attack',recovery:'Recovery',victory:'Defeated'};
+  const lanes=window.mode==='warning'||window.mode==='attack'?' · Lanes '+window.lanes.map(lane=>lane+1).join(' and '):'';
+  const text=captions[window.mode]+lanes;
+  if(host.dataset.mode!==window.mode) host.dataset.mode=window.mode;
+  const heading=host.querySelector('[data-lf-boss-title]');
+  const title=window.name+' · '+window.title;
+  if(heading.textContent!==title)heading.textContent=title;
+  const caption=host.querySelector('[data-lf-boss-caption]');
+  if(caption.textContent!==text)caption.textContent=text;
+  const hp=host.querySelector('meter');
+  if(hp.value!==boss.hp)hp.value=boss.hp;
+}
+
+function selectedPackTheme() {
+  const pack = packCatalog.get(state.settings.contentAccentPack);
+  return pack?.active ? pack.manifest.theme : null;
+}
+
+function savePackReferences() {
+  const refs = new Map((state.account?.contentPacks || []).map(record => [record.id+'@'+record.version, record]));
+  for (const pack of packCatalog.values()) {
+    if (pack.readiness !== 'ready') continue;
+    refs.set(pack.id+'@'+pack.manifest.version, { id: pack.id, version: pack.manifest.version });
+  }
+  for (const play of state.localPlays) {
+    if (isPackId(play.contentPackId) && play.contentPackVersion) {
+      refs.set(play.contentPackId+'@'+play.contentPackVersion,{id:play.contentPackId,version:play.contentPackVersion});
+    }
+  }
+  return [...refs.values()].slice(-256);
+}
+
+
+function route(screen){if(switchingAccount||saveUi.controller)return;if(screen!=='library'&&state.screen==='library')stopSongPreview();if(packUi.busy&&state.screen==='packs'&&screen!=='packs')return;if(screen==='saves')void refreshSaveCheckpoints();
+  if(screen==='lunar'){
+    if(!lunarAvailable())screen='packs';
+    else void refreshContentPacks();
+  }
+  if(screen==='packs'){void refreshContentPacks();void packRegistry.estimate().then(quota=>{packUi.quota=quota;});}if(screen==='home'&&state.screen==='home'){state.mobileNavOpen=false;showSplash(true);return;}if(screen===state.screen&&screen!=='game'){state.mobileNavOpen=false;return;}if(screen==='library'&&state.screen==='home')primeLatency();if(state.screen==='game'&&screen!=='game'){stopGameplayPlayback();exitBrowserFullscreen();}if(screen==='game'){if(state.chart)startGame(state.chart);else startDemo();return;}if(screen==='editor'&&(!state.chart||state.project?.packOrigin)){state.screen='generator';showToast('Open a chart or generate one first.');}else state.screen=screen;state.mobileNavOpen=false;if(screen==='game'){pauseMenuBgm();stopSongPreview();}render();if(screen==='lunar')window.scrollTo(0,0);if(screen!=='game')resumeMenuMusic();}
 function startDemoNow(){
   const demoId='project-rhythm-forge-demo';
   let project=state.projects.find(item=>item.id===demoId);
   if(!project){
     const now=Date.now();
-    project={id:demoId,title:'NEON CIRCUIT',artist:'Rhythm Forge Original Demo',audioName:'forge-demo.wav',
-      audioDurationMs:24000,createdAt:now,updatedAt:now,charts:createDemoCharts().map(result=>result.chart)};
+    const {packId,packOrigin,...demo}=officialDemoProject();
+    project={...demo,createdAt:now,updatedAt:now};
     if(accountId()){void saveProject(project);project=state.project;}
     else upsertLibraryProject(project);
   }
@@ -1074,7 +1598,11 @@ function startDemoNow(){
 }
 function startGameNow(chart=state.chart,reset=true,autoplay=null,source=state.audioSrc,extras={}){
   if(!chart){showToast('Generate or select a chart first.');return;}
+  if(extras.lunarStage && (!lunarAvailable()||extras.lunarPackKey!==lunarPack()?.key)){
+    route('lunar');showToast('The approved Lunar recording set is unavailable.');return;
+  }
   if(!source){showToast('The audio file is missing. Reselect it before playing.');return;}
+  game?.pendingMediaPause?.abort();
   requestGameFullscreen();
   pauseMenuBgm();pauseWinterMusic();stopSongPreview();
   state.chart=migrateChartV23(chart);
@@ -1104,6 +1632,11 @@ function prepareGameAudio(src){
 }
 function startGame(chart=state.chart,reset=true,autoplay=null,extras={}){
   if(!chart){showToast('Generate or select a chart first.');return;}
+  const localPack = state.project?.packId && packCatalog.get(state.project.packId);
+  if (state.project?.packId && !localPack?.active && !extras.eventStage && !extras.trainer) {
+    showToast('This content pack is disabled or unavailable. Re-enable it to play.');
+    return;
+  }
   const source=extras.audioSrc||state.audioSrc;
   if(!source){showToast('The audio file is missing. Reselect it before playing.');return;}
   openLoader(chart,()=>startGameNow(chart,reset,autoplay,source,extras),extras);
@@ -1116,7 +1649,7 @@ function renderLoader(keepTimer){clearRenderLoops();const l=state.loader;if(!l){
   let hist='',meanTxt='No previous play recorded.';if(prev){const bins=new Array(61).fill(0);for(const d of prev.e)if(Math.abs(d)<=150)bins[Math.round((d+150)/5)]++;const mx=Math.max(1,...bins);hist=`<div class="ol-hist">${bins.map((n,i)=>{const d=Math.abs(i*5-150);return `<i style="height:${Math.max(2,n/mx*100)}%;background:${d<=30?'#66ccff':d<=60?'#88d84a':'#ffcc22'}"></i>`;}).join('')}</div><div class="ol-axis"><span>-150</span><span>-90</span><span>-30</span><span>0</span><span>+30</span><span>+90</span><span>+150</span></div>`;const mean=prev.e.reduce((a,b)=>a+b,0)/prev.e.length;meanTxt=`${mean<0?'early':'late'} ${Math.abs(mean).toFixed(2)} ms`;}
   const rg=(label,key,val,min,max,step,txt)=>`<div class="ol-row"><div><span>${label}</span><output id="setting-${key}-value">${txt}</output></div><input type="range" data-setting="${key}" min="${min}" max="${max}" step="${step}" value="${val}"></div>`;
   const tg=(label,key,on)=>`<div class="ol-toggle"><span>${label}</span><button role="switch" aria-checked="${on}" class="${on?'on':''}" data-action="loader-toggle" data-setting="${key}"><i></i></button></div>`;
-  const art=l.meta.eventStage?winterAsset('stage-'+l.meta.eventStage.track+'.jpg'):state.backgroundType==='image'?state.backgroundUrl:'';
+  const art=l.meta.lunarArtwork||(l.meta.eventStage?winterAsset('stage-'+l.meta.eventStage.track+'.jpg'):state.backgroundType==='image'?state.backgroundUrl:'');
   const bg=art?` style="background-image:url('${art}')"`:'';
   const festival=usesWinterTheme();
   root.innerHTML=`<div class="osu-loader${festival?' osu-festival':''}" style="--dim:${s.dim}"><div class="ol-bg"${bg}></div><div class="ol-shade"></div>${festival?winterAtmosphere:''}
@@ -1171,7 +1704,7 @@ function scoreGameNow(){
   game.score=game.scoreBreakdown.score;
 }
 function localTempoAt(timeMs){const segments=game.chart?.generator?.tempoMap?.segments;if(Array.isArray(segments)&&segments.length){for(let i=segments.length-1;i>=0;i--)if(timeMs>=segments[i].startTime)return Number(segments[i].bpm)||120;}return Number(game.chart?.metadata?.bpm)||120;}
-function applyHealth(judgement){if(!game||game.eventBoss)return;const delta={marvelous:.014,perfect:.011,great:.006,good:-.012,ok:-.035,bad:-.075,miss:-.115}[judgement]??0;game.health=clamp(game.health+delta,0,1);if(game.health===0&&game.settings.noFail)game.failSaved=true;}
+function applyHealth(judgement){if(!game||game.eventBoss||game.lunarBoss)return;const delta={marvelous:.014,perfect:.011,great:.006,good:-.012,ok:-.035,bad:-.075,miss:-.115}[judgement]??0;game.health=clamp(game.health+delta,0,1);if(game.health===0&&game.settings.noFail)game.failSaved=true;}
 function playHitSound(judgement,lane=0){
   const volume=Number(game.settings.sfx)||0;if(!volume||judgement==='miss')return;primeLatency();if(!latCtx)return;const now=latCtx.currentTime,osc=latCtx.createOscillator(),gain=latCtx.createGain(),skin=game.settings.hitSoundSkin||'digital',quality={marvelous:1,perfect:.96,great:.86,good:.72,ok:.58,bad:.42}[judgement]??.5;baseHitSound(osc,gain,skin,lane,quality,now,volume);osc.connect(gain).connect(latCtx.destination);osc.start(now);osc.stop(now+(skin==='soft'?.13:.075));
 }
@@ -1188,6 +1721,11 @@ function recordPerformanceEvent(note,noteType,judgement,delta=null,actualTimeMs=
     game.health=boss.playerHp;
     boss.lastMissedHead=judgement==='miss'&&noteType==='hold-head'?note.id:null;
     if(boss.damage<boss.target&&[50,100,250].includes(game.combo))boss.resonance=Math.min(1,boss.resonance+.12);
+  }
+  if(game.lunarBoss){
+    const t=expectedTimeMs??(noteType==='hold-tail'?note.endTimeMs:note.timeMs);
+    resolveLunarStrike(game.lunarBoss,judgement,t,note.lane);
+    game.health=game.lunarBoss.playerHp;
   }
   if(game.extras.eventStage&&noteType!=='hold-tail'&&!['miss','bad'].includes(judgement)){
     const count=(game.trackedChords.get(note.timeMs)||0)+1;
@@ -1219,21 +1757,26 @@ function resetGame(autoplay=null,source=state.audioSrc,extras={}){
   const chart=mods.includes('mirror')?{...sourceChart,notes:sourceChart.notes.map(note=>({...note,lane:3-note.lane}))}:sourceChart;
   const settings=Object.freeze({...state.settings,keys:[...state.settings.keys],laneColors:[...state.settings.laneColors],
     ...(extras.eventStage?{practiceMode:false,rate:1,noFail:!extras.eventStage.bossRound}:{}),
+    ...(extras.lunarStage?{practiceMode:false,rate:1,noFail:false,
+      ...(currentLunarPassport().equipped?.receptor==='golden-bell'?{laneColors:['#e8b94e','#f4e7ca','#e8b94e','#f4e7ca']}:{}),
+    }:{}),
     ...(extras.focusBounds||extras.trainer?{practiceMode:true,noFail:true,focusBounds:extras.focusBounds}:{}),
-    rate:replaySettings?.rate??(extras.eventStage&&!extras.bossTraining?1:extras.rate??(Number(state.settings.rate)||1))});
+    rate:replaySettings?.rate??(extras.lunarStage||(extras.eventStage&&!extras.bossTraining)?1:extras.rate??(Number(state.settings.rate)||1))});
   const bounds=practiceBounds(chart,settings);
   const project=extras.eventStage?null:state.project;
   const wardrobe=state.account?.winterEquipped;
   const background=WINTER_COSMETICS.find(item=>item.slot==='background'&&item.id===wardrobe?.background);
-  const hitEffect=WINTER_COSMETICS.find(item=>item.slot==='hitEffect'&&item.id===wardrobe?.hitEffect);
-  const winterArt=winterCampaignAvailable&&(extras.eventStage||settings.theme==='winter-forge'||background)?new Image():null;
-  if(winterArt)winterArt.src=winterAsset(extras.eventStage?`stage-${extras.eventStage.track}.jpg`:background?.style||'expedition.jpg');
+  const hitEffect=extras.lunarStage&&currentLunarPassport().equipped?.effect==='vermilion-spark'?{color:'#f86d59'}:
+    WINTER_COSMETICS.find(item=>item.slot==='hitEffect'&&item.id===wardrobe?.hitEffect);
+  const winterArt=extras.lunarArtwork||winterCampaignAvailable()&&(extras.eventStage||settings.theme==='winter-forge'||background)?new Image():null;
+  if(winterArt)winterArt.src=extras.lunarArtwork||winterAsset(extras.eventStage?`stage-${extras.eventStage.track}.jpg`:background?.style||'expedition.jpg');
+  const lunarBoss=createLunarBoss(extras.lunarStage?.boss,chart.metadata.difficulty,chart.metadata.audioDurationMs,gameMaxObjects(chart,settings));
   const eventBoss=extras.eventStage?.bossRound?createWinterBoss(extras.bossReferenceChart||sourceChart,gameMaxObjects(chart,settings),extras.eventStage.bossRound,
     {hp:extras.bossStartHp??1,training:!!extras.bossTraining}):null;
   const context={id:newId(),ownerId:accountId(),projectId:project?.id,projectTitle:project?.title,
     sourceChart,chart,settings,mods,audioSrc:source,chartOffset:beatOff(chart.chartId),analysisSections:chartSectionsForAnalysis(chart,state.analysis?.sections||[]),noteDensity:computeNoteDensity(chart.notes),
     songGroup:rfSongGroup({...sourceChart,audioHash:project?.audioHash}),unifiedDifficulty:unifiedDifficulty(sourceChart),failSaved:false,
-    extras,eventBoss,winterArt,hitEffect,practiceGoal:extras.goal||null,bossHp:eventBoss?1:null,trackedChords:new Map(),chordHits:0,
+    extras,eventBoss,winterArt,hitEffect,lunarBoss,practiceGoal:extras.goal||null,bossHp:eventBoss?1:null,trackedChords:new Map(),chordHits:0,
     bossEffects:Object.freeze({...winterView.effects})};
   const previous=settings.showGhost?state.localPlays.find(play=>play.chartId===chart.chartId&&play.difficulty===chart.metadata.difficulty&&JSON.stringify(play.modifiers||[])===JSON.stringify(mods)&&Array.isArray(play.events)&&play.events.length):null,ghostEvents=(previous?.events||[]).filter(event=>Number.isFinite(event.actualTimeMs)&&Number.isInteger(event.lane)&&event.judgement!=='miss').sort((a,b)=>a.actualTimeMs-b.actualTimeMs);
   const ghostStart=ghostEvents.findIndex(event=>event.actualTimeMs>=bounds.start-250);
@@ -1298,7 +1841,8 @@ function pauseGame(){
   game.resumeWithGesture=null;
   suspendPlayback(game.playback,frozen);
   state.paused=true;
-  audio.pause();
+  game.pendingMediaPause?.abort();
+  game.pendingMediaPause=pausePlaybackMedia(audio);
   syncPlaybackControls();
   resumeGameLoop();
 }
@@ -1333,7 +1877,16 @@ function resumeGame(){
       done(true);
       return;
     }
-    const play=()=>{if(current())void audio.play().then(()=>done(true),()=>done(false));};
+    const play=()=>{
+      if(!current())return;
+      if(audio.seeking){done(false);return;}
+      // The media flag can clear before its seeked event is delivered.
+      if(session.pendingMediaPause&&!session.pendingMediaPause.signal.aborted){
+        session.pendingMediaPause.abort();
+        audio.pause();
+      }
+      void audio.play().then(()=>done(true),()=>done(false));
+    };
     if(needUserGesture){session.resumeWithGesture=play;syncPlaybackControls();}
     else play();
   },RESUME_COUNTDOWN_MS);
@@ -1344,6 +1897,7 @@ function stopGameplayPlayback(){
   clearLead();
   clearInterval(game?.resumeTick);
   clearTimeout(game?.resumeTimer);
+  game?.pendingMediaPause?.abort();
   if(game)game.playback.attempt=null;
   audio.pause();
   state.paused=false;
@@ -1383,6 +1937,7 @@ function watchReplay(position){
 function returnFromReplay(){
   clearInterval(game.resumeTick);
   clearTimeout(game.resumeTimer);
+  game.pendingMediaPause?.abort();
   audio.pause();clearLead();exitBrowserFullscreen();
   game.finished=true;
   state.result=game.autoplay.replay.result;
@@ -1403,11 +1958,11 @@ function finishGame(failed=false){
     if(note.timeMs<range.start||note.timeMs>=range.end||game.judged.has(note.id))continue;
     game.judged.add(note.id);markMiss(note,undefined,undefined,!game.settings.practiceMode||note.endTimeMs<range.end);
   }
-  if(game.eventBoss&&game.health<=0){failed=true;game.failed=true;}
+  if((game.eventBoss||game.lunarBoss)&&game.health<=0){failed=true;game.failed=true;}
   scoreGameNow();
   const accuracy=scoreAccuracyFor(game.counts),rate=Number(game.settings.rate)||1;
   const completed=!failed&&game.judgementSequence.length===game.maxPossibleCombo;
-  const rank=rankedPlayEligibility({difficulty:game.unifiedDifficulty,completed,failed,practice:game.settings.practiceMode,trainer:!!game.extras.trainer,
+  const rank=rankedPlayEligibility({chartId:game.sourceChart.chartId,difficulty:game.unifiedDifficulty,completed,failed,practice:game.settings.practiceMode,trainer:!!game.extras.trainer,
     autoplay:!!game.autoplay,noFail:game.settings.noFail,failSaved:game.failSaved,rate,modifiers:game.mods});
   const meanAbsoluteErrorMs=game.allErrors.length?game.errorTotal/game.allErrors.length:null;
   const rp=calculatePlayRp({difficulty:game.unifiedDifficulty,accuracy,maxCombo:game.maxCombo,totalObjects:game.maxPossibleCombo,
@@ -1415,7 +1970,8 @@ function finishGame(failed=false){
   const metadata={...game.chart.metadata,difficultyRating:(Number(game.chart.metadata.difficultyRating)||1)*Math.pow(rate,1.25)},performanceAnalysis=analyzePlay({events:game.events,maxCombo:game.maxCombo,maxPossibleCombo:game.maxPossibleCombo,chartMetadata:metadata,sections:game.analysisSections});
   state.result={score:game.score,scoreVersion:SCORE_V2_VERSION,scoreBreakdown:game.scoreBreakdown,accuracy,combo:game.combo,maxCombo:game.maxCombo,judgements:{...game.counts},grade:failed?'F':gradeForScoreV2(accuracy),failed,practice:!!game.settings.practiceMode,autoplay:game.autoplay,rate,rp,playId:game.id,ranked:rank.eligible,rankReason:rank.reason,
     modifiers:game.mods,unifiedDifficulty:game.unifiedDifficulty,eventStageId:game.extras.eventStage?.id,
-    bossHp:game.bossHp,bossPlayerHp:game.eventBoss?game.health:null,bossHitsTaken:game.eventBoss?.hitsTaken,
+    bossHp:game.bossHp,bossPlayerHp:game.eventBoss||game.lunarBoss?game.health:null,bossHitsTaken:game.eventBoss?.hitsTaken,
+    lunarStageId:game.extras.lunarStage?.id,lunarBossHp:game.lunarBoss?.hp,
     bossRun:game.extras.bossRun,bossStartHp:game.eventBoss?(game.extras.bossStartHp??1):undefined,
     bossRematch:game.extras.bossRematch,bossTrail:game.eventBoss?.trail,
     chartTitle:(!game.extras.trainer&&game.projectTitle)||game.sourceChart.metadata.title,chartId:game.chart.chartId,difficulty:game.chart.metadata.difficulty,completedAt:Date.now(),holdsCompleted:game.holdsCompleted||0,holdBonus:0,performance:performanceAnalysis};
@@ -1436,7 +1992,7 @@ function finishGame(failed=false){
       bounds:practiceBounds(),end:audio.currentTime*1000,maxPossibleCombo:game.maxPossibleCombo};
   }
   if(!game.autoplay&&game.ownerId){
-    if(!failed&&!game.settings.practiceMode){
+    if(!failed&&!game.settings.practiceMode&&!isPackChartId(game.sourceChart.chartId)){
       state.playerProfile=updatePlayerSkillProfile(state.playerProfile,performanceAnalysis);
       void savePlayerProfile(state.playerProfile,game.ownerId);
     }
@@ -1447,6 +2003,9 @@ function finishGame(failed=false){
       failSaved:game.failSaved,scoreVersion:SCORE_V2_VERSION,rpVersion:RF_RP_VERSION,difficultyVersion:RF_DIFFICULTY_VERSION,
       generatorVersion:game.chart.generator?.engineVersion||game.chart.generator?.version||null,chartVersion:game.chart.schemaVersion,replayVersion:RF_REPLAY_VERSION,
       unifiedDifficulty:game.unifiedDifficulty,meanAbsoluteErrorMs,rp,ranked:rank.eligible,
+      ...(isPackChartId(game.sourceChart.chartId) ? {
+        chartValid:false,contentPackId:state.project?.packId,contentPackVersion:state.project?.packRecord?.manifest.version,
+      }:{}),
       eventStageId:game.extras.eventStage?.id,bossHp:game.bossHp,bossPlayerHp:state.result.bossPlayerHp,
       bossRun:state.result.bossRun,bossStartHp:state.result.bossStartHp,bossRematch:state.result.bossRematch,surveyWeek:game.extras.surveyWeek,
       chordHits:game.chordHits,holdsCompleted:game.holdsCompleted||0,gameVersion:APP_VERSION,
@@ -1459,7 +2018,10 @@ function finishGame(failed=false){
   const victory=completed&&!game.autoplay&&!game.settings.practiceMode&&game.extras.eventStage?.bossRound===3&&
     game.bossHp===0&&accuracy>=game.extras.eventStage.requirement.accuracy;
   if(victory&&game.settings.winterCinematic!==false&&winterView.effects.cinematic!==false)showWinterVictory();
-  else render();
+  else if(completed&&!game.autoplay&&!game.settings.practiceMode&&game.lunarBoss?.hp===0&&accuracy>=75){
+    showLunarDialogue('after-'+game.extras.lunarStage.id,null,()=>{render();resumeMenuMusic();});
+    return;
+  }else render();
   resumeMenuMusic();
 }
 function findNearestNote(lane,now,windowMs=220,position=null){
@@ -1575,6 +2137,8 @@ function seekSpectator(time){
   g.counts=Object.fromEntries(JUDGEMENT_TIERS.map(tier=>[tier.key,0]));
   g.judgementSequence=[];g.errors=[];g.allErrors=[];g.errorTotal=0;g.keyPresses=[];g.ghostFlashes=[];
   g.combo=0;g.maxCombo=0;g.lastCombo=0;g.holdsCompleted=0;g.health=1;
+  if(g.lunarBoss)g.lunarBoss=createLunarBoss(g.extras.lunarStage.boss,g.chart.metadata.difficulty,
+    g.chart.metadata.audioDurationMs,g.maxPossibleCombo);
   if(g.eventBoss){g.eventBoss=createWinterBoss(g.extras.bossReferenceChart||g.sourceChart,g.maxPossibleCombo,g.extras.eventStage.bossRound,
     {hp:g.extras.bossStartHp??1,training:!!g.extras.bossTraining});g.bossHp=1;g.health=g.eventBoss.playerHp;}
   g.flash=null;g.judgeText='';g.judgeAt=0;g.avgErr=0;g.popAt=0;
@@ -1601,7 +2165,7 @@ const JCOL={marvelous:'#8ff3ff',perfect:'#ffe14d',great:'#5dff8a',good:'#4da6ff'
 function liveRp(){
   if(!game)return null;
   const errors=game.allErrors,meanAbsoluteErrorMs=errors.length?game.errorTotal/errors.length:null;
-  const ranked=rankedPlayEligibility({difficulty:game.unifiedDifficulty,practice:game.settings.practiceMode,
+  const ranked=rankedPlayEligibility({chartId:game.sourceChart.chartId,difficulty:game.unifiedDifficulty,practice:game.settings.practiceMode,
     autoplay:!!game.autoplay,noFail:game.settings.noFail,failSaved:game.failSaved,rate:game.settings.rate,modifiers:game.mods});
   const rp=projectLiveRp({difficulty:game.unifiedDifficulty,accuracy:scoreAccuracyFor(game.counts),maxCombo:game.maxCombo,
     totalObjects:game.maxPossibleCombo,meanAbsoluteErrorMs,eligible:ranked.eligible},game.judgementSequence.length,game.combo);
@@ -1774,7 +2338,7 @@ function mountGame(){
       const image=game.winterArt,round=game.eventBoss?.round||0;
       const scale=Math.max(w/image.naturalWidth,h/image.naturalHeight)*(round===3?1.19:round===2?1.08:1);
       const width=image.naturalWidth*scale,height=image.naturalHeight*scale;
-      const shade=game.extras.eventStage?winterArtShade(chart.notes,game.noteDensity,current,round):clamp(game.settings.dim,0,.9);
+      const shade=game.extras.lunarStage?Math.max(.63,game.settings.dim):game.extras.eventStage?winterArtShade(chart.notes,game.noteDensity,current,round):clamp(game.settings.dim,0,.9);
       ctx.drawImage(image,(w-width)/2+(round===2?(width-w)*.12:0),(h-height)/2,width,height);
       const backgroundShade=round===2?'8,31,49':round===3?'35,9,55':'4,7,19';
       ctx.fillStyle=`rgba(${backgroundShade},${shade})`;ctx.fillRect(0,0,w,h);
@@ -1787,6 +2351,9 @@ function mountGame(){
     if(state.backgroundUrl){ctx.fillStyle=`rgba(6,8,15,${clamp(game.settings.dim,0,.9)})`;ctx.fillRect(0,0,w,h);}
 
     const S=game.settings,{sp,x0}=game.geo;
+    if(game.lunarBoss)drawLunarBossCue(ctx,game.lunarBoss,current,{
+      laneOrigin:x0,laneSpacing:sp,width:w,height:h,steady:S.reducedMotion||preferredReducedMotion.matches,
+    });
     const control=wardenControl(current),mapping=control&&current>=control.start?control.lanes:null;
     const lanePosition=lane=>mapping?.[lane]??lane;
     if(game.extras.showLyrics){
@@ -1924,6 +2491,7 @@ function mountGame(){
       game.ghostFlashes=game.ghostFlashes.filter(flash=>now-flash.at<240);ctx.save();for(const flash of game.ghostFlashes){const age=(now-flash.at)/240,x=x0+lanePosition(flash.lane)*sp,r=recR*(1.05+age*.8);ctx.globalAlpha=(1-age)*.62;ctx.strokeStyle=JCOL[flash.judgement]||'#7fe3ff';ctx.lineWidth=Math.max(1,3*h/900);ctx.beginPath();ctx.arc(x,judgeY,r,0,Math.PI*2);ctx.stroke();}ctx.restore();
     }
     drawHud(ctx,w,h,current);
+    if(game.lunarBoss)updateLunarBossHud(current);
 
     if(judging&&!game.autoplay){
       while(game.missCursor<chart.notes.length&&chart.notes[game.missCursor].timeMs<current-220){
@@ -2019,7 +2587,7 @@ function nudgeSelected(delta,laneDelta=0){
 (function(){const ACC='audio/*,.mp3,.wav,.ogg,.oga,.flac,.m4a,.aac,.webm';const go=f=>{if(f)importAudio(f).catch(e=>showToast('Import failed: '+(e?.message||e)));};const mk=()=>document.querySelectorAll('[data-action="choose-audio"]').forEach(b=>{if(b.querySelector('input[type=file]'))return;b.style.position='relative';const i=document.createElement('input');i.type='file';i.accept=ACC;i.style.cssText='position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0';i.addEventListener('change',()=>{const f=i.files&&i.files[0];i.value='';go(f);});b.appendChild(i);});new MutationObserver(mk).observe(document.body,{childList:true,subtree:true});mk();document.addEventListener('dragover',e=>e.preventDefault());document.addEventListener('drop',e=>{e.preventDefault();go(e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0]);});})();
 function chooseAudio(){let input=document.getElementById('rf-audio-input');if(!input){input=document.createElement('input');input.id='rf-audio-input';input.type='file';input.accept='audio/*,.mp3,.wav,.ogg,.oga,.flac,.m4a,.aac,.webm';input.style.cssText='position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0';input.addEventListener('change',()=>{const file=input.files?.[0];input.value='';if(file)importAudio(file).catch(e=>showToast('Import failed: '+(e?.message||e)));});document.body.appendChild(input);}input.click();}
 async function importAudio(file){if(!file.type.startsWith('audio/')&&!/\.(mp3|wav|ogg|oga|flac|m4a|aac|webm)$/i.test(file.name)){showToast('Choose an audio file (MP3, WAV, OGG, FLAC, M4A, AAC, or WebM).');return;}if(file.size>500*1024*1024){showToast('Audio files are limited to 500 MB.');return;}if(state.screen==='game'||state.screen==='loader')return;if(mediaObjectUrl)URL.revokeObjectURL(mediaObjectUrl);mediaObjectUrl=URL.createObjectURL(file);state.audioFile=file;state.audioSrc=mediaObjectUrl;state.audioName=file.name;state.analysis=null;state.diagnostics=null;state.analysisError='';state.charts=[];state.chart=null;state.difficulty='normal';const project={id:newId(),title:file.name.replace(/\.[^.]+$/,''),artist:'',audioName:file.name,audioDurationMs:0,createdAt:Date.now(),updatedAt:Date.now(),charts:[],audioBlob:file};state.project=project;void saveProject(project);state.screen='generator';render();showToast(`Loaded ${file.name}. Analyze it to generate charts.`);}
-function loadProjectChart(p,chart){state.project=p;state.charts=[...(p.charts||[])];state.chart=chart;state.difficulty=state.chart?.metadata.difficulty||'normal';state.diagnostics=null;state.analysis=null;if(p.audioBlob){if(mediaObjectUrl)URL.revokeObjectURL(mediaObjectUrl);mediaObjectUrl=URL.createObjectURL(p.audioBlob);state.audioFile=new File([p.audioBlob],p.audioName,{type:p.audioBlob.type||'audio/wav'});state.audioSrc=mediaObjectUrl;state.audioName=p.audioName;}else if(p.audioName==='forge-demo.wav'){state.audioFile=null;state.audioSrc=AUDIO_DEMO;state.audioName=p.audioName;state.analysis=null;}else{state.audioFile=null;state.audioSrc='';state.audioName=p.audioName;}editorUndo=[];editorRedo=[];}
+function loadProjectChart(p,chart){state.project=p;state.charts=[...(p.charts||[])];state.chart=chart;state.difficulty=state.chart?.metadata.difficulty||'normal';state.diagnostics=null;state.analysis=null;if(p.audioBlob){if(mediaObjectUrl)URL.revokeObjectURL(mediaObjectUrl);mediaObjectUrl=URL.createObjectURL(p.audioBlob);state.audioFile=new File([p.audioBlob],p.audioName,{type:p.audioBlob.type||'audio/wav'});state.audioSrc=mediaObjectUrl;state.audioName=p.audioName;}else if(p.sourceUrl){state.audioFile=null;state.audioSrc=p.sourceUrl(p.audioName);state.audioName=p.audioName;}else if(p.audioName==='forge-demo.wav'){state.audioFile=null;state.audioSrc=AUDIO_DEMO;state.audioName=p.audioName;state.analysis=null;}else{state.audioFile=null;state.audioSrc='';state.audioName=p.audioName;}editorUndo=[];editorRedo=[];}
 function openProject(id){
   const project=state.projects.find(item=>item.id===id);
   if(!project)return;
@@ -2028,7 +2596,16 @@ function openProject(id){
   render();
   if(!state.audioSrc)showToast('Audio file is missing. Reselect it to play or analyze; chart data is preserved.');
 }
-function playProject(id,autoplay=null){const difficulty=state.screen==='library'&&state.diffFilter!=='all'?state.diffFilter:state.settings.difficulty;const p=state.projects.find(x=>x.id===id);if(!p)return;openProject(id);if(p.charts?.length){state.chart=p.charts.find(c=>c.metadata.difficulty===difficulty)||p.charts[0];startGame(state.chart,true,autoplay);}}
+async function playProject(id,autoplay=null){const difficulty=state.screen==='library'&&state.diffFilter!=='all'?state.diffFilter:state.settings.difficulty;
+  const initial=libraryProjects().find(item=>item.id===id);
+  if(!initial)return;
+  const owner=accountId(),screen=state.screen;
+  try{
+    const project=await loadPlayableProject(initial);
+    if(owner!==accountId()||screen!==state.screen)return;
+    const chart=project.charts.find(item=>item.metadata.difficulty===difficulty)||project.charts[0];
+    if(chart){loadProjectChart(project,chart);startGame(chart,true,autoplay);}
+  }catch(error){showToast(error.message);}}
 function activeGeneration(projectId=state.project?.id){
   return generationManager.list(accountId()).find(job=>job.snapshot.projectId===projectId&&generationIsActive(job));
 }
@@ -2181,6 +2758,7 @@ async function analyzeAndGenerate(singleDifficulty){
   let project=state.project;
   if(activeGeneration(project?.id))return;
   try{
+    if(project?.packOrigin)throw Error('Import your own recording to generate a new chart.');
     if(!audio&&!demo)throw Error('Import an audio file first.');
     if(!owner)throw Error('Generation needs a writable local account to save the new charts.');
     if(!project){
@@ -2242,12 +2820,12 @@ async function importChart(file) {
     if (stillCurrent()) showToast(`Chart import failed: ${error.message || 'invalid JSON'}`);
   }
 }
-async function saveCurrentChart(){if(!state.chart){showToast('No chart to save.');return;}if(!state.project){state.project={id:`project-${Date.now().toString(36)}`,title:state.chart.metadata.title,artist:state.chart.metadata.artist||'',audioName:state.audioName,audioDurationMs:state.chart.metadata.audioDurationMs,createdAt:Date.now(),updatedAt:Date.now(),charts:[state.chart],audioBlob:state.audioFile};}else{const charts=state.project.charts||[];state.project={...state.project,charts:charts.some(c=>c.chartId===state.chart.chartId)?charts.map(c=>c.chartId===state.chart.chartId?state.chart:c):[...charts,state.chart]};}await saveProject(state.project,true);render();}
+async function saveCurrentChart(){if(state.project?.packOrigin){showToast('Pack charts are managed by their content pack.');return;}if(!state.chart){showToast('No chart to save.');return;}if(!state.project){state.project={id:`project-${Date.now().toString(36)}`,title:state.chart.metadata.title,artist:state.chart.metadata.artist||'',audioName:state.audioName,audioDurationMs:state.chart.metadata.audioDurationMs,createdAt:Date.now(),updatedAt:Date.now(),charts:[state.chart],audioBlob:state.audioFile};}else{const charts=state.project.charts||[];state.project={...state.project,charts:charts.some(c=>c.chartId===state.chart.chartId)?charts.map(c=>c.chartId===state.chart.chartId?state.chart:c):[...charts,state.chart]};}await saveProject(state.project,true);render();}
 const SETTING_RANGES={speed:[.1,10],line:[.3,.98],hitErrorWidth:[150,800],noteSize:[4,25],receptorSize:[4,25],noteScale:[.5,2],receptorScale:[.5,2],laneSpacing:[6,30],receptorThickness:[1,12],noteOpacity:[.2,1],hudScale:[.5,1.8],practiceStartPct:[0,95],practiceEndPct:[5,100]};
 const fmtSetting=(k,v)=>['speed','hudScale','noteScale','receptorScale'].includes(k)?v.toFixed(2)+'×':['noteSize','receptorSize','laneSpacing','practiceStartPct','practiceEndPct'].includes(k)?v.toFixed(1)+'%':k==='receptorThickness'||k==='hitErrorWidth'?v.toFixed(1)+' px':Math.round(v*100)+'%';
 function changeSetting(key,value,shouldRender=true){const numKeys=['speed','line','volume','sfx','dim','offset','rate',...Object.keys(SETTING_RANGES)];if(numKeys.includes(key))value=Number(value);if(SETTING_RANGES[key])value=clamp(value,...SETTING_RANGES[key]);if(key==='offset')value=clamp(value,-250,250);if(key==='rate')value=clamp(value,.5,1.5);if(key==='practiceStartPct')value=Math.min(value,Number(state.settings.practiceEndPct)-5);if(key==='practiceEndPct')value=Math.max(value,Number(state.settings.practiceStartPct)+5);if(key==='volume'||key==='sfx')value=clamp(value,0,1);if(key==='dim')value=clamp(value,0,.9);if(key==='bgmVolume')value=clamp(value,0,1);if(key==='skinAccent')value=safeHexColor(value,DEFAULT_SETTINGS.skinAccent);state.settings={...state.settings,[key]:value};if(key==='reducedMotion')document.body.classList.toggle('rf-reduced-motion',value);saveSettings();refreshSongOptions();audio.volume=state.settings.volume;previewAudio.volume=state.settings.volume*.82;bgmAudio.volume=Number(state.settings.bgmVolume??.22);const rootEl=document.querySelector('.app-shell');if(rootEl){rootEl.classList.remove('theme-violet','theme-cyan','theme-amber');rootEl.classList.add(`theme-${state.settings.theme}`);rootEl.setAttribute('data-skin',state.settings.skin||'midnight');}if(shouldRender&&state.screen==='settings')render();}
 function setBackground(file){if(!file)return;if(!file.type.startsWith('image/')&&!file.type.startsWith('video/')){showToast('Choose an image or video background.');return;}if(state.backgroundUrl)URL.revokeObjectURL(state.backgroundUrl);state.backgroundUrl=URL.createObjectURL(file);state.backgroundType=file.type.startsWith('video/')?'video':'image';if(backgroundVideo){backgroundVideo.pause();backgroundVideo.remove();backgroundVideo=null;}if(state.backgroundType==='video'){backgroundVideo=document.createElement('video');backgroundVideo.src=state.backgroundUrl;backgroundVideo.muted=true;backgroundVideo.loop=true;backgroundVideo.playsInline=true;void backgroundVideo.play().catch(()=>{});backgroundMedia=backgroundVideo;}else{backgroundMedia=new Image();backgroundMedia.src=state.backgroundUrl;}render();showToast('Background loaded for this session.');}
-function onClick(event){const target=event.target.closest('[data-action]');if(!target)return;const action=target.dataset.action;if(action!=='select-song'&&action!=='play-project'&&action!=='touch-lane')unlockMenuAudio();switch(action){case 'navigate':route(target.dataset.screen);break;
+function onClick(event){const target=event.target.closest('[data-action]');if(!target)return;const action=target.dataset.action;if(action.startsWith('pack-')){packAction(action.slice(5),target);return;}if(action!=='select-song'&&action!=='play-project'&&action!=='touch-lane')unlockMenuAudio();switch(action){case 'navigate':route(target.dataset.screen);break;
     case 'check-release':void checkRelease();break;
     case 'skip-release':writeLocal('rfv040-skip-release',releaseInfo?.tag);releaseInfo=null;render();break;
     case 'later-release':releaseInfo=null;versionStatus='Update reminder dismissed.';render();break;
@@ -2265,6 +2843,12 @@ function onClick(event){const target=event.target.closest('[data-action]');if(!t
     case 'remove-setlist-song':setlist.splice(Number(target.dataset.index),1);render();break;
     case 'winter-show-banner':writeLocal('rfv040-winter-banner:'+(accountId()||'guest'),true);render();break;
     case 'winter-hide-banner':writeLocal('rfv040-winter-banner:'+(accountId()||'guest'),false);render();root.querySelector('.osu-screen-home .lz-top .on')?.focus();break;
+    case 'lunar-tab':lunarView.tab=target.dataset.id;render();break;
+    case 'lunar-scene':if(lunarAvailable()&&lunarStageUnlocked(currentLunarPassport(),target.dataset.id))
+      showLunarDialogue(target.dataset.id,()=>void playLunarStage(target.dataset.id));break;
+    case 'lunar-read':showLunarDialogue(target.dataset.id);break;
+    case 'lunar-seal':void changeLunarPassport('seal',target.dataset.id);break;
+    case 'lunar-equip':void changeLunarPassport('equip',target.dataset.id);break;
     case 'winter-panel':winterView.panel=target.dataset.id;render();break;
     case 'winter-chapter':winterView.chapter=target.dataset.id;render();break;
     case 'winter-preview':void playWinterPreview(target.dataset.id);break;
@@ -2309,11 +2893,25 @@ function onClick(event){const target=event.target.closest('[data-action]');if(!t
     case 'public-profile-card':void exportWinterCard(false);break;case 'account-logout':accountLogout();break;case 'account-delete':confirmAccountDelete();break;
     case 'cancel-save-operation':saveUi.controller?.abort();break;
     case 'discard-save-preview':saveUi.preview=null;saveUi.file=null;saveUi.status='Preview discarded.';render();break;
-    case 'restore-checkpoint':void previewRecovery(target.dataset.id);break;case 'gen-adv':genAdv=!genAdv;render();break;case 'set-gen-mode':if(Object.hasOwn(MODES,target.dataset.mode)&&target.dataset.mode!=='custom'){genMode=target.dataset.mode;render();}break;case 'set-gen-engine':{state.genEngine=target.dataset.engine;writeLocal('rfv040-engine:'+accountId(),state.genEngine);render();break;}case 'lz-tab':lzTab=target.dataset.tab;render();break;case 'rank-result':openRankResult(target.dataset.id,target.dataset.chart,target.dataset.entry);break;case 'scroll-to':document.getElementById(target.dataset.target)?.scrollIntoView({behavior:'smooth',block:'start'});break;case 'random-song':{const ps=state.projects;if(ps.length){const picked=ps[Math.floor(Math.random()*ps.length)];selId=picked.id;previewProject(picked.id);state.searchQuery='';render();}break;}case 'loader-back':clearLoader();songResumeId=null;exitBrowserFullscreen();route('library');break;case 'loader-start':launchLoader();break;case 'loader-adjust':loaderAdjust(false);break;case 'loader-adjust-global':loaderAdjust(true);break;case 'loader-toggle':changeSetting(target.dataset.setting,!state.settings[target.dataset.setting],false);renderLoader(true);break;case 'select-song':selId=target.dataset.id;previewProject(selId);render();break;case 'select-diff':changeSetting('difficulty',target.dataset.difficulty,false);render();break;case 'gen-project':openProject(target.dataset.id);state.screen='generator';render();break;case 'skip-intro':skipIntro();break;case 'demo':startDemo();break;case 'choose-audio':if(event.target.type!=='file')chooseAudio();break;case 'set-speed':changeSetting('speed',Number(target.dataset.value));break;case 'add-bgm':chooseBgmFiles();break;case 'remove-bgm':void removeBgmTrack(target.dataset.id);break;case 'choose-background':{const input=document.createElement('input');input.type='file';input.accept='image/*,video/*';input.onchange=()=>setBackground(input.files?.[0]);input.click();break;}case 'clear-background':if(state.backgroundUrl)URL.revokeObjectURL(state.backgroundUrl);state.backgroundUrl='';state.backgroundType='';backgroundMedia=null;if(backgroundVideo){backgroundVideo.pause();backgroundVideo.remove();backgroundVideo=null;}render();break;case 'open-mobile':state.mobileNavOpen=true;render();break;case 'close-mobile':state.mobileNavOpen=false;render();break;case 'help':showToast('Import a local track, generate a chart, then play or edit it. Press D F J K on desktop.');break;case 'engine-status':showToast('Audio engine ready · Web Audio API · Local processing');break;case 'dismiss-toast':state.toast='';renderToast();break;case 'open-project':openProject(target.dataset.id);break;case 'play-project':playProject(target.dataset.id);break;case 'autoplay-project':{const mode=target.dataset.mode;if(Object.hasOwn(AUTOPLAY_LABELS,mode))playProject(target.dataset.id,{mode,accuracy:mode==='perfect'?100:autoplayAccuracy(document.getElementById('autoplay-accuracy')?.value)});break;}case 'delete-project':showDeleteModal(target.dataset.id);break;case 'reset-data':showConfirmModal('Reset data?','Reset scores, play history, Forge XP, general achievements and calibration for this account.','Reset data',resetUserData);break;case 'delete-all-songs':if(state.projects.length)showConfirmModal('Delete all songs?',`All ${state.projects.length} songs, their charts will be removed. Time Machine keeps a recovery checkpoint.`,'Delete all',deleteAllSongs);break;case 'clear-filters':state.diffFilter='all';state.searchQuery='';render();break;case 'cancel-delete':state.confirmDelete=null;render();break;case 'confirm-delete':void deleteProject(state.confirmDelete);state.confirmDelete=null;break;case 'analyze':void analyzeAndGenerate();break;case 'cancel-analysis':cancelActiveGeneration();break;
+    case 'restore-checkpoint':void previewRecovery(target.dataset.id);break;case 'gen-adv':genAdv=!genAdv;render();break;case 'set-gen-mode':if(Object.hasOwn(MODES,target.dataset.mode)&&target.dataset.mode!=='custom'){genMode=target.dataset.mode;render();}break;case 'set-gen-engine':{state.genEngine=target.dataset.engine;writeLocal('rfv040-engine:'+accountId(),state.genEngine);render();break;}case 'lz-tab':lzTab=target.dataset.tab;render();break;case 'rank-result':openRankResult(target.dataset.id,target.dataset.chart,target.dataset.entry);break;case 'scroll-to':document.getElementById(target.dataset.target)?.scrollIntoView({behavior:'smooth',block:'start'});break;case 'random-song':{const ps=libraryProjects().filter(item=>!state.librarySource||state.librarySource==='all'||item.packOrigin===state.librarySource||item.packId===state.librarySource||state.librarySource==='imported'&&!item.packOrigin);if(ps.length){const picked=ps[Math.floor(Math.random()*ps.length)];selId=picked.id;previewProject(picked.id);state.searchQuery='';render();}break;}case 'loader-back':clearLoader();songResumeId=null;exitBrowserFullscreen();route('library');break;case 'loader-start':launchLoader();break;case 'loader-adjust':loaderAdjust(false);break;case 'loader-adjust-global':loaderAdjust(true);break;case 'loader-toggle':changeSetting(target.dataset.setting,!state.settings[target.dataset.setting],false);renderLoader(true);break;case 'select-song':selId=target.dataset.id;previewProject(selId);render();break;case 'select-diff':changeSetting('difficulty',target.dataset.difficulty,false);render();break;case 'gen-project':openProject(target.dataset.id);state.screen='generator';render();break;case 'skip-intro':skipIntro();break;case 'demo':startDemo();break;case 'choose-audio':if(event.target.type!=='file')chooseAudio();break;case 'set-speed':changeSetting('speed',Number(target.dataset.value));break;case 'add-bgm':chooseBgmFiles();break;case 'remove-bgm':void removeBgmTrack(target.dataset.id);break;case 'choose-background':{const input=document.createElement('input');input.type='file';input.accept='image/*,video/*';input.onchange=()=>setBackground(input.files?.[0]);input.click();break;}case 'clear-background':if(state.backgroundUrl)URL.revokeObjectURL(state.backgroundUrl);state.backgroundUrl='';state.backgroundType='';backgroundMedia=null;if(backgroundVideo){backgroundVideo.pause();backgroundVideo.remove();backgroundVideo=null;}render();break;case 'open-mobile':state.mobileNavOpen=true;render();break;case 'close-mobile':state.mobileNavOpen=false;render();break;case 'help':showToast('Import a local track, generate a chart, then play or edit it. Press D F J K on desktop.');break;case 'engine-status':showToast('Audio engine ready · Web Audio API · Local processing');break;case 'dismiss-toast':state.toast='';renderToast();break;case 'open-project':openProject(target.dataset.id);break;case 'play-project':playProject(target.dataset.id);break;case 'autoplay-project':{const mode=target.dataset.mode;if(Object.hasOwn(AUTOPLAY_LABELS,mode))playProject(target.dataset.id,{mode,accuracy:mode==='perfect'?100:autoplayAccuracy(document.getElementById('autoplay-accuracy')?.value)});break;}case 'delete-project':showDeleteModal(target.dataset.id);break;case 'reset-data':showConfirmModal('Reset data?','Reset scores, play history, Forge XP, general achievements and calibration for this account.','Reset data',resetUserData);break;case 'delete-all-songs':if(state.projects.length)showConfirmModal('Delete all songs?',`All ${state.projects.length} songs, their charts will be removed. Time Machine keeps a recovery checkpoint.`,'Delete all',deleteAllSongs);break;case 'clear-filters':state.diffFilter='all';state.librarySource='all';state.searchQuery='';render();break;case 'cancel-delete':state.confirmDelete=null;render();break;case 'confirm-delete':void deleteProject(state.confirmDelete);state.confirmDelete=null;break;case 'analyze':void analyzeAndGenerate();break;case 'cancel-analysis':cancelActiveGeneration();break;
     case 'cancel-job':generationManager.cancel(target.dataset.id,accountId());break;
     case 'retry-job':try{generationManager.retry(target.dataset.id,accountId());}catch(error){showToast(error.message);}break;
-    case 'open-job-project':openGeneratedProject(target.dataset.id);break;case 'difficulty':selectDifficulty(target.dataset.difficulty);break;case 'regenerate':regenerateSelected();break;case 'play-chart':startGame(state.chart);break;case 'open-editor':if(state.chart){audio.pause();exitBrowserFullscreen();state.paused=false;state.screen='editor';editorUndo=[];editorRedo=[];editorSelectedId=null;render();}else showToast('Generate a chart first.');break;case 'preview-chart':startGame(state.chart);break;case 'save-chart':void saveCurrentChart();break;case 'export-chart':exportChart();break;case 'toggle-validation':state.validationOpen=!state.validationOpen;render();break;case 'undo':undoEdit();break;case 'redo':redoEdit();break;case 'zoom-in':editorZoom=Math.min(4,Math.round(editorZoom*1.25*100)/100);render();break;case 'zoom-out':editorZoom=Math.max(.6,Math.round(editorZoom/1.25*100)/100);render();break;case 'editor-tool':editorTool=target.dataset.tool==='hold'?'hold':'tap';render();break;case 'convert-hold':{const n=selectedNote();if(n&&n.type!=='hold'){const beat=60000/(state.chart.metadata.bpm||120),nextSame=state.chart.notes.filter(x=>x.lane===n.lane&&x.timeMs>n.timeMs).sort((a,b)=>a.timeMs-b.timeMs)[0],end=Math.min(state.chart.metadata.audioDurationMs-1,n.timeMs+beat*2,nextSame?nextSame.timeMs-40:Infinity);if(end-n.timeMs<beat*.5){showToast('There is not enough free space for a hold tail.');break;}commitChart({...state.chart,notes:state.chart.notes.map(x=>x.id===n.id?{...x,type:'hold',endTimeMs:Math.round(end)}:x)},'Converted tap to hold');render();}break;}case 'hold-duration':{const n=selectedNote();if(n?.type==='hold'){const beat=60000/(state.chart.metadata.bpm||120),delta=Number(target.dataset.delta)*beat,nextSame=state.chart.notes.filter(x=>x.lane===n.lane&&x.timeMs>n.timeMs).sort((a,b)=>a.timeMs-b.timeMs)[0],end=Math.min(state.chart.metadata.audioDurationMs-1,nextSame?nextSame.timeMs-40:Infinity,Math.max(n.timeMs+beat*.5,n.endTimeMs+delta));if(end-n.timeMs<beat*.5){showToast('A hold note must be at least half a beat long.');break;}commitChart({...state.chart,notes:state.chart.notes.map(x=>x.id===n.id?{...x,endTimeMs:Math.round(end)}:x)},'Hold duration updated');render();}break;}case 'delete-note':{const n=selectedNote();if(n){commitChart({...state.chart,notes:state.chart.notes.filter(x=>x.id!==n.id)},'Note deleted');editorSelectedId=null;render();}break;}case 'nudge':nudgeSelected(Number(target.dataset.delta)*beatMs(state.chart.metadata.bpm||120,editorSnap));break;case 'nudge-lane':nudgeSelected(0,Number(target.dataset.delta));break;case 'reset-settings':state.settings={...DEFAULT_SETTINGS};saveSettings();render();showToast('Settings reset to defaults.');break;case 'toggle-setting':{const key=target.dataset.setting;changeSetting(key,!state.settings[key]);if(key==='bgmEnabled')resumeMenuMusic();break;}case 'capture-key':state.captureKey=Number(target.dataset.lane);render();showToast('Press any letter or number key to assign it.');break;case 'adjust-offset':changeSetting('offset',state.settings.offset+Number(target.dataset.delta));break;case 'clear-background':if(state.backgroundUrl)URL.revokeObjectURL(state.backgroundUrl);state.backgroundUrl='';state.backgroundType='';backgroundMedia=null;render();break;case 'pause-game':pauseGame();break;case 'resume-game':resumeGame();break;case 'restart-game':restartGame();break;case 'resume-audio':startBlockedAudio();break;case 'resume-audio-gesture':game?.resumeWithGesture?.();break;case 'watch-replay':watchReplay();break;case 'spectator-back':seekSpectator(audio.currentTime*1000-5000);break;case 'exit-game':if(game?.autoplay?.replay){returnFromReplay();break;}stopGameplayPlayback();exitBrowserFullscreen();state.screen='home';render();resumeMenuMusic();break;case 'toggle-mute':audio.muted=!audio.muted;target.innerHTML=`${icon('wave',15)} ${audio.muted?'Muted':'Audio'}`;break;case 'touch-lane':{const lane=Number(target.dataset.lane);if(state.screen==='game'&&game&&!game.autoplay&&!state.paused){const now=songMs(),n=state.chart.notes.filter(n=>n.lane===lane&&!game.judged.has(n.id)).sort((a,b)=>Math.abs(a.timeMs-now)-Math.abs(b.timeMs-now))[0];if(n&&Math.abs(n.timeMs-now)<=220)registerHit(lane,now-n.timeMs,n);}break;}case 'toggle-difficulty':break;}}
+    case 'open-job-project':openGeneratedProject(target.dataset.id);break;case 'difficulty':selectDifficulty(target.dataset.difficulty);break;case 'regenerate':regenerateSelected();break;case 'play-chart':startGame(state.chart);break;case 'open-editor':if(state.project?.packOrigin){showToast('Pack charts are managed by their content pack.');break;}if(state.chart){audio.pause();exitBrowserFullscreen();state.paused=false;state.screen='editor';editorUndo=[];editorRedo=[];editorSelectedId=null;render();}else showToast('Generate a chart first.');break;case 'preview-chart':startGame(state.chart);break;case 'save-chart':void saveCurrentChart();break;case 'export-chart':exportChart();break;case 'toggle-validation':state.validationOpen=!state.validationOpen;render();break;case 'undo':undoEdit();break;case 'redo':redoEdit();break;case 'zoom-in':editorZoom=Math.min(4,Math.round(editorZoom*1.25*100)/100);render();break;case 'zoom-out':editorZoom=Math.max(.6,Math.round(editorZoom/1.25*100)/100);render();break;case 'editor-tool':editorTool=target.dataset.tool==='hold'?'hold':'tap';render();break;case 'convert-hold':{const n=selectedNote();if(n&&n.type!=='hold'){const beat=60000/(state.chart.metadata.bpm||120),nextSame=state.chart.notes.filter(x=>x.lane===n.lane&&x.timeMs>n.timeMs).sort((a,b)=>a.timeMs-b.timeMs)[0],end=Math.min(state.chart.metadata.audioDurationMs-1,n.timeMs+beat*2,nextSame?nextSame.timeMs-40:Infinity);if(end-n.timeMs<beat*.5){showToast('There is not enough free space for a hold tail.');break;}commitChart({...state.chart,notes:state.chart.notes.map(x=>x.id===n.id?{...x,type:'hold',endTimeMs:Math.round(end)}:x)},'Converted tap to hold');render();}break;}case 'hold-duration':{const n=selectedNote();if(n?.type==='hold'){const beat=60000/(state.chart.metadata.bpm||120),delta=Number(target.dataset.delta)*beat,nextSame=state.chart.notes.filter(x=>x.lane===n.lane&&x.timeMs>n.timeMs).sort((a,b)=>a.timeMs-b.timeMs)[0],end=Math.min(state.chart.metadata.audioDurationMs-1,nextSame?nextSame.timeMs-40:Infinity,Math.max(n.timeMs+beat*.5,n.endTimeMs+delta));if(end-n.timeMs<beat*.5){showToast('A hold note must be at least half a beat long.');break;}commitChart({...state.chart,notes:state.chart.notes.map(x=>x.id===n.id?{...x,endTimeMs:Math.round(end)}:x)},'Hold duration updated');render();}break;}case 'delete-note':{const n=selectedNote();if(n){commitChart({...state.chart,notes:state.chart.notes.filter(x=>x.id!==n.id)},'Note deleted');editorSelectedId=null;render();}break;}case 'nudge':nudgeSelected(Number(target.dataset.delta)*beatMs(state.chart.metadata.bpm||120,editorSnap));break;case 'nudge-lane':nudgeSelected(0,Number(target.dataset.delta));break;case 'reset-settings':state.settings={...DEFAULT_SETTINGS};saveSettings();render();showToast('Settings reset to defaults.');break;case 'toggle-setting':{const key=target.dataset.setting;changeSetting(key,!state.settings[key]);if(key==='bgmEnabled')resumeMenuMusic();break;}case 'capture-key':state.captureKey=Number(target.dataset.lane);render();showToast('Press any letter or number key to assign it.');break;case 'adjust-offset':changeSetting('offset',state.settings.offset+Number(target.dataset.delta));break;case 'clear-background':if(state.backgroundUrl)URL.revokeObjectURL(state.backgroundUrl);state.backgroundUrl='';state.backgroundType='';backgroundMedia=null;render();break;case 'pause-game':pauseGame();break;case 'resume-game':resumeGame();break;case 'restart-game':restartGame();break;case 'resume-audio':startBlockedAudio();break;case 'resume-audio-gesture':game?.resumeWithGesture?.();break;case 'watch-replay':watchReplay();break;case 'spectator-back':seekSpectator(audio.currentTime*1000-5000);break;case 'exit-game':if(game?.autoplay?.replay){returnFromReplay();break;}stopGameplayPlayback();exitBrowserFullscreen();state.screen='home';render();resumeMenuMusic();break;case 'toggle-mute':audio.muted=!audio.muted;target.innerHTML=`${icon('wave',15)} ${audio.muted?'Muted':'Audio'}`;break;case 'touch-lane':{const lane=Number(target.dataset.lane);if(state.screen==='game'&&game&&!game.autoplay&&!state.paused){const now=songMs(),n=state.chart.notes.filter(n=>n.lane===lane&&!game.judged.has(n.id)).sort((a,b)=>Math.abs(a.timeMs-now)-Math.abs(b.timeMs-now))[0];if(n&&Math.abs(n.timeMs-now)<=220)registerHit(lane,now-n.timeMs,n);}break;}case 'toggle-difficulty':break;}}
 function onChange(event){const el=event.target;
+  if(el.matches('[data-practice-form="setlist"] select[name="project"]')){
+    const project=playableLibrary().find(item=>item.id===el.value);
+    const difficulty=el.form.elements.difficulty;
+    const prior=difficulty.value;
+    const options=setlistDifficulties(project).map(value=>new Option(value,value));
+    difficulty.replaceChildren(...options);
+    if(options.some(option=>option.value===prior))difficulty.value=prior;
+    el.form.querySelector('[type="submit"]').disabled=!options.length;
+    return;
+  }
+  if(el.matches('[data-pack-file]')){if(el.files?.[0])void openPackFile(el.files[0]);return;}
+  if(el.matches('[data-pack-field]')){packUi[el.dataset.packField]=el.value;packUi.selected=null;updatePackScreen(`[data-pack-field="${el.dataset.packField}"]`);return;}
+  if(el.id==='song-source-filter'){state.librarySource=el.value;selId=null;render();root.querySelector('#song-source-filter')?.focus();return;}
+
   if(el.id==='song-sort'){changeSetting('librarySort',el.value,false);render();return;}
   if(el.dataset.field==='relink-audio'){const file=el.files?.[0];if(file)void relinkSongAudio(selId,file);return;}
   if(el.id==='spectator-position'){seekSpectator(el.valueAsNumber);return;}if(el.id==='autoplay-accuracy'){const accuracy=autoplayAccuracy(el.value);el.value=accuracy;changeSetting('autoplayAccuracy',accuracy,false);return;}if(el.matches('#song-difficulty-filter')){state.diffFilter=el.value||'all';if(state.diffFilter!=='all')changeSetting('difficulty',state.diffFilter,false);render();return;}if(el.matches('[data-field="genMode"]')){genMode=el.value;return;}if(el.matches('[data-field="seed"]'))state.seed=Number(el.value)||0;else if(el.matches('[data-field="bpmOverride"]'))state.bpmOverride=el.value;else if(el.matches('[data-field="offsetOverride"]'))state.offsetOverride=el.value;else if(el.matches('[data-field="editor-snap"]'))editorSnap=el.value;else if(el.matches('[data-field="show-waveform"]')){editorShowWaveform=el.checked;if(state.screen==='editor')render();}else if(el.matches('[data-field="chart-bpm"]')){const bpm=Number(el.value);if(Number.isFinite(bpm)&&bpm>=30&&bpm<=300){commitChart({...state.chart,metadata:{...state.chart.metadata,bpm}},`BPM set to ${bpm}`);render();}}else if(el.matches('[data-field="import-chart"]')){if(el.files?.[0])void importChart(el.files[0]);el.value='';}else if(el.matches('[data-setting]')){const key=el.dataset.setting;changeSetting(key,el.value);}}
@@ -2386,7 +2984,9 @@ function versionPage(){
   const updates=readLocal('rfv040-update-checks',true);
   const offline=edition.id==='web'&&'serviceWorker' in navigator;
   return `<div class="subpage account-page"><div class="page-heading"><div><h1>Version archive</h1><p>Rhythm Forge keeps your version choice and progress under your control.</p></div></div>
-  <section class="panel account-panel"><h2>Current version ${escapeHtml(APP_VERSION||'')}</h2><p>${edition.label}</p>
+  <section class="panel account-panel"><h2>Current version ${escapeHtml(APP_VERSION||'')}</h2><p>Forge Universe · ${edition.label}</p>
+    <p>Install music packs, manage local content and return to the Winter Forge expedition from Content Packs.</p>
+    <button class="btn btn-secondary" type="button" data-action="navigate" data-screen="packs">Content Packs</button>
     <a class="btn btn-secondary" href="${RF_RELEASES_URL}" target="_blank" rel="noopener noreferrer">Browse published versions</a>
     <label class="account-checkbox"><input type="checkbox" data-update-checks ${updates?'checked':''}> Allow optional online release checks</label>
     <button class="btn btn-secondary" type="button" data-action="check-release" ${updates?'':'disabled'}>Check for a release</button>
@@ -2435,15 +3035,20 @@ document.addEventListener('change',event=>{
 });
 
 function toggleSongFavorite(id){
-  if(!state.projects.some(item=>item.id===id))return;
+  if(!libraryProjects().some(item=>item.id===id))return;
   const ids=new Set(state.settings.favoriteIds||[]);
   if(ids.has(id))ids.delete(id);else ids.add(id);
   changeSetting('favoriteIds',[...ids],false);
   render();
 }
-function quickPracticeSong(id){
-  const project=state.projects.find(item=>item.id===id);
-  if(!audioForProject(project))return;
+async function quickPracticeSong(id){
+  const initial=libraryProjects().find(item=>item.id===id);
+  if(!audioForProject(initial))return;
+  const owner=accountId(),screen=state.screen;
+  let project;
+  try{project=await loadPlayableProject(initial);}
+  catch(error){showToast(error.message);return;}
+  if(owner!==accountId()||screen!==state.screen)return;
   const chart=project.charts.find(item=>item.metadata.difficulty===(state.diffFilter==='all'?state.settings.difficulty:state.diffFilter))||project.charts[0];
   if(!chart)return;
   loadProjectChart(project,chart);
@@ -2466,7 +3071,7 @@ async function relinkSongAudio(id,file){
 }
 
 function playableLibrary(){
-  return state.projects.filter(project=>project.charts?.length&&(project.audioBlob||project.audioName==='forge-demo.wav'));
+  return libraryProjects().filter(project=>project.charts?.length&&audioForProject(project));
 }
 function practiceStudioPage(){
   return practicePageMarkup({projects:playableLibrary(),setlist,setRun,goals:state.account?.goals,missSection:lastPractice?.bounds},escapeHtml);
@@ -2483,10 +3088,12 @@ function moveSetlistSong(index){
   [setlist[index-1],setlist[index]]=[setlist[index],setlist[index-1]];render();
 }
 function startQuickSetlist(){
-  const pool=[...playableLibrary()],queue=[];
+  const pool=playableLibrary().filter(project=>setlistDifficulties(project).length),queue=[];
   while(pool.length&&queue.length<3){
     const project=pool.splice(Math.floor(Math.random()*pool.length),1)[0];
-    queue.push({id:project.id,title:project.title,difficulty:state.settings.difficulty});
+    const difficulties=setlistDifficulties(project);
+    const difficulty=difficulties.includes(state.settings.difficulty)?state.settings.difficulty:difficulties[0];
+    queue.push({id:project.id,title:project.title,difficulty});
   }
   startSetlist(queue);
 }
@@ -2495,22 +3102,32 @@ function startSetlist(queue){
   setRun={id:newId(),owner:accountId(),queue:queue.map(item=>({...item})),index:0,results:[],finished:false};
   openSetlistSong();
 }
-function openSetlistSong(){
+async function openSetlistSong(){
   if(!setRun||setRun.owner!==accountId())return;
-  while(setRun.index<setRun.queue.length){
-    const entry=setRun.queue[setRun.index];
-    const project=playableLibrary().find(item=>item.id===entry.id);
-    if(project){
-      const chart=project.charts.find(item=>item.metadata.difficulty===entry.difficulty)||project.charts[0];
-      loadProjectChart(project,chart);
-      startGame(chart,true,null,{setlist:setRun.id,title:`Setlist ${setRun.index+1}/${setRun.queue.length} · ${project.title}`});
-      return;
+  const session=setRun,screen=state.screen;
+  while(session.index<session.queue.length){
+    const index=session.index, entry=session.queue[index];
+    const candidate=playableLibrary().find(item=>item.id===entry.id);
+    let reason=candidate?'Difficulty unavailable':'Content unavailable';
+    if(setlistChart(candidate,entry.difficulty)){
+      try{
+        const project=await loadPlayableProject(candidate);
+        if(session!==setRun||session.index!==index||state.screen!==screen)return;
+        const chart=setlistChart(project,entry.difficulty);
+        if(chart){
+          loadProjectChart(project,chart);
+          startGame(chart,true,null,{setlist:session.id,title:`Setlist ${index+1}/${session.queue.length} · ${project.title}`});
+          return;
+        }
+      }catch(error){reason=error.message;}
     }
-    setRun.results[setRun.index]={title:entry.title,skipped:true};
-    setRun.index++;
+    if(session!==setRun||session.index!==index||state.screen!==screen)return;
+    session.results[index]={title:entry.title,skipped:true,reason};
+    session.index++;
   }
   setRun.finished=true;
-  route('practice');
+  if(state.screen==='practice')render();
+  else route('practice');
 }
 function advanceSetlist(skip=false){
   if(!setRun||setRun.finished||setRun.owner!==accountId())return;
@@ -2556,7 +3173,9 @@ document.addEventListener('submit',event=>{
       adaptive:data.has('adaptive'),goal:{kind:data.get('goalKind'),target:Number(data.get('goal'))},title:chart.metadata.title});
   }else if(kind==='setlist'){
     const project=playableLibrary().find(item=>item.id===data.get('project'));
-    if(project&&setlist.length<16){setlist.push({id:project.id,title:project.title,difficulty:data.get('difficulty')});render();}
+    const difficulty=data.get('difficulty');
+    if(!setlistChart(project,difficulty)){showToast('Choose a difficulty available for this song.');return;}
+    if(setlist.length<16){setlist.push({id:project.id,title:project.title,difficulty});render();}
   }else if(kind==='goal'&&state.account){
     const goals={enabled:data.has('enabled'),accuracy:clamp(Number(data.get('accuracy'))||92,55,100),combo:clamp(Number(data.get('combo'))||40,5,5000)};
     void withAccountOperation(async db=>{
@@ -2570,13 +3189,14 @@ function currentWinterProgress(){
   return winterState(state.account?.seasonal,state.account?.ledger||[]);
 }
 function winterEventPage(){
-  if(!winterCampaignAvailable){
+  if(!winterCampaignAvailable()){
     const complete=currentWinterProgress().complete;
     return `<div class="winter-page"><section class="winter-panel">
-      <h1>WINTER FORGE 2026</h1><p>${winterLiteNotice}</p>
+      <h1>WINTER FORGE 2026</h1><p>${edition.winterCampaign?"This pack is disabled. Enable it from Content Packs.":winterLiteNotice}</p>
       <p>Winter Forge progress travels with your RF-USP backup.</p>
       <div class="winter-actions">
-        <button class="btn btn-primary" data-action="navigate" data-screen="library">Song select</button>
+        <button class="btn btn-primary" data-action="navigate" data-screen="packs">Content Packs</button>
+        <button class="btn btn-secondary" data-action="navigate" data-screen="library">Song select</button>
         <button class="btn btn-secondary" data-action="navigate" data-screen="saves">Save manager</button>
         ${complete?'<button class="btn btn-secondary" data-action="winter-postcard">Save Winter Postcard</button>':''}
       </div></section></div>`;
@@ -2586,7 +3206,7 @@ function winterEventPage(){
     plays:state.localPlays,surveyWeek:winterView.surveyWeek,currentWeek:winterSurveyWeek(),effects:winterView.effects},escapeHtml);
 }
 function showWinterIntro(force=false){
-  if(!winterCampaignAvailable||(!force&&(readLocal('rfv040-winter-intro')||state.settings.reducedMotion||state.settings.winterCinematic===false)))return;
+  if(!winterCampaignAvailable()||(!force&&(readLocal('rfv040-winter-intro')||state.settings.reducedMotion||state.settings.winterCinematic===false)))return;
   if(document.getElementById('winter-intro'))return;
   const host=document.createElement('div');
   host.id='winter-intro';host.className='winter-intro-host';host.setAttribute('role','dialog');host.setAttribute('aria-modal','true');
@@ -2628,7 +3248,7 @@ function showWinterDialogue(stage, scene=stage||WINTER_EVENT.chapters.find(item=
   document.body.append(host);setupLocalDialog(host,closeWinterDialogue);host.querySelector('button')?.focus();
 }
 function playWinterStage(id, options={}){
-  if(!winterCampaignAvailable)return;
+  if(!winterCampaignAvailable())return;
   const stage=findWinterStage(id),progress=currentWinterProgress(),difficulty=options.difficulty||winterView.difficulty;
   const rehearsal=options.bossTraining&&stage?.bossRound&&progress.core[2];
   if(!stage||(!rehearsal&&!winterStageUnlocked(stage,progress))||(stage.minimumDifficulty&&difficulty==='easy'))return;
@@ -2796,7 +3416,7 @@ function stopWinterPreview(){
   previewAudio.pause();
 }
 async function playWinterPreview(id){
-  if(!winterCampaignAvailable)return;
+  if(!winterCampaignAvailable())return;
   const track=WINTER_TRACKS.find(item=>item.id===id);
   if(!track||!winterTrackAvailable(track,currentWinterProgress()))return;
   if(winterPreview?.id===id){stopWinterPreview();resumeMenuMusic();return;}
@@ -2814,7 +3434,7 @@ async function playWinterPreview(id){
   finally{previewAudio.removeEventListener('loadedmetadata',seekPreview);}
 }
 function winterMenuPlaying(){
-  return winterCampaignAvailable&&winterView.music.enabled&&menuMusicAllowed();
+  return winterCampaignAvailable()&&winterView.music.enabled&&menuMusicAllowed();
 }
 function pauseWinterMusic(){winterMix++;winterAudio.pause();}
 async function syncWinterMusic(){
@@ -2877,7 +3497,7 @@ function showWinterPostcardOptions(){
   const host=document.createElement('div');host.className='winter-intro-host';host.id='winter-postcard-options';
   host.setAttribute('role','dialog');host.setAttribute('aria-modal','true');host.setAttribute('aria-label','Winter Postcard');
   host.innerHTML=`<form class="panel account-panel winter-postcard-form"><h2>Winter Postcard</h2>
-    ${winterCampaignAvailable?`<label>Scene<select name="scene"><option value="expedition.jpg">Festival map</option>${progress.core[3]?'<option value="frost-warden.jpg">Aurora Summit</option>':''}</select></label>`:''}
+    ${winterCampaignAvailable()?`<label>Scene<select name="scene"><option value="expedition.jpg">Festival map</option>${progress.core[3]?'<option value="frost-warden.jpg">Aurora Summit</option>':''}</select></label>`:''}
     <label>Character<select name="character">${characters.map(([id,name])=>`<option value="${id}">${name}</option>`).join('')}</select></label>
     <label>Song<select name="song"><option value="">Hide song</option>${Object.keys(progress.stages).map(findWinterStage).filter(Boolean)
       .map(stage=>`<option value="${stage.id}">${escapeHtml(WINTER_TRACKS.find(track=>track.id===stage.track)?.title||stage.title)}</option>`).join('')}</select></label>
@@ -2899,7 +3519,7 @@ async function exportWinterCard(postcard,options={}){
   const ctx=canvas.getContext('2d');
   if(!ctx){showToast('Image export is unavailable.');return;}
   const shade=ctx.createLinearGradient(0,0,canvas.width,canvas.height);
-  if(winterCampaignAvailable){
+  if(winterCampaignAvailable()){
     const image=new Image();
     image.src=winterAsset(postcard&&options.scene==='frost-warden.jpg'?'frost-warden.jpg':'expedition.jpg');
     try{await image.decode();}catch{showToast('Winter artwork could not be loaded.');return;}
@@ -2988,7 +3608,7 @@ async function exportPerformanceCard(){
 }
 function saveManagerPage(){
   return rfSaveMarkup({busy:!!saveUi.controller,status:saveUi.status,file:saveUi.file,encrypted:saveUi.encrypted,
-    capabilities:rfSaveCapabilities(),preview:saveUi.preview,checkpoints:saveUi.checkpoints,account:state.account},escapeHtml);
+    capabilities:rfSaveCapabilities(),preview:saveUi.preview,checkpoints:saveUi.checkpoints,account:state.account,packContent:resolveSavedPackContent(savePackReferences(),state.localPlays,state.bestResults,packCatalog,!packUi.storageError)},escapeHtml);
 }
 async function refreshSaveCheckpoints(){
   const owner=accountId();
@@ -3088,6 +3708,7 @@ function onSaveSubmit(event){
       try{
         const db=await openDb(),snapshot=await readRfAccountSnapshot(db,owner);
         snapshot.device=readLocal('rfv040-device:'+owner,{});
+        snapshot.contentPacks=savePackReferences();
         const file=await runRfSaveTask('export',snapshot,{saveType:type,includeMedia:data.has('includeMedia'),
           password:password||undefined,gameVersion:APP_VERSION,deviceId:deviceRfId()},signal);
         signal.throwIfAborted();
@@ -3112,6 +3733,11 @@ function onSaveSubmit(event){
     saveUi.preview=null;
     launchSaveOperation('Validating file and account records…',async signal=>{
       const incoming=await runRfSaveTask('import',file,{password:String(data.get('password')||'')},signal);
+      const packContent=resolveSavedPackContent(incoming.account.contentPacks,incoming.records.plays,incoming.records.results,packCatalog,!packUi.storageError);
+      for(const ref of packContent){
+        const message=savedPackContentMessage(ref);
+        if(message)incoming.warnings.push(message);
+      }
       const db=await openDb(),existing=await readRfStore(db,'accounts','get',incoming.account.id);
       const local=existing?await readRfAccountSnapshot(db,existing.id):null;
       if(local)local.device=readLocal('rfv040-device:'+existing.id,{});
@@ -3220,7 +3846,7 @@ async function activateAccount(account,{remember=false,preserveDraft=true}={}){
   winterView.status='';
   winterView.chapter='village';
   winterView.panel='expedition';
-  winterView.music={enabled:winterCampaignAvailable&&!!winterMusic.enabled,index:storedTrack&&winterTrackAvailable(storedTrack,winterState(account.seasonal,account.ledger))?
+  winterView.music={enabled:winterCampaignAvailable()&&!!winterMusic.enabled,index:storedTrack&&winterTrackAvailable(storedTrack,winterState(account.seasonal,account.ledger))?
     winterMusic.index:winterMusicOrder[0],
     volume:Number.isFinite(winterMusic.volume)?clamp(winterMusic.volume,0,1):.26,muted:!!winterMusic.muted,lyrics:!!winterMusic.lyrics};
   winterView.effects=readLocal('rfv040-winter-fx:'+account.id,{})||{};
@@ -3228,7 +3854,7 @@ async function activateAccount(account,{remember=false,preserveDraft=true}={}){
   state.bestResults=results;state.localPlays=plays;state.bgmTracks=bgmTracks;state.playerProfile=skills;
   state.chart=null;state.charts=[];state.project=null;state.analysis=null;state.diagnostics=null;
   state.audioFile=null;state.audioSrc=AUDIO_DEMO;state.audioName='forge-demo.wav';
-  state.analysisError='';state.result=null;state.searchQuery='';state.diffFilter='all';state.libraryFavorites=false;state.captureKey=null;
+  state.analysisError='';state.result=null;state.searchQuery='';state.diffFilter='all';state.librarySource='all';state.libraryFavorites=false;state.captureKey=null;
   state.settings=loadSettings({...account.settings,...readLocal('rfv040-device:'+account.id,{})});
   const engine=readLocal('rfv040-engine:'+account.id);
   state.genEngine=Object.hasOwn(GENERATOR_OPTIONS,engine)?engine:'v2';
@@ -3345,6 +3971,7 @@ async function init(){
   const remember=readLocal(REMEMBER_ACCOUNT);
   const remembered=isAccountId(remember)?await readRfStore(db,'accounts','get',remember):null;
   const account=remembered&&!remembered.pin?remembered:await getRfGuest(db);
+  void refreshContentPacks();
   await activateAccount(account,{remember:account===remembered});
   state.accounts=await readRfStore(db,'accounts','getAll');
   render();
@@ -3382,7 +4009,7 @@ function applySplashTheme(el,festival,mayRevealArtwork){
   logo.querySelector('.winter-wreath')?.remove();
   if(festival)logo.insertAdjacentHTML('afterbegin',winterWreath());
   el.querySelector('.winter-period').hidden=!festival;
-  if(festival&&winterCampaignAvailable){
+  if(festival&&winterCampaignAvailable()){
     const artwork=new Image();
     artwork.className='rf-splash-art';
     artwork.alt='';
@@ -3402,14 +4029,14 @@ function showSplash(replay=false){
   const el=document.createElement('div');el.id='rf-splash';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Rhythm Forge start screen');
   el.innerHTML=`<div class="rf-splash-bg"></div><div class="rf-splash-decoration"></div>
     <div class="rf-splash-logo-wrap"><button type="button" class="rf-splash-logo" id="rf-splash-logo" aria-label="Start Rhythm Forge">${rfLogoSvg(110)}<span class="rf-wm">rhythm<b>forge</b></span></button></div>
-    <div class="rf-splash-caption"><p class="winter-period" hidden>Winter Forge 2026</p>${edition.id==='lite'?'<p>Lite Edition</p>':''}<p class="rf-splash-hint" id="rf-splash-hint" role="status">Loading…</p></div>
+    <div class="rf-splash-caption"><p>Forge Universe</p><p class="winter-period" hidden>Winter Forge 2026</p>${edition.id==='lite'?'<p>Lite Edition</p>':''}<p class="rf-splash-hint" id="rf-splash-hint" role="status">Loading…</p></div>
     <div class="rf-splash-footer"><span class="rf-splash-ver">v${APP_VERSION}</span><button type="button" class="rf-splash-skip">Skip intro</button></div>`;
   const logo=el.querySelector('#rf-splash-logo'),skip=el.querySelector('.rf-splash-skip');
   let started=false,leaving=false,timeout=0;
   // Keep the current scenery once the player starts or skips the intro.
   const mayRevealArtwork=()=>!started;
   // Use the release theme while the active account is loading.
-  applySplashTheme(el,state.account?usesWinterTheme():winterBrandAvailable,mayRevealArtwork);
+  applySplashTheme(el,usesWinterTheme(),mayRevealArtwork);
   if(replay)el.classList.add('rf-intro-replay','rf-intro-entering');
   root.classList.add('rf-behind-welcome');
   root.classList.toggle('rf-welcome-covered',!replay);
@@ -3474,3 +4101,11 @@ function showSplash(replay=false){
     if(!started)el.querySelector('#rf-splash-hint').textContent='Click the logo to start';
   });
 }
+
+root.addEventListener('change',event=>{
+  if(event.target.matches('[data-lunar-difficulty]')&&LUNAR_DIFFICULTIES.includes(event.target.value)){
+    lunarView.difficulty=event.target.value;
+    render();
+    root.querySelector('[data-lunar-difficulty]')?.focus({preventScroll:true});
+  }
+});

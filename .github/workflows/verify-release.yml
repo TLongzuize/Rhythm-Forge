@@ -1,0 +1,120 @@
+name: Verify release candidate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_call:
+    inputs:
+      approved_sha256:
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: macos-15
+    timeout-minutes: 35
+    env:
+      APPROVED_SHA256: >-
+        ${{ inputs.approved_sha256 || (github.event_name == 'pull_request' &&
+          github.head_ref == 'codex/forge-universe-v050' &&
+          '16a009afd741d7b185e4bf51aa6bb7423b79e3142aabf69ad350fd1036de372a') || '' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Record the tested commit
+        run: git rev-parse HEAD
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run automated regression and build
+        run: |
+          npm ci
+          npm run typecheck
+          npm test
+          npm run build
+          npm run release:local
+      - name: Verify and reproduce the package
+        run: |
+          version=$(node -p "require('./package.json').version")
+          basename=$(python3 scripts/build-local-release.py --basename)
+          zip="artifacts/v$version/$basename.zip"
+          python3 scripts/verify-release-artifact.py "$zip" --web dist > "$RUNNER_TEMP/rf-first-build.json"
+          npm run release:local
+          python3 scripts/verify-release-artifact.py "$zip" --web dist > "$RUNNER_TEMP/rf-second-build.json"
+          cmp "$RUNNER_TEMP/rf-first-build.json" "$RUNNER_TEMP/rf-second-build.json"
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] || [ -n "$APPROVED_SHA256" ]; then
+            echo "Approved ZIP SHA-256: $APPROVED_SHA256"
+            shasum -a 256 "$zip"
+            python3 scripts/verify-release-artifact.py "$zip" --approved-sha256 "$APPROVED_SHA256"
+          fi
+          mkdir -p "$RUNNER_TEMP/rf-candidate" "$RUNNER_TEMP/rf-release"
+          unzip -q "$zip" -d "$RUNNER_TEMP/rf-candidate"
+          cp "artifacts/v$version/$basename-Full.html" "artifacts/v$version/$basename-Lite.html" \
+            "artifacts/v$version/First-Signal.rfpack" "$zip" "$RUNNER_TEMP/rf-release/"
+          cp "$RUNNER_TEMP/rf-second-build.json" "$RUNNER_TEMP/rf-release/qualification-sha256.json"
+          node "$RUNNER_TEMP/rf-candidate/SDK/scripts/rfpack.mjs" validate "$RUNNER_TEMP/rf-candidate/First-Signal.rfpack"
+      - name: Install integration test browsers
+        run: |
+          npm install --prefix "$RUNNER_TEMP/rf-browser" --no-save playwright-core@1.57.0
+          "$RUNNER_TEMP/rf-browser/node_modules/.bin/playwright-core" install chromium firefox webkit
+      - name: Verify packaged Web, Full and Lite in Chromium, Firefox and WebKit
+        shell: bash
+        env:
+          RF_QA_PRACTICE: '1'
+          RF_QA_RECOVERY: '1'
+          RF_QA_SAVE: '1'
+          RF_QA_HARDENING: '1'
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/rf-browser/node_modules"
+          export RF_QA_ROOT="$RUNNER_TEMP/rf-candidate"
+          export RF_QA_WEB_ROOT="$RUNNER_TEMP/rf-candidate/Web"
+          export RF_QA_BASENAME="$(python3 scripts/build-local-release.py --basename)"
+          export RF_QA_EVIDENCE="$RUNNER_TEMP/rf-output"
+          node scripts/browser-v050-packs.cjs chromium firefox webkit | tee "$RUNNER_TEMP/rf-release/browser-qualification.log"
+          zip=$(find "$RUNNER_TEMP/rf-release" -name '*.zip' -print)
+          python3 scripts/verify-release-artifact.py "$zip" --web "$RF_QA_WEB_ROOT" > "$RUNNER_TEMP/rf-tested-build.json"
+          cmp "$RUNNER_TEMP/rf-second-build.json" "$RUNNER_TEMP/rf-tested-build.json"
+          cmp "$RF_QA_ROOT/$(basename "$zip" .zip)-Full.html" "$RUNNER_TEMP/rf-release/$(basename "$zip" .zip)-Full.html"
+          cmp "$RF_QA_ROOT/$(basename "$zip" .zip)-Lite.html" "$RUNNER_TEMP/rf-release/$(basename "$zip" .zip)-Lite.html"
+          cmp "$RF_QA_ROOT/First-Signal.rfpack" "$RUNNER_TEMP/rf-release/First-Signal.rfpack"
+      - name: Verify the packaged Lunar Forge event
+        shell: bash
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/rf-browser/node_modules"
+          export RF_LUNAR_ARTIFACTS="$RUNNER_TEMP/rf-candidate"
+          export RF_LUNAR_WEB_ROOT="$RUNNER_TEMP/rf-candidate/Web"
+          export RF_LUNAR_PACK="$RUNNER_TEMP/rf-lunar-addon/LUNAR-FORGE-2027.rfpack"
+          npm run pack:lunar:local -- "$RF_LUNAR_PACK"
+          git diff --exit-code -- src/lunar/release-assets.js src/lunar/credits.js
+          node "$RUNNER_TEMP/rf-candidate/SDK/scripts/rfpack.mjs" validate "$RF_LUNAR_PACK"
+          export RF_LUNAR_QA="$RUNNER_TEMP/rf-lunar-qa"
+          for engine in chromium firefox webkit; do
+            for edition in Web Full Lite; do
+              node scripts/browser-lunar-forge.cjs "$engine" "$edition" | tee "$RUNNER_TEMP/rf-release/lunar-$engine-$edition.log"
+            done
+          done
+      - name: Verify legacy mid-hold playback before distribution
+        if: github.event_name == 'workflow_dispatch'
+        shell: bash
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/rf-browser/node_modules"
+          basename=$(python3 scripts/build-local-release.py --basename)
+          for edition in Full Lite; do
+            node scripts/browser-v040-playback.cjs "$RUNNER_TEMP/rf-candidate/$basename-$edition.html" \
+              regression chromium firefox webkit | tee "$RUNNER_TEMP/rf-release/playback-$edition.log"
+          done
+      - uses: actions/upload-artifact@v4
+        if: github.event_name != 'pull_request'
+        with:
+          name: verified-release
+          path: ${{ runner.temp }}/rf-release/
+          if-no-files-found: error

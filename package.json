@@ -1,6 +1,6 @@
 {
   "name": "rhythm-forge",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "private": true,
   "type": "module",
   "description": "Dependency-free browser 4-key rhythm game, audio chart generator, and editor.",
@@ -12,6 +12,7 @@
     "typecheck": "node scripts/syntax-check.mjs",
     "browser:test": "python3 scripts/browser_test.py",
     "benchmark": "node scripts/benchmark.js",
-    "release:local": "python3 scripts/build-local-release.py"
+    "release:local": "python3 scripts/build-local-release.py",
+    "pack:lunar:local": "node scripts/prepare-lunar-pack.mjs"
   }
 }

@@ -1,3 +1,5 @@
+import { LUNAR_EVENT_ID } from './lunar/story.js';
+import { validateLunarPassport } from './lunar/event.js';
 import { validateChart } from './core.js';
 import { calculateScoreV2, normalizeScoreGrade, SCORE_V2_VERSION } from './score-v2.js';
 import { accountUuid, bgmTrackBlob, isAccountId } from './rf-accounts.js';
@@ -12,7 +14,7 @@ const rfHash = /^[0-9a-f]{64}$/;
 const rfSaveJudgements = ['marvelous', 'perfect', 'great', 'good', 'ok', 'bad', 'miss'];
 const rfKnownModules = new Set([
   'identity', 'profile', 'settings', 'device', 'plays', 'bestResults', 'skills',
-  'projects', 'music', 'ledger', 'goals', 'seasonal', 'deletions', 'statistics',
+  'projects', 'music', 'ledger', 'goals', 'seasonal', 'deletions', 'statistics', 'contentPacks',
 ]);
 const RF_SAVE_MEDIA_BYTES = 42 * 1024 * 1024;
 const RF_SAVE_RECORD_COUNT = 60_000;
@@ -112,6 +114,8 @@ export async function buildRfAccountSave(snapshot, {
   set('ledger', portable(account.ledger || []));
   set('goals', portable(account.goals || []));
   set('seasonal', portable(account.seasonal || {}));
+  const packRefs = snapshot.contentPacks ?? account.contentPacks;
+  if (packRefs?.length) set('contentPacks', portable(packRefs));
   set('deletions', { list: portable(account.deletions || []), resetEpoch: account.resetEpoch || 0 });
   set('statistics', {
     ...(carry.fields?.statistics || {}),
@@ -274,6 +278,9 @@ function validateRfProgression(account, plays, ledger) {
   const known = new Map(plays.map(play => [play.id, play]));
   const seasonal = account.seasonal;
   consistent(saveObject(seasonal), 'The seasonal record has an invalid shape.');
+  if (seasonal[LUNAR_EVENT_ID] !== undefined) {
+    consistent(validateLunarPassport(seasonal[LUNAR_EVENT_ID]), 'The Lunar Forge passport is invalid.');
+  }
   const passport = seasonal[WINTER_EVENT.id];
   if (passport) {
     consistent(saveObject(passport) && saveObject(passport.stages) &&
@@ -425,10 +432,20 @@ export async function validateRfAccountSave(doc, { signal } = {}) {
       'A deleted record marker is malformed.');
     return row;
   });
+  const contentPacks = rowsRfModule(get('contentPacks', []), 256).map(ref => {
+    consistent(saveObject(ref) && Object.keys(ref).length === 2 && typeof ref.id === 'string' &&
+      /^[a-z0-9][a-z0-9-]{0,23}\.[a-z0-9][a-z0-9-]{0,31}$/.test(ref.id) && typeof ref.version === 'string' &&
+      /^(0|[1-9]\d{0,4})\.(0|[1-9]\d{0,4})\.(0|[1-9]\d{0,4})$/.test(ref.version),
+    'A required content pack reference is invalid.');
+    return { id: ref.id, version: ref.version };
+  });
+  consistent(new Set(contentPacks.map(ref => ref.id + '@' + ref.version)).size === contentPacks.length,
+    'The save contains duplicate content pack references.');
   const account = {
     id, username, guest, createdAt: joined, updatedAt, displayName: displayName || username, biography: biography || '',
     avatar: avatar || '◇', banner: saveText(banner, 64) ? banner : 'default', avatarFrame: saveText(avatarFrame, 64) ? avatarFrame : 'default',
     title: saveText(title, 72) ? title : '', winterEquipped:saveObject(winterEquipped)?winterEquipped:{}, privacy: saveObject(privacy) ? privacy : {}, settings,
+    ...(contentPacks.length ? { contentPacks } : {}),
     goals: get('goals', []), seasonal: get('seasonal', {}), deletions, resetEpoch: deletionModule.resetEpoch,
     rfCompatibility: carry, saveParents: [doc.manifest.saveId], saveRevision: doc.manifest.revision,
   };

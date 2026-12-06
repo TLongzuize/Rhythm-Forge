@@ -2,13 +2,13 @@
 
 <img src="public/favicon.svg" width="88" alt="Rhythm Forge logo" />
 
-# Rhythm Forge v0.4.0
+# Rhythm Forge v0.5.0
 
-### WINTER FORGE 2026
+### FORGE UNIVERSE
 
 **A four-lane rhythm game, chart generator, and editor that runs in your browser.**
 
-![Version 0.4.0](https://img.shields.io/badge/version-v0.4.0-7a5cff?style=flat-square)
+![Version 0.5.0](https://img.shields.io/badge/version-v0.5.0-7a5cff?style=flat-square)
 ![Status Alpha](https://img.shields.io/badge/status-Alpha-f59e0b?style=flat-square)
 ![License MIT](https://img.shields.io/badge/license-MIT-2563eb?style=flat-square)
 
@@ -23,7 +23,7 @@
 | Players | Creators | Project |
 |---|---|---|
 | [Choose an edition](#choose-an-edition) | [Chart generator](#chart-generator) | [Run and test locally](#run-and-test-locally) |
-| [What’s new](#whats-new-in-v040) | [Chart editor](#chart-editor) | [Deployment](#deployment) |
+| [What’s new](#whats-new-in-v050) | [Chart editor](#chart-editor) | [Deployment](#deployment) |
 | [Getting started](#getting-started) | [Scoring and timing](#scoring-and-performance-analysis) | [Project structure](#project-structure) |
 | [How to play](#how-to-play) | [Settings](#settings) | [Known limitations](#known-limitations) |
 | [Backups and privacy](#data-and-privacy) | [Autoplay and replays](#autoplay-replay-and-local-rank) | [Credits and license](#credits) |
@@ -70,6 +70,12 @@ Run `npm run build` for the full-content Web site in `dist/`. Run `npm run relea
 Rhythm Forge is a local-first, four-key browser rhythm game, chart generator, and editor. Import a song, analyze its rhythm, generate charts across four difficulties, and play or refine them without uploading your audio to a server.
 
 The project is built with plain HTML, CSS, and JavaScript. It has **no runtime package dependencies** and needs no application server or account. Your imported songs, charts, settings, and results stay in your browser.
+
+## What's new in v0.5.0
+
+Open **Content Packs** from Song Select to install or manage local expansions. Web and Full include Winter Forge through the official content registry. Lite keeps the core demo and can import compatible packs when its browser provides persistent storage. This checkout prepares local builds.
+
+[Content Pack guide](docs/development/V050_PLAYER_SDK_GUIDE.md) · [RF Content Pack specification](docs/development/RF_CONTENT_PACK_1_0.md) · [Release qualification](docs/development/V050_QUALIFICATION.md)
 
 ## What's new in v0.4.0
 
@@ -300,13 +306,13 @@ For browser smoke tests, install Playwright and Chromium in your development env
 
 ## Deployment
 
-Before the first deployment, open the repository's [Pages settings](https://github.com/TLongzuize/Rhythm-Forge/settings/pages) and set **Build and deployment → Source** to **GitHub Actions**. The workflow in [`.github/workflows/pages.yml`](.github/workflows/pages.yml) then deploys automatically from pushes to `main`. It builds the production Web Edition and publishes `dist/` to the Pages site.
+Before the first deployment, open the repository's [Pages settings](https://github.com/TLongzuize/Rhythm-Forge/settings/pages) and set **Build and deployment → Source** to **GitHub Actions**. The workflow in [`.github/workflows/pages.yml`](.github/workflows/pages.yml) takes the approved candidate ZIP SHA-256 through a manual run on `main`. It reruns the full verification gate and deploys the verified Web directory extracted from that ZIP.
 
 <https://tlongzuize.github.io/Rhythm-Forge/>
 
 To host Web Edition elsewhere, serve the contents of `dist/`. The production build also supports a subpath such as `/Rhythm-Forge/`.
 
-Public releases are created from qualified version tags. Tags containing `-pre` create pre-releases. The release workflow verifies the tag against the package version and attaches both standalone HTML files and the ZIP containing the Web build. Review the release gates before pushing `main` or a release tag. [Release workflow](.github/workflows/release.yml) · [Pre-release workflow](.github/workflows/prerelease.yml) · [Release gates](docs/development/V040_RELEASE_GATES.md)
+Tags and pushes to `main` run verification. After developer qualification, manually run the appropriate publish workflow for the version tag and provide the SHA-256 emitted by the verified CI build. Tags containing `-pre` use the pre-release workflow. Both workflows verify the tag, automated tests, reproducible build, packaged browser flows and the exact approved bytes before publication. [Release workflow](.github/workflows/release.yml) · [Pre-release workflow](.github/workflows/prerelease.yml) · [Release gates](docs/development/V050_QUALIFICATION.md)
 
 ## Project structure
 

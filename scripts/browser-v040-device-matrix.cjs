@@ -5,10 +5,11 @@ const { pathToFileURL } = require('node:url');
 const { chromium } = require('playwright-core');
 
 const { version } = require('../package.json');
-const packageDir = resolve('artifacts', 'v' + version);
-const screenshots = resolve(packageDir, 'qa', 'device-matrix');
+const packageDir = resolve(process.env.RF_VERIFY_ARTIFACT_DIR || 'artifacts/v' + version);
+const screenshots = resolve(process.env.RF_VERIFY_EVIDENCE || resolve(packageDir, 'qa', 'device-matrix'));
+const basename = process.env.RF_VERIFY_BASENAME || `Rhythm-Forge-v${version}-WINTER-FORGE-2026`;
 const edition = process.env.RF_VERIFY_LITE === '1' ? 'Lite' : 'Full';
-const standalone = pathToFileURL(resolve(packageDir, `Rhythm-Forge-v${version}-WINTER-FORGE-2026-${edition}.html`)).href;
+const standalone = pathToFileURL(resolve(packageDir, `${basename}-${edition}.html`)).href;
 const action = name => `[data-action="${name}"]`;
 const nav = screen => `.lz-top [data-screen="${screen}"]`;
 const viewports = {

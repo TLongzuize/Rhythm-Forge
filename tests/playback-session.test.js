@@ -4,6 +4,7 @@ import {
   beginPlaybackCountdown,
   completePlaybackResume,
   createPlaybackSession,
+  pausePlaybackMedia,
   playbackCountdownLabel,
   suspendPlayback,
 } from '../src/playback-session.js';
@@ -36,4 +37,53 @@ test('another pause invalidates an in-flight audio start', () => {
   assert.equal(session.phase, 'paused');
   assert.equal(session.frozenTime, 1000);
   assert.equal(playbackCountdownLabel(session, 7003), '');
+});
+
+class Recording extends EventTarget {
+  constructor({ seeking = false, paused = false } = {}) {
+    super();
+    this.seeking = seeking;
+    this.paused = paused;
+    this.pauseCalls = 0;
+  }
+
+  pause() {
+    assert.equal(this.seeking, false, 'native pause must run outside the seek');
+    this.pauseCalls++;
+    this.paused = true;
+  }
+}
+
+test('native playback pauses immediately when no seek is active', () => {
+  const media = new Recording();
+  assert.equal(pausePlaybackMedia(media), null);
+  assert.equal(media.pauseCalls, 1);
+  assert.equal(pausePlaybackMedia(media), null);
+  assert.equal(media.pauseCalls, 1);
+});
+
+test('native pause waits for the latest seek even if a prior seeked event is delivered', () => {
+  const media = new Recording({ seeking: true });
+  const pending = pausePlaybackMedia(media);
+  media.dispatchEvent(new Event('seeked'));
+  assert.equal(media.pauseCalls, 0);
+  assert.equal(pending.signal.aborted, false);
+  media.seeking = false;
+  media.dispatchEvent(new Event('seeked'));
+  media.dispatchEvent(new Event('seeked'));
+  assert.equal(media.pauseCalls, 1);
+  assert.equal(pending.signal.aborted, true);
+});
+
+test('an abandoned pause cannot stop a replacement recording', () => {
+  for (const interruption of ['session ended', 'emptied', 'error', 'ended']) {
+    const media = new Recording({ seeking: true });
+    const pending = pausePlaybackMedia(media);
+    if (interruption === 'session ended') pending.abort();
+    else media.dispatchEvent(new Event(interruption));
+    media.seeking = false;
+    media.dispatchEvent(new Event('seeked'));
+    assert.equal(media.pauseCalls, 0, interruption);
+    assert.equal(pending.signal.aborted, true, interruption);
+  }
 });

@@ -3,6 +3,7 @@ import { rfSha256 } from './rf-save.js';
 export const RF_RP_VERSION = 'rp-2.0';
 export const RF_DIFFICULTY_VERSION = 'unified-1.0';
 export const RF_REPLAY_VERSION = 'rf-replay-1';
+export const isPackChartId = value => typeof value === 'string' && value.startsWith('rfpack:');
 const rpDifficultyCache = new WeakMap();
 const boundRp = (value, low, high) => Math.min(high, Math.max(low, value));
 const roundRp = value => Math.round(value * 100) / 100;
@@ -76,7 +77,8 @@ export function unifiedDifficulty(chart) {
 }
 
 export function rankedPlayEligibility({ difficulty, completed = true, failed, practice, autoplay, replay, trainer,
-  noFail, failSaved = false, rate = 1, modifiers = [], chartValid = true } = {}) {
+  noFail, failSaved = false, rate = 1, modifiers = [], chartValid = true, chartId } = {}) {
+  if (isPackChartId(chartId)) return { eligible: false, reason: 'Community content · Unranked' };
   if (!completed || failed) return { eligible: false, reason: 'Incomplete play' };
   if (practice || autoplay || replay || trainer) return { eligible: false, reason: 'Training or playback mode' };
   if ((noFail && failSaved) || rate !== 1) return { eligible: false, reason: 'No Fail or changed playback rate' };
@@ -125,7 +127,7 @@ export function rfSongGroup({ audioHash, generator, metadata }) {
 export function rankedBestPlays(records, limit = 50) {
   const best = new Map();
   for (const record of records) {
-    if (record.rpVersion !== RF_RP_VERSION || !record.ranked || !Number.isFinite(record.rp) || !record.songGroup) continue;
+    if (isPackChartId(record.chartId) || record.rpVersion !== RF_RP_VERSION || !record.ranked || !Number.isFinite(record.rp) || !record.songGroup) continue;
     const previous = best.get(record.songGroup);
     if (!previous || record.rp > previous.rp || (record.rp === previous.rp && record.id < previous.id)) {
       best.set(record.songGroup, record);

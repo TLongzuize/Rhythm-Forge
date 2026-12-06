@@ -1,56 +1,55 @@
-name: Build release
+name: Publish verified stable release
 
 on:
-  push:
-    tags:
-      - "v*"
+  workflow_dispatch:
+    inputs:
+      approved_sha256:
+        description: SHA-256 of the ZIP approved for stable release
+        required: true
+        type: string
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  release:
-    if: ${{ !contains(github.ref_name, '-pre') }}
+  verify:
+    if: github.ref_type == 'tag' && !contains(github.ref_name, '-pre')
+    uses: ./.github/workflows/verify-release.yml
+    with:
+      approved_sha256: ${{ inputs.approved_sha256 }}
+
+  publish:
+    needs: verify
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      APPROVED_SHA256: ${{ inputs.approved_sha256 }}
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
-          python-version: "3.x"
-
-      - name: Package Web, Full and Lite
-        id: package
+          python-version: '3.13'
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-release
+          path: verified
+      - name: Check the tag and qualified bytes
         run: |
           version=$(python3 -c 'import json; print(json.load(open("package.json"))["version"])')
-          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
-            echo "Release tag must match package.json version $version."
-            exit 1
-          fi
-          python3 scripts/build-local-release.py
-          echo "directory=artifacts/v$version" >> "$GITHUB_OUTPUT"
-          echo "basename=Rhythm-Forge-v$version-WINTER-FORGE-2026" >> "$GITHUB_OUTPUT"
-
-      - name: Extract release notes
-        env:
-          RELEASE_TAG: ${{ github.ref_name }}
-        run: |
-          awk -v version="${RELEASE_TAG#v}" '
-            /^## / { if (section) exit; section = index($0, "## [" version "]") == 1; next }
-            section { print }
-          ' CHANGELOG.md > "$RUNNER_TEMP/rhythm-forge-release-notes.md"
-
-      - name: Publish GitHub release
-        uses: softprops/action-gh-release@v2
+          test "$GITHUB_REF_NAME" = "v$version"
+          basename=$(python3 scripts/build-local-release.py --basename)
+          python3 scripts/verify-release-artifact.py "verified/$basename.zip" --approved-sha256 "$APPROVED_SHA256"
+          unzip -p "verified/$basename.zip" RELEASE-NOTES.md > "$RUNNER_TEMP/rf-release-notes.md"
+      - uses: softprops/action-gh-release@v2
         with:
-          name: RHYTHM FORGE ${{ github.ref_name }} — WINTER FORGE 2026
+          name: RHYTHM FORGE ${{ github.ref_name }} — FORGE UNIVERSE
           prerelease: false
-          body_path: ${{ runner.temp }}/rhythm-forge-release-notes.md
+          body_path: ${{ runner.temp }}/rf-release-notes.md
           generate_release_notes: true
           fail_on_unmatched_files: true
           files: |
-            ${{ steps.package.outputs.directory }}/${{ steps.package.outputs.basename }}-Full.html
-            ${{ steps.package.outputs.directory }}/${{ steps.package.outputs.basename }}-Lite.html
-            ${{ steps.package.outputs.directory }}/${{ steps.package.outputs.basename }}.zip
+            verified/*.html
+            verified/*.zip
+            verified/*.rfpack
+            verified/qualification-sha256.json

@@ -1,3 +1,5 @@
+import { DIFFICULTIES } from './core.js';
+
 export const RF_TRAINER_PATTERNS = {
   stream: { name: 'Stream', lanes: [[0],[1],[2],[3]] },
   trill: { name: 'Trill', lanes: [[0],[2]] },
@@ -103,6 +105,15 @@ export function nextAdaptiveRate(rate, result, goal = 92) {
   return Math.round(Math.max(.5, Math.min(1.5, next)) * 100) / 100;
 }
 
+export function setlistChart(project, difficulty) {
+  if (!DIFFICULTIES.includes(difficulty)) return undefined;
+  return project?.charts?.find(chart => chart.metadata.difficulty === difficulty);
+}
+
+export function setlistDifficulties(project) {
+  return DIFFICULTIES.filter(difficulty => setlistChart(project, difficulty));
+}
+
 export function practicePageMarkup({ projects, setlist, setRun, goals, missSection }, escape) {
   return `<div class="subpage account-page"><div class="page-heading"><div><h1>Practice studio</h1><p>Work on individual patterns or plan a session from your song library.</p></div></div>
     <div class="account-grid">
@@ -112,7 +123,7 @@ export function practicePageMarkup({ projects, setlist, setRun, goals, missSecti
           <label>BPM<input type="number" name="bpm" min="55" max="215" value="110"></label>
           <label>Subdivisions per beat<select name="subdivisions">${[1,2,3,4,6,8].map(value=>`<option ${value===2?'selected':''}>${value}</option>`).join('')}</select></label>
           <label>Duration in seconds<input type="number" name="seconds" min="15" max="120" value="30"></label>
-          <label>Difficulty<select name="difficulty">${['easy','normal','hard','expert'].map(value=>`<option ${value==='normal'?'selected':''}>${value}</option>`).join('')}</select></label>
+          <label>Difficulty<select name="difficulty">${DIFFICULTIES.map(value=>`<option ${value==='normal'?'selected':''}>${value}</option>`).join('')}</select></label>
           <label>Playback rate<input type="number" name="rate" min=".5" max="1.5" step=".05" value="1"></label>
           <label>Practice goal<select name="goalKind">
             <option value="accuracy">Accuracy %</option><option value="combo">Combo</option><option value="completion">Completion</option>
@@ -134,14 +145,14 @@ export function practicePageMarkup({ projects, setlist, setRun, goals, missSecti
         </section>
         <section class="panel account-panel"><h2>Setlist</h2>
           ${projects.length?`<form data-practice-form="setlist"><label>Song<select name="project">${projects.map(project=>`<option value="${escape(project.id)}">${escape(project.title)}</option>`).join('')}</select></label>
-            <label>Difficulty<select name="difficulty">${['easy','normal','hard','expert'].map(value=>`<option>${value}</option>`).join('')}</select></label>
+            <label>Difficulty<select name="difficulty">${setlistDifficulties(projects[0]).map(value=>`<option>${value}</option>`).join('')}</select></label>
             <button class="btn btn-secondary" type="submit">Add song</button></form>`:'<p>Add a playable song to your library first.</p>'}
-          <ol class="practice-setlist">${setlist.map((item,index)=>`<li><span>${escape(item.title)} · ${escape(item.difficulty)}</span>
+          <ol class="practice-setlist">${setlist.map((item,index)=>`<li><span>${escape(item.title)} · ${escape(item.difficulty)}${!projects.some(project=>project.id===item.id)?' · Content unavailable':setlistChart(projects.find(project=>project.id===item.id),item.difficulty)?'':' · Difficulty unavailable'}</span>
             <button class="btn btn-quiet" data-action="move-setlist-song" data-index="${index}" ${index?'':'disabled'} aria-label="Move song earlier">↑</button>
             <button class="btn btn-quiet" data-action="remove-setlist-song" data-index="${index}" aria-label="Remove song">×</button></li>`).join('')}</ol>
           <div class="account-actions"><button class="btn btn-secondary" data-action="quick-setlist" ${projects.length>=3?'':'disabled'}>Quick session</button>
           <button class="btn btn-primary" data-action="start-setlist" ${setlist.length?'':'disabled'}>Play setlist</button></div>
-          ${setRun?.finished?`<h3>Session summary</h3><ul>${setRun.results.map(result=>`<li>${escape(result.title)} · ${result.skipped?'Skipped':result.score.toLocaleString()+' · '+result.accuracy.toFixed(1)+'%'}</li>`).join('')}</ul>`:''}
+          ${setRun?.finished?`<h3>Session summary</h3><ul>${setRun.results.map(result=>`<li><span>${escape(result.title)} · ${result.skipped?'Skipped':result.score.toLocaleString()+' · '+result.accuracy.toFixed(1)+'%'}</span>${result.reason?` <span>(${escape(result.reason)})</span>`:''}</li>`).join('')}</ul>`:''}
         </section>
       </div>
     </div>

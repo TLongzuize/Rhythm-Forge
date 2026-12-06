@@ -1,0 +1,9 @@
+# Rhythm Forge maintenance
+
+- Runtime is dependency-free browser JavaScript under `src/`. `src/app.js` connects game, account and UI services. `src/packs/` owns content validation, storage, providers and Pack Manager presentation. `public/` contains distributable assets. Build scripts are in `scripts/`.
+- Use `npm test`, `npm run typecheck`, `npm run build` and `npm run release:local`. The last command builds local Web, Full and Lite artifacts under `dist/` and `artifacts/`.
+- Keep Generator V1 legacy, V2 default and V3 experimental for v0.5.x. Protect existing gameplay, touch controls, timing, RP, winter mechanics and old saves.
+- Preserve RF-USP v1 compatibility and stable IDs. Content archive storage must remain independent of Local Account data. Never let pack metadata grant RP, XP, achievements or seasonal awards.
+- Preserve data-only pack ingestion, bounded assets, safe text and atomic catalog/archive writes. Keep the browser and SDK on the same validation rules. Update the standalone bundler and RF-USP worker dependency lists with new runtime modules.
+- Verify normal UI flows on Web, Full and Lite. Record viewport and real-device scope separately, test failed storage operations and exercise existing Winter, gameplay and RF-USP regression cases before release.
+- Use the [format specification](docs/development/RF_CONTENT_PACK_1_0.md), [development checkpoint](docs/development/V050_PROGRESS.md) and [release qualification](docs/development/V050_QUALIFICATION.md). Publishing, pushing and deploying production require explicit project owner approval.

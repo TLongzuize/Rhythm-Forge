@@ -17,6 +17,15 @@ async function run(engine) {
       // fullscreen transition runs. Exercise responsive gameplay in its viewport.
       if (viewportOnly) Object.defineProperty(Element.prototype, 'requestFullscreen', { value: undefined });
       localStorage.setItem('rf-settings', JSON.stringify({ rate: 0.5, noFail: true }));
+      const contextPrototype = (window.AudioContext || window.webkitAudioContext)?.prototype;
+      const createMediaElementSource = contextPrototype?.createMediaElementSource;
+      window.gameAudioConnections = 0;
+      if (createMediaElementSource) {
+        contextPrototype.createMediaElementSource = function (element) {
+          if (element.id === 'global-audio') window.gameAudioConnections++;
+          return createMediaElementSource.call(this, element);
+        };
+      }
       const play = HTMLMediaElement.prototype.play;
       HTMLMediaElement.prototype.play = function () {
         if (this.id === 'global-audio' && window.refuseGameAudio) {
@@ -51,7 +60,12 @@ async function run(engine) {
     const chart = createDemoCharts().find(result => result.chart.metadata.difficulty === 'normal').chart;
     const hold = chart.notes.find(note => note.type === 'hold');
     const laneKey = ['d', 'f', 'j', 'k'][hold.lane];
-    await page.locator('#global-audio').evaluate((element, time) => { element.currentTime = time; }, hold.timeMs / 1000 + 0.02);
+    // Play into the hold. Setting currentTime here can leave WebKit seeking
+    // while the test clicks Pause, which exercises a different interaction.
+    await page.waitForFunction(time => {
+      const playingAudio = document.getElementById('global-audio');
+      return !playingAudio.paused && !playingAudio.seeking && playingAudio.currentTime >= time;
+    }, hold.timeMs / 1000, { timeout: 15000 });
     await page.keyboard.down(laneKey);
     await page.waitForFunction(() => Number(document.querySelector('#hud-score').textContent.replaceAll(',', '')) > 0);
     await page.locator(action('pause-game')).click();
@@ -65,6 +79,10 @@ async function run(engine) {
     const frozenScore = await score();
     await page.keyboard.up(laneKey);
     assert.equal(frozen.paused, true);
+    assert.ok(frozen.time >= hold.timeMs / 1000 && frozen.time < hold.endTimeMs / 1000,
+      `expected the Pause click to freeze inside the hold, got ${frozen.time} s`);
+    assert.equal(await page.evaluate(() => window.gameAudioConnections), 0,
+      'the menu analyser must leave gameplay recordings on the native media path');
     assert.equal(await canvas.evaluate(element => element.isConnected), true);
     await page.setViewportSize({ width: 844, height: 390 });
     await page.waitForFunction(() => innerWidth > innerHeight);

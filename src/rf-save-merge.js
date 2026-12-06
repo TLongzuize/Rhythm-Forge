@@ -1,3 +1,5 @@
+import { LUNAR_EVENT_ID } from './lunar/story.js';
+import { mergeLunarPassports } from './lunar/event.js';
 import { canonicalRfJson } from './rf-save.js';
 import { WINTER_EVENT } from './rf-winter.js';
 import { totalRfPoints } from './rf-points.js';
@@ -114,10 +116,14 @@ export function mergeRfAccountSnapshots(local, incoming, { prefer = 'local' } = 
   account.saveRevision = Math.max(old.saveRevision || 0, fresh.saveRevision || 0);
   account.rfCompatibility = mergeRfFuture(old.rfCompatibility, fresh.rfCompatibility, conflicts, choose);
 
+  const packRefs = new Map([...(old.contentPacks || []), ...(fresh.contentPacks || [])]
+    .map(ref => [ref.id + '@' + ref.version, ref]));
+  if (packRefs.size) account.contentPacks = [...packRefs.values()].slice(0, 256);
   account.seasonal = { ...(old.seasonal || {}) };
   for (const [eventId, passport] of Object.entries(fresh.seasonal || {})) {
     const previous = old.seasonal?.[eventId];
     if (!previous) account.seasonal[eventId] = passport;
+    else if (eventId === LUNAR_EVENT_ID) account.seasonal[eventId] = mergeLunarPassports(previous,passport,choose);
     else if (!compareRfValues(previous,passport) && eventId === WINTER_EVENT.id) {
       const stages = { ...previous.stages };
       for (const [id, stage] of Object.entries(passport.stages || {})) {

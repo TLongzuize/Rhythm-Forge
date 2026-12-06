@@ -1,0 +1,45 @@
+.lf-page{--lf-gold:#e8b94e;--lf-ivory:#f4e7ca;--lf-jade:#176b53;--lf-red:#a51f29;display:grid;gap:1.15rem;max-width:1100px;margin:0 auto;padding:1rem clamp(.55rem,2.5vw,2rem) 5rem;color:var(--lf-ivory)}
+.lf-hero{position:relative;isolation:isolate;display:grid;align-items:end;min-height:clamp(13rem,34vw,25rem);overflow:hidden;border:1px solid #785943;border-radius:1rem;background:#173631}
+.lf-hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#121914 1%,#161e19aa 40%,transparent 92%)}
+.lf-hero>img,.lf-chapter-cover>img{position:absolute;width:100%;height:100%;inset:0;object-fit:cover;z-index:-2}
+.lf-hero>div{padding:clamp(1rem,4vw,3rem);max-width:42rem}
+.lf-hero h1{font-family:Orbitron,system-ui,sans-serif;font-size:clamp(1.9rem,5vw,4.4rem);line-height:1.03;margin:.23em 0;color:#fff1d2}
+.lf-hero p{margin:0;color:#edc776}
+.lf-stats,.lf-tabs,.lf-actions,.lf-control{display:flex;flex-wrap:wrap;align-items:center;gap:.55rem}
+.lf-stats span,.lf-notice,.lf-list,.lf-result,.lf-control{border:1px solid #675344;border-radius:.65rem;background:#211d25;padding:.75rem}
+.lf-stats span strong{color:var(--lf-gold)}
+.lf-tabs [aria-pressed=true]{background:#7c2931;color:#fff3dd;border-color:#ecbd70}
+.lf-chapters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.9rem}
+.lf-chapter{overflow:hidden;border:1px solid #6b4c43;border-radius:.8rem;background:#221d26}
+.lf-chapter-cover{position:relative;isolation:isolate;height:9rem;display:flex;align-items:end;padding:.85rem;background:#173631}
+.lf-chapter-cover::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#121914bb,transparent)}
+.lf-chapter summary,.lf-stage,.lf-seal summary,.lf-achievements article{padding:.65rem;overflow-wrap:anywhere}
+.lf-chapter summary{display:flex;justify-content:space-between;gap:.6rem;cursor:pointer}
+.lf-chapter summary small,.lf-stage small{display:block;color:#d5c0a6}
+.lf-chapter details>p,.lf-seal>p{margin:.3rem .7rem 1rem;color:#dfceb5}
+.lf-stages{margin:0;padding:0;list-style:none}
+.lf-stage{display:flex;justify-content:space-between;align-items:center;gap:.5rem;border-top:1px solid #685147}
+.lf-stage>div{min-width:0}
+.lf-boss-tag{display:block;color:#ffca87;font-size:.78rem}
+.lf-achievements{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:.5rem}
+.lf-achievements article{border:1px solid #755747;border-radius:.5rem;background:#241d24}
+.lf-achievements span{display:block;color:#edc776}
+.lf-credits a,.lf-page a{color:#ffc979}
+.lf-credits li{margin-block:.7rem}
+.lf-dialog{position:fixed;inset:0;z-index:3000;display:grid;place-items:center;background:#0b0d10db;padding:clamp(.6rem,3vw,2rem);overflow:auto}
+.lf-dialog-inner{width:min(100%,39rem);max-height:100%;overflow:auto;display:grid;gap:1rem;padding:clamp(.85rem,3vw,2rem);border:1px solid #c49756;border-radius:1rem;background:#1e211c;color:#fff0d1;box-shadow:0 20px 75px #000a}
+.lf-dialog-heading{display:flex;gap:1rem;align-items:center}
+.lf-dialog h2,.lf-dialog-step{margin:0}
+.lf-dialog-text{font-size:clamp(1.05rem,2.8vw,1.32rem);line-height:1.55;margin:0}
+.lf-portrait{width:clamp(3.25rem,12vw,6rem);aspect-ratio:1;object-fit:cover;border-radius:.65rem;border:1px solid #ab8654}
+.lf-boss-hud{position:absolute;left:.6rem;bottom:clamp(.6rem,5vh,2.5rem);z-index:3;max-width:min(37%,15rem);padding:.45rem .6rem;border-radius:.5rem;border:1px solid #e5b66e;color:#ffebcf;background:#1b141dec;pointer-events:none;font-size:clamp(.65rem,2.1vw,1rem)}
+.lf-boss-hud span,.lf-boss-hud strong{display:block}
+.lf-boss-hud meter{width:100%;height:.5rem;accent-color:#e8b94e}
+.lf-boss-hud[data-mode=warning]{border-width:2px}
+.lf-boss-hud[data-mode=attack]{background:#5e252b}
+.lf-boss-hud[data-mode=victory]{background:#1b4c38}
+@media(max-width:700px){.lf-chapters{grid-template-columns:1fr}.lf-stage{align-items:flex-start}.lf-stage .lf-actions{justify-content:end}.lf-chapter-cover{height:7rem}}
+@media(max-height:460px){.lf-dialog{padding:.4rem}.lf-dialog-inner{gap:.5rem}.lf-portrait{width:3rem}.lf-boss-hud{bottom:.3rem}}
+.lf-profile{display:flex;align-items:center;gap:1rem}
+.lf-profile-framed{outline:2px solid #e8b94e;outline-offset:-3px}
+.lf-control select{color-scheme:dark;min-height:2.25rem;padding:.25rem .45rem;color:#fff0d1;background:#321f28;border:1px solid #956b54;border-radius:.35rem}

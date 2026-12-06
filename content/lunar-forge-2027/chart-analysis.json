@@ -1,0 +1,572 @@
+{
+  "market-at-559": {
+    "easy": {
+      "bpm": 150.01,
+      "notes": 674,
+      "holds": 26,
+      "additionalChordNotes": 0,
+      "notesPerSecond": 2.3113696065184737,
+      "shortestLaneClearanceMs": 200,
+      "durationMs": 291602
+    },
+    "normal": {
+      "bpm": 150.01,
+      "notes": 1305,
+      "holds": 71,
+      "additionalChordNotes": 114,
+      "notesPerSecond": 4.4752779473391815,
+      "shortestLaneClearanceMs": 100,
+      "durationMs": 291602
+    },
+    "hard": {
+      "bpm": 150.01,
+      "notes": 1606,
+      "holds": 104,
+      "additionalChordNotes": 281,
+      "notesPerSecond": 5.507506807223544,
+      "shortestLaneClearanceMs": 100,
+      "durationMs": 291602
+    },
+    "expert": {
+      "bpm": 150.01,
+      "notes": 3193,
+      "holds": 175,
+      "additionalChordNotes": 470,
+      "notesPerSecond": 10.94985631099924,
+      "shortestLaneClearanceMs": 99,
+      "durationMs": 291602
+    }
+  },
+  "red-paper-gold-thread": {
+    "easy": {
+      "bpm": 107.06,
+      "notes": 469,
+      "holds": 24,
+      "additionalChordNotes": 0,
+      "notesPerSecond": 2.673705333728593,
+      "shortestLaneClearanceMs": 140,
+      "durationMs": 175412
+    },
+    "normal": {
+      "bpm": 107.06,
+      "notes": 579,
+      "holds": 41,
+      "additionalChordNotes": 46,
+      "notesPerSecond": 3.3008004013408434,
+      "shortestLaneClearanceMs": 140,
+      "durationMs": 175412
+    },
+    "hard": {
+      "bpm": 107.06,
+      "notes": 1223,
+      "holds": 71,
+      "additionalChordNotes": 131,
+      "notesPerSecond": 6.972156978998016,
+      "shortestLaneClearanceMs": 140,
+      "durationMs": 175412
+    },
+    "expert": {
+      "bpm": 107.06,
+      "notes": 1342,
+      "holds": 94,
+      "additionalChordNotes": 232,
+      "notesPerSecond": 7.65055982486945,
+      "shortestLaneClearanceMs": 93,
+      "durationMs": 175412
+    }
+  },
+  "spring-rush": {
+    "easy": {
+      "bpm": 120.08,
+      "notes": 286,
+      "holds": 9,
+      "additionalChordNotes": 0,
+      "notesPerSecond": 2.1018284437650654,
+      "shortestLaneClearanceMs": 374,
+      "durationMs": 136072
+    },
+    "normal": {
+      "bpm": 120.08,
+      "notes": 512,
+      "holds": 23,
+      "additionalChordNotes": 28,
+      "notesPerSecond": 3.762713857369628,
+      "shortestLaneClearanceMs": 125,
+      "durationMs": 136072
+    },
+    "hard": {
+      "bpm": 120.08,
+      "notes": 1051,
+      "holds": 44,
+      "additionalChordNotes": 107,
+      "notesPerSecond": 7.723852078311483,
+      "shortestLaneClearanceMs": 124,
+      "durationMs": 136072
+    },
+    "expert": {
+      "bpm": 120.08,
+      "notes": 1199,
+      "holds": 47,
+      "additionalChordNotes": 166,
+      "notesPerSecond": 8.81151155270739,
+      "shortestLaneClearanceMs": 84,
+      "durationMs": 136072
+    }
+  },
+  "drums-wake-the-city": {
+    "easy": {
+      "bpm": 106.78,
+      "notes": 381,
+      "holds": 16,
+      "additionalChordNotes": 0,
+      "notesPerSecond": 1.624532573796844,
+      "shortestLaneClearanceMs": 168,
+      "durationMs": 234529
+    },
+    "normal": {
+      "bpm": 106.78,
+      "notes": 642,
+      "holds": 38,
+      "additionalChordNotes": 24,
+      "notesPerSecond": 2.737401344823028,
+      "shortestLaneClearanceMs": 140,
+      "durationMs": 234529
+    },
+    "hard": {
+      "bpm": 106.78,
+      "notes": 1094,
+      "holds": 78,
+      "additionalChordNotes": 93,
+      "notesPerSecond": 4.664668335259179,
+      "shortestLaneClearanceMs": 140,
+      "durationMs": 234529
+    },
+    "expert": {
+      "bpm": 106.78,
+      "notes": 1617,
+      "holds": 83,
+      "additionalChordNotes": 156,
+      "notesPerSecond": 6.894669742334637,
+      "shortestLaneClearanceMs": 93,
+      "durationMs": 234529
+    }
+  },
+  "lionheart-parade": {
+    "easy": {
+      "bpm": 109.99,
+      "notes": 387,
+      "holds": 13,
+      "additionalChordNotes": 0,
+      "notesPerSecond": 2.6728365218592445,
+      "shortestLaneClearanceMs": 272,
+      "durationMs": 144790
+    },
+    "normal": {
+      "bpm": 109.99,
+      "notes": 583,
+      "holds": 13,
+      "additionalChordNotes": 91,
+      "notesPerSecond": 4.026521168588991,
+      "shortestLaneClearanceMs": 136,
+      "durationMs": 144790
+    },
+    "hard": {
+      "bpm": 109.99,
+      "notes": 1142,
+      "holds": 53,
+      "additionalChordNotes": 216,
+      "notesPerSecond": 7.887285033496789,
+      "shortestLaneClearanceMs": 136,
+      "durationMs": 144790
+    },
+    "expert": {
+      "bpm": 109.99,
+      "notes": 1276,
+      "holds": 52,
+      "additionalChordNotes": 343,
+      "notesPerSecond": 8.812763312383451,
+      "shortestLaneClearanceMs": 136,
+      "durationMs": 144790
+    }
+  },
+  "eight-beats-to-midnight": {
+    "easy": {
+      "bpm": 174.92,
+      "notes": 250,
+      "holds": 8,
+      "additionalChordNotes": 0,
+      "notesPerSecond": 2.07059914856963,
+      "shortestLaneClearanceMs": 428,
+      "durationMs": 120738
+    },
+    "normal": {
+      "bpm": 174.92,
+      "notes": 424,
+      "holds": 19,
+      "additionalChordNotes": 11,
+      "notesPerSecond": 3.5117361559740927,
+      "shortestLaneClearanceMs": 86,
+      "durationMs": 120738
+    },
+    "hard": {
+      "bpm": 174.92,
+      "notes": 631,
+      "holds": 34,
+      "additionalChordNotes": 20,
+      "notesPerSecond": 5.2261922509897465,
+      "shortestLaneClearanceMs": 85,
+      "durationMs": 120738
+    },
+    "expert": {
+      "bpm": 174.92,
+      "notes": 1194,
+      "holds": 55,
+      "additionalChordNotes": 31,
+      "notesPerSecond": 9.889181533568554,
+      "shortestLaneClearanceMs": 85,
+      "durationMs": 120738
+    }
+  },
+  "hollow-lan": {
+    "easy": {
+      "bpm": 92.1,
+      "notes": 231,
+      "holds": 10,
+      "additionalChordNotes": 0,
+      "notesPerSecond": 1.4007640531198835,
+      "shortestLaneClearanceMs": 325,
+      "durationMs": 164910
+    },
+    "normal": {
+      "bpm": 92.1,
+      "notes": 391,
+      "holds": 23,
+      "additionalChordNotes": 17,
+      "notesPerSecond": 2.370990237099024,
+      "shortestLaneClearanceMs": 140,
+      "durationMs": 164910
+    },
+    "hard": {
+      "bpm": 92.1,
+      "notes": 632,
+      "holds": 45,
+      "additionalChordNotes": 52,
+      "notesPerSecond": 3.8323934267176036,
+      "shortestLaneClearanceMs": 108,
+      "durationMs": 164910
+    },
+    "expert": {
+      "bpm": 92.1,
+      "notes": 901,
+      "holds": 52,
+      "additionalChordNotes": 84,
+      "notesPerSecond": 5.463586198532533,
+      "shortestLaneClearanceMs": 93,
+      "durationMs": 164910
+    }
+  },
+  "river-of-lanterns": {
+    "easy": {
+      "bpm": 100.15,
+      "notes": 672,
+      "holds": 34,
+      "additionalChordNotes": 0,
+      "notesPerSecond": 1.9766217416625977,
+      "shortestLaneClearanceMs": 149,
+      "durationMs": 339974
+    },
+    "normal": {
+      "bpm": 100.15,
+      "notes": 849,
+      "holds": 60,
+      "additionalChordNotes": 34,
+      "notesPerSecond": 2.4972497896898,
+      "shortestLaneClearanceMs": 150,
+      "durationMs": 339974
+    },
+    "hard": {
+      "bpm": 100.15,
+      "notes": 1677,
+      "holds": 113,
+      "additionalChordNotes": 114,
+      "notesPerSecond": 4.9327301499526435,
+      "shortestLaneClearanceMs": 149,
+      "durationMs": 339974
+    },
+    "expert": {
+      "bpm": 100.15,
+      "notes": 1794,
+      "holds": 120,
+      "additionalChordNotes": 184,
+      "notesPerSecond": 5.276874113902828,
+      "shortestLaneClearanceMs": 149,
+      "durationMs": 339974
+    }
+  },
+  "the-names-we-carry": {
+    "easy": {
+      "bpm": 87.28,
+      "notes": 482,
+      "holds": 25,
+      "additionalChordNotes": 0,
+      "notesPerSecond": 2.1549315295095965,
+      "shortestLaneClearanceMs": 121,
+      "durationMs": 223673
+    },
+    "normal": {
+      "bpm": 87.28,
+      "notes": 830,
+      "holds": 59,
+      "additionalChordNotes": 29,
+      "notesPerSecond": 3.710774210566318,
+      "shortestLaneClearanceMs": 121,
+      "durationMs": 223673
+    },
+    "hard": {
+      "bpm": 87.28,
+      "notes": 1336,
+      "holds": 92,
+      "additionalChordNotes": 68,
+      "notesPerSecond": 5.973005235321206,
+      "shortestLaneClearanceMs": 114,
+      "durationMs": 223673
+    },
+    "expert": {
+      "bpm": 87.28,
+      "notes": 1452,
+      "holds": 103,
+      "additionalChordNotes": 123,
+      "notesPerSecond": 6.491619462340113,
+      "shortestLaneClearanceMs": 86,
+      "durationMs": 223673
+    }
+  },
+  "reflection-without-a-face": {
+    "easy": {
+      "bpm": 87.48,
+      "notes": 551,
+      "holds": 18,
+      "additionalChordNotes": 0,
+      "notesPerSecond": 2.0715064476108123,
+      "shortestLaneClearanceMs": 141,
+      "durationMs": 265990
+    },
+    "normal": {
+      "bpm": 87.48,
+      "notes": 907,
+      "holds": 42,
+      "additionalChordNotes": 17,
+      "notesPerSecond": 3.409902627918343,
+      "shortestLaneClearanceMs": 142,
+      "durationMs": 265990
+    },
+    "hard": {
+      "bpm": 87.48,
+      "notes": 1148,
+      "holds": 63,
+      "additionalChordNotes": 61,
+      "notesPerSecond": 4.315951727508553,
+      "shortestLaneClearanceMs": 114,
+      "durationMs": 265990
+    },
+    "expert": {
+      "bpm": 87.48,
+      "notes": 1195,
+      "holds": 55,
+      "additionalChordNotes": 90,
+      "notesPerSecond": 4.492650099627806,
+      "shortestLaneClearanceMs": 86,
+      "durationMs": 265990
+    }
+  },
+  "mirror-current": {
+    "easy": {
+      "bpm": 97.06,
+      "notes": 602,
+      "holds": 20,
+      "additionalChordNotes": 0,
+      "notesPerSecond": 2.5692678013554806,
+      "shortestLaneClearanceMs": 268,
+      "durationMs": 234308
+    },
+    "normal": {
+      "bpm": 97.06,
+      "notes": 1197,
+      "holds": 55,
+      "additionalChordNotes": 8,
+      "notesPerSecond": 5.108660395718456,
+      "shortestLaneClearanceMs": 154,
+      "durationMs": 234308
+    },
+    "hard": {
+      "bpm": 97.06,
+      "notes": 1413,
+      "holds": 56,
+      "additionalChordNotes": 123,
+      "notesPerSecond": 6.030523925772914,
+      "shortestLaneClearanceMs": 103,
+      "durationMs": 234308
+    },
+    "expert": {
+      "bpm": 97.06,
+      "notes": 1477,
+      "holds": 43,
+      "additionalChordNotes": 279,
+      "notesPerSecond": 6.303668675418679,
+      "shortestLaneClearanceMs": 89,
+      "durationMs": 234308
+    }
+  },
+  "the-unstruck-bell": {
+    "easy": {
+      "bpm": 102.44,
+      "notes": 796,
+      "holds": 41,
+      "additionalChordNotes": 0,
+      "notesPerSecond": 2.7363731367911557,
+      "shortestLaneClearanceMs": 146,
+      "durationMs": 290896
+    },
+    "normal": {
+      "bpm": 102.44,
+      "notes": 1236,
+      "holds": 75,
+      "additionalChordNotes": 107,
+      "notesPerSecond": 4.248941202354106,
+      "shortestLaneClearanceMs": 109,
+      "durationMs": 290896
+    },
+    "hard": {
+      "bpm": 102.44,
+      "notes": 2240,
+      "holds": 83,
+      "additionalChordNotes": 316,
+      "notesPerSecond": 7.700346515593202,
+      "shortestLaneClearanceMs": 109,
+      "durationMs": 290896
+    },
+    "expert": {
+      "bpm": 102.44,
+      "notes": 2440,
+      "holds": 88,
+      "additionalChordNotes": 495,
+      "notesPerSecond": 8.387877454485452,
+      "shortestLaneClearanceMs": 86,
+      "durationMs": 290896
+    }
+  },
+  "the-last-night-of-binh-ngo": {
+    "easy": {
+      "bpm": 159.98,
+      "notes": 566,
+      "holds": 22,
+      "additionalChordNotes": 0,
+      "notesPerSecond": 2.449240994928427,
+      "shortestLaneClearanceMs": 94,
+      "durationMs": 231092
+    },
+    "normal": {
+      "bpm": 159.98,
+      "notes": 1072,
+      "holds": 58,
+      "additionalChordNotes": 137,
+      "notesPerSecond": 4.638845135270802,
+      "shortestLaneClearanceMs": 93,
+      "durationMs": 231092
+    },
+    "hard": {
+      "bpm": 159.98,
+      "notes": 1352,
+      "holds": 87,
+      "additionalChordNotes": 315,
+      "notesPerSecond": 5.850483790005712,
+      "shortestLaneClearanceMs": 93,
+      "durationMs": 231092
+    },
+    "expert": {
+      "bpm": 159.98,
+      "notes": 2431,
+      "holds": 133,
+      "additionalChordNotes": 454,
+      "notesPerSecond": 10.519619891644886,
+      "shortestLaneClearanceMs": 93,
+      "durationMs": 231092
+    }
+  },
+  "moc-duong-ascending": {
+    "easy": {
+      "bpm": 80.51,
+      "notes": 765,
+      "holds": 39,
+      "additionalChordNotes": 0,
+      "notesPerSecond": 2.0606060606060606,
+      "shortestLaneClearanceMs": 141,
+      "durationMs": 371250
+    },
+    "normal": {
+      "bpm": 80.51,
+      "notes": 1253,
+      "holds": 89,
+      "additionalChordNotes": 15,
+      "notesPerSecond": 3.375084175084175,
+      "shortestLaneClearanceMs": 175,
+      "durationMs": 371250
+    },
+    "hard": {
+      "bpm": 80.51,
+      "notes": 1901,
+      "holds": 134,
+      "additionalChordNotes": 35,
+      "notesPerSecond": 5.120538720538721,
+      "shortestLaneClearanceMs": 93,
+      "durationMs": 371250
+    },
+    "expert": {
+      "bpm": 80.51,
+      "notes": 2148,
+      "holds": 153,
+      "additionalChordNotes": 64,
+      "notesPerSecond": 5.785858585858586,
+      "shortestLaneClearanceMs": 93,
+      "durationMs": 371250
+    }
+  },
+  "the-first-dawn": {
+    "easy": {
+      "bpm": 89.79,
+      "notes": 963,
+      "holds": 32,
+      "additionalChordNotes": 0,
+      "notesPerSecond": 2.5239619125498307,
+      "shortestLaneClearanceMs": 167,
+      "durationMs": 381543
+    },
+    "normal": {
+      "bpm": 89.79,
+      "notes": 1996,
+      "holds": 75,
+      "additionalChordNotes": 77,
+      "notesPerSecond": 5.231389384682722,
+      "shortestLaneClearanceMs": 149,
+      "durationMs": 381543
+    },
+    "hard": {
+      "bpm": 89.79,
+      "notes": 2386,
+      "holds": 65,
+      "additionalChordNotes": 204,
+      "notesPerSecond": 6.253554645216922,
+      "shortestLaneClearanceMs": 111,
+      "durationMs": 381543
+    },
+    "expert": {
+      "bpm": 89.79,
+      "notes": 2561,
+      "holds": 54,
+      "additionalChordNotes": 368,
+      "notesPerSecond": 6.712218544174576,
+      "shortestLaneClearanceMs": 84,
+      "durationMs": 381543
+    }
+  }
+}
