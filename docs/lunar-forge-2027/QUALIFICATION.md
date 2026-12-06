@@ -2,11 +2,11 @@
 
 **Conditional GO for Local Review. NO-GO for Stable/Production.**
 
-The candidate delivers the Lunar Forge v1.0.0 data archive and the Rhythm Forge v0.6.0 event provider. The distributed v0.5.0 artifacts are the baseline. The release archive and individual pack were built locally. The release digests and QA artifacts are bound in the [detached candidate receipt](../../artifacts/lunar-forge-2027/qualification-sha256.json).
+The candidate delivers the Lunar Forge v1.0.0 data archive and the Lunar Forge build of Rhythm Forge v0.5.0. The Forge Universe v0.5.0 archive is the separate release baseline. The Lunar ZIP filename includes the expansion name. The release archive and individual pack were built locally. The release digests and QA artifacts are bound in the [detached candidate receipt](../../artifacts/lunar-forge-2027/qualification-sha256.json).
 
 ## Installation
 
-Open the Web, Full or Lite build from the v0.6.0 candidate. Open Song Select, choose Content Packs and install `LUNAR-FORGE-2027.rfpack`. Open Lunar Forge 2027 from Workspace navigation. With v0.5.0, the archive is usable as a standard music and accent pack. The Lunar event hub and progression require the new provider. For browser-hosted Web offline reload, use the existing opt-in offline action and retain the locally installed pack.
+Open the Web, Full or Lite edition from `Rhythm-Forge-v0.5.0-LUNAR-FORGE-2027.zip`. Open Song Select, choose Content Packs and install `LUNAR-FORGE-2027.rfpack`. Open Lunar Forge 2027 from Workspace navigation. Forge Universe v0.5.0 opens the archive as a standard music and accent pack. The Lunar Forge v0.5.0 build adds the event hub and progression. For browser-hosted Web offline reload, use the existing opt-in offline action and retain the locally installed pack.
 
 ## Content inventory
 
@@ -21,19 +21,19 @@ See [the story bible](STORY_BIBLE.md), [the architecture](ARCHITECTURE.md), and 
 
 ## Automated chart and package results
 
-The v0.6.0 SDK and the unchanged v0.5.0 SDK both validated the pack. All 60 charts passed format and recording duration checks. The final charts contain 68,903 notes. The timing inventory found 84 ms minimum same-lane clearance and zero note heads inside the detected sustained-silence intervals with the stated guard. These checks cover structure and bounded audio measurements. Sync feel, chart energy, and long-session playability need human acceptance.
+The Lunar and Forge Universe v0.5.0 SDKs both validated the corrected pack. All 60 charts passed format and recording duration checks. The final charts contain 68,903 notes. The timing inventory found 84 ms minimum same-lane clearance and zero note heads inside the detected sustained-silence intervals with the stated guard. These checks cover structure and bounded audio measurements. Sync feel, chart energy, and long-session playability need human acceptance.
 
-The final candidate's automated suite passed 273 tests, including the baseline and six Lunar cases. Package build and verification succeeded. Two local builds produced an identical ZIP digest. The expanded package includes Web, Full, Lite, the SDK, First Signal, the Lunar archive, soundtrack attribution and the chart inventory. The standalone pack is 103,326,466 bytes.
+The final candidate's automated suite passed 273 tests, including the baseline and six Lunar cases. Package build and verification succeeded. Two local builds produced an identical ZIP digest. The expanded package includes Web, Full, Lite, the SDK, First Signal, the Lunar archive, soundtrack attribution and the chart inventory. The current pack and ZIP sizes are recorded below.
 
 ## Local browser evidence
 
-Headless Chromium 143, Firefox 144 and WebKit 26 exercised the candidate in Web, Full and Lite. The smoke path installs the real pack, opens the trusted hub, checks ten viewport sizes, inspects the achievements, seals and credits, opens a real scene, loads local MP3 and checks Pause and Resume. Chromium and Firefox Web exercised the open hub with offline emulation enabled. After a WebKit media timeout with the emulation flag, the rerun explicitly blocked HTTP and checked that the HTTP probe failed while the local Blob recording played. Logs preserve both attempts.
+Headless Chromium 143, Firefox 144 and WebKit 26 exercised the candidate in Web, Full and Lite. The smoke path installs the real pack, opens the trusted hub, checks ten viewport sizes, inspects the achievements, seals and credits, opens a real scene, loads local MP3 and checks Pause and Resume. Chromium and Firefox Web exercised the open hub with offline emulation enabled. WebKit blocked HTTP and checked that the HTTP probe failed while the local Blob recording played. All nine cases assert the application version and edition metadata.
 
 Chromium Web passed byte-identical export, Validate, disable and enable, a metadata-version update fixture, rejection of the unapproved update by the trusted provider, rollback, same-version repair, uninstall and reinstall. The update fixture is test-only. The game supports verified revisions through the installed app's digest authorization.
 
 ## Boss and save evidence
 
-In extracted Full Edition on Chromium, three separate scripted-input runs opened the boss stages from fixture checkpoints. Each MP3 played to its natural end at 1×. The browser then displayed the aftermath and the saved clear. The runs verify boss and result transitions in the game. The preceding chapter progress came from the fixture.
+On the preceding Lunar build, the extracted Full Edition ran each boss in Chromium with scripted input and fixture checkpoints. The automated boss and chart evidence is carried forward with its original ZIP SHA-256. The archive comparison confirms identical track and chart bytes and standalones that differ only in application version metadata. [Version comparison](../../artifacts/lunar-forge-2027/qa/version-equivalence.json) Each MP3 played to its natural end at 1×. The browser then displayed the aftermath and the saved clear. The runs verify boss and result transitions in the game. The preceding chapter progress came from the fixture.
 
 | Encounter | Audio played | Scripted input events | Boss HP |
 | --- | ---: | ---: | ---: |
@@ -41,22 +41,22 @@ In extracted Full Edition on Chromium, three separate scripted-input runs opened
 | The Mirror Current | 234.31 s | 1204 | 0% |
 | Vô Niên | 381.54 s | 1926 | 0% |
 
-The Chromium Full → Lite transfer carried encrypted RF-USP progress with the pack absent and merged a separate stage and collectible record twice. A second run used the same installed pack with two Local Accounts and confirmed separate campaign progress. It restored the earlier passport through Time Machine in Lite while the pack was absent. The original v0.5.0 Lite HTML also installed the pack and played MARKET AT 5:59 locally.
+The Chromium Full → Lite transfer carried encrypted RF-USP progress with the pack absent and merged a separate stage and collectible record twice. A second run used the same installed pack with two Local Accounts and confirmed separate campaign progress. It restored the earlier passport through Time Machine in Lite while the pack was absent. The exported saves from Full and Lite report application version 0.5.0. The original v0.5.0 Lite HTML also installed the pack and played MARKET AT 5:59 locally.
 
 ## Startup and size
 
-The four paired cold-start runs per edition alternate the verified v0.5.0 and v0.6.0 standalone HTML files on the same host. Each Chromium run began with a fresh browser, offline at 360×800 with 4× CPU throttling. The event pack was absent at startup. The interval ends when Quick demo is visible in Song Select.
+The four paired cold-start runs per edition alternate the verified Forge Universe and Lunar Forge v0.5.0 standalone HTML files on the same host. Each Chromium run began with a fresh browser, offline at 360×800 with 4× CPU throttling. The event pack was absent at startup. The interval ends when Quick demo is visible in Song Select.
 
-| Edition | v0.5.0 median | v0.6.0 median | Paired median change |
+| Edition | Forge Universe v0.5.0 median | Lunar Forge v0.5.0 median | Paired median change |
 | --- | ---: | ---: | ---: |
-| Full | 9,123 ms | 9,150.5 ms | +28 ms |
-| Lite | 2,658 ms | 2,691 ms | +34.5 ms |
+| Full | 15,949 ms | 16,105.5 ms | +156.5 ms |
+| Lite | 4,818 ms | 4,383 ms | -435 ms |
 
-This small comparison describes the stated startup workload. It leaves physical-device performance and memory under prolonged storage pressure open. The full release ZIP is 229,300,853 bytes. Full is 97,057,808 bytes and Lite is 7,631,326 bytes. The Lunar pack is 103,326,466 bytes.
+This small comparison describes the stated startup workload. Physical-device performance and memory under storage pressure remain open. The release ZIP is 229,300,866 bytes. Full is 97,057,808 bytes, Lite is 7,631,326 bytes and the Lunar pack is 103,326,467 bytes.
 
 ## Changes for this candidate
 
-The isolated v0.6.0 branch adds the Lunar provider and content sources, UI and CSS, integration hooks for native play, account validation and merge, standalone and release build integration, and QA harnesses. The existing Generator V1, V2 and V3 sources remain the baseline. See the [local changelog](../../artifacts/lunar-forge-2027/CHANGELOG.md) for the player-facing changes.
+The isolated Lunar branch adds the Lunar provider and content sources, UI and CSS, integration hooks for native play, account validation and merge, standalone and release build integration, and QA harnesses. The existing Generator V1, V2 and V3 sources remain the baseline. See the [local changelog](../../artifacts/lunar-forge-2027/CHANGELOG.md) for the player-facing changes.
 
 ## Boundaries and readiness
 

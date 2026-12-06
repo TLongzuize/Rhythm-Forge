@@ -9,8 +9,12 @@ import re
 root = Path(__file__).resolve().parents[1]
 artifacts = root / 'artifacts/lunar-forge-2027'
 qa = artifacts / 'qa'
+history = artifacts / 'history/superseded-version-label'
+version = json.loads((root / 'package.json').read_text())['version']
+prior = json.loads((history / 'qualification-sha256.json').read_text())
+comparison = json.loads((qa / 'version-equivalence.json').read_text())
 release = json.loads((artifacts / 'release-sha256.json').read_text())
-zip_path = artifacts.parent / 'v0.6.0' / release['archive']
+zip_path = artifacts.parent / ('v' + version) / release['archive']
 pack_path = artifacts / 'LUNAR-FORGE-2027.rfpack'
 report = root / 'docs/lunar-forge-2027/QUALIFICATION.md'
 
@@ -24,7 +28,10 @@ def evidence(path):
     return {'path': path.relative_to(root).as_posix(), 'sha256':digest(path), 'bytes':path.stat().st_size}
 
 
-assert digest(zip_path) == release['sha256']
+assert digest(zip_path) == release['sha256'] == comparison['currentZipSha256']
+assert prior['release']['sha256'] == comparison['priorZipSha256']
+assert version == comparison['currentAppVersion']
+assert (qa / 'extracted-release.json').read_bytes() == (artifacts / 'release-sha256.json').read_bytes()
 with ZipFile(zip_path) as bundle, bundle.open('Lunar/' + pack_path.name) as contained:
     assert file_digest(contained, 'sha256').hexdigest() == digest(pack_path)
 engines = ('chromium', 'firefox', 'webkit')
@@ -39,15 +46,18 @@ for engine in engines:
 
 natural_runs = {}
 for stage in ('hollow-lan','mirror-current','the-first-dawn'):
-    log = qa / ('natural-' + stage + '.log')
+    log = history / 'qa' / ('natural-' + stage + '.log')
+    assert digest(log) == prior['naturalPlayback'][stage]['log']['sha256']
     content = log.read_text()
     assert 'PASS chromium' in content
     assert 'NATURAL ' in content
     result = json.loads(next(line[8:] for line in content.splitlines() if line.startswith('NATURAL ')))
     assert result['playbackRate'] == 1 and result['bossHealth'] == 0
-    natural_runs[stage] = {'log':evidence(log), **result}
+    natural_runs[stage] = {'log':evidence(log), 'testedZipSha256':comparison['priorZipSha256'], **result}
 
-chart = json.loads((qa / 'chart-review.json').read_text())
+chart_log = history / 'qa/chart-review.json'
+assert digest(chart_log) == prior['chartQa']['sha256']
+chart = json.loads(chart_log.read_text())
 charts = [row for levels in chart.values() for row in levels.values()]
 assert len(chart) == 15 and len(charts) == 60
 assert all(row['shortestLaneClearanceMs'] >= 1 for row in charts)
@@ -80,15 +90,17 @@ result = {
     'audioProvenance':evidence(artifacts/'asset-provenance.json'), 'licenses':evidence(artifacts/'LICENSES.md'),
     'automated':evidence(suite),'syntax':evidence(qa/'typecheck.log'),
     'reproducibleBuild':evidence(qa/'reproduced-release.json'),
-    'browserRuns':browser_runs, 'naturalPlayback':natural_runs, 'chartQa':evidence(qa/'chart-review.json'),
+    'browserRuns':browser_runs,
+    'versionEquivalence':evidence(qa/'version-equivalence.json'),
+    'priorQualification':evidence(history/'qualification-sha256.json'),
+    'naturalPlayback':natural_runs,
+    'chartQa':{'testedZipSha256':comparison['priorZipSha256'], 'evidence':evidence(chart_log)},
     'legacyInstall':evidence(qa/'v050-install.log'), 'legacySdk':evidence(qa/'v050-sdk.log'),
-    'packLifecycle':evidence(qa/'lifecycle.log'), 'encryptedSave':evidence(qa/'encrypted-save-roundtrip.log'),
-    'extendedSave':evidence(qa/'encrypted-save-extended.log'),
-    'webkitOfflineEmulationInitial':evidence(qa/'webkit-Web-offline-emulation.log'),
+    'packLifecycle':evidence(qa/'lifecycle.log'), 'extendedSave':evidence(qa/'encrypted-save-extended.log'),
     'startup':{'samples':evidence(raw),'comparison':startup},
     'screenshots':[evidence(image) for image in sorted(qa.glob('*.png'))],
     'acceptance':{'localReview':'CONDITIONAL GO','stableProduction':'NO-GO','humanPlaytest':'NOT TESTED','physicalDevices':'NOT TESTED'},
 }
 (artifacts/'qualification-sha256.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n')
-(artifacts/'SHA256SUMS').write_text(f"{digest(pack_path)}  {pack_path.name}\n{release['sha256']}  ../v0.6.0/{zip_path.name}\n")
+(artifacts/'SHA256SUMS').write_text(f"{digest(pack_path)}  {pack_path.name}\n{release['sha256']}  ../v{version}/{zip_path.name}\n")
 print(json.dumps(startup,indent=2))

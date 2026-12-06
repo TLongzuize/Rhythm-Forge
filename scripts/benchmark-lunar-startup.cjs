@@ -9,7 +9,7 @@ const { chromium } = require('playwright-core');
 const [beforeDir, afterDir, beforeReceipt, afterReceipt, roundCount = '4', start = '1'] = process.argv.slice(2);
 const variants = {
   A: { root: beforeDir, receipt: beforeReceipt, label: 'qualified v0.5.0 baseline' },
-  B: { root: afterDir, receipt: afterReceipt, label: 'Lunar Forge v0.6.0 candidate' },
+  B: { root: afterDir, receipt: afterReceipt, label: 'Lunar Forge v0.5.0 candidate' },
 };
 const editions = ['Full', 'Lite'];
 const viewport = { width: 360, height: 800 };

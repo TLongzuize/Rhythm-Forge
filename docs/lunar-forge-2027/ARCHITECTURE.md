@@ -1,8 +1,8 @@
 # Lunar Forge 2027 implementation
 
-The v0.5.0 archive on the Desktop is the immutable release baseline. This separate development checkout uses v0.6.0 because the trusted event provider adds backward-compatible application capability. The existing RF Content Pack 1.0 and RF-USP 1 formats are retained.
+The Forge Universe v0.5.0 archive on the Desktop is the release baseline. This separate Lunar Forge build also uses application version v0.5.0. It contains the trusted Lunar event provider. The existing RF Content Pack 1.0 and RF-USP 1 formats are retained.
 
-| Capability | v0.5.0 installed pack | v0.6.0 with Lunar Forge |
+| Capability | Forge Universe v0.5.0 with the pack installed | Lunar Forge v0.5.0 build |
 | --- | --- | --- |
 | Fifteen recordings, artwork, 60 charts and accent | Supported by the existing format | Same data pack and lifecycle |
 | Campaign, dialogue, attack logic and rewards | Available in the game for bundled providers such as Winter | Lunar provider shipped in Web, Full and Lite, reading from installed Lunar data |

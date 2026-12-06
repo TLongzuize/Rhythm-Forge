@@ -8,10 +8,11 @@ const { pathToFileURL } = require('node:url');
 const engines = require('playwright-core');
 
 const [engine='chromium',edition='Web',naturalStage] = process.argv.slice(2);
-const artifactRoot = resolve(process.env.RF_LUNAR_ARTIFACTS ?? 'artifacts/v0.6.0');
+const { version } = require('../package.json');
+const artifactRoot = resolve(process.env.RF_LUNAR_ARTIFACTS ?? 'artifacts/v' + version);
 const output = resolve(process.env.RF_LUNAR_QA ?? 'artifacts/lunar-forge-2027/qa');
 const pack = resolve(process.env.RF_LUNAR_PACK ?? 'artifacts/lunar-forge-2027/LUNAR-FORGE-2027.rfpack');
-const basename = 'Rhythm-Forge-v0.6.0-LUNAR-FORGE-2027';
+const basename = 'Rhythm-Forge-v' + version + '-LUNAR-FORGE-2027';
 const action = name => '[data-action="'+name+'"]';
 const nav = screen => '.lz-top [data-screen="'+screen+'"]';
 const box = name => ({name,exact:true});
@@ -184,6 +185,8 @@ async function playNatural(page,stage) {
     page.setDefaultTimeout(25_000);
     page.on('pageerror',error=>errors.push(error.message));
     await page.goto(url,{waitUntil:'domcontentloaded'});
+    assert.equal(await page.locator('meta[name="application-version"]').getAttribute('content'), version);
+    assert.equal(await page.locator('meta[name="rhythm-forge-edition"]').getAttribute('content'), edition.toLowerCase());
     await page.getByRole('button',box('Skip intro')).click();
     await page.locator('#rf-splash').waitFor({state:'hidden'});
     if(await page.locator(action('dismiss-winter')).isVisible())await page.locator(action('dismiss-winter')).click();
