@@ -8,8 +8,9 @@ const playwright = require('playwright-core');
 
 const output = resolve(process.env.RF_QA_ROOT || 'artifacts/v0.5.0');
 const evidence = resolve(process.env.RF_QA_EVIDENCE || 'artifacts/v0.5.0/qa/packs');
-const full = resolve(output, 'Rhythm-Forge-v0.5.0-FORGE-UNIVERSE-Full.html');
-const lite = resolve(output, 'Rhythm-Forge-v0.5.0-FORGE-UNIVERSE-Lite.html');
+const basename = process.env.RF_QA_BASENAME || 'Rhythm-Forge-v0.5.0-FORGE-UNIVERSE';
+const full = resolve(output, basename + '-Full.html');
+const lite = resolve(output, basename + '-Lite.html');
 const sample = resolve(output, 'First-Signal.rfpack');
 const winter = 'rhythm-forge.winter-2026';
 const first = 'forge-sdk.first-signal';

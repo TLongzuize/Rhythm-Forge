@@ -1,0 +1,559 @@
+{
+  "format": "1.0",
+  "id": "rhythmforge.lunar-forge-2027",
+  "name": "LUNAR FORGE 2027",
+  "author": "Rhythm Forge",
+  "description": "THE FIRST DAWN. Fifteen rhythm arrangements for a Vietnamese Tết fantasy, with four difficulties per song. For the story and official event progression, open Lunar Forge in Rhythm Forge 0.6.0.",
+  "version": "1.0.0",
+  "type": "expansion",
+  "capabilities": [
+    "music",
+    "theme"
+  ],
+  "game": {
+    "min": "0.5.0"
+  },
+  "dependencies": [],
+  "license": {
+    "name": "Soundtrack CC BY 4.0",
+    "notice": "Licensed recordings by Scott Buckley (https://www.scottbuckley.com.au/library/), Shane Ivers (https://www.silvermansound.com/) and Neon Husky (https://neonhusky.dev/free/). CC BY 4.0 terms: https://creativecommons.org/licenses/by/4.0/. The artist field retains original titles. Complete performances re-encoded to MP3. Preserve the companion LICENSES.md when sharing this pack.",
+    "redistribute": true
+  },
+  "artwork": "artwork/event-key-art.jpg",
+  "preview": "audio/spring-rush.mp3",
+  "theme": {
+    "id": "lunar-vermilion",
+    "name": "Lunar Vermilion",
+    "accent": "#a51f29"
+  },
+  "songs": [
+    {
+      "id": "market-at-559",
+      "title": "MARKET AT 5:59",
+      "artist": "Scott Buckley · Electric Dreams",
+      "audio": "audio/market-at-559.mp3",
+      "artwork": "artwork/market-at-559.jpg",
+      "charts": [
+        {
+          "id": "market-at-559-easy",
+          "path": "charts/market-at-559-easy.json",
+          "difficulty": "easy"
+        },
+        {
+          "id": "market-at-559-normal",
+          "path": "charts/market-at-559-normal.json",
+          "difficulty": "normal"
+        },
+        {
+          "id": "market-at-559-hard",
+          "path": "charts/market-at-559-hard.json",
+          "difficulty": "hard"
+        },
+        {
+          "id": "market-at-559-expert",
+          "path": "charts/market-at-559-expert.json",
+          "difficulty": "expert"
+        }
+      ]
+    },
+    {
+      "id": "red-paper-gold-thread",
+      "title": "RED PAPER, GOLD THREAD",
+      "artist": "Neon Husky · Initial Commit",
+      "audio": "audio/red-paper-gold-thread.mp3",
+      "artwork": "artwork/red-paper-gold-thread.jpg",
+      "charts": [
+        {
+          "id": "red-paper-gold-thread-easy",
+          "path": "charts/red-paper-gold-thread-easy.json",
+          "difficulty": "easy"
+        },
+        {
+          "id": "red-paper-gold-thread-normal",
+          "path": "charts/red-paper-gold-thread-normal.json",
+          "difficulty": "normal"
+        },
+        {
+          "id": "red-paper-gold-thread-hard",
+          "path": "charts/red-paper-gold-thread-hard.json",
+          "difficulty": "hard"
+        },
+        {
+          "id": "red-paper-gold-thread-expert",
+          "path": "charts/red-paper-gold-thread-expert.json",
+          "difficulty": "expert"
+        }
+      ]
+    },
+    {
+      "id": "spring-rush",
+      "title": "SPRING RUSH",
+      "artist": "Shane Ivers · ChipStep",
+      "audio": "audio/spring-rush.mp3",
+      "artwork": "artwork/spring-rush.jpg",
+      "charts": [
+        {
+          "id": "spring-rush-easy",
+          "path": "charts/spring-rush-easy.json",
+          "difficulty": "easy"
+        },
+        {
+          "id": "spring-rush-normal",
+          "path": "charts/spring-rush-normal.json",
+          "difficulty": "normal"
+        },
+        {
+          "id": "spring-rush-hard",
+          "path": "charts/spring-rush-hard.json",
+          "difficulty": "hard"
+        },
+        {
+          "id": "spring-rush-expert",
+          "path": "charts/spring-rush-expert.json",
+          "difficulty": "expert"
+        }
+      ]
+    },
+    {
+      "id": "drums-wake-the-city",
+      "title": "DRUMS WAKE THE CITY",
+      "artist": "Scott Buckley · Vanguard",
+      "audio": "audio/drums-wake-the-city.mp3",
+      "artwork": "artwork/drums-wake-the-city.jpg",
+      "charts": [
+        {
+          "id": "drums-wake-the-city-easy",
+          "path": "charts/drums-wake-the-city-easy.json",
+          "difficulty": "easy"
+        },
+        {
+          "id": "drums-wake-the-city-normal",
+          "path": "charts/drums-wake-the-city-normal.json",
+          "difficulty": "normal"
+        },
+        {
+          "id": "drums-wake-the-city-hard",
+          "path": "charts/drums-wake-the-city-hard.json",
+          "difficulty": "hard"
+        },
+        {
+          "id": "drums-wake-the-city-expert",
+          "path": "charts/drums-wake-the-city-expert.json",
+          "difficulty": "expert"
+        }
+      ]
+    },
+    {
+      "id": "lionheart-parade",
+      "title": "LIONHEART PARADE",
+      "artist": "Neon Husky · First Push",
+      "audio": "audio/lionheart-parade.mp3",
+      "artwork": "artwork/lionheart-parade.jpg",
+      "charts": [
+        {
+          "id": "lionheart-parade-easy",
+          "path": "charts/lionheart-parade-easy.json",
+          "difficulty": "easy"
+        },
+        {
+          "id": "lionheart-parade-normal",
+          "path": "charts/lionheart-parade-normal.json",
+          "difficulty": "normal"
+        },
+        {
+          "id": "lionheart-parade-hard",
+          "path": "charts/lionheart-parade-hard.json",
+          "difficulty": "hard"
+        },
+        {
+          "id": "lionheart-parade-expert",
+          "path": "charts/lionheart-parade-expert.json",
+          "difficulty": "expert"
+        }
+      ]
+    },
+    {
+      "id": "eight-beats-to-midnight",
+      "title": "EIGHT BEATS TO MIDNIGHT",
+      "artist": "Shane Ivers · Smash It",
+      "audio": "audio/eight-beats-to-midnight.mp3",
+      "artwork": "artwork/eight-beats-to-midnight.jpg",
+      "charts": [
+        {
+          "id": "eight-beats-to-midnight-easy",
+          "path": "charts/eight-beats-to-midnight-easy.json",
+          "difficulty": "easy"
+        },
+        {
+          "id": "eight-beats-to-midnight-normal",
+          "path": "charts/eight-beats-to-midnight-normal.json",
+          "difficulty": "normal"
+        },
+        {
+          "id": "eight-beats-to-midnight-hard",
+          "path": "charts/eight-beats-to-midnight-hard.json",
+          "difficulty": "hard"
+        },
+        {
+          "id": "eight-beats-to-midnight-expert",
+          "path": "charts/eight-beats-to-midnight-expert.json",
+          "difficulty": "expert"
+        }
+      ]
+    },
+    {
+      "id": "hollow-lan",
+      "title": "HOLLOW LÂN",
+      "artist": "Scott Buckley · Pursuit",
+      "audio": "audio/hollow-lan.mp3",
+      "artwork": "artwork/hollow-lan.jpg",
+      "charts": [
+        {
+          "id": "hollow-lan-easy",
+          "path": "charts/hollow-lan-easy.json",
+          "difficulty": "easy"
+        },
+        {
+          "id": "hollow-lan-normal",
+          "path": "charts/hollow-lan-normal.json",
+          "difficulty": "normal"
+        },
+        {
+          "id": "hollow-lan-hard",
+          "path": "charts/hollow-lan-hard.json",
+          "difficulty": "hard"
+        },
+        {
+          "id": "hollow-lan-expert",
+          "path": "charts/hollow-lan-expert.json",
+          "difficulty": "expert"
+        }
+      ]
+    },
+    {
+      "id": "river-of-lanterns",
+      "title": "RIVER OF LANTERNS",
+      "artist": "Scott Buckley · Tears in Rain",
+      "audio": "audio/river-of-lanterns.mp3",
+      "artwork": "artwork/river-of-lanterns.jpg",
+      "charts": [
+        {
+          "id": "river-of-lanterns-easy",
+          "path": "charts/river-of-lanterns-easy.json",
+          "difficulty": "easy"
+        },
+        {
+          "id": "river-of-lanterns-normal",
+          "path": "charts/river-of-lanterns-normal.json",
+          "difficulty": "normal"
+        },
+        {
+          "id": "river-of-lanterns-hard",
+          "path": "charts/river-of-lanterns-hard.json",
+          "difficulty": "hard"
+        },
+        {
+          "id": "river-of-lanterns-expert",
+          "path": "charts/river-of-lanterns-expert.json",
+          "difficulty": "expert"
+        }
+      ]
+    },
+    {
+      "id": "the-names-we-carry",
+      "title": "THE NAMES WE CARRY",
+      "artist": "Scott Buckley · Reverie",
+      "audio": "audio/the-names-we-carry.mp3",
+      "artwork": "artwork/the-names-we-carry.jpg",
+      "charts": [
+        {
+          "id": "the-names-we-carry-easy",
+          "path": "charts/the-names-we-carry-easy.json",
+          "difficulty": "easy"
+        },
+        {
+          "id": "the-names-we-carry-normal",
+          "path": "charts/the-names-we-carry-normal.json",
+          "difficulty": "normal"
+        },
+        {
+          "id": "the-names-we-carry-hard",
+          "path": "charts/the-names-we-carry-hard.json",
+          "difficulty": "hard"
+        },
+        {
+          "id": "the-names-we-carry-expert",
+          "path": "charts/the-names-we-carry-expert.json",
+          "difficulty": "expert"
+        }
+      ]
+    },
+    {
+      "id": "reflection-without-a-face",
+      "title": "REFLECTION WITHOUT A FACE",
+      "artist": "Scott Buckley · Resonance",
+      "audio": "audio/reflection-without-a-face.mp3",
+      "artwork": "artwork/reflection-without-a-face.jpg",
+      "charts": [
+        {
+          "id": "reflection-without-a-face-easy",
+          "path": "charts/reflection-without-a-face-easy.json",
+          "difficulty": "easy"
+        },
+        {
+          "id": "reflection-without-a-face-normal",
+          "path": "charts/reflection-without-a-face-normal.json",
+          "difficulty": "normal"
+        },
+        {
+          "id": "reflection-without-a-face-hard",
+          "path": "charts/reflection-without-a-face-hard.json",
+          "difficulty": "hard"
+        },
+        {
+          "id": "reflection-without-a-face-expert",
+          "path": "charts/reflection-without-a-face-expert.json",
+          "difficulty": "expert"
+        }
+      ]
+    },
+    {
+      "id": "mirror-current",
+      "title": "MIRROR CURRENT",
+      "artist": "Scott Buckley · Simulacra",
+      "audio": "audio/mirror-current.mp3",
+      "artwork": "artwork/mirror-current.jpg",
+      "charts": [
+        {
+          "id": "mirror-current-easy",
+          "path": "charts/mirror-current-easy.json",
+          "difficulty": "easy"
+        },
+        {
+          "id": "mirror-current-normal",
+          "path": "charts/mirror-current-normal.json",
+          "difficulty": "normal"
+        },
+        {
+          "id": "mirror-current-hard",
+          "path": "charts/mirror-current-hard.json",
+          "difficulty": "hard"
+        },
+        {
+          "id": "mirror-current-expert",
+          "path": "charts/mirror-current-expert.json",
+          "difficulty": "expert"
+        }
+      ]
+    },
+    {
+      "id": "the-unstruck-bell",
+      "title": "THE UNSTRUCK BELL",
+      "artist": "Scott Buckley · Machina",
+      "audio": "audio/the-unstruck-bell.mp3",
+      "artwork": "artwork/the-unstruck-bell.jpg",
+      "charts": [
+        {
+          "id": "the-unstruck-bell-easy",
+          "path": "charts/the-unstruck-bell-easy.json",
+          "difficulty": "easy"
+        },
+        {
+          "id": "the-unstruck-bell-normal",
+          "path": "charts/the-unstruck-bell-normal.json",
+          "difficulty": "normal"
+        },
+        {
+          "id": "the-unstruck-bell-hard",
+          "path": "charts/the-unstruck-bell-hard.json",
+          "difficulty": "hard"
+        },
+        {
+          "id": "the-unstruck-bell-expert",
+          "path": "charts/the-unstruck-bell-expert.json",
+          "difficulty": "expert"
+        }
+      ]
+    },
+    {
+      "id": "the-last-night-of-binh-ngo",
+      "title": "THE LAST NIGHT OF BÍNH NGỌ",
+      "artist": "Scott Buckley · Emergent",
+      "audio": "audio/the-last-night-of-binh-ngo.mp3",
+      "artwork": "artwork/the-last-night-of-binh-ngo.jpg",
+      "charts": [
+        {
+          "id": "last-night-binh-ngo-easy",
+          "path": "charts/the-last-night-of-binh-ngo-easy.json",
+          "difficulty": "easy"
+        },
+        {
+          "id": "last-night-binh-ngo-normal",
+          "path": "charts/the-last-night-of-binh-ngo-normal.json",
+          "difficulty": "normal"
+        },
+        {
+          "id": "last-night-binh-ngo-hard",
+          "path": "charts/the-last-night-of-binh-ngo-hard.json",
+          "difficulty": "hard"
+        },
+        {
+          "id": "last-night-binh-ngo-expert",
+          "path": "charts/the-last-night-of-binh-ngo-expert.json",
+          "difficulty": "expert"
+        }
+      ]
+    },
+    {
+      "id": "moc-duong-ascending",
+      "title": "MỘC DƯƠNG ASCENDING",
+      "artist": "Scott Buckley · Ascension",
+      "audio": "audio/moc-duong-ascending.mp3",
+      "artwork": "artwork/moc-duong-ascending.jpg",
+      "charts": [
+        {
+          "id": "moc-duong-ascending-easy",
+          "path": "charts/moc-duong-ascending-easy.json",
+          "difficulty": "easy"
+        },
+        {
+          "id": "moc-duong-ascending-normal",
+          "path": "charts/moc-duong-ascending-normal.json",
+          "difficulty": "normal"
+        },
+        {
+          "id": "moc-duong-ascending-hard",
+          "path": "charts/moc-duong-ascending-hard.json",
+          "difficulty": "hard"
+        },
+        {
+          "id": "moc-duong-ascending-expert",
+          "path": "charts/moc-duong-ascending-expert.json",
+          "difficulty": "expert"
+        }
+      ]
+    },
+    {
+      "id": "the-first-dawn",
+      "title": "THE FIRST DAWN",
+      "artist": "Scott Buckley · Goliath",
+      "audio": "audio/the-first-dawn.mp3",
+      "artwork": "artwork/the-first-dawn.jpg",
+      "charts": [
+        {
+          "id": "the-first-dawn-easy",
+          "path": "charts/the-first-dawn-easy.json",
+          "difficulty": "easy"
+        },
+        {
+          "id": "the-first-dawn-normal",
+          "path": "charts/the-first-dawn-normal.json",
+          "difficulty": "normal"
+        },
+        {
+          "id": "the-first-dawn-hard",
+          "path": "charts/the-first-dawn-hard.json",
+          "difficulty": "hard"
+        },
+        {
+          "id": "the-first-dawn-expert",
+          "path": "charts/the-first-dawn-expert.json",
+          "difficulty": "expert"
+        }
+      ]
+    }
+  ],
+  "assets": [
+    "artwork/event-key-art.jpg",
+    "audio/market-at-559.mp3",
+    "artwork/market-at-559.jpg",
+    "charts/market-at-559-easy.json",
+    "charts/market-at-559-normal.json",
+    "charts/market-at-559-hard.json",
+    "charts/market-at-559-expert.json",
+    "audio/red-paper-gold-thread.mp3",
+    "artwork/red-paper-gold-thread.jpg",
+    "charts/red-paper-gold-thread-easy.json",
+    "charts/red-paper-gold-thread-normal.json",
+    "charts/red-paper-gold-thread-hard.json",
+    "charts/red-paper-gold-thread-expert.json",
+    "audio/spring-rush.mp3",
+    "artwork/spring-rush.jpg",
+    "charts/spring-rush-easy.json",
+    "charts/spring-rush-normal.json",
+    "charts/spring-rush-hard.json",
+    "charts/spring-rush-expert.json",
+    "audio/drums-wake-the-city.mp3",
+    "artwork/drums-wake-the-city.jpg",
+    "charts/drums-wake-the-city-easy.json",
+    "charts/drums-wake-the-city-normal.json",
+    "charts/drums-wake-the-city-hard.json",
+    "charts/drums-wake-the-city-expert.json",
+    "audio/lionheart-parade.mp3",
+    "artwork/lionheart-parade.jpg",
+    "charts/lionheart-parade-easy.json",
+    "charts/lionheart-parade-normal.json",
+    "charts/lionheart-parade-hard.json",
+    "charts/lionheart-parade-expert.json",
+    "audio/eight-beats-to-midnight.mp3",
+    "artwork/eight-beats-to-midnight.jpg",
+    "charts/eight-beats-to-midnight-easy.json",
+    "charts/eight-beats-to-midnight-normal.json",
+    "charts/eight-beats-to-midnight-hard.json",
+    "charts/eight-beats-to-midnight-expert.json",
+    "audio/hollow-lan.mp3",
+    "artwork/hollow-lan.jpg",
+    "charts/hollow-lan-easy.json",
+    "charts/hollow-lan-normal.json",
+    "charts/hollow-lan-hard.json",
+    "charts/hollow-lan-expert.json",
+    "audio/river-of-lanterns.mp3",
+    "artwork/river-of-lanterns.jpg",
+    "charts/river-of-lanterns-easy.json",
+    "charts/river-of-lanterns-normal.json",
+    "charts/river-of-lanterns-hard.json",
+    "charts/river-of-lanterns-expert.json",
+    "audio/the-names-we-carry.mp3",
+    "artwork/the-names-we-carry.jpg",
+    "charts/the-names-we-carry-easy.json",
+    "charts/the-names-we-carry-normal.json",
+    "charts/the-names-we-carry-hard.json",
+    "charts/the-names-we-carry-expert.json",
+    "audio/reflection-without-a-face.mp3",
+    "artwork/reflection-without-a-face.jpg",
+    "charts/reflection-without-a-face-easy.json",
+    "charts/reflection-without-a-face-normal.json",
+    "charts/reflection-without-a-face-hard.json",
+    "charts/reflection-without-a-face-expert.json",
+    "audio/mirror-current.mp3",
+    "artwork/mirror-current.jpg",
+    "charts/mirror-current-easy.json",
+    "charts/mirror-current-normal.json",
+    "charts/mirror-current-hard.json",
+    "charts/mirror-current-expert.json",
+    "audio/the-unstruck-bell.mp3",
+    "artwork/the-unstruck-bell.jpg",
+    "charts/the-unstruck-bell-easy.json",
+    "charts/the-unstruck-bell-normal.json",
+    "charts/the-unstruck-bell-hard.json",
+    "charts/the-unstruck-bell-expert.json",
+    "audio/the-last-night-of-binh-ngo.mp3",
+    "artwork/the-last-night-of-binh-ngo.jpg",
+    "charts/the-last-night-of-binh-ngo-easy.json",
+    "charts/the-last-night-of-binh-ngo-normal.json",
+    "charts/the-last-night-of-binh-ngo-hard.json",
+    "charts/the-last-night-of-binh-ngo-expert.json",
+    "audio/moc-duong-ascending.mp3",
+    "artwork/moc-duong-ascending.jpg",
+    "charts/moc-duong-ascending-easy.json",
+    "charts/moc-duong-ascending-normal.json",
+    "charts/moc-duong-ascending-hard.json",
+    "charts/moc-duong-ascending-expert.json",
+    "audio/the-first-dawn.mp3",
+    "artwork/the-first-dawn.jpg",
+    "charts/the-first-dawn-easy.json",
+    "charts/the-first-dawn-normal.json",
+    "charts/the-first-dawn-hard.json",
+    "charts/the-first-dawn-expert.json"
+  ]
+}

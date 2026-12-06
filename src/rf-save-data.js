@@ -1,3 +1,5 @@
+import { LUNAR_EVENT_ID } from './lunar/story.js';
+import { validateLunarPassport } from './lunar/event.js';
 import { validateChart } from './core.js';
 import { calculateScoreV2, normalizeScoreGrade, SCORE_V2_VERSION } from './score-v2.js';
 import { accountUuid, bgmTrackBlob, isAccountId } from './rf-accounts.js';
@@ -276,6 +278,9 @@ function validateRfProgression(account, plays, ledger) {
   const known = new Map(plays.map(play => [play.id, play]));
   const seasonal = account.seasonal;
   consistent(saveObject(seasonal), 'The seasonal record has an invalid shape.');
+  if (seasonal[LUNAR_EVENT_ID] !== undefined) {
+    consistent(validateLunarPassport(seasonal[LUNAR_EVENT_ID]), 'The Lunar Forge passport is invalid.');
+  }
   const passport = seasonal[WINTER_EVENT.id];
   if (passport) {
     consistent(saveObject(passport) && saveObject(passport.stages) &&

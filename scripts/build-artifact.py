@@ -18,7 +18,7 @@ parser.add_argument('--edition', choices=standalone_targets, default='full')
 args = parser.parse_args()
 target = standalone_targets[args.edition]
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..'))
-core=re.sub(r"^import [^\n]*\n",'',open('src/'+'core.js').read(),count=1,flags=re.M); app=open('src/'+'app.js').read(); css=open('src/styles.css').read()+open('src/osu.css').read()+open('src/rf-fix.css').read()+open('src/packs/manager.css').read(); html=open('index.html').read()
+core=re.sub(r"^import [^\n]*\n",'',open('src/'+'core.js').read(),count=1,flags=re.M); app=open('src/'+'app.js').read(); css=open('src/styles.css').read()+open('src/osu.css').read()+open('src/rf-fix.css').read()+open('src/packs/manager.css').read()+open('src/lunar/lunar.css').read(); html=open('index.html').read()
 edition_meta = '<meta name="rhythm-forge-edition" content="web" />'
 assert html.count(edition_meta) == 1, 'Missing Web edition marker in index.html.'
 html = html.replace(edition_meta, f'<meta name="rhythm-forge-edition" content="{args.edition}" />')
@@ -100,13 +100,14 @@ def flatten_feature(path, replacement=None):
 
 save_worker_source = (
     worker_core + f"const {{{','.join(score_exports)}}}=(()=>{{\n{score}\nreturn {{{','.join(score_exports)}}};}})();\n"
-    + ''.join(flatten_feature(path) for path in ['rf-accounts.js', 'rf-save.js', 'rf-points.js', 'rf-progression.js', 'packs/winter-data.js', 'rf-winter.js', 'rf-save-data.js'])
+    + ''.join(flatten_feature(path) for path in ['rf-accounts.js', 'rf-save.js', 'rf-points.js', 'rf-progression.js', 'packs/winter-data.js', 'rf-winter.js', 'lunar/story.js', 'lunar/release-assets.js', 'lunar/event.js', 'rf-save-data.js'])
     + re.sub(r'^import [^\n]*\n', '', open('src/'+'rf-save-worker.js').read(), flags=re.M)
 )
 save_worker_factory = "worker = new Worker(new URL('./rf-save-worker.js', import.meta.url), { type: 'module' });"
 save_worker_blob = "const url=URL.createObjectURL(new Blob([" + json.dumps(save_worker_source) + "],{type:'text/javascript'})); try { worker=new Worker(url); } finally { URL.revokeObjectURL(url); }"
 feature_paths = ['rf-edition.js', 'playback-session.js', 'generation-manager.js', 'rf-accounts.js',
-                 'rf-save.js', 'rf-points.js', 'rf-progression.js', 'packs/winter-data.js', 'rf-winter.js', 'rf-account-ui.js', 'rf-save-data.js', 'rf-save-merge.js', 'rf-save-client.js', 'rf-winter-ui.js', 'winter-charts.js', 'rf-practice.js', 'packs/format.js', 'packs/save-content.js', 'rf-save-ui.js', 'packs/registry.js', 'packs/official.js', 'packs/manager-ui.js']
+                 'rf-save.js', 'rf-points.js', 'rf-progression.js', 'packs/winter-data.js', 'rf-winter.js', 'rf-account-ui.js',
+                 'lunar/story.js', 'lunar/release-assets.js', 'lunar/event.js', 'lunar/boss.js', 'lunar/credits.js', 'lunar/portraits.js', 'lunar/interface.js', 'rf-save-data.js', 'rf-save-merge.js', 'rf-save-client.js', 'rf-winter-ui.js', 'winter-charts.js', 'rf-practice.js', 'packs/format.js', 'packs/save-content.js', 'rf-save-ui.js', 'packs/registry.js', 'packs/official.js', 'packs/manager-ui.js']
 # Store media outside executable JavaScript. Once an asset is requested, its
 # local object URL replaces the original encoded text.
 winter_assets = []
@@ -166,6 +167,7 @@ css = '/*\n' + '\n\n'.join(credits) + '\n*/\n' + css
 html=html.replace('<link rel="stylesheet" href="./src/styles.css" />',f'<style>{css}</style>')
 html=html.replace('<link rel="stylesheet" href="./src/osu.css" />','').replace('<link rel="stylesheet" href="./src/rf-fix.css" />','')
 html=html.replace('<link rel="stylesheet" href="./src/packs/manager.css" />','')
+html=html.replace('<link rel="stylesheet" href="./src/lunar/lunar.css" />','')
 html=re.sub(r'<link rel="preconnect"[^>]*>','',html)
 html=re.sub(r'<link href="https://fonts\.googleapis\.com/[^>]*>','',html)
 html=re.sub(r'<link rel="preconnect"[^>]*>','',html)

@@ -68,6 +68,7 @@ jobs:
           export NODE_PATH="$RUNNER_TEMP/rf-browser/node_modules"
           export RF_QA_ROOT="$RUNNER_TEMP/rf-candidate"
           export RF_QA_WEB_ROOT="$RUNNER_TEMP/rf-candidate/Web"
+          export RF_QA_BASENAME="$(python3 scripts/build-local-release.py --basename)"
           export RF_QA_EVIDENCE="$RUNNER_TEMP/rf-output"
           node scripts/browser-v050-packs.cjs chromium firefox webkit | tee "$RUNNER_TEMP/rf-release/browser-qualification.log"
           zip=$(find "$RUNNER_TEMP/rf-release" -name '*.zip' -print)
@@ -76,6 +77,19 @@ jobs:
           cmp "$RF_QA_ROOT/$(basename "$zip" .zip)-Full.html" "$RUNNER_TEMP/rf-release/$(basename "$zip" .zip)-Full.html"
           cmp "$RF_QA_ROOT/$(basename "$zip" .zip)-Lite.html" "$RUNNER_TEMP/rf-release/$(basename "$zip" .zip)-Lite.html"
           cmp "$RF_QA_ROOT/First-Signal.rfpack" "$RUNNER_TEMP/rf-release/First-Signal.rfpack"
+      - name: Verify the packaged Lunar Forge event
+        shell: bash
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/rf-browser/node_modules"
+          export RF_LUNAR_ARTIFACTS="$RUNNER_TEMP/rf-candidate"
+          export RF_LUNAR_WEB_ROOT="$RUNNER_TEMP/rf-candidate/Web"
+          export RF_LUNAR_PACK="$RUNNER_TEMP/rf-candidate/Lunar/LUNAR-FORGE-2027.rfpack"
+          export RF_LUNAR_QA="$RUNNER_TEMP/rf-lunar-qa"
+          for engine in chromium firefox webkit; do
+            for edition in Web Full Lite; do
+              node scripts/browser-lunar-forge.cjs "$engine" "$edition" | tee "$RUNNER_TEMP/rf-release/lunar-$engine-$edition.log"
+            done
+          done
       - name: Verify legacy mid-hold playback before distribution
         if: github.event_name == 'workflow_dispatch'
         shell: bash

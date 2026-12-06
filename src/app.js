@@ -1,3 +1,8 @@
+import { LUNAR_COSMETICS, LUNAR_DIFFICULTIES, LUNAR_EVENT_ID, LUNAR_ID, LUNAR_STORY } from './lunar/story.js';
+import { LUNAR_ACHIEVEMENTS, lunarAchievements, lunarClaimSeal, lunarEquip, lunarPassport, lunarRecordIsTrusted, lunarStage, lunarStageUnlocked, nextLunarProgress } from './lunar/event.js';
+import { createLunarBoss, drawLunarBossCue, lunarBossWindow, resolveLunarStrike } from './lunar/boss.js';
+import { lunarHubMarkup, lunarLineMarkup, lunarPackInvitation, lunarResultsMarkup } from './lunar/interface.js';
+import { LUNAR_PORTRAITS } from './lunar/portraits.js';
 import { resolveSavedPackContent, savedPackContentMessage } from './packs/save-content.js';
 import { comparePackVersions, isPackId, matchesPackRange, slicePackAsset } from './packs/format.js';
 import { canMarkPackDamaged, createPackRegistry } from './packs/registry.js';
@@ -353,6 +358,7 @@ function icon(name, size = 16) {
     wand: '<path d="m15 4 5 5M3 21l12-12M5 3v4M3 5h4M17 15v4m-2-2h4"/>', grid: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
     game: '<path d="M6 12h4m-2-2v4m7-3h.01M18 13h.01"/><path d="M7 7h10a4 4 0 0 1 3.8 2.8l1.2 4.4A3 3 0 0 1 19.1 18a3 3 0 0 1-2.1-.9l-2-2.1H9l-2 2.1A3 3 0 0 1 1.9 14l1.3-4.2A4 4 0 0 1 7 7z"/>',
     settings: '<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
+    lantern: '<path d="M12 2v3M8 5h8M8 18h8M12 18v4M8 5c-4 2-4 10 0 13m8-13c4 2 4 10 0 13M9 6c-1 5-1 7 0 11m6-11c1 5 1 7 0 11"/>',
     snow: '<path d="M12 2v20M3.3 7l17.4 10M3.3 17l17.4-10M9 5l3 2 3-2M9 19l3-2 3 2"/>',
     user: '<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>',
     play: '<path d="m7 4 13 8-13 8z" fill="currentColor" stroke="none"/>', pause: '<path d="M7 4h4v16H7zM15 4h4v16h-4z" fill="currentColor" stroke="none"/>',
@@ -617,11 +623,15 @@ async function savePlayRecord(record,owner,session){
   try{
     next.chartHash=await hashRfChart(session.sourceChart);
     const db=await openDb(),saved=await commitRfPlayRecord(db,owner,next,(play,prior,ledger,library,account)=>{
+      if(session.extras.lunarStage && play.contentPackId===LUNAR_ID){
+        return nextLunarProgress(play,account,session.extras.lunarStage,session.lunarBoss?.hp);
+      }
       if(isPackChartId(play.chartId))return {awards:[],seasonal:account.seasonal};
       const seasonal=winterPlayProgress(play,account,ledger,prior);
       return {...seasonal,awards:[...awardsForForgePlay(play,prior,ledger,library,seasonal.seasonal?.[WINTER_EVENT.id]),...seasonal.awards]};
     });
     if(accountId()!==owner)return;
+    const priorLunar=lunarAchievements(currentLunarPassport());
     state.account=saved.account;
     state.localPlays=[saved.record,...saved.prior].sort((a,b)=>b.completedAt-a.completedAt);
     if(state.result?.playId===next.id){
@@ -636,8 +646,13 @@ async function savePlayRecord(record,owner,session){
       if(unlocked.length)showToast(unlocked.length===1?'Achievement unlocked · '+unlocked[0].rewardId.replaceAll('-',' '):
         unlocked.length+' achievements unlocked · View your profile');
       state.result.eventCleared=saved.cleared;
+      if(session.extras.lunarStage){
+        const nextLunar=lunarAchievements(currentLunarPassport());
+        state.result.lunarNewAchievements=LUNAR_ACHIEVEMENTS.filter(([id])=>nextLunar.has(id)&&!priorLunar.has(id)).map(([,name])=>name);
+        state.result.lunarNewCosmetics=LUNAR_COSMETICS.filter(([, , ,id])=>nextLunar.has(id)&&!priorLunar.has(id)).map(([,name])=>name);
+      }
       if(saved.cleared&&next.eventStageId===WINTER_EVENT.finale.id&&state.screen==='results')showWinterEnding();
-      if(state.screen==='results'&&!document.querySelector('.winter-victory-host'))render();
+      if(state.screen==='results'&&!document.querySelector('.winter-victory-host,#lf-dialog'))render();
       if(saved.cleared&&game?.id===next.id&&session.extras.eventStage?.bossRound<3&&state.screen==='results')showWinterTransition(state.result);
     }
   }catch{if(accountId()===owner)showToast('Local play history could not be saved. The current result is still available.');}
@@ -652,7 +667,7 @@ async function saveResult(result,owner){
     const stored=await saveRfBestResult(db,owner,key,result);
     if(accountId()===owner){
       state.bestResults=[stored,...state.bestResults.filter(play=>play.chartId!==result.chartId||play.difficulty!==result.difficulty)];
-      if(state.screen==='results'&&state.result===result&&!document.querySelector('.winter-victory-host'))render();
+      if(state.screen==='results'&&state.result===result&&!document.querySelector('.winter-victory-host,#lf-dialog'))render();
     }
   }catch{if(owner===accountId())showToast('The result is available for this session. Its best score could not be saved.');}
 }
@@ -687,7 +702,7 @@ function shell(content,libraryActions=''){const rfEnter=lastShellScreen!==state.
   const packAccent = selectedPackTheme()?.accent;
   const packStyle = packAccent ? ` style="--accent:${safeHexColor(packAccent)};--rf-pack-accent:${safeHexColor(packAccent)}"` : '';
   const bgStyle=state.backgroundType==='image'&&state.backgroundUrl?` style="background-image:url('${state.backgroundUrl}')"`:'';
-  root.innerHTML=`<div class="app-shell osu theme-${escapeHtml(state.settings.theme)} osu-screen-${state.screen}${festival?' osu-festival':''}${rfEnter?' rf-enter':''}" data-skin="${escapeHtml(state.settings.skin||'midnight')}"${packStyle}><div class="osu-bg"${bgStyle}></div><div class="osu-dim"></div>${festival?winterAtmosphere:''}<header class="osu-top lz-top"><button class="lz-ico ${nav==='settings'?'danger':''}" data-action="navigate" data-screen="settings" title="Settings" aria-label="Settings">${icon('settings',22)}</button><button class="lz-ico ${nav==='home'?'on':''}" data-action="navigate" data-screen="home" title="Menu">${icon('home',22)}</button><nav class="lz-modes" aria-label="Workspace">${tab('library','Song select','library')}${tab('practice','Practice & setlists','gauge')}${winterBrandAvailable?tab('winter','Winter Forge','snow'):''}${tab('generator','Generator','wand')}${tab('editor','Edit','grid')}${tab('tasks','Tasks','clock')}</nav><div class="lz-top-right"><button class="lz-ico lz-user-button" data-action="navigate" data-screen="profile" aria-label="Profile and local accounts" title="Profile and local accounts">${icon('user',21)}</button><span class="lz-clockbox">${icon('clock',22)}<span><b class="lz-clock">${new Date().toLocaleTimeString('en-GB')}</b><small class="lz-run">running 00:00:00</small></span></span></div>${festival&&state.screen!=='home'?winterFestoon():''}</header><main class="content-area osu-content" id="main-content">${content}</main><footer class="osu-bottom lz-bottom"><span>${icon('wave',13)} ${escapeHtml(state.project?.title||'Nothing playing')}</span><span>${state.projects.length} songs · ${state.bestResults.length} scores</span><span>Rhythm Forge</span></footer>${libraryActions?`<div class="rf-library-dock">${libraryActions}${mobileMenu}</div>`:mobileMenu}</div>`;
+  root.innerHTML=`<div class="app-shell osu theme-${escapeHtml(state.settings.theme)} osu-screen-${state.screen}${festival?' osu-festival':''}${rfEnter?' rf-enter':''}" data-skin="${escapeHtml(state.settings.skin||'midnight')}"${packStyle}><div class="osu-bg"${bgStyle}></div><div class="osu-dim"></div>${festival?winterAtmosphere:''}<header class="osu-top lz-top"><button class="lz-ico ${nav==='settings'?'danger':''}" data-action="navigate" data-screen="settings" title="Settings" aria-label="Settings">${icon('settings',22)}</button><button class="lz-ico ${nav==='home'?'on':''}" data-action="navigate" data-screen="home" title="Menu">${icon('home',22)}</button><nav class="lz-modes" aria-label="Workspace">${tab('library','Song select','library')}${tab('practice','Practice & setlists','gauge')}${winterBrandAvailable?tab('winter','Winter Forge','snow'):''}${tab('lunar','Lunar Forge 2027','lantern')}${tab('generator','Generator','wand')}${tab('editor','Edit','grid')}${tab('tasks','Tasks','clock')}</nav><div class="lz-top-right"><button class="lz-ico lz-user-button" data-action="navigate" data-screen="profile" aria-label="Profile and local accounts" title="Profile and local accounts">${icon('user',21)}</button><span class="lz-clockbox">${icon('clock',22)}<span><b class="lz-clock">${new Date().toLocaleTimeString('en-GB')}</b><small class="lz-run">running 00:00:00</small></span></span></div>${festival&&state.screen!=='home'?winterFestoon():''}</header><main class="content-area osu-content" id="main-content">${content}</main><footer class="osu-bottom lz-bottom"><span>${icon('wave',13)} ${escapeHtml(state.project?.title||'Nothing playing')}</span><span>${state.projects.length} songs · ${state.bestResults.length} scores</span><span>Rhythm Forge</span></footer>${libraryActions?`<div class="rf-library-dock">${libraryActions}${mobileMenu}</div>`:mobileMenu}</div>`;
   if(festival)mountWinterPageSeal();
   if(state.screen==='game')mountGame();if(state.screen==='editor'&&state.chart)mountEditor();if(state.screen==='settings'){mountSettingsEnhancements();mountGameplayEnhancements();}const previewVideo=document.getElementById('background-preview-video');if(previewVideo&&state.backgroundUrl){previewVideo.src=state.backgroundUrl;previewVideo.muted=true;previewVideo.loop=true;previewVideo.playsInline=true;void previewVideo.play().catch(()=>{});}renderToast();}
 function render(){
@@ -706,7 +721,12 @@ function render(){
     mountPackPreviews();
     return;
   }
-  let content='';if(state.screen==='home')content=dashboard();else if(state.screen==='generator')content=generator();else if(state.screen==='tasks')content=generationTasksPage();else if(state.screen==='profile')content=accountPage();else if(state.screen==='saves')content=saveManagerPage();else if(state.screen==='winter')content=winterEventPage();else if(state.screen==='practice')content=practiceStudioPage();else if(state.screen==='versions')content=versionPage();else if(state.screen==='editor')content=state.chart?editorPage():'<div class="large-empty-state"><div class="empty-icon">'+icon('grid',22)+'</div><h2>No chart open</h2><p>Generate a chart from audio or open a project from your song library.</p><button class="btn btn-primary" data-action="navigate" data-screen="generator">Open generator ↗</button></div>';else if(state.screen==='settings')content=settingsPage();else if(state.screen==='results')content=resultsPage();shell(content);
+  if(state.screen==='lunar'){
+    shell(lunarHubMarkup({passport:currentLunarPassport(),available:lunarAvailable(),installed:!!lunarPack(),...lunarView},escapeHtml));
+    mountLunarArtwork();
+    return;
+  }
+  let content='';if(state.screen==='home')content=dashboard();else if(state.screen==='generator')content=generator();else if(state.screen==='tasks')content=generationTasksPage();else if(state.screen==='profile')content=accountPage()+lunarProfileMarkup();else if(state.screen==='saves')content=saveManagerPage();else if(state.screen==='winter')content=winterEventPage();else if(state.screen==='practice')content=practiceStudioPage();else if(state.screen==='versions')content=versionPage();else if(state.screen==='editor')content=state.chart?editorPage():'<div class="large-empty-state"><div class="empty-icon">'+icon('grid',22)+'</div><h2>No chart open</h2><p>Generate a chart from audio or open a project from your song library.</p><button class="btn btn-primary" data-action="navigate" data-screen="generator">Open generator ↗</button></div>';else if(state.screen==='settings')content=settingsPage();else if(state.screen==='results')content=resultsPage();shell(content);
 }
 function mountSettingsEnhancements(){
   const host=document.getElementById('set-2');if(!host||host.querySelector('.rf-skin-studio'))return;
@@ -1061,6 +1081,7 @@ function gamePage(){
       <progress id="winter-boss-health" max="1" value="${game.bossHp}" aria-label="Frost Warden armor"></progress>
       <span id="winter-phase">Exposed</span>
     </aside>`:''}
+    ${game.lunarBoss?'<aside class="lf-boss-hud" id="lf-boss-hud" aria-label="Lunar boss status"><strong data-lf-boss-title></strong><meter min="0" max="1" value="1" aria-label="Boss health"></meter><span data-lf-boss-caption></span></aside>':''}
     ${spectatorControls()}
     <div class="play-hud">
       <div class="play-metric score-metric"><span>SCORE</span><strong id="hud-score">${(game?.score||0).toLocaleString('en-US')}</strong></div>
@@ -1122,7 +1143,7 @@ function resultTitle(result){
 }
 function resultsPage(){if(!state.result)return dashboard();const r=state.result,c=r.judgements??{},best=!r.autoplay&&state.bestResults.find(x=>x.chartId===r.chartId&&x.difficulty===r.difficulty);return `<div class="osu-results"><div class="osu-res-rank"><span class="g-${escapeHtml(String(r.grade).toLowerCase())}">${r.grade}</span></div><div class="osu-res-card"><div class="osu-res-title"><h2>${escapeHtml(resultTitle(r))}</h2><span style="--dc:${DIFF_COLORS[r.difficulty]||'#ff66aa'}">${r.difficulty}</span></div><div class="osu-res-score"><strong>${r.score.toLocaleString()}</strong><em>Max ${SCORE_V2_VERSION.includes('lazer')?'1,000,000':''}</em></div><div class="osu-res-row"><div><small>ACCURACY</small><b>${r.accuracy.toFixed(2)}%</b></div><div><small>MAX COMBO</small><b>${r.maxCombo.toLocaleString()}x</b></div><div><small>GRADE</small><b>${r.grade}</b></div></div><div class="osu-res-judge">${JUDGEMENT_TIERS.map(t=>`<div class="result-judgement ${t.key}"><span>${t.label}</span><strong>${c[t.key]||0}</strong></div>`).join('')}</div>${best&&best.score===r.score?`<div class="personal-best">${icon('check',15)} New personal best</div>`:''}${r.playId&&!r.autoplay?`<div class="osu-res-row"><div><small>PLAY RP</small><b>${r.rp==null?'—':r.rp.toFixed(2)}</b></div><div><small>TOTAL RP GAIN</small><b>${r.ranked&&r.rpGain!=null?'+'+r.rpGain.toFixed(2):'—'}</b></div><div><small>FORGE XP</small><b>${r.xpGain==null?'—':'+'+r.xpGain}</b></div></div>${!r.ranked?`<p>${escapeHtml(r.rankReason)}</p>`:''}${r.level?`<p>Level ${r.level} · ${Math.round(r.levelProgress*100)}% to next level${r.mastery?' · '+escapeHtml(r.mastery)+' mastery':''}</p>`:''}
     ${r.awards?.length?`<p>Unlocked ${r.awards.map(award=>escapeHtml(award.replaceAll('-',' '))).join(', ')}</p>`:''}
-    ${r.eventStageId?winterResultMarkup(r):''}`:''}${r.autoplay?`<p class="autoplay-result">${AUTOPLAY_LABELS[r.autoplay.mode]}${r.autoplay.mode==='human'?` · ${r.autoplay.accuracy}% target`:''} · Unranked</p>`:performanceSummaryMarkup(r)}${!r.autoplay?resultPracticeTools(r):''}<div class="results-actions">${resultReplay?.result===r?`<button class="btn btn-secondary btn-lg" data-action="watch-replay">${icon('play',16)} Watch replay</button>`:''}<button class="btn btn-primary btn-lg" data-action="restart-game">${icon('redo',16)} Retry</button>${r.eventStageId?`<button class="btn btn-secondary btn-lg" data-action="navigate" data-screen="winter">Return to expedition</button>`:`<button class="btn btn-secondary btn-lg" data-action="navigate" data-screen="library">${icon('library',16)} Song select</button>`}<button class="btn btn-quiet btn-lg" data-action="open-editor">${icon('grid',16)} Inspect</button></div></div></div>`;}
+     ${r.eventStageId?winterResultMarkup(r):''}${lunarResultsMarkup(r,escapeHtml)}`:''}${r.autoplay?`<p class="autoplay-result">${AUTOPLAY_LABELS[r.autoplay.mode]}${r.autoplay.mode==='human'?` · ${r.autoplay.accuracy}% target`:''} · Unranked</p>`:performanceSummaryMarkup(r)}${!r.autoplay?resultPracticeTools(r):''}<div class="results-actions">${resultReplay?.result===r?`<button class="btn btn-secondary btn-lg" data-action="watch-replay">${icon('play',16)} Watch replay</button>`:''}<button class="btn btn-primary btn-lg" data-action="restart-game">${icon('redo',16)} Retry</button>${r.eventStageId?`<button class="btn btn-secondary btn-lg" data-action="navigate" data-screen="winter">Return to expedition</button>`:`<button class="btn btn-secondary btn-lg" data-action="navigate" data-screen="library">${icon('library',16)} Song select</button>`}<button class="btn btn-quiet btn-lg" data-action="open-editor">${icon('grid',16)} Inspect</button></div></div></div>`;}
 function updatePackScreen(focus) {
   if (state.screen !== 'packs') return;
   render();
@@ -1174,7 +1195,7 @@ async function refreshContentPacks() {
   }
   if (!changed) return;
   if (state.screen === 'packs' && !packUi.busy) updatePackScreen();
-  else if (state.screen === 'library' || state.screen === 'practice' || state.screen === 'winter') render();
+  else if (['library','practice','winter','lunar'].includes(state.screen)) render();
 }
 
 function releasePackPreviews() {
@@ -1413,6 +1434,121 @@ async function loadPlayableProject(project) {
   }
 }
 
+
+const lunarView={tab:'expedition',difficulty:'normal',loading:false};
+let lunarArtUrl;
+const currentLunarPassport=()=>lunarPassport(state.account?.seasonal);
+const lunarPack=()=>packCatalog.get(LUNAR_ID);
+const lunarAvailable=()=>lunarRecordIsTrusted(lunarPack());
+
+function mountLunarArtwork(){
+  const record=lunarPack(), generation=packPreviewGeneration;
+  if(!lunarRecordIsTrusted(record))return;
+  for(const image of root.querySelectorAll('[data-lunar-art]')){
+    void packRegistry.asset(record,image.dataset.lunarArt,{verify:true}).then(blob=>{
+      if(generation!==packPreviewGeneration||!image.isConnected)return;
+      const url=URL.createObjectURL(blob);
+      packPreviewUrls.add(url);
+      image.src=url;
+    }).catch(()=>{if(image.isConnected)image.remove();});
+  }
+}
+
+function showLunarDialogue(id, activate, after){
+  const scene=LUNAR_STORY[id];
+  if(!scene){activate?.();after?.();return;}
+  if(document.getElementById('lf-dialog'))return;
+  const host=document.createElement('div');
+  host.id='lf-dialog';
+  host.className='lf-dialog';
+  host.setAttribute('role','dialog');
+  host.setAttribute('aria-modal','true');
+  host.setAttribute('aria-labelledby','lunar-dialog-title');
+  let position=0;
+  const close=()=>{clearLocalDialog(host);after?.();};
+  const draw=()=>{
+    host.innerHTML=lunarLineMarkup(scene,position,!!activate,escapeHtml);
+    host.querySelector('[data-lunar-dialog="next"]').focus();
+  };
+  host.addEventListener('click',event=>{
+    const action=event.target.closest('[data-lunar-dialog]')?.dataset.lunarDialog;
+    if(action==='back'&&position>0){position--;draw();}
+    if(action==='next'&&position<scene.length-1){position++;draw();return;}
+    if(action==='next'||action==='skip'){close();activate?.();}
+  });
+  document.body.append(host);
+  setupLocalDialog(host,close);
+  draw();
+}
+
+async function playLunarStage(id){
+  const stage=lunarStage(id), record=lunarPack(), owner=accountId(), difficulty=lunarView.difficulty;
+  if(lunarView.loading||!stage||!lunarRecordIsTrusted(record)||!lunarStageUnlocked(currentLunarPassport(),id))return;
+  lunarView.loading=true;
+  try{
+    const song=record.songs.find(item=>item.id===id);
+    const palette=currentLunarPassport().equipped ?? {};
+    const artwork=palette.background==='first-dawn'?'artwork/the-first-dawn.jpg':'artwork/'+id+'.jpg';
+    const [loaded,art] = await Promise.all([
+      packRegistry.loadSong(record,song),packRegistry.asset(record,artwork,{verify:true}),
+    ]);
+    if(state.screen!=='lunar'||accountId()!==owner||lunarPack()?.key!==record.key||!lunarAvailable())return;
+    const chart=loaded.charts.find(item=>item.metadata.difficulty===difficulty);
+    if(!chart||!audio.canPlayType(loaded.audioBlob.type))throw Error('The selected Lunar Forge chart or recording cannot be played.');
+    if(lunarArtUrl)URL.revokeObjectURL(lunarArtUrl);
+    lunarArtUrl=URL.createObjectURL(art);
+    loadProjectChart({id:'rfpack:'+LUNAR_ID+':'+id,packId:LUNAR_ID,packOrigin:'community',
+      packRecord:record,packSong:song,title:stage.title,artist:song.artist,
+      audioName:song.audio.split('/').at(-1),...loaded},chart);
+    startGame(chart,true,null,{lunarStage:stage,lunarPackKey:record.key,lunarArtwork:lunarArtUrl,
+      title:stage.title,artist:song.artist,rate:1});
+  }catch(error){if(accountId()===owner)showToast(error.message);}
+  finally{lunarView.loading=false;}
+}
+
+async function changeLunarPassport(action,id){
+  const owner=accountId();
+  if(!owner||!lunarAvailable())return;
+  try{
+    const db=await openDb();
+    const account=await updateRfAccount(db,owner,current=>{
+      const passport=lunarPassport(current.seasonal);
+      const updated=action==='seal'?lunarClaimSeal(passport,id,Date.now()):lunarEquip(passport,id);
+      return {seasonal:{...current.seasonal,[LUNAR_EVENT_ID]:updated}};
+    });
+    if(accountId()===owner){state.account=account;render();}
+  }catch(error){if(accountId()===owner)showToast(error.message);}
+}
+
+function lunarProfileMarkup(){
+  if(!lunarAvailable())return '';
+  const cosmetics=currentLunarPassport().equipped ?? {};
+  const avatar=cosmetics.avatar&&LUNAR_PORTRAITS.goat;
+  const title=cosmetics.title&&LUNAR_COSMETICS.find(([id])=>id===cosmetics.title)?.[1];
+  if(!avatar&&!title&&!cosmetics.frame)return '';
+  return `<section class="panel account-panel lf-profile ${cosmetics.frame?'lf-profile-framed':''}">
+    ${avatar?`<img class="lf-portrait" src="${avatar}" alt="Mộc Dương profile avatar">`:''}
+    <div><h2>Lunar Forge cosmetics</h2>${title?`<p>${escapeHtml(title)}</p>`:''}${lunarPackInvitation()}</div>
+  </section>`;
+}
+
+function updateLunarBossHud(current){
+  const boss=game.lunarBoss, host=document.getElementById('lf-boss-hud');
+  if(!boss||!host)return;
+  const window=lunarBossWindow(boss,current);
+  const captions={opening:'Get ready',warning:'Warning',attack:'Attack',recovery:'Recovery',victory:'Defeated'};
+  const lanes=window.mode==='warning'||window.mode==='attack'?' · Lanes '+window.lanes.map(lane=>lane+1).join(' and '):'';
+  const text=captions[window.mode]+lanes;
+  if(host.dataset.mode!==window.mode) host.dataset.mode=window.mode;
+  const heading=host.querySelector('[data-lf-boss-title]');
+  const title=window.name+' · '+window.title;
+  if(heading.textContent!==title)heading.textContent=title;
+  const caption=host.querySelector('[data-lf-boss-caption]');
+  if(caption.textContent!==text)caption.textContent=text;
+  const hp=host.querySelector('meter');
+  if(hp.value!==boss.hp)hp.value=boss.hp;
+}
+
 function selectedPackTheme() {
   const pack = packCatalog.get(state.settings.contentAccentPack);
   return pack?.active ? pack.manifest.theme : null;
@@ -1434,6 +1570,7 @@ function savePackReferences() {
 
 
 function route(screen){if(switchingAccount||saveUi.controller)return;if(screen!=='library'&&state.screen==='library')stopSongPreview();if(packUi.busy&&state.screen==='packs'&&screen!=='packs')return;if(screen==='saves')void refreshSaveCheckpoints();
+  if(screen==='lunar')void refreshContentPacks();
   if(screen==='packs'){void refreshContentPacks();void packRegistry.estimate().then(quota=>{packUi.quota=quota;});}if(screen==='home'&&state.screen==='home'){state.mobileNavOpen=false;showSplash(true);return;}if(screen===state.screen&&screen!=='game'){state.mobileNavOpen=false;return;}if(screen==='library'&&state.screen==='home')primeLatency();if(state.screen==='game'&&screen!=='game'){stopGameplayPlayback();exitBrowserFullscreen();}if(screen==='game'){if(state.chart)startGame(state.chart);else startDemo();return;}if(screen==='editor'&&(!state.chart||state.project?.packOrigin)){state.screen='generator';showToast('Open a chart or generate one first.');}else state.screen=screen;state.mobileNavOpen=false;if(screen==='game'){pauseMenuBgm();stopSongPreview();}render();if(screen!=='game')resumeMenuMusic();}
 function startDemoNow(){
   const demoId='project-rhythm-forge-demo';
@@ -1452,6 +1589,9 @@ function startDemoNow(){
 }
 function startGameNow(chart=state.chart,reset=true,autoplay=null,source=state.audioSrc,extras={}){
   if(!chart){showToast('Generate or select a chart first.');return;}
+  if(extras.lunarStage && (!lunarAvailable()||extras.lunarPackKey!==lunarPack()?.key)){
+    route('lunar');showToast('The approved Lunar recording set is unavailable.');return;
+  }
   if(!source){showToast('The audio file is missing. Reselect it before playing.');return;}
   game?.pendingMediaPause?.abort();
   requestGameFullscreen();
@@ -1500,7 +1640,7 @@ function renderLoader(keepTimer){clearRenderLoops();const l=state.loader;if(!l){
   let hist='',meanTxt='No previous play recorded.';if(prev){const bins=new Array(61).fill(0);for(const d of prev.e)if(Math.abs(d)<=150)bins[Math.round((d+150)/5)]++;const mx=Math.max(1,...bins);hist=`<div class="ol-hist">${bins.map((n,i)=>{const d=Math.abs(i*5-150);return `<i style="height:${Math.max(2,n/mx*100)}%;background:${d<=30?'#66ccff':d<=60?'#88d84a':'#ffcc22'}"></i>`;}).join('')}</div><div class="ol-axis"><span>-150</span><span>-90</span><span>-30</span><span>0</span><span>+30</span><span>+90</span><span>+150</span></div>`;const mean=prev.e.reduce((a,b)=>a+b,0)/prev.e.length;meanTxt=`${mean<0?'early':'late'} ${Math.abs(mean).toFixed(2)} ms`;}
   const rg=(label,key,val,min,max,step,txt)=>`<div class="ol-row"><div><span>${label}</span><output id="setting-${key}-value">${txt}</output></div><input type="range" data-setting="${key}" min="${min}" max="${max}" step="${step}" value="${val}"></div>`;
   const tg=(label,key,on)=>`<div class="ol-toggle"><span>${label}</span><button role="switch" aria-checked="${on}" class="${on?'on':''}" data-action="loader-toggle" data-setting="${key}"><i></i></button></div>`;
-  const art=l.meta.eventStage?winterAsset('stage-'+l.meta.eventStage.track+'.jpg'):state.backgroundType==='image'?state.backgroundUrl:'';
+  const art=l.meta.lunarArtwork||(l.meta.eventStage?winterAsset('stage-'+l.meta.eventStage.track+'.jpg'):state.backgroundType==='image'?state.backgroundUrl:'');
   const bg=art?` style="background-image:url('${art}')"`:'';
   const festival=usesWinterTheme();
   root.innerHTML=`<div class="osu-loader${festival?' osu-festival':''}" style="--dim:${s.dim}"><div class="ol-bg"${bg}></div><div class="ol-shade"></div>${festival?winterAtmosphere:''}
@@ -1555,7 +1695,7 @@ function scoreGameNow(){
   game.score=game.scoreBreakdown.score;
 }
 function localTempoAt(timeMs){const segments=game.chart?.generator?.tempoMap?.segments;if(Array.isArray(segments)&&segments.length){for(let i=segments.length-1;i>=0;i--)if(timeMs>=segments[i].startTime)return Number(segments[i].bpm)||120;}return Number(game.chart?.metadata?.bpm)||120;}
-function applyHealth(judgement){if(!game||game.eventBoss)return;const delta={marvelous:.014,perfect:.011,great:.006,good:-.012,ok:-.035,bad:-.075,miss:-.115}[judgement]??0;game.health=clamp(game.health+delta,0,1);if(game.health===0&&game.settings.noFail)game.failSaved=true;}
+function applyHealth(judgement){if(!game||game.eventBoss||game.lunarBoss)return;const delta={marvelous:.014,perfect:.011,great:.006,good:-.012,ok:-.035,bad:-.075,miss:-.115}[judgement]??0;game.health=clamp(game.health+delta,0,1);if(game.health===0&&game.settings.noFail)game.failSaved=true;}
 function playHitSound(judgement,lane=0){
   const volume=Number(game.settings.sfx)||0;if(!volume||judgement==='miss')return;primeLatency();if(!latCtx)return;const now=latCtx.currentTime,osc=latCtx.createOscillator(),gain=latCtx.createGain(),skin=game.settings.hitSoundSkin||'digital',quality={marvelous:1,perfect:.96,great:.86,good:.72,ok:.58,bad:.42}[judgement]??.5;baseHitSound(osc,gain,skin,lane,quality,now,volume);osc.connect(gain).connect(latCtx.destination);osc.start(now);osc.stop(now+(skin==='soft'?.13:.075));
 }
@@ -1572,6 +1712,11 @@ function recordPerformanceEvent(note,noteType,judgement,delta=null,actualTimeMs=
     game.health=boss.playerHp;
     boss.lastMissedHead=judgement==='miss'&&noteType==='hold-head'?note.id:null;
     if(boss.damage<boss.target&&[50,100,250].includes(game.combo))boss.resonance=Math.min(1,boss.resonance+.12);
+  }
+  if(game.lunarBoss){
+    const t=expectedTimeMs??(noteType==='hold-tail'?note.endTimeMs:note.timeMs);
+    resolveLunarStrike(game.lunarBoss,judgement,t,note.lane);
+    game.health=game.lunarBoss.playerHp;
   }
   if(game.extras.eventStage&&noteType!=='hold-tail'&&!['miss','bad'].includes(judgement)){
     const count=(game.trackedChords.get(note.timeMs)||0)+1;
@@ -1603,21 +1748,26 @@ function resetGame(autoplay=null,source=state.audioSrc,extras={}){
   const chart=mods.includes('mirror')?{...sourceChart,notes:sourceChart.notes.map(note=>({...note,lane:3-note.lane}))}:sourceChart;
   const settings=Object.freeze({...state.settings,keys:[...state.settings.keys],laneColors:[...state.settings.laneColors],
     ...(extras.eventStage?{practiceMode:false,rate:1,noFail:!extras.eventStage.bossRound}:{}),
+    ...(extras.lunarStage?{practiceMode:false,rate:1,noFail:false,
+      ...(currentLunarPassport().equipped?.receptor==='golden-bell'?{laneColors:['#e8b94e','#f4e7ca','#e8b94e','#f4e7ca']}:{}),
+    }:{}),
     ...(extras.focusBounds||extras.trainer?{practiceMode:true,noFail:true,focusBounds:extras.focusBounds}:{}),
-    rate:replaySettings?.rate??(extras.eventStage&&!extras.bossTraining?1:extras.rate??(Number(state.settings.rate)||1))});
+    rate:replaySettings?.rate??(extras.lunarStage||(extras.eventStage&&!extras.bossTraining)?1:extras.rate??(Number(state.settings.rate)||1))});
   const bounds=practiceBounds(chart,settings);
   const project=extras.eventStage?null:state.project;
   const wardrobe=state.account?.winterEquipped;
   const background=WINTER_COSMETICS.find(item=>item.slot==='background'&&item.id===wardrobe?.background);
-  const hitEffect=WINTER_COSMETICS.find(item=>item.slot==='hitEffect'&&item.id===wardrobe?.hitEffect);
-  const winterArt=winterCampaignAvailable()&&(extras.eventStage||settings.theme==='winter-forge'||background)?new Image():null;
-  if(winterArt)winterArt.src=winterAsset(extras.eventStage?`stage-${extras.eventStage.track}.jpg`:background?.style||'expedition.jpg');
+  const hitEffect=extras.lunarStage&&currentLunarPassport().equipped?.effect==='vermilion-spark'?{color:'#f86d59'}:
+    WINTER_COSMETICS.find(item=>item.slot==='hitEffect'&&item.id===wardrobe?.hitEffect);
+  const winterArt=extras.lunarArtwork||winterCampaignAvailable()&&(extras.eventStage||settings.theme==='winter-forge'||background)?new Image():null;
+  if(winterArt)winterArt.src=extras.lunarArtwork||winterAsset(extras.eventStage?`stage-${extras.eventStage.track}.jpg`:background?.style||'expedition.jpg');
+  const lunarBoss=createLunarBoss(extras.lunarStage?.boss,chart.metadata.difficulty,chart.metadata.audioDurationMs,gameMaxObjects(chart,settings));
   const eventBoss=extras.eventStage?.bossRound?createWinterBoss(extras.bossReferenceChart||sourceChart,gameMaxObjects(chart,settings),extras.eventStage.bossRound,
     {hp:extras.bossStartHp??1,training:!!extras.bossTraining}):null;
   const context={id:newId(),ownerId:accountId(),projectId:project?.id,projectTitle:project?.title,
     sourceChart,chart,settings,mods,audioSrc:source,chartOffset:beatOff(chart.chartId),analysisSections:chartSectionsForAnalysis(chart,state.analysis?.sections||[]),noteDensity:computeNoteDensity(chart.notes),
     songGroup:rfSongGroup({...sourceChart,audioHash:project?.audioHash}),unifiedDifficulty:unifiedDifficulty(sourceChart),failSaved:false,
-    extras,eventBoss,winterArt,hitEffect,practiceGoal:extras.goal||null,bossHp:eventBoss?1:null,trackedChords:new Map(),chordHits:0,
+    extras,eventBoss,winterArt,hitEffect,lunarBoss,practiceGoal:extras.goal||null,bossHp:eventBoss?1:null,trackedChords:new Map(),chordHits:0,
     bossEffects:Object.freeze({...winterView.effects})};
   const previous=settings.showGhost?state.localPlays.find(play=>play.chartId===chart.chartId&&play.difficulty===chart.metadata.difficulty&&JSON.stringify(play.modifiers||[])===JSON.stringify(mods)&&Array.isArray(play.events)&&play.events.length):null,ghostEvents=(previous?.events||[]).filter(event=>Number.isFinite(event.actualTimeMs)&&Number.isInteger(event.lane)&&event.judgement!=='miss').sort((a,b)=>a.actualTimeMs-b.actualTimeMs);
   const ghostStart=ghostEvents.findIndex(event=>event.actualTimeMs>=bounds.start-250);
@@ -1799,7 +1949,7 @@ function finishGame(failed=false){
     if(note.timeMs<range.start||note.timeMs>=range.end||game.judged.has(note.id))continue;
     game.judged.add(note.id);markMiss(note,undefined,undefined,!game.settings.practiceMode||note.endTimeMs<range.end);
   }
-  if(game.eventBoss&&game.health<=0){failed=true;game.failed=true;}
+  if((game.eventBoss||game.lunarBoss)&&game.health<=0){failed=true;game.failed=true;}
   scoreGameNow();
   const accuracy=scoreAccuracyFor(game.counts),rate=Number(game.settings.rate)||1;
   const completed=!failed&&game.judgementSequence.length===game.maxPossibleCombo;
@@ -1811,7 +1961,8 @@ function finishGame(failed=false){
   const metadata={...game.chart.metadata,difficultyRating:(Number(game.chart.metadata.difficultyRating)||1)*Math.pow(rate,1.25)},performanceAnalysis=analyzePlay({events:game.events,maxCombo:game.maxCombo,maxPossibleCombo:game.maxPossibleCombo,chartMetadata:metadata,sections:game.analysisSections});
   state.result={score:game.score,scoreVersion:SCORE_V2_VERSION,scoreBreakdown:game.scoreBreakdown,accuracy,combo:game.combo,maxCombo:game.maxCombo,judgements:{...game.counts},grade:failed?'F':gradeForScoreV2(accuracy),failed,practice:!!game.settings.practiceMode,autoplay:game.autoplay,rate,rp,playId:game.id,ranked:rank.eligible,rankReason:rank.reason,
     modifiers:game.mods,unifiedDifficulty:game.unifiedDifficulty,eventStageId:game.extras.eventStage?.id,
-    bossHp:game.bossHp,bossPlayerHp:game.eventBoss?game.health:null,bossHitsTaken:game.eventBoss?.hitsTaken,
+    bossHp:game.bossHp,bossPlayerHp:game.eventBoss||game.lunarBoss?game.health:null,bossHitsTaken:game.eventBoss?.hitsTaken,
+    lunarStageId:game.extras.lunarStage?.id,lunarBossHp:game.lunarBoss?.hp,
     bossRun:game.extras.bossRun,bossStartHp:game.eventBoss?(game.extras.bossStartHp??1):undefined,
     bossRematch:game.extras.bossRematch,bossTrail:game.eventBoss?.trail,
     chartTitle:(!game.extras.trainer&&game.projectTitle)||game.sourceChart.metadata.title,chartId:game.chart.chartId,difficulty:game.chart.metadata.difficulty,completedAt:Date.now(),holdsCompleted:game.holdsCompleted||0,holdBonus:0,performance:performanceAnalysis};
@@ -1858,7 +2009,10 @@ function finishGame(failed=false){
   const victory=completed&&!game.autoplay&&!game.settings.practiceMode&&game.extras.eventStage?.bossRound===3&&
     game.bossHp===0&&accuracy>=game.extras.eventStage.requirement.accuracy;
   if(victory&&game.settings.winterCinematic!==false&&winterView.effects.cinematic!==false)showWinterVictory();
-  else render();
+  else if(completed&&!game.autoplay&&!game.settings.practiceMode&&game.lunarBoss?.hp===0&&accuracy>=75){
+    showLunarDialogue('after-'+game.extras.lunarStage.id,null,()=>{render();resumeMenuMusic();});
+    return;
+  }else render();
   resumeMenuMusic();
 }
 function findNearestNote(lane,now,windowMs=220,position=null){
@@ -1974,6 +2128,8 @@ function seekSpectator(time){
   g.counts=Object.fromEntries(JUDGEMENT_TIERS.map(tier=>[tier.key,0]));
   g.judgementSequence=[];g.errors=[];g.allErrors=[];g.errorTotal=0;g.keyPresses=[];g.ghostFlashes=[];
   g.combo=0;g.maxCombo=0;g.lastCombo=0;g.holdsCompleted=0;g.health=1;
+  if(g.lunarBoss)g.lunarBoss=createLunarBoss(g.extras.lunarStage.boss,g.chart.metadata.difficulty,
+    g.chart.metadata.audioDurationMs,g.maxPossibleCombo);
   if(g.eventBoss){g.eventBoss=createWinterBoss(g.extras.bossReferenceChart||g.sourceChart,g.maxPossibleCombo,g.extras.eventStage.bossRound,
     {hp:g.extras.bossStartHp??1,training:!!g.extras.bossTraining});g.bossHp=1;g.health=g.eventBoss.playerHp;}
   g.flash=null;g.judgeText='';g.judgeAt=0;g.avgErr=0;g.popAt=0;
@@ -2173,7 +2329,7 @@ function mountGame(){
       const image=game.winterArt,round=game.eventBoss?.round||0;
       const scale=Math.max(w/image.naturalWidth,h/image.naturalHeight)*(round===3?1.19:round===2?1.08:1);
       const width=image.naturalWidth*scale,height=image.naturalHeight*scale;
-      const shade=game.extras.eventStage?winterArtShade(chart.notes,game.noteDensity,current,round):clamp(game.settings.dim,0,.9);
+      const shade=game.extras.lunarStage?Math.max(.63,game.settings.dim):game.extras.eventStage?winterArtShade(chart.notes,game.noteDensity,current,round):clamp(game.settings.dim,0,.9);
       ctx.drawImage(image,(w-width)/2+(round===2?(width-w)*.12:0),(h-height)/2,width,height);
       const backgroundShade=round===2?'8,31,49':round===3?'35,9,55':'4,7,19';
       ctx.fillStyle=`rgba(${backgroundShade},${shade})`;ctx.fillRect(0,0,w,h);
@@ -2186,6 +2342,9 @@ function mountGame(){
     if(state.backgroundUrl){ctx.fillStyle=`rgba(6,8,15,${clamp(game.settings.dim,0,.9)})`;ctx.fillRect(0,0,w,h);}
 
     const S=game.settings,{sp,x0}=game.geo;
+    if(game.lunarBoss)drawLunarBossCue(ctx,game.lunarBoss,current,{
+      laneOrigin:x0,laneSpacing:sp,width:w,height:h,steady:S.reducedMotion||preferredReducedMotion.matches,
+    });
     const control=wardenControl(current),mapping=control&&current>=control.start?control.lanes:null;
     const lanePosition=lane=>mapping?.[lane]??lane;
     if(game.extras.showLyrics){
@@ -2323,6 +2482,7 @@ function mountGame(){
       game.ghostFlashes=game.ghostFlashes.filter(flash=>now-flash.at<240);ctx.save();for(const flash of game.ghostFlashes){const age=(now-flash.at)/240,x=x0+lanePosition(flash.lane)*sp,r=recR*(1.05+age*.8);ctx.globalAlpha=(1-age)*.62;ctx.strokeStyle=JCOL[flash.judgement]||'#7fe3ff';ctx.lineWidth=Math.max(1,3*h/900);ctx.beginPath();ctx.arc(x,judgeY,r,0,Math.PI*2);ctx.stroke();}ctx.restore();
     }
     drawHud(ctx,w,h,current);
+    if(game.lunarBoss)updateLunarBossHud(current);
 
     if(judging&&!game.autoplay){
       while(game.missCursor<chart.notes.length&&chart.notes[game.missCursor].timeMs<current-220){
@@ -2674,6 +2834,12 @@ function onClick(event){const target=event.target.closest('[data-action]');if(!t
     case 'remove-setlist-song':setlist.splice(Number(target.dataset.index),1);render();break;
     case 'winter-show-banner':writeLocal('rfv040-winter-banner:'+(accountId()||'guest'),true);render();break;
     case 'winter-hide-banner':writeLocal('rfv040-winter-banner:'+(accountId()||'guest'),false);render();root.querySelector('.osu-screen-home .lz-top .on')?.focus();break;
+    case 'lunar-tab':lunarView.tab=target.dataset.id;render();break;
+    case 'lunar-scene':if(lunarAvailable()&&lunarStageUnlocked(currentLunarPassport(),target.dataset.id))
+      showLunarDialogue(target.dataset.id,()=>void playLunarStage(target.dataset.id));break;
+    case 'lunar-read':showLunarDialogue(target.dataset.id);break;
+    case 'lunar-seal':void changeLunarPassport('seal',target.dataset.id);break;
+    case 'lunar-equip':void changeLunarPassport('equip',target.dataset.id);break;
     case 'winter-panel':winterView.panel=target.dataset.id;render();break;
     case 'winter-chapter':winterView.chapter=target.dataset.id;render();break;
     case 'winter-preview':void playWinterPreview(target.dataset.id);break;
@@ -3926,3 +4092,11 @@ function showSplash(replay=false){
     if(!started)el.querySelector('#rf-splash-hint').textContent='Click the logo to start';
   });
 }
+
+root.addEventListener('change',event=>{
+  if(event.target.matches('[data-lunar-difficulty]')&&LUNAR_DIFFICULTIES.includes(event.target.value)){
+    lunarView.difficulty=event.target.value;
+    render();
+    root.querySelector('[data-lunar-difficulty]')?.focus({preventScroll:true});
+  }
+});
