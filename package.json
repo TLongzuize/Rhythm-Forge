@@ -12,6 +12,7 @@
     "typecheck": "node scripts/syntax-check.mjs",
     "browser:test": "python3 scripts/browser_test.py",
     "benchmark": "node scripts/benchmark.js",
-    "release:local": "python3 scripts/build-local-release.py"
+    "release:local": "python3 scripts/build-local-release.py",
+    "pack:lunar:local": "node scripts/prepare-lunar-pack.mjs"
   }
 }

@@ -45,6 +45,8 @@ function packDetails(item, ui, e, candidate) {
     actions = (ready ? packButton(item.enabled ? 'disable' : 'enable', item.enabled ? 'Disable' : 'Enable', 'primary', ui.busy) : '') +
       (item.active && m.id === 'rhythm-forge.winter-2026' ?
         '<button type="button" data-action="navigate" data-screen="winter" class="btn btn-secondary">Open expedition</button>' : '') +
+      (item.active && item.id === ui.lunarEventPackId ?
+        '<button type="button" data-action="navigate" data-screen="lunar" class="btn btn-secondary">Open Lunar Forge</button>' : '') +
       (installed && ready ? packButton('validate', 'Validate', 'secondary', ui.busy) : '') +
       (installed && m.license.redistribute && ready ? packButton('export', 'Export', 'secondary', ui.busy) : '') +
       (installed && item.previousVersion ? packButton('ask-rollback', 'Roll back', 'secondary', ui.busy) : '') +
@@ -52,7 +54,7 @@ function packDetails(item, ui, e, candidate) {
   }
   return `<section class="rf-pack-dossier" aria-label="${title}">
     <div class="rf-pack-cover${artwork ? ' has-art' : ''}"><div class="rf-pack-art" data-pack-art hidden></div>
-      <div class="rf-pack-heading"><p>${candidate ? 'Review pack file' : item.source === 'built-in' ? 'Official content' : 'Community content'}</p>
+      <div class="rf-pack-heading"><p>${candidate ? 'Review pack file' : item.source === 'built-in' || item.id === ui.lunarEventPackId ? 'Official content' : 'Community content'}</p>
         <h2>${e(m.name)}</h2><span>${e(availability)}${m.version === '0.0.0' ? '' : ' · v' + e(m.version)}</span></div></div>
     <div class="rf-pack-dossier-body">
       <p class="rf-pack-description">${e(m.description || 'Select the original .rfpack file to repair unavailable data.')}</p>

@@ -83,7 +83,10 @@ jobs:
           export NODE_PATH="$RUNNER_TEMP/rf-browser/node_modules"
           export RF_LUNAR_ARTIFACTS="$RUNNER_TEMP/rf-candidate"
           export RF_LUNAR_WEB_ROOT="$RUNNER_TEMP/rf-candidate/Web"
-          export RF_LUNAR_PACK="$RUNNER_TEMP/rf-candidate/Lunar/LUNAR-FORGE-2027.rfpack"
+          export RF_LUNAR_PACK="$RUNNER_TEMP/rf-lunar-addon/LUNAR-FORGE-2027.rfpack"
+          npm run pack:lunar:local -- "$RF_LUNAR_PACK"
+          git diff --exit-code -- src/lunar/release-assets.js src/lunar/credits.js
+          node "$RUNNER_TEMP/rf-candidate/SDK/scripts/rfpack.mjs" validate "$RF_LUNAR_PACK"
           export RF_LUNAR_QA="$RUNNER_TEMP/rf-lunar-qa"
           for engine in chromium firefox webkit; do
             for edition in Web Full Lite; do

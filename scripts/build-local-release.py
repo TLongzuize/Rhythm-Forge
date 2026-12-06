@@ -11,7 +11,7 @@ import sys
 
 root = Path(__file__).resolve().parents[1]
 version = json.loads((root / 'package.json').read_text())['version']
-basename = f'Rhythm-Forge-v{version}-LUNAR-FORGE-2027'
+basename = f'Rhythm-Forge-v{version}-FORGE-UNIVERSE'
 if sys.argv[1:] == ['--basename']:
     print(basename)
     sys.exit(0)
@@ -20,8 +20,6 @@ folder.mkdir(parents=True, exist_ok=True)
 targets = {edition: folder / f'{basename}-{edition.title()}.html' for edition in ('full', 'lite')}
 archive = folder / (basename + '.zip')
 
-lunar = root / 'artifacts' / 'lunar-forge-2027'
-subprocess.run(['node', 'scripts/prepare-lunar-pack.mjs'], cwd=root, check=True)
 subprocess.run(['python3', 'scripts/build.py'], cwd=root, check=True)
 
 files = [
@@ -45,12 +43,6 @@ for name in ['RF_CONTENT_PACK_1_0.md', 'V050_PLAYER_SDK_GUIDE.md',
              'V050_PROGRESS.md', 'V050_QUALIFICATION.md', 'V050_RELEASE_NOTES.md']:
     files.append((root / 'docs/development' / name, 'docs/development/' + name))
 files.append((root / 'AGENTS.md', 'AGENTS.md'))
-files.extend((lunar / name, 'Lunar/' + name)
-             for name in ['LUNAR-FORGE-2027.rfpack', 'LICENSES.md', 'asset-provenance.json'])
-files.extend((entry, 'docs/lunar-forge-2027/' + entry.name)
-             for entry in sorted((root / 'docs/lunar-forge-2027').glob('*.md'))
-             if entry.name != 'QUALIFICATION.md')
-files.append((root / 'content/lunar-forge-2027/chart-analysis.json', 'Lunar/chart-analysis.json'))
 sdk_files = [
     'package.json', 'scripts/rfpack.mjs', 'scripts/build-sample-pack.mjs', 'sdk/first-signal/manifest.json',
     'src/core.js', 'src/packs/format.js', 'src/rf-points.js', 'src/rf-save.js', 'src/cache.js', 'src/rf-accounts.js',

@@ -702,7 +702,7 @@ function shell(content,libraryActions=''){const rfEnter=lastShellScreen!==state.
   const packAccent = selectedPackTheme()?.accent;
   const packStyle = packAccent ? ` style="--accent:${safeHexColor(packAccent)};--rf-pack-accent:${safeHexColor(packAccent)}"` : '';
   const bgStyle=state.backgroundType==='image'&&state.backgroundUrl?` style="background-image:url('${state.backgroundUrl}')"`:'';
-  root.innerHTML=`<div class="app-shell osu theme-${escapeHtml(state.settings.theme)} osu-screen-${state.screen}${festival?' osu-festival':''}${rfEnter?' rf-enter':''}" data-skin="${escapeHtml(state.settings.skin||'midnight')}"${packStyle}><div class="osu-bg"${bgStyle}></div><div class="osu-dim"></div>${festival?winterAtmosphere:''}<header class="osu-top lz-top"><button class="lz-ico ${nav==='settings'?'danger':''}" data-action="navigate" data-screen="settings" title="Settings" aria-label="Settings">${icon('settings',22)}</button><button class="lz-ico ${nav==='home'?'on':''}" data-action="navigate" data-screen="home" title="Menu">${icon('home',22)}</button><nav class="lz-modes" aria-label="Workspace">${tab('library','Song select','library')}${tab('practice','Practice & setlists','gauge')}${winterBrandAvailable?tab('winter','Winter Forge','snow'):''}${tab('lunar','Lunar Forge 2027','lantern')}${tab('generator','Generator','wand')}${tab('editor','Edit','grid')}${tab('tasks','Tasks','clock')}</nav><div class="lz-top-right"><button class="lz-ico lz-user-button" data-action="navigate" data-screen="profile" aria-label="Profile and local accounts" title="Profile and local accounts">${icon('user',21)}</button><span class="lz-clockbox">${icon('clock',22)}<span><b class="lz-clock">${new Date().toLocaleTimeString('en-GB')}</b><small class="lz-run">running 00:00:00</small></span></span></div>${festival&&state.screen!=='home'?winterFestoon():''}</header><main class="content-area osu-content" id="main-content">${content}</main><footer class="osu-bottom lz-bottom"><span>${icon('wave',13)} ${escapeHtml(state.project?.title||'Nothing playing')}</span><span>${state.projects.length} songs · ${state.bestResults.length} scores</span><span>Rhythm Forge</span></footer>${libraryActions?`<div class="rf-library-dock">${libraryActions}${mobileMenu}</div>`:mobileMenu}</div>`;
+  root.innerHTML=`<div class="app-shell osu theme-${escapeHtml(state.settings.theme)} osu-screen-${state.screen}${festival?' osu-festival':''}${rfEnter?' rf-enter':''}" data-skin="${escapeHtml(state.settings.skin||'midnight')}"${packStyle}><div class="osu-bg"${bgStyle}></div><div class="osu-dim"></div>${festival?winterAtmosphere:''}<header class="osu-top lz-top"><button class="lz-ico ${nav==='settings'?'danger':''}" data-action="navigate" data-screen="settings" title="Settings" aria-label="Settings">${icon('settings',22)}</button><button class="lz-ico ${nav==='home'?'on':''}" data-action="navigate" data-screen="home" title="Menu">${icon('home',22)}</button><nav class="lz-modes" aria-label="Workspace">${tab('library','Song select','library')}${tab('practice','Practice & setlists','gauge')}${winterBrandAvailable?tab('winter','Winter Forge','snow'):''}${lunarAvailable()?tab('lunar','Lunar Forge 2027','lantern'):''}${tab('generator','Generator','wand')}${tab('editor','Edit','grid')}${tab('tasks','Tasks','clock')}</nav><div class="lz-top-right"><button class="lz-ico lz-user-button" data-action="navigate" data-screen="profile" aria-label="Profile and local accounts" title="Profile and local accounts">${icon('user',21)}</button><span class="lz-clockbox">${icon('clock',22)}<span><b class="lz-clock">${new Date().toLocaleTimeString('en-GB')}</b><small class="lz-run">running 00:00:00</small></span></span></div>${festival&&state.screen!=='home'?winterFestoon():''}</header><main class="content-area osu-content" id="main-content">${content}</main><footer class="osu-bottom lz-bottom"><span>${icon('wave',13)} ${escapeHtml(state.project?.title||'Nothing playing')}</span><span>${state.projects.length} songs · ${state.bestResults.length} scores</span><span>Rhythm Forge</span></footer>${libraryActions?`<div class="rf-library-dock">${libraryActions}${mobileMenu}</div>`:mobileMenu}</div>`;
   if(festival)mountWinterPageSeal();
   if(state.screen==='game')mountGame();if(state.screen==='editor'&&state.chart)mountEditor();if(state.screen==='settings'){mountSettingsEnhancements();mountGameplayEnhancements();}const previewVideo=document.getElementById('background-preview-video');if(previewVideo&&state.backgroundUrl){previewVideo.src=state.backgroundUrl;previewVideo.muted=true;previewVideo.loop=true;previewVideo.playsInline=true;void previewVideo.play().catch(()=>{});}renderToast();}
 function render(){
@@ -717,7 +717,9 @@ function render(){
   if(state.screen==='game'){renderFullscreenGame();return;}
   if(state.screen==='library'){const {content,actions}=library();shell(content,actions);return;}
   if(state.screen==='packs'){
-    shell(packManagerMarkup(packCatalog,{...packUi,activeTheme:state.settings.contentAccentPack},escapeHtml));
+    shell(packManagerMarkup(packCatalog,{
+      ...packUi,activeTheme:state.settings.contentAccentPack,lunarEventPackId:lunarAvailable()?LUNAR_ID:null,
+    },escapeHtml));
     mountPackPreviews();
     return;
   }
@@ -1160,17 +1162,19 @@ function packProgress({ phase, completed, total }) {
 
 async function refreshContentPacks() {
   const generation = ++packRefreshGeneration;
-  let changed = false;
+  let changed = false, lunarAvailabilityChanged = false;
   try {
     const catalog = await withTimeout(packRegistry.list(), 4000, 'Pack storage could not be opened.');
     if (generation !== packRefreshGeneration) return;
     const wasWinter = winterCampaignAvailable();
+    const wasLunar = lunarAvailable();
     changed = !!packUi.storageError || catalog.size !== packCatalog.size || [...catalog].some(([id, item]) => {
       const prior = packCatalog.get(id);
       return !prior || item.key !== prior.key || item.active !== prior.active || item.enabled !== prior.enabled ||
         item.readiness !== prior.readiness || item.issues.join('') !== prior.issues.join('');
     });
     packCatalog = catalog;
+    lunarAvailabilityChanged = wasLunar !== lunarAvailable();
     if (state.librarySource && !['all','imported','official','community'].includes(state.librarySource) &&
       !packCatalog.get(state.librarySource)?.active) state.librarySource = 'all';
     packUi.storageError = '';
@@ -1194,8 +1198,10 @@ async function refreshContentPacks() {
     packUi.storageError = error.message;
   }
   if (!changed) return;
-  if (state.screen === 'packs' && !packUi.busy) updatePackScreen();
-  else if (['library','practice','winter','lunar'].includes(state.screen)) render();
+  if (state.screen === 'packs') {
+    if (!packUi.busy) updatePackScreen();
+  } else if (['home','library','practice','winter','lunar'].includes(state.screen) &&
+      (state.screen !== 'home' || lunarAvailabilityChanged)) render();
 }
 
 function releasePackPreviews() {
@@ -1570,8 +1576,11 @@ function savePackReferences() {
 
 
 function route(screen){if(switchingAccount||saveUi.controller)return;if(screen!=='library'&&state.screen==='library')stopSongPreview();if(packUi.busy&&state.screen==='packs'&&screen!=='packs')return;if(screen==='saves')void refreshSaveCheckpoints();
-  if(screen==='lunar')void refreshContentPacks();
-  if(screen==='packs'){void refreshContentPacks();void packRegistry.estimate().then(quota=>{packUi.quota=quota;});}if(screen==='home'&&state.screen==='home'){state.mobileNavOpen=false;showSplash(true);return;}if(screen===state.screen&&screen!=='game'){state.mobileNavOpen=false;return;}if(screen==='library'&&state.screen==='home')primeLatency();if(state.screen==='game'&&screen!=='game'){stopGameplayPlayback();exitBrowserFullscreen();}if(screen==='game'){if(state.chart)startGame(state.chart);else startDemo();return;}if(screen==='editor'&&(!state.chart||state.project?.packOrigin)){state.screen='generator';showToast('Open a chart or generate one first.');}else state.screen=screen;state.mobileNavOpen=false;if(screen==='game'){pauseMenuBgm();stopSongPreview();}render();if(screen!=='game')resumeMenuMusic();}
+  if(screen==='lunar'){
+    if(!lunarAvailable())screen='packs';
+    else void refreshContentPacks();
+  }
+  if(screen==='packs'){void refreshContentPacks();void packRegistry.estimate().then(quota=>{packUi.quota=quota;});}if(screen==='home'&&state.screen==='home'){state.mobileNavOpen=false;showSplash(true);return;}if(screen===state.screen&&screen!=='game'){state.mobileNavOpen=false;return;}if(screen==='library'&&state.screen==='home')primeLatency();if(state.screen==='game'&&screen!=='game'){stopGameplayPlayback();exitBrowserFullscreen();}if(screen==='game'){if(state.chart)startGame(state.chart);else startDemo();return;}if(screen==='editor'&&(!state.chart||state.project?.packOrigin)){state.screen='generator';showToast('Open a chart or generate one first.');}else state.screen=screen;state.mobileNavOpen=false;if(screen==='game'){pauseMenuBgm();stopSongPreview();}render();if(screen==='lunar')window.scrollTo(0,0);if(screen!=='game')resumeMenuMusic();}
 function startDemoNow(){
   const demoId='project-rhythm-forge-demo';
   let project=state.projects.find(item=>item.id===demoId);

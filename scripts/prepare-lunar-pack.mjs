@@ -75,7 +75,7 @@ else {
   if (!LUNAR_STAGES.every(stage=>songs.some(song=>song.id===stage.id))) throw Error('Song inventory is missing event stages.');
   const manifest = {
     format:'1.0',id:LUNAR_ID,name:'LUNAR FORGE 2027',author:'Rhythm Forge',
-    description:'THE FIRST DAWN. Fifteen rhythm arrangements for a Vietnamese Tết fantasy, with four difficulties per song. For the story and event progression, use the Lunar Forge build of Rhythm Forge v0.5.0.',
+    description:'THE FIRST DAWN. Fifteen rhythm arrangements for a Vietnamese Tết fantasy, with four difficulties per song. Install this optional pack in a Forge Universe v0.5.0 build with the official Lunar event provider to open the expedition.',
     version:'1.0.0',type:'expansion',capabilities:['music','theme'],game:{min:'0.5.0'},dependencies:[],
     license:{name:'Soundtrack CC BY 4.0',notice:'Licensed recordings by Scott Buckley (https://www.scottbuckley.com.au/library/), Shane Ivers (https://www.silvermansound.com/) and Neon Husky (https://neonhusky.dev/free/). CC BY 4.0 terms: https://creativecommons.org/licenses/by/4.0/. The artist field retains original titles. Complete performances re-encoded to MP3. Preserve the companion LICENSES.md when sharing this pack.',redistribute:true},
     artwork:'artwork/event-key-art.jpg',preview:'audio/spring-rush.mp3',

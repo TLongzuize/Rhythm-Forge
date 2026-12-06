@@ -1,6 +1,14 @@
-# Forge Universe final release qualification
+# Forge Universe v0.5.0 release qualification
 
-**GO for Local Review. NO-GO for Stable/Production.** This decision applies to the seek and resume candidate with ZIP SHA-256 `9272a4ded2fea7389512909844f937c9b2ef99ec6fcdb99cb8a4f7e96a6b1fa9`. Production gates remain open for real-device operation, human campaign acceptance, GitHub runner verification, and owner approval. [ZIP](../../artifacts/v0.5.0/Rhythm-Forge-v0.5.0-FORGE-UNIVERSE.zip) · [SHA256SUMS](../../artifacts/v0.5.0/SHA256SUMS)
+Forge Universe v0.5.0 is the base Content Pack release for Web, Full and Lite. Lunar Forge 2027 v1.0.0 is an optional `.rfpack` installed through Content Packs. The base ZIP includes the trusted Lunar event provider required to unlock the full expedition after installing the separate pack.
+
+The base ZIP built for the optional pack has a different checksum from the original seek and resume ZIP. See the [current Lunar qualification](../lunar-forge-2027/QUALIFICATION.md) and [artifact receipt](../../artifacts/lunar-forge-2027/qualification-sha256.json) for the two downloads and their test evidence.
+
+## Original seek and resume candidate
+
+**GO for Local Review. NO-GO for Stable/Production.** This decision applies to the seek and resume candidate with ZIP SHA-256 `9272a4ded2fea7389512909844f937c9b2ef99ec6fcdb99cb8a4f7e96a6b1fa9`. Production gates remain open for real-device operation, human campaign acceptance, GitHub runner verification, and owner approval.
+
+The evidence below is scoped to the original Desktop candidate with the checksum above. Its ZIP and QA receipts are retained in the original review checkout.
 
 ## Candidate and evidence
 

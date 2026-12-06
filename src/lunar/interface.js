@@ -12,7 +12,8 @@ export function lunarHubMarkup({passport,available,installed,tab,difficulty}, es
   const achievements = lunarAchievements(passport);
   const complete = LUNAR_STAGES.filter(stage=>Object.keys(stages[stage.id] ?? {}).length).length;
   const seals = LUNAR_SEALS.filter(([id])=>passport.seals?.[id]).length;
-  const art = path => available ? '<img alt="" data-lunar-art="'+escape(path)+'" loading="lazy" decoding="async">' : '';
+  const art = (path, primary = false) => available ?
+    '<img alt="" data-lunar-art="'+escape(path)+'" loading="'+(primary?'eager':'lazy')+'" decoding="async">' : '';
   const tabs = [
     ['expedition','Expedition'],['seals','Lantern Seals'],['rewards','Achievements and rewards'],['credits','Credits'],
   ];
@@ -58,7 +59,7 @@ export function lunarHubMarkup({passport,available,installed,tab,difficulty}, es
       <ul class="lf-credits">${LUNAR_CREDITS.map(row=>`<li><strong>${escape(row.title)}</strong><br>“${escape(row.recording)}” by ${escape(row.artist)} · <a href="${escape(row.source)}" rel="noopener noreferrer" target="_blank">Artist source</a></li>`).join('')}</ul>`,
   };
   return `<section class="lf-page">
-    <header class="lf-hero">${art('artwork/event-key-art.jpg')}<div><p>LUNAR FORGE 2027</p><h1>The First Dawn</h1><p>A new year must be forged.</p></div></header>
+    <header class="lf-hero">${art('artwork/event-key-art.jpg',true)}<div><p>LUNAR FORGE 2027</p><h1>The First Dawn</h1><p>A new year must be forged.</p></div></header>
     ${available?'':`<div class="lf-notice" role="status"><p>${installed?'Enable the official Lunar Forge recording set in Content Packs. The event requires the verified 1.0.0 files.':'Install LUNAR-FORGE-2027.rfpack from Content Packs to open the expedition.'}</p>
     <button class="btn btn-primary" data-action="navigate" data-screen="packs">Content Packs</button></div>`}
     <div class="lf-stats"><span><strong>${complete}/15</strong> stages</span><span><strong>${seals}/12</strong> seals</span><span><strong>${achievements.size}/18</strong> achievements</span></div>

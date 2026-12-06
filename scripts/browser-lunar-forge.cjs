@@ -12,7 +12,7 @@ const { version } = require('../package.json');
 const artifactRoot = resolve(process.env.RF_LUNAR_ARTIFACTS ?? 'artifacts/v' + version);
 const output = resolve(process.env.RF_LUNAR_QA ?? 'artifacts/lunar-forge-2027/qa');
 const pack = resolve(process.env.RF_LUNAR_PACK ?? 'artifacts/lunar-forge-2027/LUNAR-FORGE-2027.rfpack');
-const basename = 'Rhythm-Forge-v' + version + '-LUNAR-FORGE-2027';
+const basename = 'Rhythm-Forge-v' + version + '-FORGE-UNIVERSE';
 const action = name => '[data-action="'+name+'"]';
 const nav = screen => '.lz-top [data-screen="'+screen+'"]';
 const box = name => ({name,exact:true});
@@ -89,18 +89,17 @@ async function lifecycle(page) {
   assert.equal(sha(await readFile(await download.path())),sha(packContents));
   await page.getByRole('button',box('Disable')).click();
   await status('Pack disabled.');
-  await page.locator(nav('lunar')).click();
-  await page.getByText(/Enable the official Lunar Forge recording set/).waitFor();
-  await manager();
+  assert.equal(await page.locator(nav('lunar')).count(),0);
+  assert.equal(await page.getByRole('button',box('Open Lunar Forge')).count(),0);
   await page.getByRole('button',box('Enable')).click();
   await status('Pack enabled.');
+  await page.getByRole('button',box('Open Lunar Forge')).waitFor();
   await page.locator('[data-pack-file]').setInputFiles(fixture);
   await page.getByRole('button',box('Install update')).waitFor({timeout:120_000});
   await page.getByRole('button',box('Install update')).click();
   await status('v1.0.1 is installed.');
-  await page.locator(nav('lunar')).click();
-  await page.getByText(/Enable the official Lunar Forge recording set/).waitFor();
-  await manager();
+  assert.equal(await page.locator(nav('lunar')).count(),0);
+  assert.equal(await page.getByRole('button',box('Open Lunar Forge')).count(),0);
   await page.getByRole('button',box('Roll back')).click();
   await page.getByRole('dialog').getByRole('button',box('Roll back')).click();
   await status('Previous pack version restored.');
@@ -114,9 +113,8 @@ async function lifecycle(page) {
   await page.getByRole('button',box('Uninstall')).click();
   await page.getByRole('dialog').getByRole('button',box('Uninstall')).click();
   await status('Pack files removed.');
-  await page.locator(nav('lunar')).click();
-  await page.getByText(/Install LUNAR-FORGE-2027.rfpack/).waitFor();
-  await page.getByRole('button',box('Content Packs')).click();
+  assert.equal(await page.locator(nav('lunar')).count(),0);
+  assert.equal(await selected.count(),0);
   await page.locator('[data-pack-file]').setInputFiles(pack);
   await page.getByRole('button',box('Install pack')).waitFor({timeout:120_000});
   await page.getByRole('button',box('Install pack')).click();
@@ -175,7 +173,7 @@ async function playNatural(page,stage) {
   const web=edition==='Web'?await serve():null;
   const url=web?.url ?? pathToFileURL(resolve(artifactRoot,basename+'-'+edition+'.html')).href;
   const browser=await engines[engine].launch();
-  const errors=[];
+  const errors=[], automaticPackRequests=[];
   try{
     await mkdir(output,{recursive:true});
     const viewport=naturalStage?{width:1440,height:900}:{width:390,height:844};
@@ -184,22 +182,30 @@ async function playNatural(page,stage) {
     const page=await context.newPage();
     page.setDefaultTimeout(25_000);
     page.on('pageerror',error=>errors.push(error.message));
+    page.on('request',request=>{if(/\.rfpack(?:[?#]|$)/i.test(request.url()))automaticPackRequests.push(request.url());});
     await page.goto(url,{waitUntil:'domcontentloaded'});
     assert.equal(await page.locator('meta[name="application-version"]').getAttribute('content'), version);
     assert.equal(await page.locator('meta[name="rhythm-forge-edition"]').getAttribute('content'), edition.toLowerCase());
     await page.getByRole('button',box('Skip intro')).click();
     await page.locator('#rf-splash').waitFor({state:'hidden'});
     if(await page.locator(action('dismiss-winter')).isVisible())await page.locator(action('dismiss-winter')).click();
-    await page.locator(nav('lunar')).click();
-    await page.getByText(/Install LUNAR-FORGE-2027.rfpack/).waitFor();
+    assert.equal(await page.locator(nav('lunar')).count(),0);
+    await page.locator(nav('library')).click();
+    assert.ok(await page.getByRole('button',box('Quick demo')).isEnabled());
     await page.getByRole('button',box('Content Packs')).click();
+    assert.equal(await page.locator(action('pack-select')+'[data-id="rhythmforge.lunar-forge-2027"]').count(),0);
+    assert.equal(await page.getByRole('button',box('Open Lunar Forge')).count(),0);
     await page.locator('[data-pack-file]').setInputFiles(pack);
     await page.getByRole('button',box('Install pack')).waitFor({timeout:120_000});
     await page.getByRole('button',box('Install pack')).click();
     await page.getByText(/LUNAR FORGE 2027 v1.0.0 is installed/).waitFor({timeout:120_000});
-    if(naturalStage&&naturalStage!=='market-at-559')await seedChapter(page,naturalStage);
-    await page.locator(nav('lunar')).click();
+    await page.locator(nav('lunar')).waitFor();
+    if(naturalStage&&naturalStage!=='market-at-559'){
+      await seedChapter(page,naturalStage);
+      await page.locator(nav('lunar')).click();
+    }else await page.getByRole('button',box('Open Lunar Forge')).click();
     await page.waitForFunction(()=>document.querySelector('.lf-hero img')?.naturalWidth>0);
+    await page.waitForFunction(()=>document.querySelector('.lf-hero')?.getBoundingClientRect().top<innerHeight);
     await page.locator('[data-lunar-difficulty]').selectOption('easy');
     if(!naturalStage){
       for(const [label,width,height] of [
@@ -256,6 +262,7 @@ async function playNatural(page,stage) {
       await lifecycle(page);
     }
     assert.deepEqual(errors,[]);
-    console.log('PASS',engine,browser.version(),edition,stage,naturalStage?'natural 1× playback and scripted input':'import, verified hub, 10 layouts, credits, dialogue, local audio and Pause');
+    assert.deepEqual(automaticPackRequests,[]);
+    console.log('PASS',engine,browser.version(),edition,stage,naturalStage?'natural 1× playback and scripted input':'base without Lunar, separate pack install and hub, 10 layouts, dialogue, local audio and Pause');
   }finally{await browser.close();web?.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

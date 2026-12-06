@@ -1,19 +1,17 @@
 # Lunar Forge 2027 implementation
 
-The Forge Universe v0.5.0 archive on the Desktop is the release baseline. This separate Lunar Forge build also uses application version v0.5.0. It contains the trusted Lunar event provider. The existing RF Content Pack 1.0 and RF-USP 1 formats are retained.
+Forge Universe v0.5.0 is the base application. Lunar Forge 2027 v1.0.0 is an optional `.rfpack` download. The base ZIP ships Web, Full, Lite and First Signal. The Lunar soundtrack, chartbook and song artwork ship in the separate pack. The built-in first-party provider keeps the campaign and boss implementation in trusted application code.
 
-| Capability | Forge Universe v0.5.0 with the pack installed | Lunar Forge v0.5.0 build |
+| Capability | Original Forge Universe v0.5.0 | Forge Universe v0.5.0 with the Lunar provider |
 | --- | --- | --- |
-| Fifteen recordings, artwork, 60 charts and accent | Supported by the existing format | Same data pack and lifecycle |
-| Campaign, dialogue, attack logic and rewards | Available in the game for bundled providers such as Winter | Lunar provider shipped in Web, Full and Lite, reading from installed Lunar data |
+| Fifteen recordings, song artwork, 60 charts and accent | Available after importing the separate pack | Same pack and lifecycle |
+| Campaign, dialogue, attacks and rewards | The bundled Winter provider remains available | The Lunar navigation and launch action appear only when the verified Lunar pack is installed and enabled |
 | Publisher identity | Community uploads validate as data | The bundled provider matches the installed first-party asset digest inventory before activation |
-| Persistence | Local account records and RF-USP with pack references | Lunar passport remains in the existing seasonal module, with version-aware validation and merge |
-| Offline use | Assets in local pack storage | Uses the same IndexedDB archive and requires no server for progression |
+| Persistence | Local account storage and RF-USP v1 | Lunar passports remain in the seasonal module and survive disable or uninstall |
+| Offline use | Locally installed packs | The campaign reads the same IndexedDB archive and needs no server for progression |
 
-The publishable pack ID follows the existing format. The `rhythm-forge.*` namespace remains reserved for bundled records. The distributed pack contains audio, chart JSON, art and metadata. The application owns trusted game logic. Install, repair and rollback continue to use the current registry transactions. Asset reads use the registry integrity checks.
+The publishable pack ID follows the existing format. The `rhythm-forge.*` namespace remains reserved for bundled records. Both RF Content Pack 1.0 and RF-USP 1 stay in use. Community data cannot grant campaign trust. Installation, repair and rollback reuse the existing registry transactions.
 
-Lunar stage records use actual chart revisions and the existing ScoreV2 pipeline. Library plays remain unranked under the pack policy. The provider grants event-only progress and cosmetics from the trusted campaign path in the account/play transaction. Community packages cannot add ledger entries, official campaign logic, UI text for the official event, or executable code. Passports merge completion by stage and difficulty and union the Lantern Seals. Pack removal and disabled storage leave the passport in place.
+Lunar stage records use actual chart revisions and ScoreV2. Library plays follow the existing unranked community pack policy. The verified campaign path grants event-only progression and cosmetics. Passports merge stage and difficulty completion and union Lantern Seals. Disabling or uninstalling the installed archive hides the Lunar entry while retaining account data.
 
-Bosses have deterministic audio-clock windows. Each difficulty fixes the warning and active durations. Notes and bindings stay unchanged. The active region is shown with text and lane numbers. During recovery, accurate notes restore a small amount of life. Attacks cease at zero boss HP and the recording proceeds to its natural end. The three-phase finale, stage play and portable score use the existing audio engine.
-
-Web, Full and Lite use the same application code. The event requires local Pack Manager storage. Mobile viewport results and physical device acceptance are tracked separately.
+Bosses use deterministic audio-clock windows and keep the existing note bindings. Attacks cease at zero boss HP and the recording proceeds to its natural end. The result and epilogue use the existing audio and performance systems.
