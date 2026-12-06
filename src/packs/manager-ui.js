@@ -69,9 +69,9 @@ function packDetails(item, ui, e, candidate) {
       ${dependencies ? `<section class="rf-pack-dependencies"><h3>Dependencies</h3><ul>${dependencies}</ul></section>` : ''}
       ${issues.length ? `<p class="rf-pack-alert">${e(issues.join('. '))}</p>` : ''}
       ${ui.candidateBlocked && candidate ? `<p class="rf-pack-alert">${e(ui.candidateBlocked)}</p>` : ''}
-      ${item.manifest.theme && !candidate && item.active ?
-        `<section class="rf-pack-dependencies"><h3>${e(item.manifest.theme.name)}</h3>
-          ${packButton('theme', ui.activeTheme === item.id ? 'Use base theme' : 'Use pack accent', 'secondary', ui.busy)}</section>` : ''}
+      ${item.manifest.theme && !candidate && item.active && (item.id !== 'rhythmforge.lunar-forge-2027' || item.id === ui.lunarEventPackId) ?
+        `<section class="rf-pack-dependencies"><h3>${item.id === ui.lunarEventPackId ? 'Lunar Forge interface theme' : e(item.manifest.theme.name)}</h3>
+          ${packButton('theme', ui.activeTheme === item.id ? 'Use base theme' : item.id === ui.lunarEventPackId ? 'Use Lunar Forge theme' : 'Use pack accent', 'secondary', ui.busy)}</section>` : ''}
       ${audio ? '<div class="rf-pack-preview"><audio preload="none" controls aria-label="Soundtrack preview" data-pack-audio></audio></div>' : ''}
       <details class="rf-pack-license"><summary>${e(m.license.name || 'License')}</summary><p>${e(m.license.notice)}</p></details>
       ${actions ? `<div class="rf-pack-actions">${actions}</div>` : ''}

@@ -1,7 +1,7 @@
 import { LUNAR_COSMETICS, LUNAR_DIFFICULTIES, LUNAR_EVENT_ID, LUNAR_ID, LUNAR_STAGES, LUNAR_STORY } from './lunar/story.js';
 import { LUNAR_ACHIEVEMENTS, lunarAchievements, lunarChapterProgress, lunarClaimSeal, lunarEquip, lunarPassport, lunarRecordIsTrusted, lunarStage, lunarStageUnlocked, nextLunarProgress } from './lunar/event.js';
 import { createLunarBoss, drawLunarBossCue, lunarBossWindow, resolveLunarStrike } from './lunar/boss.js';
-import { lunarHubMarkup, lunarLineMarkup, lunarPackInvitation, lunarResultsMarkup, lunarWordmark, seasonalHubMarkup } from './lunar/interface.js';
+import { lunarHubMarkup, lunarLineMarkup, lunarPackInvitation, lunarResultsMarkup, lunarWordmark, seasonalHubMarkup, lunarHomeMarkup, lunarLanterns, lunarWelcomeMark } from './lunar/interface.js';
 import { LUNAR_PORTRAITS } from './lunar/portraits.js';
 import { resolveSavedPackContent, savedPackContentMessage } from './packs/save-content.js';
 import { comparePackVersions, isPackId, matchesPackRange, slicePackAsset } from './packs/format.js';
@@ -711,10 +711,50 @@ function screenEventBrand(){
   }
 }
 
+function lunarThemeEnabled(){
+  return state.settings.contentAccentPack===LUNAR_ID&&lunarAvailable();
+}
+
+function usesLunarTheme(){
+  return lunarThemeEnabled()&&screenEventBrand()!==WINTER_EVENT.id;
+}
+
+const lunarThemeArt = new Map();
+const lunarThemeImages = {
+  home:'artwork/event-key-art.jpg',
+  welcome:'artwork/the-first-dawn.jpg',
+};
+let lunarThemeKey = null;
+let lunarThemeLoad = 0;
+
+function syncLunarTheme(){
+  const enabled=lunarThemeEnabled();
+  document.body.classList.toggle('rf-lunar-theme',usesLunarTheme());
+  const record=enabled?lunarPack():null;
+  const key=record?.key ?? null;
+  if(key===lunarThemeKey)return;
+  lunarThemeKey=key;
+  const load=++lunarThemeLoad;
+  for(const [id,url] of lunarThemeArt){
+    URL.revokeObjectURL(url);
+    document.body.style.removeProperty('--lf-theme-'+id);
+  }
+  lunarThemeArt.clear();
+  if(!record)return;
+  for(const [id,path] of Object.entries(lunarThemeImages)){
+    void packRegistry.asset(record,path,{verify:true}).then(blob=>{
+      if(load!==lunarThemeLoad||lunarPack()?.key!==key||!lunarThemeEnabled())return;
+      const url=URL.createObjectURL(blob);
+      lunarThemeArt.set(id,url);
+      document.body.style.setProperty('--lf-theme-'+id,`url("${url}")`);
+    }).catch(()=>{});
+  }
+}
+
 function usesWinterTheme(){
   const event=screenEventBrand();
   return winterCampaignAvailable() && (event===WINTER_EVENT.id ||
-    !event && state.screen!=='events' && state.settings.theme==='winter-forge');
+    !event && !lunarThemeEnabled() && state.screen!=='events' && state.settings.theme==='winter-forge');
 }
 
 function winterWordmark(){
@@ -748,8 +788,9 @@ function shell(content,libraryActions=''){const rfEnter=lastShellScreen!==state.
   if(state.screen==='game')mountGame();if(state.screen==='editor'&&state.chart)mountEditor();if(state.screen==='settings'){mountSettingsEnhancements();mountGameplayEnhancements();}const previewVideo=document.getElementById('background-preview-video');if(previewVideo&&state.backgroundUrl){previewVideo.src=state.backgroundUrl;previewVideo.muted=true;previewVideo.loop=true;previewVideo.playsInline=true;void previewVideo.play().catch(()=>{});}renderToast();}
 function render(){
   releasePackPreviews();
+  syncLunarTheme();
   document.body.classList.toggle('rf-winter-theme',usesWinterTheme()&&state.settings.theme==='winter-forge');
-  if(winterCampaignAvailable()&&usesWinterTheme()&&!document.body.style.getPropertyValue('--winter-scene')){
+  if(usesWinterTheme()&&!document.body.style.getPropertyValue('--winter-scene')){
     document.body.style.setProperty('--winter-scene',`url('${winterAsset('expedition.jpg')}')`);
   }
   document.body.classList.toggle('rf-reduced-motion',!!state.settings.reducedMotion);
@@ -792,7 +833,7 @@ function mountSettingsEnhancements(){
 function drawSkinPreview(canvas){
   if(!canvas)return;
   const ctx=canvas.getContext('2d'),{width,height}=canvas;
-  const settings=state.settings,palette=gameplayPalette(settings.skin);
+  const settings=state.settings,palette=gameplayPalette(settings.skin,settings,usesLunarTheme());
   const noteSize=42*settings.noteScale,receptorSize=40*settings.receptorScale;
   ctx.fillStyle='#080a12';
   ctx.fillRect(0,0,width,height);
@@ -911,6 +952,7 @@ function resumeGameLoop(){
 function judgeLabel(key){return JUDGEMENT_TIERS.find(t=>t.key===key)?.label||String(key||'READY').toUpperCase();}
 function judgementCountsMarkup(counts){return JUDGEMENT_TIERS.map(t=>`<span class="judge-count judge-${t.key}"><b>${t.key==='marvelous'?'MARV':t.key==='perfect'?'PERF':t.label}</b> <strong>${counts?.[t.key]||0}</strong></span>`).join('');}
 function dashboard(){
+  if(usesLunarTheme())return lunarHomeMarkup(currentLunarPassport(),icon);
   const festival=usesWinterTheme();
   const banner=winterBrandAvailable&&state.settings.theme==='winter-forge'&&readLocal('rfv040-winter-banner:'+(accountId()||'guest'))!==false;
   const b=(cls,act,ico,label,extra='')=>`<button class="lz-mb ${cls}" ${act} ><span class="lz-mb-in">${ico==='logo'?rfLogoSvg(40):icon(ico,38)}<em>${label}</em></span></button>`;
@@ -1099,7 +1141,7 @@ function editorPage(){const c=state.chart,v=validateChart(c);return `<div class=
 function selectedNotePanel(n){const duration=n.type==='hold'?Math.max(0,n.endTimeMs-n.timeMs):0;return `<div class="selected-note-panel"><div class="selected-note-copy"><span class="eyebrow">SELECTED NOTE</span><strong>Lane ${n.lane+1} <i style="background:#fff"></i></strong><span>${(n.timeMs/1000).toFixed(3)}s · ${n.type.toUpperCase()}${n.type==='hold'?` · ${(duration/1000).toFixed(2)}s`:''}</span></div><div class="selected-note-actions"><button class="icon-btn" data-action="nudge" data-delta="-1" title="Move earlier">←</button><button class="icon-btn" data-action="nudge" data-delta="1" title="Move later">→</button><button class="icon-btn" data-action="nudge-lane" data-delta="-1" title="Previous lane">↑</button><button class="icon-btn" data-action="nudge-lane" data-delta="1" title="Next lane">↓</button>${n.type==='hold'?`<button class="btn btn-secondary btn-sm" data-action="hold-duration" data-delta="-1">− 1 beat</button><button class="btn btn-secondary btn-sm" data-action="hold-duration" data-delta="1">+ 1 beat</button>`:`<button class="btn btn-secondary btn-sm" data-action="convert-hold">${icon('clock',13)} Convert to Hold</button>`}<button class="btn btn-danger btn-sm" data-action="delete-note">${icon('trash',13)} Delete</button></div></div>`;}
 function validationPanel(v){const issues=[...v.errors,...v.warnings];return `<div class="validation-report"><div class="report-heading"><strong>Validation report</strong><span>${v.errors.length} errors · ${v.warnings.length} warnings</span></div>${!issues.length?'<p class="success-copy">No structural errors or quality warnings detected.</p>':`<div class="validation-list">${issues.slice(0,30).map(i=>`<div class="validation-item"><span class="issue-kind ${i.severity}">${i.severity}</span><span>${escapeHtml(i.message)}</span></div>`).join('')}</div>`}</div>`;}
 
-function settingsPage(){const s=state.settings;return `<div class="subpage settings-page"><div class="page-heading"><div><span class="eyebrow">MAKE THE GAME FEEL RIGHT</span><h1>Settings</h1><p>Calibrate timing and presentation for your setup. Preferences save automatically.</p></div><button class="btn btn-secondary" data-action="reset-settings">${icon('redo',15)} Reset defaults</button></div><div class="settings-layout lz-settings"><nav class="lz-setnav"><button data-action="scroll-to" data-target="set-1">Input & timing</button><button data-action="scroll-to" data-target="set-2">Layout & skin</button><button data-action="scroll-to" data-target="set-3">HUD</button><button data-action="scroll-to" data-target="set-4">Audio</button><button data-action="scroll-to" data-target="set-5">Background</button><button data-action="scroll-to" data-target="set-6">Menu music</button><button data-action="scroll-to" data-target="set-7">Data</button></nav><div class="settings-main"><section class="panel settings-panel" id="set-1"><div class="panel-heading"><div class="panel-heading-icon violet">${icon('keyboard',18)}</div><div><h3>Input & timing</h3><p>Four lanes, one consistent timing convention.</p></div></div><div class="key-map-grid">${s.keys.map((k,i)=>`<div class="key-map"><span>LANE ${i+1}</span><button class="key-cap ${state.captureKey===i?'capturing':''}" data-action="capture-key" data-lane="${i}">${state.captureKey===i?'PRESS KEY':escapeHtml(k.toUpperCase())}</button><small>${['LEFT','DOWN','UP','RIGHT'][i]}</small></div>`).join('')}</div>${numberSetting('Global timing offset','Positive values shift judgement forward.','offset',s.offset,'ms',-250,250,1)}${scrollSpeedSetting(s.speed)}${sliderSetting('Hit position','Vertical position of the receptors.','line',s.line,.3,.98,.01)}${toggleRow('Upscroll','Notes travel from bottom to top instead of top to bottom.','upscroll',s.upscroll)}</section><section class="panel settings-panel" id="set-2"><div class="panel-heading"><div class="panel-heading-icon amber">${icon('disc',18)}</div><div><h3>Layout & skin</h3><p>Sizes are a percentage of screen height, so they scale on any display.</p></div></div>${sliderSetting('Note size','Diameter of notes.','noteSize',s.noteSize,4,25,.1)}${sliderSetting('Receptor size','Diameter of the hit buttons.','receptorSize',s.receptorSize,4,25,.1)}${sliderSetting('Lane spacing','Distance between lane centres.','laneSpacing',s.laneSpacing,6,30,.1)}${sliderSetting('Receptor outline','Thickness of the hit button ring.','receptorThickness',s.receptorThickness,1,12,.5)}${sliderSetting('Note opacity','Transparency of notes.','noteOpacity',s.noteOpacity,.2,1,.05)}${sliderSetting('HUD scale','Size of score, combo, health and other overlays.','hudScale',s.hudScale,.5,1.8,.05)}</section><section class="panel settings-panel" id="set-3"><div class="panel-heading"><div class="panel-heading-icon violet">${icon('keyboard',18)}</div><div><h3>HUD elements</h3><p>Show or hide each part of the play screen.</p></div></div>${toggleRow('Hit error bar','osu!-style timing bar at the top.','showHitError',s.showHitError)}${sliderSetting('Hit error bar width','Width of the timing bar.','hitErrorWidth',s.hitErrorWidth,150,800,10)}${toggleRow('Score & accuracy','Score boxes and accuracy (top right).','showScore',s.showScore)}${toggleRow('Combo','Combo counter.','showCombo',s.showCombo)}${toggleRow('Judgement text','Perfect / Great / Good / Miss popups.','showJudgement',s.showJudgement)}${toggleRow('BPM','BPM readout (bottom right).','showBPM',s.showBPM)}${toggleRow('Clicks per second','Live hit rate.','showCPS',s.showCPS)}${toggleRow('Song progress','Thin progress line at the bottom.','showProgress',s.showProgress)}</section><section class="panel settings-panel" id="set-4"><div class="panel-heading"><div class="panel-heading-icon cyan">${icon('wave',18)}</div><div><h3>Audio & effects</h3><p>Keep note readability ahead of decoration.</p></div></div>${rangeSetting('Audio volume','volume',s.volume,0,1,.05,'%')}${rangeSetting('Background dimming','dim',s.dim,0,.9,.05,'%')}${rangeSetting('Sound effects volume','sfx',s.sfx,0,1,.05,'%')}${toggleRow('Visual effects','Glow and hit flashes.','effects',s.effects)}${toggleRow('Reduced motion','Reduce ambient movement and effects.','reducedMotion',s.reducedMotion)}</section><section class="panel settings-panel" id="set-5"><div class="panel-heading"><div class="panel-heading-icon amber">${icon('disc',18)}</div><div><h3>Background media</h3><p>Use an image or video from your device for this session.</p></div></div>${state.backgroundUrl?`<div class="background-preview" style="${state.backgroundType==='image'?`background-image:url('${state.backgroundUrl}')`:''}">${state.backgroundType==='video'?'<video id="background-preview-video" muted autoplay loop playsinline></video>':''}<span>${state.backgroundType.toUpperCase()} BACKGROUND SELECTED</span><button class="btn btn-danger btn-sm" data-action="clear-background">${icon('trash',13)} Remove</button></div>`:`<div class="background-empty"><div>${icon('disc',20)}</div><span>No custom background selected.</span><button class="btn btn-secondary btn-sm" data-action="choose-background">${icon('upload',14)} Choose image / video</button></div>`}${selectSetting('Game skin','skin',s.skin||'midnight',[['midnight','Midnight'],['aurora','Aurora'],['sunset','Sunset'],['neon','Neon Circuit'],['graphite','Graphite'],['rose','Rose Quartz'],['ocean','Deep Ocean']])}${selectSetting('Interface theme','theme',s.theme,[['winter-forge','Winter Forge 2026'],['violet','Classic'],['cyan','Cyan'],['amber','Amber']])}${selectSetting('Default difficulty','difficulty',s.difficulty,DIFFICULTIES.map(d=>[d,d]))}<p class="settings-note">${icon('shield',14)} Preferences save locally. Background media is session-only; it is not embedded in exported charts.</p></section><section class="panel settings-panel" id="set-6"><div class="panel-heading"><div class="panel-heading-icon cyan">${icon('wave',18)}</div><div><h3>Menu background music</h3><p>${winterCampaignAvailable()?'The Winter Forge soundtrack is included. Add your own tracks to the rotation.':'Add your own tracks to the rotation.'}</p></div></div>${toggleRow('Enable background music','Music plays in menus and pauses during gameplay.','bgmEnabled',s.bgmEnabled!==false)}${rangeSetting('Background music volume','bgmVolume',s.bgmVolume??.22,0,1,.02,'%')}${winterBrandAvailable?`<div class="settings-control-row"><div><strong>Winter Forge banner</strong><span>Show the event card on Home.</span></div><button class="btn btn-secondary" data-action="winter-show-banner" ${readLocal('rfv040-winter-banner:'+(accountId()||'guest'))===false?'':'disabled'}>Show banner</button></div>`:''}<div class="bgm-toolbar"><button class="btn btn-secondary btn-sm" data-action="add-bgm">${icon('plus',14)} Add music files</button><span>${state.bgmTracks.length} track(s) available</span></div><div class="bgm-track-list">${state.bgmTracks.map(track=>`<div class="bgm-track"><span class="bgm-track-icon">${icon('disc',15)}</span><strong title="${escapeHtml(track.name)}">${escapeHtml(track.name)}</strong>${track.builtIn?'<small class="bgm-built-in">WINTER FORGE</small>':`<button class="icon-btn" data-action="remove-bgm" data-id="${escapeHtml(track.id)}" aria-label="Remove ${escapeHtml(track.name)}">${icon('trash',13)}</button>`}</div>`).join('')||'<p class="table-muted">No background music added yet.</p>'}</div><p class="settings-note">Your added tracks are stored locally.${winterCampaignAvailable()?' The event soundtrack is included.':''}</p></section><section class="panel settings-panel" id="set-7"><div class="panel-heading"><div class="panel-heading-icon amber">${icon('trash',18)}</div><div><h3>Data</h3><p>Manage what Rhythm Forge stores in this browser.</p></div></div><div class="settings-control-row"><div><strong>Reset data</strong><span>Clears scores, play history, skill profile and timing offsets. Songs and settings are kept.</span></div><button class="btn btn-danger btn-sm" data-action="reset-data">${icon('redo',14)} Reset data</button></div><div class="settings-control-row"><div><strong>Delete all songs</strong><span>Removes every imported song with its charts and scores (${state.projects.length} song${state.projects.length===1?'':'s'}).</span></div><button class="btn btn-danger btn-sm" data-action="delete-all-songs" ${state.projects.length?'':'disabled'}>${icon('trash',14)} Delete all songs</button></div></section></div><aside class="settings-side"><div class="panel settings-summary"><span class="eyebrow">CURRENT CONFIGURATION</span><h3>Ready to play.</h3><p>Your settings are saved as you change them.</p><div class="summary-row"><span>KEY MAP</span><strong>${s.keys.map(k=>k.toUpperCase()).join(' · ')}</strong></div><div class="summary-row"><span>TIMING OFFSET</span><strong>${s.offset>0?'+':''}${s.offset} ms</strong></div><div class="summary-row"><span>NOTE SPEED</span><strong>${s.speed.toFixed(1)}×</strong></div><div class="summary-row"><span>DEFAULT DIFFICULTY</span><strong>${s.difficulty.toUpperCase()}</strong></div><div class="settings-side-note">${icon('activity',16)}<span>Browser audio timing can vary by device. Adjust offset by 5 ms steps to fine-tune.</span></div></div><div class="panel calibration-card"><div class="calibration-visual"><div class="calibration-ring"></div><div class="calibration-dot"></div></div><strong>Timing calibration</strong><p>Auto output-latency compensation: ${Math.round(outputLatencyMs())} ms (applied before your offset).</p><p>Play a chart and adjust the offset until your hits line up with audio.</p><div class="calibration-buttons"><button class="btn btn-secondary btn-sm" data-action="adjust-offset" data-delta="-5">− 5 ms</button><button class="btn btn-secondary btn-sm" data-action="adjust-offset" data-delta="5">+ 5 ms</button></div></div></aside></div></div>`;}
+function settingsPage(){const s=state.settings;return `<div class="subpage settings-page"><div class="page-heading"><div><span class="eyebrow">MAKE THE GAME FEEL RIGHT</span><h1>Settings</h1><p>Calibrate timing and presentation for your setup. Preferences save automatically.</p></div><button class="btn btn-secondary" data-action="reset-settings">${icon('redo',15)} Reset defaults</button></div><div class="settings-layout lz-settings"><nav class="lz-setnav"><button data-action="scroll-to" data-target="set-1">Input & timing</button><button data-action="scroll-to" data-target="set-2">Layout & skin</button><button data-action="scroll-to" data-target="set-3">HUD</button><button data-action="scroll-to" data-target="set-4">Audio</button><button data-action="scroll-to" data-target="set-5">Background</button><button data-action="scroll-to" data-target="set-6">Menu music</button><button data-action="scroll-to" data-target="set-7">Data</button></nav><div class="settings-main"><section class="panel settings-panel" id="set-1"><div class="panel-heading"><div class="panel-heading-icon violet">${icon('keyboard',18)}</div><div><h3>Input & timing</h3><p>Four lanes, one consistent timing convention.</p></div></div><div class="key-map-grid">${s.keys.map((k,i)=>`<div class="key-map"><span>LANE ${i+1}</span><button class="key-cap ${state.captureKey===i?'capturing':''}" data-action="capture-key" data-lane="${i}">${state.captureKey===i?'PRESS KEY':escapeHtml(k.toUpperCase())}</button><small>${['LEFT','DOWN','UP','RIGHT'][i]}</small></div>`).join('')}</div>${numberSetting('Global timing offset','Positive values shift judgement forward.','offset',s.offset,'ms',-250,250,1)}${scrollSpeedSetting(s.speed)}${sliderSetting('Hit position','Vertical position of the receptors.','line',s.line,.3,.98,.01)}${toggleRow('Upscroll','Notes travel from bottom to top instead of top to bottom.','upscroll',s.upscroll)}</section><section class="panel settings-panel" id="set-2"><div class="panel-heading"><div class="panel-heading-icon amber">${icon('disc',18)}</div><div><h3>Layout & skin</h3><p>Sizes are a percentage of screen height, so they scale on any display.</p></div></div>${sliderSetting('Note size','Diameter of notes.','noteSize',s.noteSize,4,25,.1)}${sliderSetting('Receptor size','Diameter of the hit buttons.','receptorSize',s.receptorSize,4,25,.1)}${sliderSetting('Lane spacing','Distance between lane centres.','laneSpacing',s.laneSpacing,6,30,.1)}${sliderSetting('Receptor outline','Thickness of the hit button ring.','receptorThickness',s.receptorThickness,1,12,.5)}${sliderSetting('Note opacity','Transparency of notes.','noteOpacity',s.noteOpacity,.2,1,.05)}${sliderSetting('HUD scale','Size of score, combo, health and other overlays.','hudScale',s.hudScale,.5,1.8,.05)}</section><section class="panel settings-panel" id="set-3"><div class="panel-heading"><div class="panel-heading-icon violet">${icon('keyboard',18)}</div><div><h3>HUD elements</h3><p>Show or hide each part of the play screen.</p></div></div>${toggleRow('Hit error bar','osu!-style timing bar at the top.','showHitError',s.showHitError)}${sliderSetting('Hit error bar width','Width of the timing bar.','hitErrorWidth',s.hitErrorWidth,150,800,10)}${toggleRow('Score & accuracy','Score boxes and accuracy (top right).','showScore',s.showScore)}${toggleRow('Combo','Combo counter.','showCombo',s.showCombo)}${toggleRow('Judgement text','Perfect / Great / Good / Miss popups.','showJudgement',s.showJudgement)}${toggleRow('BPM','BPM readout (bottom right).','showBPM',s.showBPM)}${toggleRow('Clicks per second','Live hit rate.','showCPS',s.showCPS)}${toggleRow('Song progress','Thin progress line at the bottom.','showProgress',s.showProgress)}</section><section class="panel settings-panel" id="set-4"><div class="panel-heading"><div class="panel-heading-icon cyan">${icon('wave',18)}</div><div><h3>Audio & effects</h3><p>Keep note readability ahead of decoration.</p></div></div>${rangeSetting('Audio volume','volume',s.volume,0,1,.05,'%')}${rangeSetting('Background dimming','dim',s.dim,0,.9,.05,'%')}${rangeSetting('Sound effects volume','sfx',s.sfx,0,1,.05,'%')}${toggleRow('Visual effects','Glow and hit flashes.','effects',s.effects)}${toggleRow('Reduced motion','Reduce ambient movement and effects.','reducedMotion',s.reducedMotion)}</section><section class="panel settings-panel" id="set-5"><div class="panel-heading"><div class="panel-heading-icon amber">${icon('disc',18)}</div><div><h3>Background media</h3><p>Use an image or video from your device for this session.</p></div></div>${state.backgroundUrl?`<div class="background-preview" style="${state.backgroundType==='image'?`background-image:url('${state.backgroundUrl}')`:''}">${state.backgroundType==='video'?'<video id="background-preview-video" muted autoplay loop playsinline></video>':''}<span>${state.backgroundType.toUpperCase()} BACKGROUND SELECTED</span><button class="btn btn-danger btn-sm" data-action="clear-background">${icon('trash',13)} Remove</button></div>`:`<div class="background-empty"><div>${icon('disc',20)}</div><span>No custom background selected.</span><button class="btn btn-secondary btn-sm" data-action="choose-background">${icon('upload',14)} Choose image / video</button></div>`}${selectSetting('Game skin','skin',s.skin||'midnight',[['midnight','Midnight'],['aurora','Aurora'],['sunset','Sunset'],['neon','Neon Circuit'],['graphite','Graphite'],['rose','Rose Quartz'],['ocean','Deep Ocean']])}${selectSetting('Interface theme','theme',lunarThemeEnabled()?'lunar-forge':s.theme,[['winter-forge','Winter Forge 2026'],...(lunarAvailable()?[['lunar-forge','Lunar Forge 2027']]:[]),['violet','Classic'],['cyan','Cyan'],['amber','Amber']])}${selectSetting('Default difficulty','difficulty',s.difficulty,DIFFICULTIES.map(d=>[d,d]))}<p class="settings-note">${icon('shield',14)} Preferences save locally. Background media is session-only; it is not embedded in exported charts.</p></section><section class="panel settings-panel" id="set-6"><div class="panel-heading"><div class="panel-heading-icon cyan">${icon('wave',18)}</div><div><h3>Menu background music</h3><p>${winterCampaignAvailable()?'The Winter Forge soundtrack is included. Add your own tracks to the rotation.':'Add your own tracks to the rotation.'}</p></div></div>${toggleRow('Enable background music','Music plays in menus and pauses during gameplay.','bgmEnabled',s.bgmEnabled!==false)}${rangeSetting('Background music volume','bgmVolume',s.bgmVolume??.22,0,1,.02,'%')}${winterBrandAvailable?`<div class="settings-control-row"><div><strong>Winter Forge banner</strong><span>Show the event card on Home.</span></div><button class="btn btn-secondary" data-action="winter-show-banner" ${readLocal('rfv040-winter-banner:'+(accountId()||'guest'))===false?'':'disabled'}>Show banner</button></div>`:''}<div class="bgm-toolbar"><button class="btn btn-secondary btn-sm" data-action="add-bgm">${icon('plus',14)} Add music files</button><span>${state.bgmTracks.length} track(s) available</span></div><div class="bgm-track-list">${state.bgmTracks.map(track=>`<div class="bgm-track"><span class="bgm-track-icon">${icon('disc',15)}</span><strong title="${escapeHtml(track.name)}">${escapeHtml(track.name)}</strong>${track.builtIn?'<small class="bgm-built-in">WINTER FORGE</small>':`<button class="icon-btn" data-action="remove-bgm" data-id="${escapeHtml(track.id)}" aria-label="Remove ${escapeHtml(track.name)}">${icon('trash',13)}</button>`}</div>`).join('')||'<p class="table-muted">No background music added yet.</p>'}</div><p class="settings-note">Your added tracks are stored locally.${winterCampaignAvailable()?' The event soundtrack is included.':''}</p></section><section class="panel settings-panel" id="set-7"><div class="panel-heading"><div class="panel-heading-icon amber">${icon('trash',18)}</div><div><h3>Data</h3><p>Manage what Rhythm Forge stores in this browser.</p></div></div><div class="settings-control-row"><div><strong>Reset data</strong><span>Clears scores, play history, skill profile and timing offsets. Songs and settings are kept.</span></div><button class="btn btn-danger btn-sm" data-action="reset-data">${icon('redo',14)} Reset data</button></div><div class="settings-control-row"><div><strong>Delete all songs</strong><span>Removes every imported song with its charts and scores (${state.projects.length} song${state.projects.length===1?'':'s'}).</span></div><button class="btn btn-danger btn-sm" data-action="delete-all-songs" ${state.projects.length?'':'disabled'}>${icon('trash',14)} Delete all songs</button></div></section></div><aside class="settings-side"><div class="panel settings-summary"><span class="eyebrow">CURRENT CONFIGURATION</span><h3>Ready to play.</h3><p>Your settings are saved as you change them.</p><div class="summary-row"><span>KEY MAP</span><strong>${s.keys.map(k=>k.toUpperCase()).join(' · ')}</strong></div><div class="summary-row"><span>TIMING OFFSET</span><strong>${s.offset>0?'+':''}${s.offset} ms</strong></div><div class="summary-row"><span>NOTE SPEED</span><strong>${s.speed.toFixed(1)}×</strong></div><div class="summary-row"><span>DEFAULT DIFFICULTY</span><strong>${s.difficulty.toUpperCase()}</strong></div><div class="settings-side-note">${icon('activity',16)}<span>Browser audio timing can vary by device. Adjust offset by 5 ms steps to fine-tune.</span></div></div><div class="panel calibration-card"><div class="calibration-visual"><div class="calibration-ring"></div><div class="calibration-dot"></div></div><strong>Timing calibration</strong><p>Auto output-latency compensation: ${Math.round(outputLatencyMs())} ms (applied before your offset).</p><p>Play a chart and adjust the offset until your hits line up with audio.</p><div class="calibration-buttons"><button class="btn btn-secondary btn-sm" data-action="adjust-offset" data-delta="-5">− 5 ms</button><button class="btn btn-secondary btn-sm" data-action="adjust-offset" data-delta="5">+ 5 ms</button></div></div></aside></div></div>`;}
 function numberSetting(label,desc,key,value,unit,min,max,step){return `<div class="settings-control-row"><div><strong>${label}</strong><span>${desc}</span></div><label class="value-control"><input type="number" data-setting="${key}" min="${min}" max="${max}" step="${step}" value="${value}"><span>${unit}</span></label></div>`;}
 function sliderSetting(label,desc,key,value,min,max,step){return `<div class="scroll-speed-setting"><div class="scroll-speed-heading"><div><strong>${label}</strong><span>${desc}</span></div><label class="value-control"><input id="setting-${key}-num" type="number" data-setting="${key}" min="${min}" max="${max}" step="${step}" value="${Number(value)}"><output id="setting-${key}-value">${fmtSetting(key,Number(value))}</output></label></div><input aria-label="${label}" type="range" data-setting="${key}" min="${min}" max="${max}" step="${step}" value="${value}"></div>`;}
 function scrollSpeedSetting(value){return sliderSetting('Note scroll speed','Fine control from 0.10× (very slow) to 10× (extreme). Default 1.00×.','speed',value,.1,10,.05)+`<div class="speed-presets">${[.5,.75,1,1.5,2,3,5,8].map(v=>`<button class="btn btn-quiet btn-sm ${Math.abs(v-value)<.001?'active':''}" data-action="set-speed" data-value="${v}">${v}×</button>`).join('')}</div>`;}
@@ -1254,8 +1296,8 @@ async function refreshContentPacks() {
   if (!changed) return;
   if (state.screen === 'packs') {
     if (!packUi.busy) updatePackScreen();
-  } else if (['home','library','practice','events','winter','lunar'].includes(state.screen) &&
-      (state.screen !== 'home' || lunarAvailabilityChanged)) render();
+  } else if ((lunarAvailabilityChanged && !['game','loader'].includes(state.screen)) ||
+      ['library','practice','events','winter','lunar'].includes(state.screen)) render();
 }
 
 function releasePackPreviews() {
@@ -1397,7 +1439,7 @@ function packAction(action, target) {
       await refreshContentPacks();
       return cleaned === null ? packUi.storageError || 'Storage refreshed.' : `Removed ${cleaned} unused archive entries.`;
     });
-  } else if (action === 'theme' && record.active) {
+  } else if (action === 'theme' && record.active && (record.id!==LUNAR_ID||lunarAvailable())) {
     changeSetting('contentAccentPack', state.settings.contentAccentPack === record.id ? '' : record.id, false);
     render();
   } else if (action === 'validate') {
@@ -1452,7 +1494,9 @@ document.addEventListener('submit', event => {
 });
 
 window.addEventListener('focus', () => {
-  if (['library', 'practice', 'events', 'winter', 'lunar'].includes(state.screen)) void refreshContentPacks();
+  if(lunarThemeEnabled() || ['home','settings','library','practice','events','winter','lunar'].includes(state.screen)){
+    void refreshContentPacks();
+  }
 });
 
 function libraryProjects() {
@@ -1646,7 +1690,7 @@ function updateLunarBossHud(current){
 
 function selectedPackTheme() {
   const pack = packCatalog.get(state.settings.contentAccentPack);
-  return pack?.active ? pack.manifest.theme : null;
+  return pack?.active && pack.id!==LUNAR_ID ? pack.manifest.theme : null;
 }
 
 function savePackReferences() {
@@ -1741,10 +1785,11 @@ function renderLoader(keepTimer){clearRenderLoops();const l=state.loader;if(!l){
   const tg=(label,key,on)=>`<div class="ol-toggle"><span>${label}</span><button role="switch" aria-checked="${on}" class="${on?'on':''}" data-action="loader-toggle" data-setting="${key}"><i></i></button></div>`;
   const art=l.meta.lunarArtwork||(l.meta.eventStage?winterAsset('stage-'+l.meta.eventStage.track+'.jpg'):songArtworkUrl||p?.artworkUrl||(state.backgroundType==='image'?state.backgroundUrl:''));
   const bg=art?` style="background-image:url('${art}')"`:'';
+  syncLunarTheme();
   const festival=usesWinterTheme();
   const event=screenEventBrand();
   root.innerHTML=`<div class="osu-loader${festival?' osu-festival':''}" data-event-brand="${event}" style="--dim:${s.dim}"><div class="ol-bg"${bg}></div><div class="ol-shade"></div>${festival?winterAtmosphere:''}
-    <div class="ol-center"><div class="ol-logo">${event===LUNAR_EVENT_ID?lunarWordmark():event===WINTER_EVENT.id?winterWreath()+brandMark(74,'rf-brand-hero')+winterWordmark():brandMark(74,'rf-brand-hero')}</div><h1>${escapeHtml(title)}</h1><div class="ol-banner"><span>${escapeHtml(title)}</span></div><h3 style="--dc:${DIFF_COLORS[diff]||'#ff66aa'}">${escapeHtml(diff)}</h3><div class="ol-star">★ ${stars}</div><dl><dt>Source</dt><dd>-</dd><dt>Mapper</dt><dd>Rhythm Forge</dd><dt>BPM · Note</dt><dd>${m.bpm||'—'} · ${c.notes.length}</dd></dl><div class="ol-progress"><i></i></div><button class="btn btn-primary ol-start" data-action="loader-start">Start now</button></div>
+    <div class="ol-center"><div class="ol-logo">${event===LUNAR_EVENT_ID||usesLunarTheme()?lunarWordmark():event===WINTER_EVENT.id?winterWreath()+brandMark(74,'rf-brand-hero')+winterWordmark():brandMark(74,'rf-brand-hero')}</div><h1>${escapeHtml(title)}</h1><div class="ol-banner"><span>${escapeHtml(title)}</span></div><h3 style="--dc:${DIFF_COLORS[diff]||'#ff66aa'}">${escapeHtml(diff)}</h3><div class="ol-star">★ ${stars}</div><dl><dt>Source</dt><dd>-</dd><dt>Mapper</dt><dd>Rhythm Forge</dd><dt>BPM · Note</dt><dd>${m.bpm||'—'} · ${c.notes.length}</dd></dl><div class="ol-progress"><i></i></div><button class="btn btn-primary ol-start" data-action="loader-start">Start now</button></div>
   <aside class="ol-panel"><h4>Visual settings</h4>${rg('Background dimming','dim',s.dim,0,.9,.05,Math.round(s.dim*100)+'%')}${tg('Visual effects','effects',!!s.effects)}${tg('Reduced motion','reducedMotion',!!s.reducedMotion)}
   <h4>Audio settings</h4>${rg('Music volume','volume',s.volume,0,1,.05,Math.round(s.volume*100)+'%')}${rg('Hit sound volume','sfx',s.sfx,0,1,.05,Math.round(s.sfx*100)+'%')}
   <div class="ol-row"><div><span>Beatmap audio offset</span><output id="beat-off-value">${fmtMs(beatOff(id))}</output></div><input type="range" data-field="beat-offset" min="-250" max="250" step="1" value="${beatOff(id)}"></div>
@@ -1856,7 +1901,8 @@ function resetGame(autoplay=null,source=state.audioSrc,extras={}){
   const bounds=practiceBounds(chart,settings);
   const project=extras.eventStage?null:state.project;
   const eventBrand=playEventBrand(extras,project);
-  const winterStyle=winterCampaignAvailable()&&(eventBrand===WINTER_EVENT.id||!eventBrand&&settings.theme==='winter-forge');
+  const lunarStyle=lunarThemeEnabled()&&eventBrand!==WINTER_EVENT.id;
+  const winterStyle=winterCampaignAvailable()&&(eventBrand===WINTER_EVENT.id||!eventBrand&&!lunarStyle&&settings.theme==='winter-forge');
   const wardrobe=winterStyle?state.account?.winterEquipped:null;
   const background=WINTER_COSMETICS.find(item=>item.slot==='background'&&item.id===wardrobe?.background);
   const hitEffect=extras.lunarStage&&currentLunarPassport().equipped?.effect==='vermilion-spark'?{color:'#f86d59'}:
@@ -1864,15 +1910,16 @@ function resetGame(autoplay=null,source=state.audioSrc,extras={}){
   const cover=extras.lunarArtwork || (extras.eventStage&&winterStyle
     ? winterAsset(`stage-${extras.eventStage.track}.jpg`)
     : project && (songArtworkUrl || project.artworkUrl));
-  const eventArt=cover || winterStyle ? new Image() : null;
-  if(eventArt)eventArt.src=cover || winterAsset(background?.style || 'expedition.jpg');
+  const artSource=cover||(winterStyle?winterAsset(background?.style||'expedition.jpg'):lunarStyle?lunarThemeArt.get('home'):null);
+  const eventArt=artSource?new Image():null;
+  if(eventArt)eventArt.src=artSource;
   const lunarBoss=createLunarBoss(extras.lunarStage?.boss,chart.metadata.difficulty,chart.metadata.audioDurationMs,gameMaxObjects(chart,settings));
   const eventBoss=extras.eventStage?.bossRound?createWinterBoss(extras.bossReferenceChart||sourceChart,gameMaxObjects(chart,settings),extras.eventStage.bossRound,
     {hp:extras.bossStartHp??1,training:!!extras.bossTraining}):null;
   const context={id:newId(),ownerId:accountId(),projectId:project?.id,projectTitle:project?.title,
     sourceChart,chart,settings,mods,audioSrc:source,chartOffset:beatOff(chart.chartId),analysisSections:chartSectionsForAnalysis(chart,state.analysis?.sections||[]),noteDensity:computeNoteDensity(chart.notes),
     songGroup:rfSongGroup({...sourceChart,audioHash:project?.audioHash}),unifiedDifficulty:unifiedDifficulty(sourceChart),failSaved:false,
-    extras,eventBoss,eventArt,eventBrand,winterStyle,hitEffect,lunarBoss,practiceGoal:extras.goal||null,bossHp:eventBoss?1:null,trackedChords:new Map(),chordHits:0,
+    extras,eventBoss,eventArt,eventBrand,winterStyle,lunarStyle,hitEffect,lunarBoss,practiceGoal:extras.goal||null,bossHp:eventBoss?1:null,trackedChords:new Map(),chordHits:0,
     bossEffects:Object.freeze({...winterView.effects})};
   const previous=settings.showGhost?state.localPlays.find(play=>play.chartId===chart.chartId&&play.difficulty===chart.metadata.difficulty&&JSON.stringify(play.modifiers||[])===JSON.stringify(mods)&&Array.isArray(play.events)&&play.events.length):null,ghostEvents=(previous?.events||[]).filter(event=>Number.isFinite(event.actualTimeMs)&&Number.isInteger(event.lane)&&event.judgement!=='miss').sort((a,b)=>a.actualTimeMs-b.actualTimeMs);
   const ghostStart=ghostEvents.findIndex(event=>event.actualTimeMs>=bounds.start-250);
@@ -2431,7 +2478,7 @@ function mountGame(){
       const image=game.eventArt,round=game.eventBoss?.round||0;
       const scale=Math.max(w/image.naturalWidth,h/image.naturalHeight)*(round===3?1.19:round===2?1.08:1);
       const width=image.naturalWidth*scale,height=image.naturalHeight*scale;
-      const shade=game.extras.lunarStage?Math.max(.63,game.settings.dim):game.extras.eventStage?winterArtShade(chart.notes,game.noteDensity,current,round):clamp(game.settings.dim,0,.9);
+      const shade=game.lunarStyle?Math.max(.7,game.settings.dim):game.extras.lunarStage?Math.max(.63,game.settings.dim):game.extras.eventStage?winterArtShade(chart.notes,game.noteDensity,current,round):clamp(game.settings.dim,0,.9);
       ctx.drawImage(image,(w-width)/2+(round===2?(width-w)*.12:0),(h-height)/2,width,height);
       const backgroundShade=round===2?'8,31,49':round===3?'35,9,55':'4,7,19';
       ctx.fillStyle=`rgba(${backgroundShade},${shade})`;ctx.fillRect(0,0,w,h);
@@ -2475,7 +2522,7 @@ function mountGame(){
     const judgeY=down?h*line:h*(1-line);
     const speed=.42*game.settings.speed*(h/900);
     const beat=60000/(chart.metadata.bpm||120);
-    const palette=gameplayPalette(S.skin);
+    const palette=gameplayPalette(S.skin,S,game.lunarStyle);
     if(game.winterStyle&&game.eventArt&&S.effects&&S.winterSnow&&!S.reducedMotion){
       const glow=ctx.createLinearGradient(0,0,w,0);
       const strength=game.eventBoss?.resonance||.22;
@@ -2633,7 +2680,7 @@ function drawWinterReceptorAnchor(ctx,x,y,radius,tint){
   ctx.globalAlpha=1;
 }
 function roundRect(ctx,x,y,w,h,r){const radius=Math.min(r,w/2,h/2);ctx.beginPath();ctx.moveTo(x+radius,y);ctx.arcTo(x+w,y,x+w,y+h,radius);ctx.arcTo(x+w,y+h,x,y+h,radius);ctx.arcTo(x,y+h,x,y,radius);ctx.arcTo(x,y,x+w,y,radius);ctx.closePath();}
-function gameplayPalette(skin){const sets={midnight:['#f8fbff','#f8fbff','#f8fbff','#f8fbff'],aurora:['#79f2ff','#9dffb3','#d79cff','#7ed6ff'],sunset:['#ffb45f','#ff7d82','#ffd36a','#ff8bd4'],neon:['#00f5ff','#9dff00','#ff3df2','#ffe600'],graphite:['#f2f4f8','#b9c0ca','#f2f4f8','#b9c0ca'],rose:['#ff9fbd','#ffd0df','#ff7fa9','#ffe2ec'],ocean:['#69d7ff','#4ca8ff','#7de8dc','#a1c4ff'],cyber:['#00eaff','#815cff','#ff3c9e','#b9ff36'],sakura:['#ffc0d5','#ff8fbd','#e0b6ff','#ffd9e6']},fnf=['#c24bff','#37c7ff','#55e772','#ff4f72'],preset=sets[skin]||sets.midnight,base=!state.settings.customLaneColors&&(state.settings.noteSkin==='arrow'||state.settings.receptorSkin==='arrow')?fnf:preset,lanes=state.settings.customLaneColors?state.settings.laneColors.map((color,index)=>safeHexColor(color,preset[index])):base,accent=safeHexColor(state.settings.skinAccent,DEFAULT_SETTINGS.skinAccent);return{lanes,accent,guide:hexRgba(accent,skin==='midnight'?.07:.11)};}
+function gameplayPalette(skin,settings,lunar=false){const sets={midnight:['#f8fbff','#f8fbff','#f8fbff','#f8fbff'],aurora:['#79f2ff','#9dffb3','#d79cff','#7ed6ff'],sunset:['#ffb45f','#ff7d82','#ffd36a','#ff8bd4'],neon:['#00f5ff','#9dff00','#ff3df2','#ffe600'],graphite:['#f2f4f8','#b9c0ca','#f2f4f8','#b9c0ca'],rose:['#ff9fbd','#ffd0df','#ff7fa9','#ffe2ec'],ocean:['#69d7ff','#4ca8ff','#7de8dc','#a1c4ff'],cyber:['#00eaff','#815cff','#ff3c9e','#b9ff36'],sakura:['#ffc0d5','#ff8fbd','#e0b6ff','#ffd9e6']},fnf=['#c24bff','#37c7ff','#55e772','#ff4f72'],preset=lunar?['#ffc56f','#7de0b7','#fff0ca','#ff8877']:(sets[skin]||sets.midnight),base=!lunar&&!settings.customLaneColors&&(settings.noteSkin==='arrow'||settings.receptorSkin==='arrow')?fnf:preset,lanes=settings.customLaneColors?settings.laneColors.map((color,index)=>safeHexColor(color,preset[index])):base,accent=lunar&&settings.skinAccent===DEFAULT_SETTINGS.skinAccent?'#efb769':safeHexColor(settings.skinAccent,DEFAULT_SETTINGS.skinAccent);return{lanes,accent,guide:hexRgba(accent,skin==='midnight'?.07:.11)};}
 function arrowDirectionForLane(lane){return ['left','down','up','right'][clamp(Math.round(Number(lane)||0),0,3)];}
 function drawArrowPath(ctx,x,y,r,direction='down'){ctx.save();ctx.translate(x,y);const rotation={left:Math.PI/2,down:0,up:Math.PI,right:-Math.PI/2}[direction]??0;ctx.rotate(rotation);ctx.beginPath();ctx.moveTo(0,r);ctx.lineTo(r,-r*.05);ctx.lineTo(r*.42,-r*.05);ctx.lineTo(r*.42,-r);ctx.lineTo(-r*.42,-r);ctx.lineTo(-r*.42,-r*.05);ctx.lineTo(-r,-r*.05);ctx.closePath();ctx.restore();}
 function drawHoldNote(ctx,x,headY,tailY,size,skin='orb',color='#fff',direction='down'){
@@ -2919,7 +2966,17 @@ async function importChart(file) {
 async function saveCurrentChart(){if(state.project?.packOrigin){showToast('Pack charts are managed by their content pack.');return;}if(!state.chart){showToast('No chart to save.');return;}if(!state.project){state.project={id:`project-${Date.now().toString(36)}`,title:state.chart.metadata.title,artist:state.chart.metadata.artist||'',audioName:state.audioName,audioDurationMs:state.chart.metadata.audioDurationMs,createdAt:Date.now(),updatedAt:Date.now(),charts:[state.chart],audioBlob:state.audioFile};}else{const charts=state.project.charts||[];state.project={...state.project,charts:charts.some(c=>c.chartId===state.chart.chartId)?charts.map(c=>c.chartId===state.chart.chartId?state.chart:c):[...charts,state.chart]};}await saveProject(state.project,true);render();}
 const SETTING_RANGES={speed:[.1,10],line:[.3,.98],hitErrorWidth:[150,800],noteSize:[4,25],receptorSize:[4,25],noteScale:[.5,2],receptorScale:[.5,2],laneSpacing:[6,30],receptorThickness:[1,12],noteOpacity:[.2,1],hudScale:[.5,1.8],practiceStartPct:[0,95],practiceEndPct:[5,100]};
 const fmtSetting=(k,v)=>['speed','hudScale','noteScale','receptorScale'].includes(k)?v.toFixed(2)+'×':['noteSize','receptorSize','laneSpacing','practiceStartPct','practiceEndPct'].includes(k)?v.toFixed(1)+'%':k==='receptorThickness'||k==='hitErrorWidth'?v.toFixed(1)+' px':Math.round(v*100)+'%';
-function changeSetting(key,value,shouldRender=true){const numKeys=['speed','line','volume','sfx','dim','offset','rate',...Object.keys(SETTING_RANGES)];if(numKeys.includes(key))value=Number(value);if(SETTING_RANGES[key])value=clamp(value,...SETTING_RANGES[key]);if(key==='offset')value=clamp(value,-250,250);if(key==='rate')value=clamp(value,.5,1.5);if(key==='practiceStartPct')value=Math.min(value,Number(state.settings.practiceEndPct)-5);if(key==='practiceEndPct')value=Math.max(value,Number(state.settings.practiceStartPct)+5);if(key==='volume'||key==='sfx')value=clamp(value,0,1);if(key==='dim')value=clamp(value,0,.9);if(key==='bgmVolume')value=clamp(value,0,1);if(key==='skinAccent')value=safeHexColor(value,DEFAULT_SETTINGS.skinAccent);state.settings={...state.settings,[key]:value};if(key==='reducedMotion')document.body.classList.toggle('rf-reduced-motion',value);saveSettings();refreshSongOptions();audio.volume=state.settings.volume;previewAudio.volume=state.settings.volume*.82;bgmAudio.volume=Number(state.settings.bgmVolume??.22);const rootEl=document.querySelector('.app-shell');if(rootEl){rootEl.classList.remove('theme-violet','theme-cyan','theme-amber');rootEl.classList.add(`theme-${state.settings.theme}`);rootEl.setAttribute('data-skin',state.settings.skin||'midnight');}if(shouldRender&&state.screen==='settings')render();}
+function changeSetting(key,value,shouldRender=true){
+  if(key==='theme'){
+    if(value==='lunar-forge'){
+      if(!lunarAvailable())return;
+      key='contentAccentPack';
+      value=LUNAR_ID;
+    }else if(state.settings.contentAccentPack===LUNAR_ID){
+      state.settings={...state.settings,contentAccentPack:''};
+    }
+  }
+  const numKeys=['speed','line','volume','sfx','dim','offset','rate',...Object.keys(SETTING_RANGES)];if(numKeys.includes(key))value=Number(value);if(SETTING_RANGES[key])value=clamp(value,...SETTING_RANGES[key]);if(key==='offset')value=clamp(value,-250,250);if(key==='rate')value=clamp(value,.5,1.5);if(key==='practiceStartPct')value=Math.min(value,Number(state.settings.practiceEndPct)-5);if(key==='practiceEndPct')value=Math.max(value,Number(state.settings.practiceStartPct)+5);if(key==='volume'||key==='sfx')value=clamp(value,0,1);if(key==='dim')value=clamp(value,0,.9);if(key==='bgmVolume')value=clamp(value,0,1);if(key==='skinAccent')value=safeHexColor(value,DEFAULT_SETTINGS.skinAccent);state.settings={...state.settings,[key]:value};if(key==='reducedMotion')document.body.classList.toggle('rf-reduced-motion',value);saveSettings();refreshSongOptions();audio.volume=state.settings.volume;previewAudio.volume=state.settings.volume*.82;bgmAudio.volume=Number(state.settings.bgmVolume??.22);const rootEl=document.querySelector('.app-shell');if(rootEl){rootEl.classList.remove('theme-violet','theme-cyan','theme-amber');rootEl.classList.add(`theme-${state.settings.theme}`);rootEl.setAttribute('data-skin',state.settings.skin||'midnight');}if(shouldRender&&state.screen==='settings')render();}
 function setBackground(file){if(!file)return;if(!file.type.startsWith('image/')&&!file.type.startsWith('video/')){showToast('Choose an image or video background.');return;}if(state.backgroundUrl)URL.revokeObjectURL(state.backgroundUrl);state.backgroundUrl=URL.createObjectURL(file);state.backgroundType=file.type.startsWith('video/')?'video':'image';if(backgroundVideo){backgroundVideo.pause();backgroundVideo.remove();backgroundVideo=null;}if(state.backgroundType==='video'){backgroundVideo=document.createElement('video');backgroundVideo.src=state.backgroundUrl;backgroundVideo.muted=true;backgroundVideo.loop=true;backgroundVideo.playsInline=true;void backgroundVideo.play().catch(()=>{});backgroundMedia=backgroundVideo;}else{backgroundMedia=new Image();backgroundMedia.src=state.backgroundUrl;}render();showToast('Background loaded for this session.');}
 function onClick(event){const target=event.target.closest('[data-action]');if(!target)return;const action=target.dataset.action;if(action.startsWith('pack-')){packAction(action.slice(5),target);return;}if(action!=='select-song'&&action!=='play-project'&&action!=='touch-lane')unlockMenuAudio();switch(action){case 'navigate':route(target.dataset.screen);break;
     case 'check-release':void checkRelease();break;
@@ -2995,7 +3052,7 @@ function onClick(event){const target=event.target.closest('[data-action]');if(!t
     case 'winter-craft':void changeWinterAccount('craft',target.dataset.id);break;
     case 'winter-equip':void changeWinterAccount('equip',target.dataset.id);break;
     case 'winter-secret':void changeWinterAccount('secret',target.dataset.id);break;
-    case 'winter-theme':changeSetting('theme',state.settings.theme==='winter-forge'?'violet':'winter-forge',false);render();break;
+    case 'winter-theme':changeSetting('theme',state.settings.theme==='winter-forge'&&!lunarThemeEnabled()?'violet':'winter-forge',false);render();break;
     case 'winter-track':stepWinterMusic(Number(target.dataset.step));break;
     case 'toggle-winter-music':changeWinterMusic('enabled',!winterView.music.enabled);break;
     case 'winter-postcard':showWinterPostcardOptions();break;
@@ -4087,8 +4144,9 @@ async function init(){
   const remember=readLocal(REMEMBER_ACCOUNT);
   const remembered=isAccountId(remember)?await readRfStore(db,'accounts','get',remember):null;
   const account=remembered&&!remembered.pin?remembered:await getRfGuest(db);
-  void refreshContentPacks();
+  const packReady=refreshContentPacks();
   await activateAccount(account,{remember:account===remembered});
+  await packReady;
   state.accounts=await readRfStore(db,'accounts','getAll');
   render();
   rfReadyResolve();
@@ -4115,16 +4173,23 @@ function navigate_to_library(){route('library');}
 // The start gesture unlocks browser audio before the visual transition into Home.
 const SILENT_WAV='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
 function applySplashTheme(el,festival,mayRevealArtwork){
-  if(festival===el.classList.contains('osu-festival'))return;
+  if(!mayRevealArtwork())return;
+  const lunar=usesLunarTheme();
+  const theme=lunar?'lunar':festival?'winter':'classic';
+  if(el.dataset.splashTheme===theme)return;
+  el.dataset.splashTheme=theme;
   el.classList.toggle('osu-festival',festival);
+  el.classList.toggle('lf-theme-welcome',lunar);
+  el.setAttribute('aria-label',lunar?'Lunar Forge Welcome':'Rhythm Forge start screen');
   el.classList.remove('rf-splash-art-ready');
-  el.querySelector('.rf-splash-decoration').innerHTML=festival?
+  el.querySelector('.rf-splash-decoration').innerHTML=lunar?lunarLanterns():festival?
     winterAtmosphere+winterHomeOrnaments()+'<div class="rf-intro-lights" aria-hidden="true"></div>'+
     '<div class="rf-intro-landscape" aria-hidden="true"><i></i><i></i><i></i></div>'+winterIntroOrbit:'';
   const logo=el.querySelector('#rf-splash-logo');
-  logo.querySelector('.winter-wreath')?.remove();
-  if(festival)logo.insertAdjacentHTML('afterbegin',winterWreath());
+  logo.innerHTML=lunar?lunarWelcomeMark():`${festival?winterWreath():''}${rfLogoSvg(110)}<span class="rf-wm">rhythm<b>forge</b></span>`;
   el.querySelector('.winter-period').hidden=!festival;
+  el.querySelector('.lf-welcome-caption').hidden=!lunar;
+  el.querySelector('.rf-splash-bg .rf-splash-art')?.remove();
   if(festival&&winterCampaignAvailable()){
     const artwork=new Image();
     artwork.className='rf-splash-art';
@@ -4145,7 +4210,7 @@ function showSplash(replay=false){
   const el=document.createElement('div');el.id='rf-splash';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Rhythm Forge start screen');
   el.innerHTML=`<div class="rf-splash-bg"></div><div class="rf-splash-decoration"></div>
     <div class="rf-splash-logo-wrap"><button type="button" class="rf-splash-logo" id="rf-splash-logo" aria-label="Start Rhythm Forge">${rfLogoSvg(110)}<span class="rf-wm">rhythm<b>forge</b></span></button></div>
-    <div class="rf-splash-caption"><p>Forge Universe</p><p class="winter-period" hidden>Winter Forge 2026</p>${edition.id==='lite'?'<p>Lite Edition</p>':''}<p class="rf-splash-hint" id="rf-splash-hint" role="status">Loading…</p></div>
+    <div class="rf-splash-caption"><p>Forge Universe</p><p class="winter-period" hidden>Winter Forge 2026</p><div class="lf-welcome-caption" hidden>${lunarWordmark()}<h1>The First Dawn</h1></div>${edition.id==='lite'?'<p>Lite Edition</p>':''}<p class="rf-splash-hint" id="rf-splash-hint" role="status">Loading…</p></div>
     <div class="rf-splash-footer"><span class="rf-splash-ver">v${APP_VERSION}</span><button type="button" class="rf-splash-skip">Skip intro</button></div>`;
   const logo=el.querySelector('#rf-splash-logo'),skip=el.querySelector('.rf-splash-skip');
   let started=false,leaving=false,timeout=0;
@@ -4214,7 +4279,7 @@ function showSplash(replay=false){
   skip.addEventListener('click',()=>start(true));
   void rfReady.then(()=>{
     applySplashTheme(el,usesWinterTheme(),mayRevealArtwork);
-    if(!started)el.querySelector('#rf-splash-hint').textContent='Click the logo to start';
+    if(!started)el.querySelector('#rf-splash-hint').textContent=usesLunarTheme()?'Ready to play':'Click the logo to start';
   });
 }
 

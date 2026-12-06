@@ -1,0 +1,356 @@
+/* Game-wide treatment for the verified, opted-in Lunar theme. */
+.rf-lunar-theme,
+#rf-splash.lf-theme-welcome {
+  --lf-night: #160d17;
+  --lf-plum: #27141e;
+  --lf-surface: #2c1925;
+  --lf-ink: #fff3df;
+  --lf-muted: #d6baa9;
+  --lf-gold: #f0be78;
+  --lf-jade: #8edfbd;
+  --lf-line: #a77755;
+  --lf-vermilion: #923940;
+  --lf-heading: Georgia, "Times New Roman", serif;
+}
+.rf-lunar-theme {
+  --accent: var(--lf-gold);
+  --accent2: var(--lf-jade);
+  --rf-border: #946d5357;
+  --rf-glass: #261722ed;
+  accent-color: #e4a85b;
+  background: var(--lf-night);
+}
+.rf-lunar-theme .app-shell.osu,
+.rf-lunar-theme .rhythm-fullscreen-shell,
+.rf-lunar-theme .osu-loader {
+  --accent: var(--lf-gold);
+  --accent2: var(--lf-jade);
+  --pink: #9c414d;
+  --pink2: #d2695e;
+  --blue: var(--lf-jade);
+  --ink: var(--lf-night);
+  --card: #2a1825e8;
+  color: var(--lf-ink);
+}
+.rf-lunar-theme .app-shell.osu {
+  background:
+    radial-gradient(ellipse at 74% 2%, #522b3499, transparent 55%),
+    radial-gradient(ellipse at 6% 80%, #21413875, transparent 56%),
+    var(--lf-night);
+}
+.rf-lunar-theme .osu .osu-bg:not([style]) {
+  background: linear-gradient(105deg, #160b18f2, #1c111bde 54%, #30222bd4), var(--lf-theme-home, none) center / cover no-repeat;
+}
+.rf-lunar-theme .osu.osu-screen-home .osu-bg:not([style]) {
+  background: radial-gradient(ellipse at 76% 0%, #682b34a6, transparent 58%), #150e18;
+}
+.rf-lunar-theme :is(.lz-top,.osu-bottom,.rf-mobile-menu,.lz-foot-bar) {
+  background: #24131fed;
+  border-color: #bd87546b;
+}
+.rf-lunar-theme :is(.lz-modes .osu-tab.active,.rf-mobile-menu button[aria-current="page"]) {
+  color: #ffdf9e;
+  background: #783d393b;
+  border-color: #e3ae64;
+}
+.rf-lunar-theme .lz-top .osu-tab.active { box-shadow: inset 0 -3px #e6ad6a; }
+.rf-lunar-theme .lz-top .lz-ico { color: var(--lf-gold); }
+.rf-lunar-theme .lz-clockbox b { color: var(--lf-ink); }
+.rf-lunar-theme .rf-library-dock .lz-back { background: linear-gradient(115deg,#823b47,#50273a); color:#fff1d6; }
+.rf-lunar-theme .rf-library-dock .lz-fb { background: #43303b; color:#ffe7bf; }
+.rf-lunar-theme .rf-library-dock .lz-fb[data-action="play-project"] { background: linear-gradient(115deg,#315c4b,#264639); }
+.rf-lunar-theme .rf-library-dock .lz-fb[data-action="random-song"] { background: linear-gradient(115deg,#5a4037,#493234); }
+.rf-lunar-theme .rf-library-dock .lz-fb svg { color: #f3c783; }
+.rf-lunar-theme :is(.page-heading h1,.rf-pack-page-heading h1,.lz-title h2) {
+  font-family: var(--lf-heading);
+  font-weight: 500;
+  letter-spacing: -.035em;
+  color: var(--lf-ink);
+}
+.rf-lunar-theme :is(.panel,.lz-card,.rf-pack-shelf,.rf-pack-dossier,.settings-summary,.calibration-card,.lz-rank) {
+  border-color: #b5815c66;
+  background: linear-gradient(143deg,#472630db,#291825ed 63%,#241620ec);
+}
+.rf-lunar-theme :is(.lz-card.active,.rf-pack-row[aria-current="true"],.lz-pill.active) {
+  border-color: #e6ae64;
+  background: linear-gradient(125deg,#743239,#40272e);
+}
+.rf-lunar-theme :is(.lz-pill,.btn-secondary,.rf-pack-row,.lz-ico.on,.lz-settings select,.ol-back) {
+  background: #38232e;
+  border-color: #9c6c5e72;
+  color: var(--lf-ink);
+}
+.rf-lunar-theme :is(.btn-primary,.ol-start,.lz-corner):not(:disabled) {
+  background: linear-gradient(135deg,#9d4249,#722e40);
+  color: #fff1dd;
+  border: 1px solid #da9b67;
+  box-shadow: 0 7px 24px #74394555;
+}
+.rf-lunar-theme :is(button,a,select,input):focus-visible {
+  outline: 2px solid #ffd99a;
+  outline-offset: 3px;
+}
+.rf-lunar-theme :is(select,input:not([type="range"]):not([type="checkbox"]),textarea) {
+  color-scheme: dark;
+  accent-color: var(--lf-gold);
+}
+.rf-lunar-theme :is(h3,.eyebrow,.rf-pack-row-status) { color: #f0cca0; }
+.rf-lunar-theme :is(.ol-panel,.save-card,.pause-menu,.dialog-card,.confirm-card,.result-modal) {
+  background: #261722f2;
+  border-color: #bd895671;
+}
+.rf-lunar-theme .osu-loader .ol-bg:not([style]) {
+  background: var(--lf-theme-home, linear-gradient(145deg,#642c32,#181a1c)) center / cover;
+}
+.rf-lunar-theme .osu-loader .ol-shade { background: linear-gradient(90deg,#1a0e1ae8,#2d1b26a8 65%,#220f1bcf); }
+.rf-lunar-theme .ol-logo { border-color: #d79f685e; background: #361f2e; color: #f9d7a3; }
+.rf-lunar-theme .ol-logo .lf-wordmark { justify-content:center; font-size:.61rem; line-height:1.1; padding:.35rem; }
+.rf-lunar-theme .ol-banner { background: linear-gradient(110deg,#784040,#304b3f); color:#fff0cd; }
+.rf-lunar-theme .ol-center h1 { font-family: var(--lf-heading); font-weight: 500; }
+.rf-lunar-theme .rhythm-fullscreen-shell { background: #150e17!important; }
+.rf-lunar-theme .rhythm-game .pause-overlay { background: #1a101be9; }
+.rf-lunar-theme :is(.pause-card,.pause-action,.pause-panel,.osu-res-panel,.osu-res-score,.osu-res-stat) {
+  background: #2b1923e8;
+  border-color: #bc875b75;
+}
+.rf-lunar-theme :is(.pause-action,.pause-menu button,.mobile-lanes button) { color: #ffe5b6; }
+.rf-lunar-theme .mobile-lanes button { border-color: #d7a06f78; background: #5f39413d; }
+.rf-lunar-theme :is(.osu-res-title h2,#pause-title,.pause-title) { font-family: var(--lf-heading); color: #ffe7bb; }
+
+.lf-theme-home {
+  width: min(100%, 1440px);
+  padding: clamp(.65rem,2.2vw,2rem) clamp(.65rem,2.8vw,2.7rem) max(2rem,env(safe-area-inset-bottom));
+  margin: 0 auto;
+}
+.lf-home-stage {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  align-content: end;
+  min-height: clamp(30rem,68dvh,42rem);
+  border: 1px solid #d298636e;
+  border-radius: 1.1rem;
+  background:
+    linear-gradient(88deg,#170a15f2 0%,#24121be5 30%,#29151f38 68%,#3418273b),
+    linear-gradient(0deg,#1d111bed 0%,transparent 48%),
+    var(--lf-theme-home, radial-gradient(ellipse at 70% 30%,#6e4a37,#47533c 42%,#281722)) 58% 46% / cover no-repeat;
+  box-shadow: 0 30px 80px #07060c7a;
+}
+.lf-home-stage::after {
+  content: "";
+  position: absolute;
+  inset: .75rem;
+  z-index: -1;
+  border: 1px solid #e7b77842;
+  border-radius: .65rem;
+  pointer-events: none;
+}
+.lf-home-heading {
+  padding: clamp(1.25rem,5vw,5rem);
+  position: relative;
+  z-index: 1;
+}
+.lf-home-heading h1 {
+  margin: .35rem 0 1.7rem;
+  font: 400 clamp(4.65rem,9.5vw,9.4rem)/.77 var(--lf-heading);
+  letter-spacing: -.079em;
+  color: #fff0d4;
+  text-shadow: 0 8px 55px #1308119e;
+}
+.lf-home-heading h1 em { color: #ffc387; font-weight: 400; }
+.lf-home-actions { display: flex; flex-wrap: wrap; gap: .55rem; }
+.lf-home-actions .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .55rem;
+  min-height: 3.15rem;
+  padding: .65rem 1.12rem;
+  font-size: .94rem;
+}
+.lf-home-passport {
+  position: absolute;
+  z-index: 1;
+  right: clamp(1.2rem,4.1vw,4rem);
+  bottom: clamp(1.25rem,5vw,5rem);
+  width: clamp(9rem,16vw,15rem);
+  display: grid;
+  gap: .2rem;
+  padding: .9rem 1rem 1.2rem;
+  border: 1px solid #dfa66a83;
+  border-radius: .7rem;
+  color: #fff0d4;
+  text-align: left;
+  background: #29151fdc;
+  backdrop-filter: blur(10px);
+  cursor: pointer;
+}
+.lf-home-passport strong { font: 500 clamp(1.8rem,3.4vw,3.1rem)/1 var(--lf-heading); }
+.lf-home-passport strong span { color: #e6af77; font-size: .65em; }
+.lf-home-passport small { color: #f3c495; }
+.lf-home-passport progress { width: 100%; height: .45rem; margin-top: .25rem; accent-color:#edaa6a; }
+.lf-home-tools {
+  display: grid;
+  grid-template-columns: repeat(5,minmax(0,1fr));
+  gap: .5rem;
+  margin-top: .75rem;
+}
+.lf-home-tools button {
+  display: flex;
+  min-height: 3.7rem;
+  align-items: center;
+  justify-content: center;
+  gap: .55rem;
+  padding: .55rem .75rem;
+  border: 1px solid #835c4cb3;
+  border-radius: .6rem;
+  background: #2d1926;
+  color: var(--lf-ink);
+  text-align: center;
+}
+.lf-home-tools button svg { flex: none; color: var(--lf-gold); }
+.lf-home-tools button:hover { background: #442538; border-color: #cd9669; }
+.lf-theme-lanterns {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.lf-theme-lanterns i {
+  --lantern-width: clamp(1.3rem,3vw,2.5rem);
+  position: absolute;
+  top: 2rem;
+  right: 12%;
+  width: var(--lantern-width);
+  height: calc(var(--lantern-width) * 1.36);
+  border: 1px solid #ffcc87b7;
+  border-radius: .65rem;
+  background:
+    repeating-linear-gradient(90deg,transparent 0 5px,#f8b17c58 6px 7px),
+    radial-gradient(ellipse at 50% 46%,#ffd493bd,#bc523bcd 88%);
+  box-shadow: 0 0 28px #ff8c5d70;
+}
+.lf-theme-lanterns i:nth-child(2) { --lantern-width: clamp(1rem,2.4vw,2rem); top: 5.5rem; right: 22%; opacity: .78; }
+.lf-theme-lanterns i:nth-child(3) { --lantern-width: clamp(.85rem,2vw,1.7rem); top: 8.8rem; right: 8%; opacity: .65; }
+.lf-theme-lanterns i::before,.lf-theme-lanterns i::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  width: 1px;
+  background: #efbc8d8f;
+}
+.lf-theme-lanterns i::before { bottom: 100%; height: 11rem; }
+.lf-theme-lanterns i::after { top: 100%; height: .9rem; box-shadow: 2px 0 #d97b5f; }
+
+#rf-splash.lf-theme-welcome {
+  color: var(--lf-ink);
+  justify-content: center;
+  gap: clamp(.6rem,2.1vh,1.6rem);
+  padding: clamp(1.25rem,4vw,4rem) 1rem 5.8rem;
+}
+#rf-splash.lf-theme-welcome .rf-splash-bg {
+  background:
+    radial-gradient(ellipse at center,#3318276b,#100a16db 83%),
+    linear-gradient(0deg,#190d18e6,transparent 70%),
+    var(--lf-theme-welcome,radial-gradient(ellipse at center,#873e3d,#321c25 60%,#170e18)) center 50% / cover no-repeat;
+}
+#rf-splash.lf-theme-welcome .rf-splash-logo-wrap {
+  --rs: auto;
+  margin-top: .2rem;
+}
+#rf-splash.lf-theme-welcome .rf-splash-caption {
+  order: -1;
+  z-index: 2;
+}
+#rf-splash.lf-theme-welcome .rf-splash-caption > p { display: none; }
+.lf-welcome-caption h1 {
+  margin: clamp(.35rem,1.4vw,1.1rem) 0 .25rem;
+  color: #fff0d6;
+  text-shadow: 0 12px 60px #140a15;
+  font: 400 clamp(3.2rem,9vw,8rem)/.86 var(--lf-heading);
+  letter-spacing: -.077em;
+}
+#rf-splash.lf-theme-welcome .rf-splash-logo {
+  width: max-content;
+  max-width: min(87vw,22rem);
+  aspect-ratio: auto;
+  display: inline-flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  gap: .75rem;
+  min-height: 3.5rem;
+  padding: .65rem 1.3rem;
+  border: 1px solid #eab781;
+  border-radius: .6rem;
+  background: linear-gradient(125deg,#9c4451,#6f2f43);
+  color: #fff0d7;
+  box-shadow: 0 0 35px #f2976975,0 16px 52px #08050a8f;
+}
+.lf-welcome-mark {
+  display: grid;
+  place-items: center;
+  width: 1.85rem;
+  aspect-ratio: 1;
+  color: #ffda93;
+  border: 1px solid #eabb763b;
+  border-radius: .4rem;
+}
+.lf-welcome-label { font-weight: 800; }
+#rf-splash.lf-theme-welcome .rf-splash-skip {
+  background: #281621e6;
+  border-color: #d0a3708c;
+  color: #fff0d0;
+}
+#rf-splash.lf-theme-welcome .rf-splash-decoration .lf-theme-lanterns i {
+  top: 8vh;
+  right: 17%;
+}
+#rf-splash.lf-theme-welcome .rf-splash-decoration .lf-theme-lanterns i:nth-child(2) { top: 16vh; right: 26%; }
+#rf-splash.lf-theme-welcome .rf-splash-decoration .lf-theme-lanterns i:nth-child(3) { top: 22vh; right: 12%; }
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.rf-reduced-motion) .lf-theme-lanterns i {
+    transform-origin: 50% -2rem;
+    animation: lf-lantern-breathe 7s ease-in-out infinite alternate;
+  }
+  body:not(.rf-reduced-motion) .lf-theme-lanterns i:nth-child(2) { animation-delay: -2.4s; }
+  body:not(.rf-reduced-motion) .lf-theme-lanterns i:nth-child(3) { animation-delay: -4s; }
+  body:not(.rf-reduced-motion) #rf-splash.lf-theme-welcome.rf-intro-play .rf-splash-logo-wrap {
+    animation: lf-welcome-enter .95s ease both;
+  }
+}
+@keyframes lf-lantern-breathe { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+@keyframes lf-welcome-enter { to { transform: scale(1.1); opacity: 0; } }
+@media (max-width: 720px) {
+  .lf-home-stage {
+    min-height: clamp(20.5rem,56svh,30rem);
+    background-position: 62% 50%;
+  }
+  .lf-home-stage::after { inset: .45rem; }
+  .lf-home-heading { padding: 1rem 1rem 1.4rem; }
+  .lf-home-heading h1 { font-size: clamp(4rem,12vw,5rem); margin: .55rem 0 1.2rem; }
+  .lf-home-passport {
+    position: static;
+    align-self: end;
+    width: auto;
+    margin: 0 1rem 1.1rem;
+    padding: .55rem .65rem;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    column-gap: .55rem;
+    backdrop-filter: none;
+  }
+  .lf-home-passport strong { font-size: 1.35rem; }
+  .lf-home-passport progress { grid-column: 1 / -1; margin:0; }
+  .lf-home-actions .btn { min-height: 2.75rem; padding: .55rem .62rem; font-size: .81rem; }
+  .lf-home-tools { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .lf-home-tools button { min-height: 3.1rem; justify-content: flex-start; font-size: .82rem; }
+}
+@media (max-height: 480px) and (min-width: 721px) {
+  .lf-home-stage { min-height: 16rem; }
+  .lf-home-heading { padding: 1.25rem 2rem; }
+  .lf-home-heading h1 { font-size: clamp(3.5rem,8vw,5rem); }
+  .lf-home-passport { bottom: 1.2rem; }
+}
