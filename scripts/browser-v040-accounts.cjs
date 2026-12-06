@@ -4,7 +4,7 @@ const http = require('node:http');
 const path = require('node:path');
 const { chromium, firefox, webkit } = require('playwright-core');
 
-const dist = path.resolve('dist');
+const dist = path.resolve(process.env.RF_VERIFY_WEB_ROOT || 'dist');
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.wav': 'audio/wav', '.woff2': 'font/woff2', '.jpg':'image/jpeg', '.mp3':'audio/mpeg' };
 const server = http.createServer(async (req, res) => {
   const pathname = new URL(req.url, 'http://localhost').pathname;

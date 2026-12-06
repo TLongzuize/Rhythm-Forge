@@ -1,0 +1,29 @@
+{
+  "format": "1.0",
+  "id": "forge-sdk.first-signal",
+  "name": "First Signal",
+  "version": "1.0.0",
+  "description": "A short study in syncopation, alternating hands, held notes and simple chords.",
+  "author": "RF Content Pack SDK",
+  "type": "expansion",
+  "capabilities": ["music", "theme"],
+  "game": { "min": "0.5.0" },
+  "dependencies": [],
+  "license": {
+    "name": "MIT",
+    "redistribute": true,
+    "notice": "An original synthesized recording and chart by the Rhythm Forge SDK project. Distributed under the Rhythm Forge MIT license."
+  },
+  "assets": ["audio/first-signal.wav", "charts/signal-normal.json"],
+  "preview": "audio/first-signal.wav",
+  "theme": { "id": "signal", "name": "Signal green", "accent": "#a9e1ad" },
+  "songs": [
+    {
+      "id": "signal",
+      "title": "First Signal",
+      "artist": "Rhythm Forge SDK",
+      "audio": "audio/first-signal.wav",
+      "charts": [{ "id": "signal-normal", "path": "charts/signal-normal.json", "difficulty": "normal" }]
+    }
+  ]
+}

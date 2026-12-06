@@ -114,6 +114,9 @@ export function mergeRfAccountSnapshots(local, incoming, { prefer = 'local' } = 
   account.saveRevision = Math.max(old.saveRevision || 0, fresh.saveRevision || 0);
   account.rfCompatibility = mergeRfFuture(old.rfCompatibility, fresh.rfCompatibility, conflicts, choose);
 
+  const packRefs = new Map([...(old.contentPacks || []), ...(fresh.contentPacks || [])]
+    .map(ref => [ref.id + '@' + ref.version, ref]));
+  if (packRefs.size) account.contentPacks = [...packRefs.values()].slice(0, 256);
   account.seasonal = { ...(old.seasonal || {}) };
   for (const [eventId, passport] of Object.entries(fresh.seasonal || {})) {
     const previous = old.seasonal?.[eventId];

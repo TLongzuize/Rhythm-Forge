@@ -5,11 +5,12 @@ const { cpus, platform, release } = require('node:os');
 const { resolve } = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { chromium } = require('playwright-core');
-const { version } = require('../package.json');
+const version = process.env.RF_BENCH_VERSION || require('../package.json').version;
+const basename = process.env.RF_BENCH_BASENAME || `Rhythm-Forge-v${version}-WINTER-FORGE-2026`;
 
 const viewport = { width: 360, height: 800 };
 const rate = 4;
-const artifact = edition => resolve('artifacts', 'v' + version, `Rhythm-Forge-v${version}-WINTER-FORGE-2026-${edition}.html`);
+const artifact = edition => resolve(process.env.RF_BENCH_ARTIFACT_DIR || 'artifacts/v' + version, `${basename}-${edition}.html`);
 
 function rendererRssKiB(processes) {
   const ids = processes.filter(item => item.type === 'renderer').map(item => item.id);
@@ -21,6 +22,9 @@ function rendererRssKiB(processes) {
 async function run(edition) {
   const browser = await chromium.launch();
   const context = await browser.newContext({ offline: true, viewport, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
+  if(process.env.RF_BENCH_THEME)await context.addInitScript(theme=>{
+    localStorage.setItem('rf-settings',JSON.stringify({theme}));
+  },process.env.RF_BENCH_THEME);
   const page = await context.newPage();
   const cdp = await context.newCDPSession(page);
   const browserCdp = await browser.newBrowserCDPSession();
@@ -101,5 +105,7 @@ async function run(edition) {
 (async () => {
   console.log(JSON.stringify({ platform: platform(), os: release(), cpu: cpus()[0].model, viewport,
     cpuThrottle: rate, network: 'offline', reducedMotion: 'reduce', samplingIntervalMs: 200 }));
-  for (const edition of ['Full', 'Lite', 'Lite', 'Full', 'Full', 'Lite']) console.log(JSON.stringify(await run(edition)));
+  for (const edition of (process.env.RF_BENCH_ORDER||'Full,Lite,Lite,Full,Full,Lite').split(',')) {
+    console.log(JSON.stringify(await run(edition)));
+  }
 })().catch(error => { console.error(error); process.exitCode = 1; });

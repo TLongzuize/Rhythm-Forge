@@ -5,7 +5,8 @@ const { pathToFileURL } = require('node:url');
 const playwright = require('playwright-core');
 const { version } = require('../package.json');
 
-const packages = resolve('artifacts', 'v' + version);
+const packages = resolve(process.env.RF_VERIFY_ARTIFACT_DIR || 'artifacts/v' + version);
+const basename = process.env.RF_VERIFY_BASENAME || `Rhythm-Forge-v${version}-WINTER-FORGE-2026`;
 const password = 'Edition round trip 2026';
 const nav = name => `.lz-top [data-screen="${name}"]`;
 const action = name => `[data-action="${name}"]`;
@@ -14,7 +15,7 @@ const web = process.env.RF_VERIFY_WEB_URL || 'http://127.0.0.1:8765/';
 const launcher = caption => ({ name: caption, exact: true });
 
 function artifact(edition) {
-  return pathToFileURL(resolve(packages, `Rhythm-Forge-v${version}-WINTER-FORGE-2026-${edition}.html`)).href;
+  return pathToFileURL(resolve(packages, `${basename}-${edition}.html`)).href;
 }
 
 async function open(browser, backend, edition) {
@@ -107,6 +108,8 @@ async function timeMachine(page) {
 
 async function intro(page) {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.locator(nav('settings')).click();
+  await page.locator('select[data-setting="theme"]').selectOption('winter-forge');
   await page.locator(nav('home')).click();
   await page.locator(nav('home')).click();
   const splash = page.locator('#rf-splash');

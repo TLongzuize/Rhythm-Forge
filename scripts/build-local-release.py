@@ -2,17 +2,21 @@
 """Build review artifacts locally without changing tags, refs, or live hosting."""
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from zipfile import ZIP_DEFLATED, ZipFile
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 import hashlib
 import json
 import shutil
 import subprocess
+import sys
 
 root = Path(__file__).resolve().parents[1]
 version = json.loads((root / 'package.json').read_text())['version']
+basename = f'Rhythm-Forge-v{version}-FORGE-UNIVERSE'
+if sys.argv[1:] == ['--basename']:
+    print(basename)
+    sys.exit(0)
 folder = root / 'artifacts' / ('v' + version)
 folder.mkdir(parents=True, exist_ok=True)
-basename = f'Rhythm-Forge-v{version}-WINTER-FORGE-2026'
 targets = {edition: folder / f'{basename}-{edition.title()}.html' for edition in ('full', 'lite')}
 archive = folder / (basename + '.zip')
 
@@ -22,7 +26,7 @@ files = [
     (root / 'README.md', 'README.md'),
     (root / 'CHANGELOG.md', 'CHANGELOG.md'),
     (root / 'LICENSE', 'LICENSE'),
-    (root / 'docs/development/V040_RELEASE_NOTES.md', 'RELEASE-NOTES.md'),
+    (root / 'docs/development/V050_RELEASE_NOTES.md', 'RELEASE-NOTES.md'),
     (root / 'docs/development/V040_RELEASE_NOTES.md', 'docs/development/V040_RELEASE_NOTES.md'),
     (root / 'docs/development/V040_PLAYER_GUIDE.md', 'docs/development/V040_PLAYER_GUIDE.md'),
     (root / 'docs/development/V040_EDITIONS.md', 'docs/development/V040_EDITIONS.md'),
@@ -35,19 +39,43 @@ files = [
     (root / 'public/winter/CREDITS.txt', 'public/winter/CREDITS.txt'),
     (root / 'public/winter/recordings.json', 'WINTER-RECORDINGS.json'),
 ]
+for name in ['RF_CONTENT_PACK_1_0.md', 'V050_PLAYER_SDK_GUIDE.md',
+             'V050_PROGRESS.md', 'V050_QUALIFICATION.md', 'V050_RELEASE_NOTES.md']:
+    files.append((root / 'docs/development' / name, 'docs/development/' + name))
+files.append((root / 'AGENTS.md', 'AGENTS.md'))
+sdk_files = [
+    'package.json', 'scripts/rfpack.mjs', 'scripts/build-sample-pack.mjs', 'sdk/first-signal/manifest.json',
+    'src/core.js', 'src/packs/format.js', 'src/rf-points.js', 'src/rf-save.js', 'src/cache.js', 'src/rf-accounts.js',
+]
+
+def write_member(bundle, path, name):
+    info = ZipInfo(name, date_time=(2026, 12, 5, 0, 0, 0))
+    info.compress_type = ZIP_DEFLATED
+    info.create_system = 3
+    info.external_attr = 0o100644 << 16
+    info.file_size = path.stat().st_size
+    with path.open('rb') as source, bundle.open(info, 'w') as destination:
+        shutil.copyfileobj(source, destination, 1024 * 1024)
+
+
 with TemporaryDirectory(prefix='.build-', dir=folder) as destination:
     pending = {edition: Path(destination) / output.name for edition, output in targets.items()}
     pending_zip = Path(destination) / archive.name
     for edition, file in pending.items():
         subprocess.run(['python3', 'scripts/build-artifact.py', str(file), '--edition', edition], cwd=root, check=True)
+    pending_sample = Path(destination) / 'First-Signal.rfpack'
+    subprocess.run(['node', 'scripts/build-sample-pack.mjs', str(pending_sample)], cwd=root, check=True)
     with ZipFile(pending_zip, 'w', compression=ZIP_DEFLATED, allowZip64=True) as bundle:
         for file in pending.values():
-            bundle.write(file, file.name)
+            write_member(bundle, file, file.name)
         for file in sorted((root / 'dist').rglob('*')):
             if file.is_file():
-                bundle.write(file, 'Web/' + file.relative_to(root / 'dist').as_posix())
+                write_member(bundle, file, 'Web/' + file.relative_to(root / 'dist').as_posix())
+        write_member(bundle, pending_sample, pending_sample.name)
+        for file in sdk_files:
+            write_member(bundle, root / file, 'SDK/' + file)
         for file, member in files:
-            bundle.write(file, member)
+            write_member(bundle, file, member)
     with ZipFile(pending_zip) as bundle:
         if bundle.testzip() is not None:
             raise RuntimeError('Archive failed its ZIP consistency check.')
@@ -58,6 +86,7 @@ with TemporaryDirectory(prefix='.build-', dir=folder) as destination:
     shutil.copyfile(targets['full'], previous_name)
     previous_name.replace(folder / previous_name.name)
     pending_zip.replace(archive)
+    pending_sample.replace(folder / pending_sample.name)
     # The Lite site is the exact tested Lite HTML served at the site root.
     lite_site = folder / 'Lite-Web'
     lite_site.mkdir(exist_ok=True)
@@ -65,7 +94,7 @@ with TemporaryDirectory(prefix='.build-', dir=folder) as destination:
     shutil.copyfile(targets['lite'], entry)
     entry.replace(lite_site / 'index.html')
 
-for file in [*targets.values(), archive]:
+for file in [*targets.values(), archive, folder / 'First-Signal.rfpack']:
     with file.open('rb') as stream:
         digest = hashlib.file_digest(stream, 'sha256').hexdigest()
     print(f'{file}  {file.stat().st_size:,} bytes  SHA-256 {digest}')

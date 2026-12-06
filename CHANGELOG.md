@@ -2,6 +2,16 @@
 
 All notable changes to Rhythm Forge are documented in this file. The project follows [Semantic Versioning](https://semver.org/).
 
+## [0.5.0] — Forge Universe
+
+- Setlists show only available difficulties and skip an unavailable selection with an explicit reason.
+- Pack validation and export compare the installed catalog to the actual archive. Rollback verifies retained data before switching. WAV and MP3 duration checks use validated stream structure.
+- RF-USP distinguishes missing or disabled packs, compatible updates and archived chart revisions. Stable, prerelease and Pages workflows require a verified candidate and its approved checksum.
+
+- Added the data-only RF Content Pack 1.0 format, community music and theme imports, dependency validation, transactional lifecycle operations and a pack manager.
+- Registered Winter Forge and NEON CIRCUIT as official content. Community music participates in Song Select, Practice Studio and Setlists with revision-scoped, unranked records.
+- Extended RF-USP v1 with optional pack references and prepared a CLI, editable sample, and reproducible local Web, Full and Lite packages.
+
 ## [0.4.0] — Winter Forge 2026
 
 ### Distribution and mobile fixes

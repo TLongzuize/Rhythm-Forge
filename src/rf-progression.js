@@ -1,4 +1,4 @@
-import { masteryForPlay, totalRfPoints } from './rf-points.js';
+import { isPackChartId, masteryForPlay, totalRfPoints } from './rf-points.js';
 import { normalizeScoreGrade } from './score-v2.js';
 
 export const FORGE_PROGRESSION_VERSION = 'forge-xp-1';
@@ -11,7 +11,7 @@ export function forgeRankCounts(records) {
   const priority={SS:3,S:2,A:1};
   const best=new Map();
   for(const play of records){
-    if(!play.ranked||!play.completed||play.failed||play.practice||play.trainer||play.autoplay||!play.songGroup)continue;
+    if(isPackChartId(play.chartId)||!play.ranked||!play.completed||play.failed||play.practice||play.trainer||play.autoplay||!play.songGroup)continue;
     const grade=normalizeScoreGrade(play.grade ?? play.result?.grade);
     if(!Object.hasOwn(priority,grade))continue;
     const previous=best.get(play.songGroup);
@@ -80,8 +80,8 @@ export function forgeEarnedProfileRewards(ledger){
   };
 }
 function forgeAchievementProgress(records,progression,passport){
-  const ranked=records.filter(play=>play.ranked&&play.completed&&!play.failed&&!play.practice&&!play.trainer&&!play.autoplay&&!play.replayMode);
-  const clears=records.filter(play=>play.completed&&!play.failed&&!play.autoplay&&!play.replayMode&&play.accuracy>=55);
+  const ranked=records.filter(play=>!isPackChartId(play.chartId)&&play.ranked&&play.completed&&!play.failed&&!play.practice&&!play.trainer&&!play.autoplay&&!play.replayMode);
+  const clears=records.filter(play=>!isPackChartId(play.chartId)&&play.completed&&!play.failed&&!play.autoplay&&!play.replayMode&&play.accuracy>=55);
   const has=condition=>ranked.some(condition)?1:0;
   const peak=read=>ranked.reduce((top,play)=>Math.max(top,read(play)||0),0);
   const passed=id=>passport?.stages?.[id]?.cleared?1:0;
@@ -122,12 +122,12 @@ export function deriveForgeProgression(records, ledger, libraryCount = 0, timest
   const collections = ledger.filter(entry => entry.type === 'unlock' && !entry.sourceId.startsWith('achievement:'));
   const masteries = new Map();
   for (const play of records) {
-    if (!play.songGroup) continue;
+    if (isPackChartId(play.chartId) || !play.songGroup) continue;
     const mastery = masteryForPlay({ ...play, accuracy: play.accuracy ?? play.result?.accuracy });
     if (forgeMasteries.indexOf(mastery) > forgeMasteries.indexOf(masteries.get(play.songGroup))) masteries.set(play.songGroup, mastery);
   }
   const currentWeek = weekFor(timestamp);
-  const weekly = records.filter(play => play.completed && !play.autoplay && weekFor(play.completedAt) === currentWeek);
+  const weekly = records.filter(play => !isPackChartId(play.chartId) && play.completed && !play.autoplay && weekFor(play.completedAt) === currentWeek);
   const challenges = forgeChallenges(libraryCount).map(challenge => ({
     ...challenge, completed: challenge.progress(weekly),
     claimed: ledger.some(row => row.sourceId === 'weekly:' + currentWeek + ':' + challenge.id),
@@ -144,7 +144,7 @@ function progressionTransaction(play, sourceId, amount, { resource = 'forge-xp',
 }
 
 export function awardsForForgePlay(play, prior, ledger, libraryCount, passport) {
-  if (!play.completed || play.failed || play.autoplay || play.replayMode || !play.songGroup ||
+  if (isPackChartId(play.chartId) || !play.completed || play.failed || play.autoplay || play.replayMode || !play.songGroup ||
       !Number.isFinite(play.durationMs) || play.durationMs < 10_000 || play.accuracy < 55) return [];
   const ids = new Set(ledger.map(row => row.id)), added = [];
   const earned = new Set(ledger.filter(row => row.type === 'unlock').map(row => row.rewardId));

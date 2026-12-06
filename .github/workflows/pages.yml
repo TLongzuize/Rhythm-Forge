@@ -1,50 +1,65 @@
-name: Deploy to GitHub Pages
+name: Deploy verified GitHub Pages
 
 on:
-  push:
-    branches:
-      - main
   workflow_dispatch:
+    inputs:
+      approved_sha256:
+        description: SHA-256 of the ZIP containing the approved Web build
+        required: true
+        type: string
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
+  verify:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/verify-release.yml
+    with:
+      approved_sha256: ${{ inputs.approved_sha256 }}
+
   build:
+    needs: verify
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
+    env:
+      APPROVED_SHA256: ${{ inputs.approved_sha256 }}
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
-          python-version: "3.x"
-
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
-
-      - name: Build Web Edition
-        run: python3 scripts/build.py
-
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
+          python-version: '3.13'
+      - uses: actions/download-artifact@v4
         with:
-          path: dist
+          name: verified-release
+          path: verified
+      - uses: actions/configure-pages@v5
+      - name: Verify and extract the approved Web build
+        run: |
+          basename=$(python3 scripts/build-local-release.py --basename)
+          zip="verified/$basename.zip"
+          python3 scripts/verify-release-artifact.py "$zip" --approved-sha256 "$APPROVED_SHA256"
+          unzip -q "$zip" 'Web/*' -d pages
+          python3 scripts/verify-release-artifact.py "$zip" --approved-sha256 "$APPROVED_SHA256" --web pages/Web
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: pages/Web
 
   deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
-    needs: build
     steps:
-      - name: Deploy to GitHub Pages
+      - uses: actions/deploy-pages@v4
         id: deployment
-        uses: actions/deploy-pages@v4
