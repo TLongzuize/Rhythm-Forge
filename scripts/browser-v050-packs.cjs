@@ -51,6 +51,11 @@ async function openScreen(page, screen) {
   const nav = page.locator(`.lz-top [data-screen="${screen}"]:visible, .rf-mobile-menu [data-screen="${screen}"]:visible`).first();
   await nav.click();
 }
+const winterCard = page => page.locator('.rf-event-card[data-event-id="winter-forge-2026"]');
+async function openWinter(page) {
+  await openScreen(page,'events');
+  await winterCard(page).getByRole('button',{name:'Enter Winter Forge',exact:true}).click();
+}
 async function clearIntros(page) {
   await page.getByRole('button',{name:'Skip intro'}).click();
   await page.locator('#rf-splash').waitFor({state:'detached'});
@@ -136,9 +141,11 @@ async function testInteractions(browser, url, label, fixtures, edition) {
     if(edition!=='lite'){
       await detail.getByRole('button',{name:'Disable',exact:true}).click();
       await status(page,'Pack disabled');
-      await openScreen(page,'winter');
-      await page.getByText('This pack is disabled. Enable it from Content Packs.',{exact:true}).waitFor();
-      await packs(page);
+      await openScreen(page,'events');
+      const offer=winterCard(page);
+      await offer.getByText('Disabled',{exact:true}).waitFor();
+      assert.equal(await offer.getByRole('button',{name:'Enter Winter Forge',exact:true}).count(),0);
+      await offer.getByRole('button',{name:'Manage Winter Forge',exact:true}).click();
       await select(page,winter);
       await detail.getByRole('button',{name:'Enable',exact:true}).click();
       await status(page,'Pack enabled');
@@ -642,7 +649,7 @@ async function testWinterInProgress(browser, url) {
         await page.getByRole('button',{name:submit,exact:true}).click();
         await page.getByText(result,{exact:true}).waitFor();
       }
-      await openScreen(page,'winter');
+      await openWinter(page);
       await page.locator('[data-action="winter-chapter"][data-id="cavern"]').click();
       await page.locator('[data-winter-setting="difficulty"]').selectOption('normal');
       const next=page.locator('[data-action="winter-play"][data-id="voice-in-the-ice"]');
@@ -672,7 +679,7 @@ async function visualMatrix(browser, url) {
       await checkBounds(page,label+' classic');
       await page.evaluate(()=>scrollTo(0,0));
       await page.screenshot({path:resolve(evidence,label+'-classic-manager.png')});
-      await openScreen(page,'winter');
+      await openWinter(page);
       await page.locator(selector('winter-theme')).click();
       await packs(page);
       await select(page,winter);

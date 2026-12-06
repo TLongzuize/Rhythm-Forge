@@ -40,16 +40,18 @@ jobs:
           test "$GITHUB_REF_NAME" = "v$version"
           basename=$(python3 scripts/build-local-release.py --basename)
           python3 scripts/verify-release-artifact.py "verified/$basename.zip" --approved-sha256 "$APPROVED_SHA256"
-          unzip -p "verified/$basename.zip" RELEASE-NOTES.md > "$RUNNER_TEMP/rf-release-notes.md"
+          (cd verified && shasum -a 256 -c LUNAR-FORGE-2027-SHA256.txt)
       - uses: softprops/action-gh-release@v2
         with:
           name: RHYTHM FORGE ${{ github.ref_name }} — FORGE UNIVERSE
           prerelease: false
-          body_path: ${{ runner.temp }}/rf-release-notes.md
+          body_path: docs/development/V050_DISTRIBUTION.md
           generate_release_notes: true
           fail_on_unmatched_files: true
           files: |
             verified/*.html
             verified/*.zip
             verified/*.rfpack
+            verified/LUNAR-FORGE-2027-LICENSES.md
+            verified/LUNAR-FORGE-2027-SHA256.txt
             verified/qualification-sha256.json
