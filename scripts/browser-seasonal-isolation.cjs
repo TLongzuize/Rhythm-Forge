@@ -4,6 +4,7 @@ const { resolve } = require('node:path');
 const { pathToFileURL } = require('node:url');
 const engines = require('playwright-core');
 const { serve } = require('./browser-lunar-forge.cjs');
+const { openSeason } = require('./browser-seasonal-navigation.cjs');
 
 const [engine='chromium',edition='Web'] = process.argv.slice(2);
 const { version } = require('../package.json');
@@ -133,7 +134,7 @@ async function mixedPassport(page) {
   const checkpointEntry=page.locator('.save-checkpoints li').filter({hasText:'Both events'});
   await checkpointEntry.waitFor();
 
-  await go(page,'lunar');
+  await openSeason(page,'lunar');
   await page.locator('.lf-stats').getByText('3/15',{exact:false}).waitFor();
   await page.getByRole('button',box('Lantern Seals')).click();
   await page.locator('.lf-seal').filter({hasText:'Clue available'}).first().locator('summary').click();
@@ -184,7 +185,7 @@ async function updateAndLiveIsolation(page,url) {
   try{
     await actor.goto(url,{waitUntil:'domcontentloaded'});
     await starts(actor);
-    await go(page,'lunar');
+    await openSeason(page,'lunar');
     await toggle(actor,winterPack,false);
     await page.bringToFront();
     await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
