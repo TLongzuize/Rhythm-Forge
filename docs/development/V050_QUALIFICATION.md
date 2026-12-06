@@ -4,6 +4,22 @@ Forge Universe v0.5.0 is the base Content Pack release for Web, Full and Lite. L
 
 The base ZIP built for the optional pack has a different checksum from the original seek and resume ZIP. See the [current Lunar qualification](../lunar-forge-2027/QUALIFICATION.md) and [artifact receipt](../../artifacts/lunar-forge-2027/qualification-sha256.json) for the two downloads and their test evidence.
 
+## GitHub Actions verification for the current base ZIP
+
+GitHub Actions verified source commit `81c3a19ff7ceeb36244fb28b974c56cc46653003` and `Rhythm-Forge-v0.5.0-FORGE-UNIVERSE.zip` with SHA-256 `16a009afd741d7b185e4bf51aa6bb7423b79e3142aabf69ad350fd1036de372a`. The runner reproduced that archive and passed 273 automated tests, nine Content Packs browser and edition combinations, and nine optional Lunar Forge combinations. [Candidate verification run](https://github.com/TLongzuize/Rhythm-Forge/actions/runs/47635858973)
+
+The dedicated mid-hold regression rebuilt that same source commit and checked the ZIP SHA-256 before extracting Full and Lite. Both extracted HTML files matched the verified archive members. All six regression cases passed on the macOS hosted runner. [Mid-hold regression log](https://github.com/TLongzuize/Rhythm-Forge/actions/runs/47640901611/job/146054820902)
+
+| Engine | Full | Lite |
+| --- | --- | --- |
+| Chromium | PASS | PASS |
+| Firefox | PASS | PASS |
+| WebKit | PASS | PASS |
+
+The test let audio advance into an active hold at 0.5× before pressing Pause. It verified that audio and score stayed frozen, the canvas survived a viewport change, and interrupting the countdown stayed paused. It also exercised recovery from an injected audio rejection, resumed from the frozen time, re-grabbed the hold, and verified that losing focus paused the game.
+
+iPhone and iPad testing remains deferred. The current qualification is **Conditional GO for Local Review and NO-GO for Stable/Production**. This section records runner evidence in the checkout. The verified ZIP retains the report snapshot from the tested commit.
+
 ## Original seek and resume candidate
 
 **GO for Local Review. NO-GO for Stable/Production.** This decision applies to the seek and resume candidate with ZIP SHA-256 `9272a4ded2fea7389512909844f937c9b2ef99ec6fcdb99cb8a4f7e96a6b1fa9`. Production gates remain open for real-device operation, human campaign acceptance, GitHub runner verification, and owner approval.
