@@ -1,4 +1,5 @@
 const assert = require('node:assert/strict');
+const { openSeason } = require('./browser-seasonal-navigation.cjs');
 const { pathToFileURL } = require('node:url');
 const { resolve } = require('node:path');
 const { chromium } = require('playwright-core');
@@ -32,7 +33,7 @@ const basename = process.env.RF_VERIFY_BASENAME || `Rhythm-Forge-v${version}-WIN
     await page.getByText('Account imported and saved locally.').waitFor();
     for(const [round,id] of ['warden-armor','warden-blizzard','warden-overdrive'].entries()){
       await page.setViewportSize({width:390,height:844});
-      await page.locator('.lz-top [data-screen="winter"]').click();
+      await openSeason(page,'winter');
       await action('winter-chapter','summit').tap();
       await page.locator('[data-winter-setting="difficulty"]').selectOption('expert');
       await page.getByText('Thanks for playing Rhythm Forge v0.4.0!').waitFor();

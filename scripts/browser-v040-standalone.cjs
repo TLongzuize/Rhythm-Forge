@@ -1,4 +1,5 @@
 const assert = require('node:assert/strict');
+const { openSeason } = require('./browser-seasonal-navigation.cjs');
 const { readFile } = require('node:fs/promises');
 const { pathToFileURL } = require('node:url');
 const { resolve } = require('node:path');
@@ -494,7 +495,7 @@ async function verify(engine) {
     }
     if (process.env.RF_VERIFY_WINTER_RESET === '1') await verifySeasonalHistoryReset(page);
 
-    await page.locator(nav('winter')).press('Enter');
+    await openSeason(page,'winter','keyboard');
     await page.locator('.winter-map').evaluate(async map => {
       const url = getComputedStyle(map).backgroundImage.match(/url\(["']?([^"')]+)/)?.[1];
       const image = new Image();

@@ -11,6 +11,12 @@
   --lf-line: #a77755;
   --lf-vermilion: #923940;
   --lf-heading: Georgia, "Times New Roman", serif;
+  --lf-seal-edge: #f7d996;
+  --lf-seal-mark: #fff2cf;
+  --lf-seal-face:
+    radial-gradient(ellipse at 28% 17%,#f4b56b63,transparent 46%),
+    repeating-conic-gradient(from 9deg at 50% 50%,#fdd5970e 0deg 1deg,transparent 1deg 18deg),
+    radial-gradient(circle at 43% 31%,#a64b47 0%,#7b2c3f 52%,#321323 96%);
 }
 .rf-lunar-theme {
   --accent: var(--lf-gold);
@@ -85,7 +91,7 @@
   border: 1px solid #da9b67;
   box-shadow: 0 7px 24px #74394555;
 }
-.rf-lunar-theme :is(button,a,select,input):not(.lz-corner):focus-visible {
+.rf-lunar-theme :is(button,a,select,input):focus-visible {
   outline: 2px solid #ffd99a;
   outline-offset: 3px;
 }
@@ -149,23 +155,57 @@
   pointer-events: none;
 }
 .rf-lunar-theme .lz-mb-in { text-shadow: 0 2px 5px #23131ee6; }
-.rf-lunar-theme .lz-logo-gap::before {
+.rf-lunar-theme .app-shell .lz-logo,
+#rf-splash.lf-theme-welcome .rf-splash-logo,
+.rf-lunar-theme .lz-corner {
+  color: var(--lf-seal-mark);
+  background: var(--lf-seal-face) !important;
+  border-color: var(--lf-seal-edge) !important;
+  box-shadow:
+    inset 0 0 0 2px #753943,
+    inset 0 0 0 5px #e8af657f,
+    inset 0 0 38px #260a225e,
+    0 0 0 2px #8b4c3f,
+    0 13px 38px #120914c9 !important;
+}
+.rf-lunar-theme .lz-logo > svg,
+#rf-splash.lf-theme-welcome .rf-splash-logo > svg {
+  filter: drop-shadow(0 2px 0 #57232a) drop-shadow(0 0 10px #ffbc726f);
+}
+.rf-lunar-theme :is(.lz-card-icon,.lz-card.active .lz-card-icon) {
+  color: var(--lf-seal-mark);
+  background: var(--lf-seal-face);
+  border-color: #d6a76a99;
+}
+.rf-lunar-theme .lz-card.active .lz-card-icon {
+  filter: drop-shadow(0 0 calc(var(--rf-beat,0)*12px) #ecae72);
+}
+.rf-lunar-theme :is(.lz-card-icon,.lz-corner) .rf-brand-mark {
+  color: var(--lf-seal-mark);
+  filter: drop-shadow(0 0 calc(3px + var(--rf-beat,0)*14px) #e9ac6580) !important;
+}
+.rf-lunar-theme .lz-logo-gap::before,
+#rf-splash.lf-theme-welcome .rf-splash-logo-wrap::before {
   content: "";
   position: absolute;
   left: 50%;
   top: 50%;
   translate: -50% -50%;
-  width: clamp(250px,29vw,430px);
+  width: var(--lf-halo-size);
   aspect-ratio: 1;
+  border: 1px solid #fbe0a6a6;
   border-radius: 50%;
-  border: 1px solid #ffe0a5ad;
-  box-shadow: 0 0 0 5px #db935a42,0 0 34px #ff9a6960;
+  background: repeating-conic-gradient(from 4deg,#fce3aa 0deg .7deg,transparent .7deg 8deg);
+  mask-image: radial-gradient(circle closest-side,transparent 87%,#000 89%);
+  box-shadow: 0 0 24px #ff996958;
   pointer-events: none;
 }
+.rf-lunar-theme .lz-logo-gap { --lf-halo-size: clamp(250px,29vw,430px); }
+#rf-splash.lf-theme-welcome .rf-splash-logo-wrap { --lf-halo-size: calc(100% + clamp(16px,3vmin,34px)); }
 .rf-lunar-theme .lz-tri { border-bottom-color: #ffbb6c25; }
 @media (max-width: 820px) {
   .rf-lunar-theme .osu.osu-screen-home .osu-bg:not([style]) { background-position: 64% center; }
-  .rf-lunar-theme .lz-logo-gap::before { width: min(71vw,322px); }
+  .rf-lunar-theme .lz-logo-gap { --lf-halo-size: min(71vw,322px); }
   .rf-lunar-theme .lz-mb::after { inset: 5px 8px; }
 }
 
@@ -202,12 +242,41 @@
 .lf-theme-lanterns i::before { bottom: 100%; height: 11rem; }
 .lf-theme-lanterns i::after { top: 100%; height: .9rem; box-shadow: 2px 0 #d97b5f; }
 
-/* Welcome keeps the original button, brand and transition. */
+/* Keep the start gesture on the shared circular logo. */
 #rf-splash.lf-theme-welcome .rf-splash-bg {
   background:
     radial-gradient(ellipse at center,#33182736,#100a1680 87%),
     linear-gradient(0deg,#190d18bc,transparent 70%),
     var(--lf-theme-welcome,radial-gradient(ellipse at center,#873e3d,#321c25 60%,#170e18)) center / cover no-repeat;
+}
+.lf-welcome-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(.4rem,1.4vw,1.1rem);
+  margin: 0;
+  padding-inline: .45rem;
+  color: var(--lf-seal-mark);
+  text-shadow: 0 3px 20px #180a17,0 0 46px #c885505e;
+  font: 400 clamp(2.9rem,7vw,6.4rem)/.94 var(--lf-heading);
+  letter-spacing: -.065em;
+  white-space: nowrap;
+}
+.lf-welcome-title em { color: #ffd296; font-weight: inherit; }
+.lf-welcome-title::before,.lf-welcome-title::after {
+  content: "";
+  width: clamp(.8rem,7vw,6.25rem);
+  height: .45rem;
+  background: #efbc78;
+  clip-path: polygon(0 50%,95% 40%,97% 0,100% 50%,97% 100%,95% 60%);
+  opacity: .72;
+}
+.lf-welcome-title::after { transform: scaleX(-1); }
+@media (max-width: 420px) {
+  .lf-welcome-title { font-size: clamp(2.05rem,10.2vw,2.9rem); }
+}
+@media (orientation: landscape) and (max-height: 440px) {
+  .lf-welcome-title { font-size: clamp(2rem,9vh,2.8rem); }
 }
 #rf-splash.lf-theme-welcome .rf-splash-skip {
   background: #281621e6;

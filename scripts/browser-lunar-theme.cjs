@@ -4,6 +4,7 @@ const { resolve } = require('node:path');
 const { pathToFileURL } = require('node:url');
 const browsers = require('playwright-core');
 const { serve } = require('./browser-lunar-forge.cjs');
+const { openSeason } = require('./browser-seasonal-navigation.cjs');
 
 const [engine='chromium',edition='Full']=process.argv.slice(2);
 const { version }=require('../package.json');
@@ -56,15 +57,31 @@ const homeMenu=async(page,viewport)=>{
 const logoAppearance=(page,selector)=>page.locator(selector).evaluate(element=>{
   const style=getComputedStyle(element);
   return {
-    markup:element.innerHTML,
-    background:style.backgroundImage,
-    border:style.border,
-    radius:style.borderRadius,
-    color:style.color,
-    width:style.width,
-    height:style.height,
+    shape:{
+      markup:element.innerHTML,
+      radius:style.borderRadius,
+      width:style.width,
+      height:style.height,
+    },
+    paint:{
+      background:style.backgroundImage,
+      borderColor:style.borderColor,
+      color:style.color,
+    },
   };
 });
+async function assertDecoratedLogo(page,selector,original){
+  const decorated=await logoAppearance(page,selector);
+  assert.deepEqual(decorated.shape,original.shape,selector+' changed the Rhythm Forge logo or its shape');
+  assert.notDeepEqual(decorated.paint,original.paint,selector+' is missing the Lunar decoration');
+  assert.match(decorated.paint.background,/repeating-conic-gradient/);
+}
+async function assertSingleEventsTab(page){
+  for(const menu of ['.lz-modes','.rf-mobile-menu']){
+    assert.equal(await page.locator(menu+' [data-screen="events"]').count(),1);
+    assert.equal(await page.locator(menu+' :is([data-screen="winter"],[data-screen="lunar"])').count(),0);
+  }
+}
 const capture=async(page,name)=>{
   await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
   await page.screenshot({path:resolve(evidence,engine+'-'+edition+'-'+name+'.png'),animations:'disabled'});
@@ -84,8 +101,10 @@ const capture=async(page,name)=>{
     await page.goto(url,{waitUntil:'domcontentloaded'});
     await page.getByText('Click the logo to start',{exact:true}).waitFor();
     const welcomeLogo=await logoAppearance(page,'#rf-splash-logo');
+    await page.getByRole('heading',exact('The First Dawn')).waitFor({state:'hidden'});
     await start(page);
     assert.equal(await themed(page).count(),0);
+    await assertSingleEventsTab(page);
     await packs(page);
     await page.locator('[data-pack-file]').setInputFiles(pack);
     await page.getByRole('button',exact('Install pack')).click({timeout:120000});
@@ -97,6 +116,7 @@ const capture=async(page,name)=>{
       classicMenus.set(name,await homeMenu(page,viewport));
     }
     await page.setViewportSize(desktop);
+    const homeLogo=await logoAppearance(page,'.lz-logo');
     await go(page,'library');
     const songLogo=await logoAppearance(page,'.lz-corner');
     const cardLogo=await logoAppearance(page,'.lz-card.active .lz-card-icon');
@@ -106,6 +126,8 @@ const capture=async(page,name)=>{
     await go(page,'home');
     await artReady(page,'home');
     await page.locator('.osu-screen-home > .lf-theme-lanterns').waitFor();
+    await assertSingleEventsTab(page);
+    await assertDecoratedLogo(page,'.lz-logo',homeLogo);
     for(const [name,viewport] of Object.entries(homeViewports)){
       const classic=classicMenus.get(name);
       const lunar=await homeMenu(page,viewport);
@@ -119,16 +141,35 @@ const capture=async(page,name)=>{
     await page.locator('#rf-splash.lf-theme-welcome').waitFor();
     await artReady(page,'welcome');
     await page.getByText('Click the logo to start',{exact:true}).waitFor();
-    assert.deepEqual(await logoAppearance(page,'#rf-splash-logo'),welcomeLogo);
+    await assertDecoratedLogo(page,'#rf-splash-logo',welcomeLogo);
     await capture(page,'welcome');
+    const title=page.getByRole('heading',exact('The First Dawn'));
+    for(const name of ['home-portrait','home-landscape']){
+      const viewport=homeViewports[name];
+      await page.setViewportSize(viewport);
+      const bounds=await title.boundingBox();
+      assert.ok(bounds && bounds.x>=0 && bounds.x+bounds.width<=viewport.width &&
+        bounds.y>=0 && bounds.y+bounds.height<=viewport.height,name+' clipped the Welcome title');
+      await capture(page,name.replace('home','welcome'));
+    }
+    await page.setViewportSize(desktop);
     await page.getByRole('button',exact('Start Rhythm Forge')).click();
     await page.locator('#rf-splash').waitFor({state:'hidden'});
     await page.getByRole('button',exact('Rhythm Forge menu')).click();
     await page.locator('.osu-screen-library').waitFor();
+    await go(page,'events');
+    await page.getByRole('heading',exact('Event Hub')).waitFor();
+    assert.equal(await page.locator('.rf-event-card').count(),2);
+    await page.waitForFunction(()=>document.querySelector('.rf-event-card[data-event-id="lunar-forge-2027"] img')?.naturalWidth>0);
+    await capture(page,'events');
+    await page.getByRole('button',exact('Enter Lunar Forge')).click();
+    await page.locator('.osu-screen-lunar').waitFor();
+    assert.equal(await page.locator('.lz-modes [data-screen="events"]').getAttribute('aria-current'),'page');
     if(edition!=='Lite'){
-      await go(page,'winter');
+      await openSeason(page,'winter');
       await page.locator('.winter-hero').waitFor();
       assert.equal(await themed(page).count(),0);
+      assert.equal(await page.locator('.lz-modes [data-screen="events"]').getAttribute('aria-current'),'page');
     }
     await go(page,'settings');
     await themed(page).waitFor();
@@ -141,8 +182,8 @@ const capture=async(page,name)=>{
     await themed(page).waitFor();
     await go(page,'library');
     await page.getByRole('button',exact('Quick demo')).waitFor();
-    assert.deepEqual(await logoAppearance(page,'.lz-corner'),songLogo);
-    assert.deepEqual(await logoAppearance(page,'.lz-card.active .lz-card-icon'),cardLogo);
+    await assertDecoratedLogo(page,'.lz-corner',songLogo);
+    await assertDecoratedLogo(page,'.lz-card.active .lz-card-icon',cardLogo);
     await capture(page,'song-select');
     await page.getByRole('button',exact('Quick demo')).click();
     await themed(page).locator('.osu-loader .ol-logo .rf-brand-mark').waitFor();
@@ -176,6 +217,6 @@ const capture=async(page,name)=>{
     await go(page,'home');
     await page.locator('.lz-strip-btns').waitFor();
     assert.deepEqual(errors,[]);
-    console.log('PASS',engine,browser.version(),edition,'Classic Home layout and original Welcome and Song Select logos, Lunar art, theme persistence, Winter identity, Settings, loader, gameplay, pause and disabled fallback');
+    console.log('PASS',engine,browser.version(),edition,'Classic Home layout, Lunar logo decoration, The First Dawn, unified Events navigation, theme persistence, Winter identity, loader, gameplay, pause and disabled fallback');
   } finally { await browser.close(); web?.close(); }
 })().catch(error=>{console.error(error);process.exitCode=1;});

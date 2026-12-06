@@ -1,4 +1,5 @@
 const assert = require('node:assert/strict');
+const { openSeason } = require('./browser-seasonal-navigation.cjs');
 const { readFile } = require('node:fs/promises');
 const { resolve } = require('node:path');
 const { pathToFileURL } = require('node:url');
@@ -39,7 +40,7 @@ async function open(browser, backend, edition) {
   await page.locator('#rf-splash').waitFor({ state: 'hidden' });
   if (await page.locator(action('dismiss-winter')).isVisible()) await page.locator(action('dismiss-winter')).click();
   assert.equal(await page.locator('meta[name="rhythm-forge-edition"]').getAttribute('content'), edition.toLowerCase());
-  await page.locator(nav('winter')).click();
+  await openSeason(page,'winter');
   if (edition === 'Lite') {
     await page.getByText(/You're playing Rhythm Forge Lite Edition/).waitFor();
     assert.equal(await page.locator('.winter-map, [data-action="winter-play"], script[id^="rf-asset-"]').count(), 0);
@@ -210,7 +211,7 @@ async function verifyOfflineWeb(instance) {
     await page.locator('#rf-splash').waitFor({ state: 'hidden' });
     const welcome = page.locator(action('dismiss-winter'));
     if (await welcome.isVisible()) await welcome.click();
-    await page.locator(nav('winter')).click();
+    await openSeason(page,'winter');
     await page.locator('.winter-map').waitFor();
     assert.ok(await page.evaluate(async () => {
       const response = await fetch('./public/winter/jingle-bells.mp3', { headers: { Range: 'bytes=0-31' } });

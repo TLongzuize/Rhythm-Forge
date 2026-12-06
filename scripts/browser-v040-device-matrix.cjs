@@ -1,4 +1,5 @@
 const assert = require('node:assert/strict');
+const { openSeason } = require('./browser-seasonal-navigation.cjs');
 const { mkdir, readFile } = require('node:fs/promises');
 const { resolve } = require('node:path');
 const { pathToFileURL } = require('node:url');
@@ -189,7 +190,7 @@ async function verifySeasonalOverlays(page, label, lite) {
   await capture(page, label, 'save-preview');
   await page.getByRole('button', { name: 'Import account' }).tap();
   await page.getByText('Account imported and saved locally.').waitFor();
-  await page.locator(nav('winter')).tap();
+  await openSeason(page,'winter','tap');
   const seasonal = page.locator('.osu-screen-winter.osu-festival');
   await seasonal.waitFor();
   if (lite) {

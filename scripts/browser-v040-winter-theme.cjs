@@ -1,4 +1,5 @@
 const assert = require('node:assert/strict');
+const { openSeason } = require('./browser-seasonal-navigation.cjs');
 const { resolve } = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { chromium } = require('playwright-core');
@@ -296,7 +297,7 @@ async function verifyTouchScroll(browser) {
     await page.locator('#rf-splash').waitFor({state:'detached'});
     await page.locator('.osu-screen-home').waitFor();
     assert.equal(await page.locator('.osu-screen-home .winter-wreath').count(),0);
-    await page.locator('.lz-top [data-screen="winter"]').click();
+    await openSeason(page,'winter');
     await page.locator('.osu-screen-winter.osu-festival').waitFor();
     await page.locator('[data-action="winter-chapter"][data-id="summit"]').click();
     assert.equal(await page.locator('.winter-credits').count(),1);
