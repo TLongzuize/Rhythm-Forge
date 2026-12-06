@@ -4214,7 +4214,7 @@ function showSplash(replay=false){
   const el=document.createElement('div');el.id='rf-splash';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Rhythm Forge start screen');
   el.innerHTML=`<div class="rf-splash-bg"></div><div class="rf-splash-decoration"></div>
     <div class="rf-splash-logo-wrap"><button type="button" class="rf-splash-logo" id="rf-splash-logo" aria-label="Start Rhythm Forge">${rfLogoSvg(110)}<span class="rf-wm">rhythm<b>forge</b></span></button></div>
-    <div class="rf-splash-caption"><p class="rf-splash-edition-name">Forge Universe</p><h1 class="lf-welcome-title" hidden>The First <em>Dawn</em></h1><p class="winter-period" hidden>Winter Forge 2026</p>${edition.id==='lite'?'<p>Lite Edition</p>':''}<p class="rf-splash-hint" id="rf-splash-hint" role="status">Loading…</p></div>
+    <div class="rf-splash-caption"><p class="rf-splash-edition-name">Forge Universe</p><h1 class="lf-welcome-title" hidden><span>The First <em>Dawn</em></span></h1><p class="winter-period" hidden>Winter Forge 2026</p>${edition.id==='lite'?'<p>Lite Edition</p>':''}<p class="rf-splash-hint" id="rf-splash-hint" role="status">Loading…</p></div>
     <div class="rf-splash-footer"><span class="rf-splash-ver">v${APP_VERSION}</span><button type="button" class="rf-splash-skip">Skip intro</button></div>`;
   const logo=el.querySelector('#rf-splash-logo'),skip=el.querySelector('.rf-splash-skip');
   let started=false,leaving=false,timeout=0;

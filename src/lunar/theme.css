@@ -249,6 +249,10 @@
     linear-gradient(0deg,#190d18bc,transparent 70%),
     var(--lf-theme-welcome,radial-gradient(ellipse at center,#873e3d,#321c25 60%,#170e18)) center / cover no-repeat;
 }
+#rf-splash.lf-theme-welcome .rf-splash-caption {
+  min-inline-size: 0;
+  max-inline-size: calc(100% - 2rem);
+}
 .lf-welcome-title {
   display: flex;
   align-items: center;
@@ -260,8 +264,8 @@
   text-shadow: 0 3px 20px #180a17,0 0 46px #c885505e;
   font: 400 clamp(2.9rem,7vw,6.4rem)/.94 var(--lf-heading);
   letter-spacing: -.065em;
-  white-space: nowrap;
 }
+.lf-welcome-title > span { min-inline-size: 0; text-wrap: balance; }
 .lf-welcome-title em { color: #ffd296; font-weight: inherit; }
 .lf-welcome-title::before,.lf-welcome-title::after {
   content: "";
@@ -273,7 +277,7 @@
 }
 .lf-welcome-title::after { transform: scaleX(-1); }
 @media (max-width: 420px) {
-  .lf-welcome-title { font-size: clamp(2.05rem,10.2vw,2.9rem); }
+  .lf-welcome-title { font-size: clamp(2rem,9vw,2.9rem); }
 }
 @media (orientation: landscape) and (max-height: 440px) {
   .lf-welcome-title { font-size: clamp(2rem,9vh,2.8rem); }

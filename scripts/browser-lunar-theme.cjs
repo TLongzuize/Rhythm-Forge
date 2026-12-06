@@ -144,13 +144,27 @@ const capture=async(page,name)=>{
     await assertDecoratedLogo(page,'#rf-splash-logo',welcomeLogo);
     await capture(page,'welcome');
     const title=page.getByRole('heading',exact('The First Dawn'));
-    for(const name of ['home-portrait','home-landscape']){
-      const viewport=homeViewports[name];
+    for(const [name,viewport] of [
+      ['welcome-small-portrait',{width:320,height:640}],
+      ['welcome-portrait',homeViewports['home-portrait']],
+      ['welcome-landscape',homeViewports['home-landscape']],
+    ]){
       await page.setViewportSize(viewport);
-      const bounds=await title.boundingBox();
-      assert.ok(bounds && bounds.x>=0 && bounds.x+bounds.width<=viewport.width &&
-        bounds.y>=0 && bounds.y+bounds.height<=viewport.height,name+' clipped the Welcome title');
-      await capture(page,name.replace('home','welcome'));
+      await page.waitForFunction(({width,height})=>innerWidth===width&&innerHeight===height,viewport);
+      const geometry=await title.evaluate(async heading=>{
+        await document.fonts.ready;
+        await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
+        const text=document.createRange();
+        text.selectNodeContents(heading.querySelector('span'));
+        const box=rect=>({left:rect.left,right:rect.right,top:rect.top,bottom:rect.bottom});
+        return {heading:box(heading.getBoundingClientRect()),text:box(text.getBoundingClientRect())};
+      });
+      for(const bounds of Object.values(geometry)){
+        assert.ok(bounds.left>=0 && bounds.right<=viewport.width &&
+          bounds.top>=0 && bounds.bottom<=viewport.height,
+          name+' clipped the Welcome title '+JSON.stringify(geometry));
+      }
+      await capture(page,name);
     }
     await page.setViewportSize(desktop);
     await page.getByRole('button',exact('Start Rhythm Forge')).click();

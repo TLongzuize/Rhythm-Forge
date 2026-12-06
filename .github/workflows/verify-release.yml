@@ -24,7 +24,7 @@ jobs:
           github.head_ref == 'codex/forge-universe-v050' &&
           '16a009afd741d7b185e4bf51aa6bb7423b79e3142aabf69ad350fd1036de372a') ||
           (github.event_name == 'pull_request' && github.head_ref == 'codex/lunar-forge-addendum' &&
-          'ee65aa1d29046eabb7b42fe1b06394fe882f03fc68395a3180493177d4c3abb2') || '' }}
+          '46e838cdf061be3b27479ef338893a4f0224fa456754a901daf2d3bfddcab2df') || '' }}
       LUNAR_PACK_SHA256: dc46bf8ed0ba228dea54e34e953f8165e9ff7f13af8af89a07e433c364400ec2
     steps:
       - uses: actions/checkout@v4
