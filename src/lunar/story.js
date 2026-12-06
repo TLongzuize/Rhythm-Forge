@@ -176,6 +176,10 @@ export const LUNAR_STORY = {
     ['an','Listen for the answer. There’s room for you on the next one.'],
     ['keeper','Then don’t let me mistake the quiet for the end.'],
   ],
+  'after-spring-rush': [
+    ['market','The boy has fixed his lantern to the gate. Now the others know which street to take.'],
+    ['an','Then leave it there for them. We have a drum to find.'],
+  ],
   'after-hollow-lan': [
     ['guardian','I heard her. She reached the gate.'],
     ['an','Yes. And the tail nearly ran into the flower stall. That part always happens.'],

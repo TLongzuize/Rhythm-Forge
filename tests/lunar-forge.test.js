@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { createLunarBoss, lunarBossWindow, resolveLunarStrike } from '../src/lunar/boss.js';
 import { LUNAR_RELEASE_ASSETS } from '../src/lunar/release-assets.js';
 import { LUNAR_CHAPTERS, LUNAR_DIFFICULTIES, LUNAR_ID, LUNAR_COSMETICS, LUNAR_EVENT_ID, LUNAR_SEALS, LUNAR_STAGES, LUNAR_STORY } from '../src/lunar/story.js';
-import { LUNAR_ACHIEVEMENTS, lunarAchievements, lunarClaimSeal, lunarEquip, lunarPassport, lunarStageUnlocked, lunarRecordIsTrusted, mergeLunarPassports, nextLunarProgress, validateLunarPassport } from '../src/lunar/event.js';
+import { LUNAR_ACHIEVEMENTS, lunarAchievements, lunarChapterProgress, lunarClaimSeal, lunarEquip, lunarPassport, lunarStageUnlocked, lunarRecordIsTrusted, mergeLunarPassports, nextLunarProgress, validateLunarPassport } from '../src/lunar/event.js';
 
 const play = { completed:true, practice:false, autoplay:false, failed:false, rate:1,
   difficulty:'normal', accuracy:97, score:981_450, grade:'S', completedAt:1795996800000, bossPlayerHp:.93 };
@@ -91,14 +91,35 @@ test('boss phase windows are reproducible and offensive hits stop at zero HP', (
 });
 
 test('the official event checks its complete pinned asset set and cannot trust a reused pack ID', () => {
-  const songs=LUNAR_STAGES.map(({id})=>({id,audio:'audio/'+id+'.mp3',charts:LUNAR_DIFFICULTIES.map(difficulty=>({
+  const songs=LUNAR_STAGES.map(({id})=>({id,audio:'audio/'+id+'.mp3',artwork:'artwork/'+id+'.jpg',charts:LUNAR_DIFFICULTIES.map(difficulty=>({
     path:'charts/'+id+'-'+difficulty+'.json',metadata:{difficulty},
   }))}));
   const entries=Object.fromEntries(Object.entries(LUNAR_RELEASE_ASSETS).map(([path,sha256])=>[path,{sha256}]));
-  const claimed={active:true,id:LUNAR_ID,manifest:{version:'1.0.0'},songs,entries};
+  const claimed={active:true,id:LUNAR_ID,manifest:{version:'1.0.0',artwork:'artwork/event-key-art.jpg'},songs,entries};
   assert.equal(lunarRecordIsTrusted(claimed),true);
   const wrong={...claimed,entries:{...entries,'audio/market-at-559.mp3':{sha256:'0'.repeat(64)}}};
   assert.equal(lunarRecordIsTrusted(wrong),false);
   assert.equal(lunarRecordIsTrusted({...claimed,active:false}),false);
-  assert.equal(lunarRecordIsTrusted({...claimed,manifest:{version:'1.0.1'}}),false);
+  assert.equal(lunarRecordIsTrusted({...claimed,manifest:{...claimed.manifest,version:'1.0.1'}}),false);
+  assert.equal(lunarRecordIsTrusted({...claimed,songs:[{...songs[0],artwork:songs[1].artwork},...songs.slice(1)]}),false);
+  assert.equal(lunarRecordIsTrusted({...claimed,entries:{...entries,'artwork/foreign.jpg':{sha256:'0'.repeat(64)}}}),false);
+});
+
+test('Lunar chapter transitions derive from saved clears and leave the Winter passport intact', () => {
+  const winter = { stages:{ 'lantern-trail':{ cleared:true } }, completedAt:42 };
+  let seasonal = { 'winter-forge-2026': winter };
+  assert.deepEqual(lunarChapterProgress(lunarPassport(seasonal)).map(chapter=>chapter.open),
+    [true,false,false,false]);
+  for (const stage of LUNAR_STAGES) {
+    const result=cleared({seasonal},stage);
+    assert.equal(result.seasonal['winter-forge-2026'],winter);
+    assert.deepEqual(result.awards,[]);
+    seasonal=result.seasonal;
+    if (stage.id==='spring-rush') {
+      const chapters=lunarChapterProgress(lunarPassport(seasonal));
+      assert.deepEqual(chapters.map(chapter=>chapter.cleared),[3,0,0,0]);
+      assert.deepEqual(chapters.map(chapter=>chapter.open),[true,true,false,false]);
+    }
+  }
+  assert.deepEqual(lunarChapterProgress(lunarPassport(seasonal)).map(chapter=>chapter.cleared),[3,4,4,4]);
 });

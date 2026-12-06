@@ -5,9 +5,12 @@ const own = (value, key) => Object.prototype.hasOwnProperty.call(value, key);
 
 export function lunarRecordIsTrusted(record) {
   if (!record?.active || record.id !== LUNAR_ID || record.manifest.version !== '1.0.0' ||
+      record.manifest.artwork !== 'artwork/event-key-art.jpg' ||
       !Object.keys(LUNAR_RELEASE_ASSETS).length || record.songs?.length !== LUNAR_STAGES.length) return false;
-  return Object.entries(LUNAR_RELEASE_ASSETS).every(([path, digest]) => record.entries?.[path]?.sha256 === digest) &&
+  return Object.keys(record.entries ?? {}).length === Object.keys(LUNAR_RELEASE_ASSETS).length &&
+    Object.entries(LUNAR_RELEASE_ASSETS).every(([path, digest]) => record.entries?.[path]?.sha256 === digest) &&
     LUNAR_STAGES.every(stage => record.songs.some(song => song.id === stage.id && song.audio === 'audio/' + stage.id + '.mp3' &&
+      song.artwork === 'artwork/' + stage.id + '.jpg' &&
       song.charts.length === 4 && LUNAR_DIFFICULTIES.every(difficulty => song.charts.some(chart =>
         chart.path === 'charts/' + stage.id + '-' + difficulty + '.json' && chart.metadata.difficulty === difficulty))));
 }
@@ -19,6 +22,14 @@ export function lunarPassport(seasonal) { return seasonal?.[LUNAR_EVENT_ID] ?? {
 export function lunarStageUnlocked(passport, id) {
   const index = LUNAR_STAGES.findIndex(stage => stage.id === id);
   return index >= 0 && LUNAR_STAGES.slice(0, index).every(stage => Object.keys(passport.stages?.[stage.id] ?? {}).length);
+}
+
+export function lunarChapterProgress(passport) {
+  return LUNAR_CHAPTERS.map(chapter => ({
+    ...chapter,
+    open:lunarStageUnlocked(passport,chapter.stages[0][0]),
+    cleared:chapter.stages.filter(([id]) => Object.keys(passport.stages?.[id] ?? {}).length).length,
+  }));
 }
 
 function bestEvidence(prior, next) {

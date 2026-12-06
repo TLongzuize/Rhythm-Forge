@@ -69,7 +69,7 @@ export function winterCreditsMarkup() {
 
 export function winterIntroMarkup() {
   return `<section class="winter-intro-card" style="--winter-art:url('${winterAsset('expedition.jpg')}')">
-    <p class="winter-period">WINTER FORGE 2026</p><h1>The Lost Aurora</h1>
+    <p class="winter-period" data-event-logo="winter-forge-2026">WINTER FORGE 2026</p><h1>The Lost Aurora</h1>
     <p>An ice storm shattered the Aurora Core into four fragments. The village went dark and the workshop fell silent. Follow the fragments to the summit and bring the music home.</p>
     <div class="winter-actions"><button class="btn btn-primary" data-action="enter-winter">Enter expedition</button>
     <button class="btn btn-secondary" data-action="dismiss-winter">Skip introduction</button></div>
@@ -232,7 +232,7 @@ export function winterMarkup({ progress, panel, chapter, difficulty, equipped, m
     <p>Instrumentals and vocal recordings. ${escape(WINTER_TRACKS[music.index]?.artist || 'Kevin MacLeod')} performs the selected track.</p></section>`;
   return `<div class="winter-page">
     <header class="winter-hero" style="--winter-art:url('${winterAsset('expedition.jpg')}')">${winterFestoon()}
-      <div><p class="winter-period">WINTER FORGE 2026</p><h1>The Lost Aurora</h1>${winterCoreMarkup(progress)}
+      <div><p class="winter-period" data-event-logo="winter-forge-2026">WINTER FORGE 2026</p><h1>The Lost Aurora</h1>${winterCoreMarkup(progress)}
       <p class="winter-hero-detail">Four chapters · A three-song Frost Warden battle</p>
       <div class="winter-actions"><button class="btn btn-secondary" data-action="winter-intro">Watch introduction</button>
         <button class="btn btn-secondary" data-action="winter-theme">Switch Classic / Winter theme</button></div></div>

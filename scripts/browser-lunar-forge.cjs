@@ -160,16 +160,29 @@ async function playNatural(page,stage) {
   assert.ok(result.progress >= result.duration-1,JSON.stringify(result));
   assert.ok(result.eventsSent >= result.totalEvents-1,JSON.stringify(result));
   console.log('NATURAL',JSON.stringify(result));
-  if(await page.locator('#lf-dialog').isVisible()){
-    await page.screenshot({path:resolve(output,engine+'-'+edition+'-'+stage+'-aftermath.png')});
+  await page.locator('.lf-result').getByText(/^(Stage cleared|Chapter complete)$/).waitFor({timeout:20_000});
+  await page.locator('.lf-result').getByText(/Boss HP 0%/).waitFor();
+  const aftermath=page.locator('#lf-dialog');
+  await aftermath.waitFor({state:'visible'});
+  await page.screenshot({path:resolve(output,engine+'-'+edition+'-'+stage+'-aftermath.png')});
+  await aftermath.getByRole('button',box('Close scene')).click();
+  await aftermath.waitFor({state:'hidden'});
+  assert.equal(await page.locator('.lf-result [data-event-logo="lunar-forge-2027"]').count(),1);
+  assert.equal(await page.locator('.osu-screen-results .winter-atmosphere').count(),0);
+  await page.screenshot({path:resolve(output,engine+'-'+edition+'-'+stage+'-results.png')});
+  if(stage==='the-first-dawn'){
+    await page.getByRole('button',box('Open epilogue')).click();
+    await page.getByRole('heading',box('Expedition complete')).waitFor();
+    await page.screenshot({path:resolve(output,engine+'-'+edition+'-'+stage+'-completion.png')});
+    await page.getByRole('button',box('Watch epilogue')).click();
+    await page.locator('#lf-dialog.lf-dialog-finale [data-event-logo="lunar-forge-2027"]').waitFor();
     await page.getByRole('button',box('Close scene')).click();
   }
-  await page.locator('.lf-result').getByText('Stage cleared',{exact:true}).waitFor({timeout:20_000});
-  await page.locator('.lf-result').getByText(/Boss HP 0%/).waitFor();
-  await page.screenshot({path:resolve(output,engine+'-'+edition+'-'+stage+'-results.png')});
 }
 
-(async()=>{
+module.exports = { serve };
+
+if(require.main===module)(async()=>{
   const web=edition==='Web'?await serve():null;
   const url=web?.url ?? pathToFileURL(resolve(artifactRoot,basename+'-'+edition+'.html')).href;
   const browser=await engines[engine].launch();

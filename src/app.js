@@ -1,7 +1,7 @@
-import { LUNAR_COSMETICS, LUNAR_DIFFICULTIES, LUNAR_EVENT_ID, LUNAR_ID, LUNAR_STORY } from './lunar/story.js';
-import { LUNAR_ACHIEVEMENTS, lunarAchievements, lunarClaimSeal, lunarEquip, lunarPassport, lunarRecordIsTrusted, lunarStage, lunarStageUnlocked, nextLunarProgress } from './lunar/event.js';
+import { LUNAR_COSMETICS, LUNAR_DIFFICULTIES, LUNAR_EVENT_ID, LUNAR_ID, LUNAR_STAGES, LUNAR_STORY } from './lunar/story.js';
+import { LUNAR_ACHIEVEMENTS, lunarAchievements, lunarChapterProgress, lunarClaimSeal, lunarEquip, lunarPassport, lunarRecordIsTrusted, lunarStage, lunarStageUnlocked, nextLunarProgress } from './lunar/event.js';
 import { createLunarBoss, drawLunarBossCue, lunarBossWindow, resolveLunarStrike } from './lunar/boss.js';
-import { lunarHubMarkup, lunarLineMarkup, lunarPackInvitation, lunarResultsMarkup } from './lunar/interface.js';
+import { lunarHubMarkup, lunarLineMarkup, lunarPackInvitation, lunarResultsMarkup, lunarWordmark, seasonalHubMarkup } from './lunar/interface.js';
 import { LUNAR_PORTRAITS } from './lunar/portraits.js';
 import { resolveSavedPackContent, savedPackContentMessage } from './packs/save-content.js';
 import { comparePackVersions, isPackId, matchesPackRange, slicePackAsset } from './packs/format.js';
@@ -85,6 +85,7 @@ const state = {
 };
 let dbPromise;
 let mediaObjectUrl = null;
+let songArtworkUrl = null;
 let backgroundMedia = null;
 let backgroundVideo = null;
 const dirtyProjectIds=new Set();
@@ -239,7 +240,7 @@ function mergeBuiltInBgm(saved){
 }
 function pauseMenuBgm(){if(!bgmAudio.paused)bgmAudio.pause();}
 function menuMusicAllowed(){
-  return bgmUnlocked&&state.settings.bgmEnabled&&!['game','loader'].includes(state.screen)&&previewAudio.paused&&(root.querySelector('[data-pack-audio]')?.paused ?? true);
+  return bgmUnlocked&&state.settings.bgmEnabled&&screenEventBrand()!==LUNAR_EVENT_ID&&!['game','loader'].includes(state.screen)&&previewAudio.paused&&(root.querySelector('[data-pack-audio]')?.paused ?? true);
 }
 function resumeMenuBgm(){
   if(!currentBgmId||!bgmAudio.src||bgmAudio.ended){void playNextBgm();return;}
@@ -349,7 +350,7 @@ document.addEventListener('pointercancel',e=>{const laneButton=e.target.closest?
 document.addEventListener('change', onChange);
 document.addEventListener('input', onInput);
 document.addEventListener('keydown', onGlobalKeyDown);
-window.addEventListener('beforeunload', () => { if (mediaObjectUrl) URL.revokeObjectURL(mediaObjectUrl); if (state.backgroundUrl) URL.revokeObjectURL(state.backgroundUrl); });
+window.addEventListener('beforeunload', () => { if (mediaObjectUrl) URL.revokeObjectURL(mediaObjectUrl); if(songArtworkUrl) URL.revokeObjectURL(songArtworkUrl); if (state.backgroundUrl) URL.revokeObjectURL(state.backgroundUrl); });
 
 function icon(name, size = 16) {
   const p = {
@@ -631,7 +632,8 @@ async function savePlayRecord(record,owner,session){
       return {...seasonal,awards:[...awardsForForgePlay(play,prior,ledger,library,seasonal.seasonal?.[WINTER_EVENT.id]),...seasonal.awards]};
     });
     if(accountId()!==owner)return;
-    const priorLunar=lunarAchievements(currentLunarPassport());
+    const priorPassport=currentLunarPassport();
+    const priorLunar=lunarAchievements(priorPassport);
     state.account=saved.account;
     state.localPlays=[saved.record,...saved.prior].sort((a,b)=>b.completedAt-a.completedAt);
     if(state.result?.playId===next.id){
@@ -647,12 +649,27 @@ async function savePlayRecord(record,owner,session){
         unlocked.length+' achievements unlocked · View your profile');
       state.result.eventCleared=saved.cleared;
       if(session.extras.lunarStage){
-        const nextLunar=lunarAchievements(currentLunarPassport());
+        const passport=currentLunarPassport();
+        const nextLunar=lunarAchievements(passport);
+        const stage=session.extras.lunarStage;
+        if(saved.cleared){
+          const stageIndex=LUNAR_STAGES.findIndex(item=>item.id===stage.id);
+          const nextStage=LUNAR_STAGES[stageIndex+1];
+          state.result.lunarChapterCleared=!nextStage || nextStage.chapter!==stage.chapter;
+          state.result.lunarExpeditionCleared=!nextStage;
+          if(nextStage && lunarStageUnlocked(passport,nextStage.id))state.result.lunarNextStage={id:nextStage.id,title:nextStage.title};
+        }
         state.result.lunarNewAchievements=LUNAR_ACHIEVEMENTS.filter(([id])=>nextLunar.has(id)&&!priorLunar.has(id)).map(([,name])=>name);
         state.result.lunarNewCosmetics=LUNAR_COSMETICS.filter(([, , ,id])=>nextLunar.has(id)&&!priorLunar.has(id)).map(([,name])=>name);
       }
       if(saved.cleared&&next.eventStageId===WINTER_EVENT.finale.id&&state.screen==='results')showWinterEnding();
-      if(state.screen==='results'&&!document.querySelector('.winter-victory-host,#lf-dialog'))render();
+      if(state.screen==='results'&&!document.querySelector('.winter-victory-host,#lf-dialog')){
+        render();
+        const lunar=session.extras.lunarStage;
+        if(saved.cleared&&lunar&&!Object.keys(priorPassport.stages?.[lunar.id] ?? {}).length&&LUNAR_STORY['after-'+lunar.id]){
+          showLunarDialogue('after-'+lunar.id);
+        }
+      }
       if(saved.cleared&&game?.id===next.id&&session.extras.eventStage?.bossRound<3&&state.screen==='results')showWinterTransition(state.result);
     }
   }catch{if(accountId()===owner)showToast('Local play history could not be saved. The current result is still available.');}
@@ -674,10 +691,34 @@ async function saveResult(result,owner){
 function showToast(message){state.toast=message;renderToast();clearTimeout(toastTimer);toastTimer=setTimeout(()=>{state.toast='';renderToast();},3600);}
 function renderToast(){let el=document.querySelector('.toast');if(!state.toast){el?.remove();return;}if(!el){el=document.createElement('div');el.className='toast';document.body.append(el);}el.innerHTML=`<span class="toast-icon">${icon('check',15)}</span><span>${escapeHtml(state.toast)}</span><button class="icon-btn" data-action="dismiss-toast">${icon('x',14)}</button>`;}
 function navItem(id, label, ico, active, count){return `<button class="nav-item ${active?'active':''}" data-action="navigate" data-screen="${id}">${icon(ico,17)}<span>${label}</span>${count>0?`<small>${count}</small>`:''}${active?'<i class="nav-active-bar"></i>':''}</button>`;}
+function playEventBrand(extras, project){
+  if(extras?.lunarStage)return LUNAR_EVENT_ID;
+  if(extras?.eventStage)return WINTER_EVENT.id;
+  if(project?.packId===LUNAR_ID&&lunarRecordIsTrusted(project.packRecord))return LUNAR_EVENT_ID;
+  if(project?.packId===WINTER_PACK_ID)return WINTER_EVENT.id;
+  return '';
+}
+
+function screenEventBrand(){
+  switch(state.screen){
+    case 'winter':return WINTER_EVENT.id;
+    case 'lunar':return LUNAR_EVENT_ID;
+    case 'loader':return playEventBrand(state.loader?.meta,state.project);
+    case 'game':return game?.eventBrand ?? '';
+    case 'results':return state.result?.eventBrand ||
+      (state.result?.lunarStageId?LUNAR_EVENT_ID:state.result?.eventStageId?WINTER_EVENT.id:'');
+    default:return '';
+  }
+}
+
 function usesWinterTheme(){
-  return winterBrandAvailable&&
-    (state.settings.theme==='winter-forge'||state.screen==='winter'||
-      state.screen==='loader'&&!!state.loader?.meta?.eventStage||state.screen==='results'&&!!state.result?.eventStageId);
+  const event=screenEventBrand();
+  return winterCampaignAvailable() && (event===WINTER_EVENT.id ||
+    !event && state.screen!=='events' && state.settings.theme==='winter-forge');
+}
+
+function winterWordmark(){
+  return '<span class="rf-winter-wordmark" data-event-logo="'+WINTER_EVENT.id+'">'+icon('snow',18)+' Winter Forge 2026</span>';
 }
 let lastShellScreen=null;
 const winterPageSeals={
@@ -698,16 +739,16 @@ function shell(content,libraryActions=''){const rfEnter=lastShellScreen!==state.
   const nav=state.screen==='results'?'game':state.screen,tab=(id,label,ico)=>`<button class="osu-tab ${nav===id?'active':''}" data-action="navigate" data-screen="${id}" aria-label="${escapeHtml(label)}" aria-current="${nav===id?'page':'false'}">${icon(ico,15)}<span>${escapeHtml(label)}</span></button>`;
   const mobileButton=(route,label,glyph,related=[])=>`<button data-action="navigate" data-screen="${route}" aria-current="${[route,...related].includes(nav)?'page':'false'}">${icon(glyph,19)}<span>${label}</span></button>`;
   const mobileMenu=`<nav class="rf-mobile-menu" aria-label="Rhythm Forge">${mobileButton('home','Home','home')}${mobileButton('library','Play','game',['practice','results'])}
-    ${winterBrandAvailable?mobileButton('winter','Event','snow'):''}${mobileButton('generator','Create','wand',['editor','tasks'])}${mobileButton('profile','Profile','user',['settings','saves'])}</nav>`;
+    ${mobileButton('events','Events','lantern',['winter','lunar'])}${mobileButton('generator','Create','wand',['editor','tasks'])}${mobileButton('profile','Profile','user',['settings','saves'])}</nav>`;
   const packAccent = selectedPackTheme()?.accent;
   const packStyle = packAccent ? ` style="--accent:${safeHexColor(packAccent)};--rf-pack-accent:${safeHexColor(packAccent)}"` : '';
   const bgStyle=state.backgroundType==='image'&&state.backgroundUrl?` style="background-image:url('${state.backgroundUrl}')"`:'';
-  root.innerHTML=`<div class="app-shell osu theme-${escapeHtml(state.settings.theme)} osu-screen-${state.screen}${festival?' osu-festival':''}${rfEnter?' rf-enter':''}" data-skin="${escapeHtml(state.settings.skin||'midnight')}"${packStyle}><div class="osu-bg"${bgStyle}></div><div class="osu-dim"></div>${festival?winterAtmosphere:''}<header class="osu-top lz-top"><button class="lz-ico ${nav==='settings'?'danger':''}" data-action="navigate" data-screen="settings" title="Settings" aria-label="Settings">${icon('settings',22)}</button><button class="lz-ico ${nav==='home'?'on':''}" data-action="navigate" data-screen="home" title="Menu">${icon('home',22)}</button><nav class="lz-modes" aria-label="Workspace">${tab('library','Song select','library')}${tab('practice','Practice & setlists','gauge')}${winterBrandAvailable?tab('winter','Winter Forge','snow'):''}${lunarAvailable()?tab('lunar','Lunar Forge 2027','lantern'):''}${tab('generator','Generator','wand')}${tab('editor','Edit','grid')}${tab('tasks','Tasks','clock')}</nav><div class="lz-top-right"><button class="lz-ico lz-user-button" data-action="navigate" data-screen="profile" aria-label="Profile and local accounts" title="Profile and local accounts">${icon('user',21)}</button><span class="lz-clockbox">${icon('clock',22)}<span><b class="lz-clock">${new Date().toLocaleTimeString('en-GB')}</b><small class="lz-run">running 00:00:00</small></span></span></div>${festival&&state.screen!=='home'?winterFestoon():''}</header><main class="content-area osu-content" id="main-content">${content}</main><footer class="osu-bottom lz-bottom"><span>${icon('wave',13)} ${escapeHtml(state.project?.title||'Nothing playing')}</span><span>${state.projects.length} songs · ${state.bestResults.length} scores</span><span>Rhythm Forge</span></footer>${libraryActions?`<div class="rf-library-dock">${libraryActions}${mobileMenu}</div>`:mobileMenu}</div>`;
+  root.innerHTML=`<div class="app-shell osu theme-${escapeHtml(state.settings.theme)} osu-screen-${state.screen}${festival?' osu-festival':''}${rfEnter?' rf-enter':''}" data-skin="${escapeHtml(state.settings.skin||'midnight')}" data-event-brand="${screenEventBrand()}"${packStyle}><div class="osu-bg"${bgStyle}></div><div class="osu-dim"></div>${festival?winterAtmosphere:''}<header class="osu-top lz-top"><button class="lz-ico ${nav==='settings'?'danger':''}" data-action="navigate" data-screen="settings" title="Settings" aria-label="Settings">${icon('settings',22)}</button><button class="lz-ico ${nav==='home'?'on':''}" data-action="navigate" data-screen="home" title="Menu">${icon('home',22)}</button><nav class="lz-modes" aria-label="Workspace">${tab('library','Song select','library')}${tab('practice','Practice & setlists','gauge')}${tab('events','Events','lantern')}${winterBrandAvailable?tab('winter','Winter Forge','snow'):''}${lunarAvailable()?tab('lunar','Lunar Forge 2027','lantern'):''}${tab('generator','Generator','wand')}${tab('editor','Edit','grid')}${tab('tasks','Tasks','clock')}</nav><div class="lz-top-right"><button class="lz-ico lz-user-button" data-action="navigate" data-screen="profile" aria-label="Profile and local accounts" title="Profile and local accounts">${icon('user',21)}</button><span class="lz-clockbox">${icon('clock',22)}<span><b class="lz-clock">${new Date().toLocaleTimeString('en-GB')}</b><small class="lz-run">running 00:00:00</small></span></span></div>${festival&&state.screen!=='home'?winterFestoon():''}</header><main class="content-area osu-content" id="main-content">${content}</main><footer class="osu-bottom lz-bottom"><span>${icon('wave',13)} ${escapeHtml(state.project?.title||'Nothing playing')}</span><span>${state.projects.length} songs · ${state.bestResults.length} scores</span><span>Rhythm Forge</span></footer>${libraryActions?`<div class="rf-library-dock">${libraryActions}${mobileMenu}</div>`:mobileMenu}</div>`;
   if(festival)mountWinterPageSeal();
   if(state.screen==='game')mountGame();if(state.screen==='editor'&&state.chart)mountEditor();if(state.screen==='settings'){mountSettingsEnhancements();mountGameplayEnhancements();}const previewVideo=document.getElementById('background-preview-video');if(previewVideo&&state.backgroundUrl){previewVideo.src=state.backgroundUrl;previewVideo.muted=true;previewVideo.loop=true;previewVideo.playsInline=true;void previewVideo.play().catch(()=>{});}renderToast();}
 function render(){
   releasePackPreviews();
-  document.body.classList.toggle('rf-winter-theme',winterCampaignAvailable()&&state.settings.theme==='winter-forge');
+  document.body.classList.toggle('rf-winter-theme',usesWinterTheme()&&state.settings.theme==='winter-forge');
   if(winterCampaignAvailable()&&usesWinterTheme()&&!document.body.style.getPropertyValue('--winter-scene')){
     document.body.style.setProperty('--winter-scene',`url('${winterAsset('expedition.jpg')}')`);
   }
@@ -715,12 +756,22 @@ function render(){
   document.body.classList.toggle('rf-playing',state.screen==='game');
   if(state.screen==='loader'){renderLoader();return;}
   if(state.screen==='game'){renderFullscreenGame();return;}
-  if(state.screen==='library'){const {content,actions}=library();shell(content,actions);return;}
+  if(state.screen==='library'){
+    const {content,actions,selected}=library();
+    shell(content,actions);
+    mountLibraryCover(selected);
+    return;
+  }
   if(state.screen==='packs'){
     shell(packManagerMarkup(packCatalog,{
       ...packUi,activeTheme:state.settings.contentAccentPack,lunarEventPackId:lunarAvailable()?LUNAR_ID:null,
     },escapeHtml));
     mountPackPreviews();
+    return;
+  }
+  if(state.screen==='events'){
+    shell(seasonalHubMarkup(seasonalHubEntries(),escapeHtml));
+    mountLunarArtwork();
     return;
   }
   if(state.screen==='lunar'){
@@ -829,7 +880,7 @@ function renderFullscreenGame(){
   // During play, replace the entire app root with the game surface. No studio chrome or toast overlays.
   document.querySelector('.toast')?.remove();
   state.toast='';clearTimeout(toastTimer);
-  root.innerHTML=`<div class="app-shell theme-${escapeHtml(state.settings.theme)} rhythm-fullscreen-shell" data-skin="${escapeHtml(state.settings.skin||'midnight')}">${gamePage()}</div>`;
+  root.innerHTML=`<div class="app-shell theme-${escapeHtml(state.settings.theme)} rhythm-fullscreen-shell" data-event-brand="${screenEventBrand()}" data-skin="${escapeHtml(state.settings.skin||'midnight')}">${gamePage()}</div>`;
   if(game?.chart)mountGame();
   syncPlaybackControls();
 }
@@ -861,7 +912,7 @@ function judgeLabel(key){return JUDGEMENT_TIERS.find(t=>t.key===key)?.label||Str
 function judgementCountsMarkup(counts){return JUDGEMENT_TIERS.map(t=>`<span class="judge-count judge-${t.key}"><b>${t.key==='marvelous'?'MARV':t.key==='perfect'?'PERF':t.label}</b> <strong>${counts?.[t.key]||0}</strong></span>`).join('');}
 function dashboard(){
   const festival=usesWinterTheme();
-  const banner=festival&&readLocal('rfv040-winter-banner:'+(accountId()||'guest'))!==false;
+  const banner=winterBrandAvailable&&state.settings.theme==='winter-forge'&&readLocal('rfv040-winter-banner:'+(accountId()||'guest'))!==false;
   const b=(cls,act,ico,label,extra='')=>`<button class="lz-mb ${cls}" ${act} ><span class="lz-mb-in">${ico==='logo'?rfLogoSvg(40):icon(ico,38)}<em>${label}</em></span></button>`;
   return `<div class="osu-menu lz-menu open${banner?' winter-banner-visible':''}">${festival?winterHomeOrnaments():''}<div class="lz-strip"><div class="lz-strip-btns">${b('lz-gray','data-action="navigate" data-screen="settings"','settings','settings')}<span class="lz-logo-gap"><button class="lz-logo" data-action="logo" aria-label="Rhythm Forge menu">${festival?winterWreath():''}${rfLogoSvg(96)}<span class="lz-wm">rhythm<b>forge</b></span></button></span>${b('lz-purple','data-action="navigate" data-screen="library"','logo','play')}${b('lz-orange','data-action="navigate" data-screen="editor"','grid','edit')}${b('lz-green','data-action="navigate" data-screen="generator"','wand','generate')}${b('lz-pink','data-action="choose-audio"','plus','import')}</div></div>${festival?'':Array.from({length:14},(_,i)=>`<i class="lz-tri" style="--x:${(i*37)%100}%;--s:${28+(i*23)%60}px;--d:${9+(i*7)%9}s;--dl:-${(i*5)%11}s"></i>`).join('')}<i class="lz-ring r1"></i><i class="lz-ring r2"></i><i class="lz-ring r3"></i>${banner?winterSpotlight(currentWinterProgress(),escapeHtml,winterCampaignAvailable()?'':winterLiteNotice):''}</div>`; }
 function statCard(ico,label,value,foot){return `<div class="stat-card"><div class="stat-top"><span class="stat-icon">${icon(ico,17)}</span><span class="stat-label">${label}</span></div><strong class="stat-value">${value}</strong><span class="stat-foot">${foot}</span></div>`;}
@@ -980,7 +1031,10 @@ function library(){let ps=libraryProjects();const stats=libraryProjectStats(ps);
         <strong>${r.score.toLocaleString()}</strong><span class="lz-grade g-${escapeHtml(String(grade).toLowerCase())}">${escapeHtml(grade)}</span>
       </button>`;
     }).join(''):`<p class="lz-empty">No local scores yet. Complete a play to set your first record.</p>`;
-    left=`<div class="lz-info"><div class="lz-title"><h2>${escapeHtml(p.title)}</h2></div><div class="library-detail-status">
+    const cover = p.artworkUrl || p.packId===LUNAR_ID&&p.packSong?.artwork;
+    const coverBrand = cover ? playEventBrand(null,p) : '';
+    left=`<div class="lz-info"><div class="lz-title"><h2>${escapeHtml(p.title)}</h2></div>
+    ${coverBrand?`<div class="rf-song-cover" data-cover-brand="${coverBrand}"><img alt="" data-library-cover ${p.artworkUrl?`src="${escapeHtml(p.artworkUrl)}"`:''}></div>`:''}<div class="library-detail-status">
     ${recommendation?`<span>Recommended ${escapeHtml(recommendation)}</span>`:''}
     ${rs.length?`<span>PB ${rs[0].score.toLocaleString()} · ${rs[0].accuracy.toFixed(1)}%</span>`:''}
     ${p.packOrigin==='community'?'<span>Community · Unranked</span>':''}
@@ -1002,7 +1056,7 @@ function library(){let ps=libraryProjects();const stats=libraryProjectStats(ps);
       ...[...packCatalog.values()].filter(pack=>pack.active).map(pack=>[pack.id,pack.manifest.name])
     ].map(([id,label])=>`<option value="${escapeHtml(id)}" ${source===id?'selected':''}>${escapeHtml(label)}</option>`).join('')}</select></label><label class="lz-pill lz-filter-select">Difficulty <select id="song-difficulty-filter" aria-label="Filter by difficulty"><option value="all" ${df==='all'?'selected':''}>All</option>${DIFFICULTIES.map(d=>`<option value="${d}" ${df===d?'selected':''}>${d}</option>`).join('')}</select></label><button class="lz-pill blue" data-action="choose-audio">${icon('plus',13)} Import</button></div>${autoControls}<div class="lz-list-scroll">${list}<div class="lz-search-empty" id="song-search-empty" ${ps.length&&!vis.length?'':'hidden'}>No songs match your search.</div></div></div></div>`;
   const actions=`<div class="lz-foot-bar"><button class="lz-back" data-action="navigate" data-screen="home">${icon('arrow',20)} Back</button><button class="lz-fb" ${p&&p.charts?.length?`data-action="play-project" data-id="${pid}"`:'disabled'}>${icon('play',22)}<span>Play</span></button><button class="lz-fb" data-action="random-song">${icon('redo',22)}<span>Random</span></button><button class="lz-fb" data-action="song-options">${icon('settings',22)}<span>Options</span></button></div>${p&&p.charts?.length?`<button type="button" class="lz-corner" data-action="play-project" data-id="${pid}" aria-label="Play selected song">${brandMark(88,'rf-brand-corner')}<i aria-hidden="true">${icon('play',24)}</i></button>`:''}`;
-  return {content,actions};
+  return {content,actions,selected:p};
 }
 function generator(){
   const job=activeGeneration();
@@ -1200,7 +1254,7 @@ async function refreshContentPacks() {
   if (!changed) return;
   if (state.screen === 'packs') {
     if (!packUi.busy) updatePackScreen();
-  } else if (['home','library','practice','winter','lunar'].includes(state.screen) &&
+  } else if (['home','library','practice','events','winter','lunar'].includes(state.screen) &&
       (state.screen !== 'home' || lunarAvailabilityChanged)) render();
 }
 
@@ -1398,7 +1452,7 @@ document.addEventListener('submit', event => {
 });
 
 window.addEventListener('focus', () => {
-  if (['library', 'practice', 'winter'].includes(state.screen)) void refreshContentPacks();
+  if (['library', 'practice', 'events', 'winter', 'lunar'].includes(state.screen)) void refreshContentPacks();
 });
 
 function libraryProjects() {
@@ -1431,7 +1485,9 @@ async function loadPlayableProject(project) {
   try {
     const playable = await packRegistry.loadSong(current, project.packSong);
     if (!audio.canPlayType(playable.audioBlob.type)) throw Error('This browser does not support the recording format.');
-    return { ...project, ...playable, audioHash: project.charts[0].recording };
+    const artwork=project.packId===LUNAR_ID&&project.packSong.artwork;
+    const artworkBlob=artwork?await packRegistry.asset(current,artwork,{verify:true}).catch(()=>null):null;
+    return { ...project, ...playable, artworkBlob, audioHash: project.charts[0].recording };
   } catch (error) {
     if (['MISSING_ASSET', 'INTEGRITY'].includes(error.code)) {
       void packRegistry.markDamaged(current).then(refreshContentPacks).catch(() => {});
@@ -1441,23 +1497,56 @@ async function loadPlayableProject(project) {
 }
 
 
-const lunarView={tab:'expedition',difficulty:'normal',loading:false};
+const lunarView={tab:'expedition',chapter:null,difficulty:'normal',loading:false};
 let lunarArtUrl;
 const currentLunarPassport=()=>lunarPassport(state.account?.seasonal);
 const lunarPack=()=>packCatalog.get(LUNAR_ID);
 const lunarAvailable=()=>lunarRecordIsTrusted(lunarPack());
 
+function seasonalHubEntries(){
+  const winter=packCatalog.get(WINTER_PACK_ID);
+  const winterProgress=currentWinterProgress();
+  const winterStages=[...WINTER_EVENT.chapters.flatMap(chapter=>chapter.stages),WINTER_EVENT.finale];
+  const lunar=lunarPack(), passport=currentLunarPassport(), available=lunarAvailable();
+  const winterActive=winterCampaignAvailable();
+  return [
+    {id:WINTER_EVENT.id,title:'The Lost Aurora',description:'Restore the Aurora Core and face the Frost Warden.',
+      logo:winterWordmark(),cover:winterActive?`<img src="${escapeHtml(winterAsset('expedition.jpg'))}" alt="">`:'',
+      completed:winterStages.filter(stage=>winterProgress.stages[stage.id]?.cleared).length,total:winterStages.length,
+      status:winterActive?'Enabled':winter?.readiness==='unavailable'?'Web and Full editions':'Disabled',
+      route:winterActive||!edition.winterCampaign?'winter':'packs',
+      action:winterActive?'Enter Winter Forge':edition.winterCampaign?'Manage Winter Forge':'View Winter Passport',
+      content:winterActive?'Winter expedition, soundtrack and seasonal collection.':'Winter progress is retained in your account.'},
+    {id:LUNAR_EVENT_ID,title:'The First Dawn',description:'Follow An and Mộc Dương through four chapters to sound the First Bell.',
+      logo:lunarWordmark(),cover:available?'<img data-lunar-art="artwork/event-key-art.jpg" alt="">':'',
+      completed:lunarChapterProgress(passport).reduce((sum,chapter)=>sum+chapter.cleared,0),total:LUNAR_STAGES.length,
+      status:available?'Enabled':!lunar?'Optional Content Pack':!lunar.enabled?'Disabled':'Verified archive required',
+      route:available?'lunar':'packs',action:available?'Enter Lunar Forge':'Manage Lunar Forge',
+      content:available?'15 stages, three bosses and 12 Lantern Seals.':'Install the separate Lunar Forge 2027 pack in Content Packs.'},
+  ];
+}
+
+
+function mountLibraryCover(project){
+  const image=root.querySelector('[data-library-cover]:not([src])');
+  if(!image||!project?.packRecord||!project.packSong.artwork)return;
+  loadPackImage(image,project.packRecord,project.packSong.artwork);
+}
+
+function loadPackImage(image,record,path){
+  const generation=packPreviewGeneration;
+  void packRegistry.asset(record,path,{verify:true}).then(blob=>{
+    if(generation!==packPreviewGeneration||!image.isConnected)return;
+    const url=URL.createObjectURL(blob);
+    packPreviewUrls.add(url);
+    image.src=url;
+  }).catch(()=>{if(image.isConnected)image.remove();});
+}
+
 function mountLunarArtwork(){
-  const record=lunarPack(), generation=packPreviewGeneration;
+  const record=lunarPack();
   if(!lunarRecordIsTrusted(record))return;
-  for(const image of root.querySelectorAll('[data-lunar-art]')){
-    void packRegistry.asset(record,image.dataset.lunarArt,{verify:true}).then(blob=>{
-      if(generation!==packPreviewGeneration||!image.isConnected)return;
-      const url=URL.createObjectURL(blob);
-      packPreviewUrls.add(url);
-      image.src=url;
-    }).catch(()=>{if(image.isConnected)image.remove();});
-  }
+  for(const image of root.querySelectorAll('[data-lunar-art]'))loadPackImage(image,record,image.dataset.lunarArt);
 }
 
 function showLunarDialogue(id, activate, after){
@@ -1466,7 +1555,7 @@ function showLunarDialogue(id, activate, after){
   if(document.getElementById('lf-dialog'))return;
   const host=document.createElement('div');
   host.id='lf-dialog';
-  host.className='lf-dialog';
+  host.className=id==='after-the-first-dawn'?'lf-dialog lf-dialog-finale':'lf-dialog';
   host.setAttribute('role','dialog');
   host.setAttribute('aria-modal','true');
   host.setAttribute('aria-labelledby','lunar-dialog-title');
@@ -1575,12 +1664,13 @@ function savePackReferences() {
 }
 
 
-function route(screen){if(switchingAccount||saveUi.controller)return;if(screen!=='library'&&state.screen==='library')stopSongPreview();if(packUi.busy&&state.screen==='packs'&&screen!=='packs')return;if(screen==='saves')void refreshSaveCheckpoints();
+function route(screen){if(switchingAccount||saveUi.controller)return;if(screen!==state.screen&&['library','winter','lunar'].includes(state.screen))stopSongPreview();if(packUi.busy&&state.screen==='packs'&&screen!=='packs')return;if(screen==='saves')void refreshSaveCheckpoints();
   if(screen==='lunar'){
     if(!lunarAvailable())screen='packs';
     else void refreshContentPacks();
   }
-  if(screen==='packs'){void refreshContentPacks();void packRegistry.estimate().then(quota=>{packUi.quota=quota;});}if(screen==='home'&&state.screen==='home'){state.mobileNavOpen=false;showSplash(true);return;}if(screen===state.screen&&screen!=='game'){state.mobileNavOpen=false;return;}if(screen==='library'&&state.screen==='home')primeLatency();if(state.screen==='game'&&screen!=='game'){stopGameplayPlayback();exitBrowserFullscreen();}if(screen==='game'){if(state.chart)startGame(state.chart);else startDemo();return;}if(screen==='editor'&&(!state.chart||state.project?.packOrigin)){state.screen='generator';showToast('Open a chart or generate one first.');}else state.screen=screen;state.mobileNavOpen=false;if(screen==='game'){pauseMenuBgm();stopSongPreview();}render();if(screen==='lunar')window.scrollTo(0,0);if(screen!=='game')resumeMenuMusic();}
+  if(screen==='events')void refreshContentPacks();
+  if(screen==='packs'){void refreshContentPacks();void packRegistry.estimate().then(quota=>{packUi.quota=quota;});}if(screen==='home'&&state.screen==='home'){state.mobileNavOpen=false;showSplash(true);return;}if(screen===state.screen&&screen!=='game'){state.mobileNavOpen=false;return;}if(screen==='library'&&state.screen==='home')primeLatency();if(state.screen==='game'&&screen!=='game'){stopGameplayPlayback();exitBrowserFullscreen();}if(screen==='game'){if(state.chart)startGame(state.chart);else startDemo();return;}if(screen==='editor'&&(!state.chart||state.project?.packOrigin)){state.screen='generator';showToast('Open a chart or generate one first.');}else state.screen=screen;state.mobileNavOpen=false;if(screen==='game'){pauseMenuBgm();stopSongPreview();}render();if(['events','lunar','winter'].includes(screen))window.scrollTo(0,0);if(screen!=='game')resumeMenuMusic();}
 function startDemoNow(){
   const demoId='project-rhythm-forge-demo';
   let project=state.projects.find(item=>item.id===demoId);
@@ -1649,11 +1739,12 @@ function renderLoader(keepTimer){clearRenderLoops();const l=state.loader;if(!l){
   let hist='',meanTxt='No previous play recorded.';if(prev){const bins=new Array(61).fill(0);for(const d of prev.e)if(Math.abs(d)<=150)bins[Math.round((d+150)/5)]++;const mx=Math.max(1,...bins);hist=`<div class="ol-hist">${bins.map((n,i)=>{const d=Math.abs(i*5-150);return `<i style="height:${Math.max(2,n/mx*100)}%;background:${d<=30?'#66ccff':d<=60?'#88d84a':'#ffcc22'}"></i>`;}).join('')}</div><div class="ol-axis"><span>-150</span><span>-90</span><span>-30</span><span>0</span><span>+30</span><span>+90</span><span>+150</span></div>`;const mean=prev.e.reduce((a,b)=>a+b,0)/prev.e.length;meanTxt=`${mean<0?'early':'late'} ${Math.abs(mean).toFixed(2)} ms`;}
   const rg=(label,key,val,min,max,step,txt)=>`<div class="ol-row"><div><span>${label}</span><output id="setting-${key}-value">${txt}</output></div><input type="range" data-setting="${key}" min="${min}" max="${max}" step="${step}" value="${val}"></div>`;
   const tg=(label,key,on)=>`<div class="ol-toggle"><span>${label}</span><button role="switch" aria-checked="${on}" class="${on?'on':''}" data-action="loader-toggle" data-setting="${key}"><i></i></button></div>`;
-  const art=l.meta.lunarArtwork||(l.meta.eventStage?winterAsset('stage-'+l.meta.eventStage.track+'.jpg'):state.backgroundType==='image'?state.backgroundUrl:'');
+  const art=l.meta.lunarArtwork||(l.meta.eventStage?winterAsset('stage-'+l.meta.eventStage.track+'.jpg'):songArtworkUrl||p?.artworkUrl||(state.backgroundType==='image'?state.backgroundUrl:''));
   const bg=art?` style="background-image:url('${art}')"`:'';
   const festival=usesWinterTheme();
-  root.innerHTML=`<div class="osu-loader${festival?' osu-festival':''}" style="--dim:${s.dim}"><div class="ol-bg"${bg}></div><div class="ol-shade"></div>${festival?winterAtmosphere:''}
-    <div class="ol-center"><div class="ol-logo">${festival?winterWreath():''}${brandMark(74,'rf-brand-hero')}</div><h1>${escapeHtml(title)}</h1><div class="ol-banner"><span>${escapeHtml(title)}</span></div><h3 style="--dc:${DIFF_COLORS[diff]||'#ff66aa'}">${escapeHtml(diff)}</h3><div class="ol-star">★ ${stars}</div><dl><dt>Source</dt><dd>-</dd><dt>Mapper</dt><dd>Rhythm Forge</dd><dt>BPM · Note</dt><dd>${m.bpm||'—'} · ${c.notes.length}</dd></dl><div class="ol-progress"><i></i></div><button class="btn btn-primary ol-start" data-action="loader-start">Start now</button></div>
+  const event=screenEventBrand();
+  root.innerHTML=`<div class="osu-loader${festival?' osu-festival':''}" data-event-brand="${event}" style="--dim:${s.dim}"><div class="ol-bg"${bg}></div><div class="ol-shade"></div>${festival?winterAtmosphere:''}
+    <div class="ol-center"><div class="ol-logo">${event===LUNAR_EVENT_ID?lunarWordmark():event===WINTER_EVENT.id?winterWreath()+brandMark(74,'rf-brand-hero')+winterWordmark():brandMark(74,'rf-brand-hero')}</div><h1>${escapeHtml(title)}</h1><div class="ol-banner"><span>${escapeHtml(title)}</span></div><h3 style="--dc:${DIFF_COLORS[diff]||'#ff66aa'}">${escapeHtml(diff)}</h3><div class="ol-star">★ ${stars}</div><dl><dt>Source</dt><dd>-</dd><dt>Mapper</dt><dd>Rhythm Forge</dd><dt>BPM · Note</dt><dd>${m.bpm||'—'} · ${c.notes.length}</dd></dl><div class="ol-progress"><i></i></div><button class="btn btn-primary ol-start" data-action="loader-start">Start now</button></div>
   <aside class="ol-panel"><h4>Visual settings</h4>${rg('Background dimming','dim',s.dim,0,.9,.05,Math.round(s.dim*100)+'%')}${tg('Visual effects','effects',!!s.effects)}${tg('Reduced motion','reducedMotion',!!s.reducedMotion)}
   <h4>Audio settings</h4>${rg('Music volume','volume',s.volume,0,1,.05,Math.round(s.volume*100)+'%')}${rg('Hit sound volume','sfx',s.sfx,0,1,.05,Math.round(s.sfx*100)+'%')}
   <div class="ol-row"><div><span>Beatmap audio offset</span><output id="beat-off-value">${fmtMs(beatOff(id))}</output></div><input type="range" data-field="beat-offset" min="-250" max="250" step="1" value="${beatOff(id)}"></div>
@@ -1764,19 +1855,24 @@ function resetGame(autoplay=null,source=state.audioSrc,extras={}){
     rate:replaySettings?.rate??(extras.lunarStage||(extras.eventStage&&!extras.bossTraining)?1:extras.rate??(Number(state.settings.rate)||1))});
   const bounds=practiceBounds(chart,settings);
   const project=extras.eventStage?null:state.project;
-  const wardrobe=state.account?.winterEquipped;
+  const eventBrand=playEventBrand(extras,project);
+  const winterStyle=winterCampaignAvailable()&&(eventBrand===WINTER_EVENT.id||!eventBrand&&settings.theme==='winter-forge');
+  const wardrobe=winterStyle?state.account?.winterEquipped:null;
   const background=WINTER_COSMETICS.find(item=>item.slot==='background'&&item.id===wardrobe?.background);
   const hitEffect=extras.lunarStage&&currentLunarPassport().equipped?.effect==='vermilion-spark'?{color:'#f86d59'}:
     WINTER_COSMETICS.find(item=>item.slot==='hitEffect'&&item.id===wardrobe?.hitEffect);
-  const winterArt=extras.lunarArtwork||winterCampaignAvailable()&&(extras.eventStage||settings.theme==='winter-forge'||background)?new Image():null;
-  if(winterArt)winterArt.src=extras.lunarArtwork||winterAsset(extras.eventStage?`stage-${extras.eventStage.track}.jpg`:background?.style||'expedition.jpg');
+  const cover=extras.lunarArtwork || (extras.eventStage&&winterStyle
+    ? winterAsset(`stage-${extras.eventStage.track}.jpg`)
+    : project && (songArtworkUrl || project.artworkUrl));
+  const eventArt=cover || winterStyle ? new Image() : null;
+  if(eventArt)eventArt.src=cover || winterAsset(background?.style || 'expedition.jpg');
   const lunarBoss=createLunarBoss(extras.lunarStage?.boss,chart.metadata.difficulty,chart.metadata.audioDurationMs,gameMaxObjects(chart,settings));
   const eventBoss=extras.eventStage?.bossRound?createWinterBoss(extras.bossReferenceChart||sourceChart,gameMaxObjects(chart,settings),extras.eventStage.bossRound,
     {hp:extras.bossStartHp??1,training:!!extras.bossTraining}):null;
   const context={id:newId(),ownerId:accountId(),projectId:project?.id,projectTitle:project?.title,
     sourceChart,chart,settings,mods,audioSrc:source,chartOffset:beatOff(chart.chartId),analysisSections:chartSectionsForAnalysis(chart,state.analysis?.sections||[]),noteDensity:computeNoteDensity(chart.notes),
     songGroup:rfSongGroup({...sourceChart,audioHash:project?.audioHash}),unifiedDifficulty:unifiedDifficulty(sourceChart),failSaved:false,
-    extras,eventBoss,winterArt,hitEffect,lunarBoss,practiceGoal:extras.goal||null,bossHp:eventBoss?1:null,trackedChords:new Map(),chordHits:0,
+    extras,eventBoss,eventArt,eventBrand,winterStyle,hitEffect,lunarBoss,practiceGoal:extras.goal||null,bossHp:eventBoss?1:null,trackedChords:new Map(),chordHits:0,
     bossEffects:Object.freeze({...winterView.effects})};
   const previous=settings.showGhost?state.localPlays.find(play=>play.chartId===chart.chartId&&play.difficulty===chart.metadata.difficulty&&JSON.stringify(play.modifiers||[])===JSON.stringify(mods)&&Array.isArray(play.events)&&play.events.length):null,ghostEvents=(previous?.events||[]).filter(event=>Number.isFinite(event.actualTimeMs)&&Number.isInteger(event.lane)&&event.judgement!=='miss').sort((a,b)=>a.actualTimeMs-b.actualTimeMs);
   const ghostStart=ghostEvents.findIndex(event=>event.actualTimeMs>=bounds.start-250);
@@ -1971,7 +2067,7 @@ function finishGame(failed=false){
   state.result={score:game.score,scoreVersion:SCORE_V2_VERSION,scoreBreakdown:game.scoreBreakdown,accuracy,combo:game.combo,maxCombo:game.maxCombo,judgements:{...game.counts},grade:failed?'F':gradeForScoreV2(accuracy),failed,practice:!!game.settings.practiceMode,autoplay:game.autoplay,rate,rp,playId:game.id,ranked:rank.eligible,rankReason:rank.reason,
     modifiers:game.mods,unifiedDifficulty:game.unifiedDifficulty,eventStageId:game.extras.eventStage?.id,
     bossHp:game.bossHp,bossPlayerHp:game.eventBoss||game.lunarBoss?game.health:null,bossHitsTaken:game.eventBoss?.hitsTaken,
-    lunarStageId:game.extras.lunarStage?.id,lunarBossHp:game.lunarBoss?.hp,
+    eventBrand:game.eventBrand,lunarStageId:game.extras.lunarStage?.id,lunarBossHp:game.lunarBoss?.hp,
     bossRun:game.extras.bossRun,bossStartHp:game.eventBoss?(game.extras.bossStartHp??1):undefined,
     bossRematch:game.extras.bossRematch,bossTrail:game.eventBoss?.trail,
     chartTitle:(!game.extras.trainer&&game.projectTitle)||game.sourceChart.metadata.title,chartId:game.chart.chartId,difficulty:game.chart.metadata.difficulty,completedAt:Date.now(),holdsCompleted:game.holdsCompleted||0,holdBonus:0,performance:performanceAnalysis};
@@ -2018,10 +2114,7 @@ function finishGame(failed=false){
   const victory=completed&&!game.autoplay&&!game.settings.practiceMode&&game.extras.eventStage?.bossRound===3&&
     game.bossHp===0&&accuracy>=game.extras.eventStage.requirement.accuracy;
   if(victory&&game.settings.winterCinematic!==false&&winterView.effects.cinematic!==false)showWinterVictory();
-  else if(completed&&!game.autoplay&&!game.settings.practiceMode&&game.lunarBoss?.hp===0&&accuracy>=75){
-    showLunarDialogue('after-'+game.extras.lunarStage.id,null,()=>{render();resumeMenuMusic();});
-    return;
-  }else render();
+  else render();
   resumeMenuMusic();
 }
 function findNearestNote(lane,now,windowMs=220,position=null){
@@ -2334,8 +2427,8 @@ function mountGame(){
     if(game.playback.goUntil&&now>=game.playback.goUntil){game.playback.goUntil=0;syncPlaybackControls();}
     const w=canvas.clientWidth,h=canvas.clientHeight,current=songMs();
     ctx.setTransform(dpr,0,0,dpr,0,0);
-    if(game.winterArt?.complete&&game.winterArt.naturalWidth){
-      const image=game.winterArt,round=game.eventBoss?.round||0;
+    if(game.eventArt?.complete&&game.eventArt.naturalWidth){
+      const image=game.eventArt,round=game.eventBoss?.round||0;
       const scale=Math.max(w/image.naturalWidth,h/image.naturalHeight)*(round===3?1.19:round===2?1.08:1);
       const width=image.naturalWidth*scale,height=image.naturalHeight*scale;
       const shade=game.extras.lunarStage?Math.max(.63,game.settings.dim):game.extras.eventStage?winterArtShade(chart.notes,game.noteDensity,current,round):clamp(game.settings.dim,0,.9);
@@ -2383,7 +2476,7 @@ function mountGame(){
     const speed=.42*game.settings.speed*(h/900);
     const beat=60000/(chart.metadata.bpm||120);
     const palette=gameplayPalette(S.skin);
-    if(game.winterArt&&S.effects&&S.winterSnow&&!S.reducedMotion){
+    if(game.winterStyle&&game.eventArt&&S.effects&&S.winterSnow&&!S.reducedMotion){
       const glow=ctx.createLinearGradient(0,0,w,0);
       const strength=game.eventBoss?.resonance||.22;
       glow.addColorStop(0,`rgba(83,225,234,${strength*.25})`);glow.addColorStop(.45,'transparent');glow.addColorStop(1,`rgba(164,107,255,${strength*.24})`);
@@ -2587,7 +2680,10 @@ function nudgeSelected(delta,laneDelta=0){
 (function(){const ACC='audio/*,.mp3,.wav,.ogg,.oga,.flac,.m4a,.aac,.webm';const go=f=>{if(f)importAudio(f).catch(e=>showToast('Import failed: '+(e?.message||e)));};const mk=()=>document.querySelectorAll('[data-action="choose-audio"]').forEach(b=>{if(b.querySelector('input[type=file]'))return;b.style.position='relative';const i=document.createElement('input');i.type='file';i.accept=ACC;i.style.cssText='position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0';i.addEventListener('change',()=>{const f=i.files&&i.files[0];i.value='';go(f);});b.appendChild(i);});new MutationObserver(mk).observe(document.body,{childList:true,subtree:true});mk();document.addEventListener('dragover',e=>e.preventDefault());document.addEventListener('drop',e=>{e.preventDefault();go(e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0]);});})();
 function chooseAudio(){let input=document.getElementById('rf-audio-input');if(!input){input=document.createElement('input');input.id='rf-audio-input';input.type='file';input.accept='audio/*,.mp3,.wav,.ogg,.oga,.flac,.m4a,.aac,.webm';input.style.cssText='position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0';input.addEventListener('change',()=>{const file=input.files?.[0];input.value='';if(file)importAudio(file).catch(e=>showToast('Import failed: '+(e?.message||e)));});document.body.appendChild(input);}input.click();}
 async function importAudio(file){if(!file.type.startsWith('audio/')&&!/\.(mp3|wav|ogg|oga|flac|m4a|aac|webm)$/i.test(file.name)){showToast('Choose an audio file (MP3, WAV, OGG, FLAC, M4A, AAC, or WebM).');return;}if(file.size>500*1024*1024){showToast('Audio files are limited to 500 MB.');return;}if(state.screen==='game'||state.screen==='loader')return;if(mediaObjectUrl)URL.revokeObjectURL(mediaObjectUrl);mediaObjectUrl=URL.createObjectURL(file);state.audioFile=file;state.audioSrc=mediaObjectUrl;state.audioName=file.name;state.analysis=null;state.diagnostics=null;state.analysisError='';state.charts=[];state.chart=null;state.difficulty='normal';const project={id:newId(),title:file.name.replace(/\.[^.]+$/,''),artist:'',audioName:file.name,audioDurationMs:0,createdAt:Date.now(),updatedAt:Date.now(),charts:[],audioBlob:file};state.project=project;void saveProject(project);state.screen='generator';render();showToast(`Loaded ${file.name}. Analyze it to generate charts.`);}
-function loadProjectChart(p,chart){state.project=p;state.charts=[...(p.charts||[])];state.chart=chart;state.difficulty=state.chart?.metadata.difficulty||'normal';state.diagnostics=null;state.analysis=null;if(p.audioBlob){if(mediaObjectUrl)URL.revokeObjectURL(mediaObjectUrl);mediaObjectUrl=URL.createObjectURL(p.audioBlob);state.audioFile=new File([p.audioBlob],p.audioName,{type:p.audioBlob.type||'audio/wav'});state.audioSrc=mediaObjectUrl;state.audioName=p.audioName;}else if(p.sourceUrl){state.audioFile=null;state.audioSrc=p.sourceUrl(p.audioName);state.audioName=p.audioName;}else if(p.audioName==='forge-demo.wav'){state.audioFile=null;state.audioSrc=AUDIO_DEMO;state.audioName=p.audioName;state.analysis=null;}else{state.audioFile=null;state.audioSrc='';state.audioName=p.audioName;}editorUndo=[];editorRedo=[];}
+function loadProjectChart(p,chart){
+  if(songArtworkUrl)URL.revokeObjectURL(songArtworkUrl);
+  songArtworkUrl=p.artworkBlob?URL.createObjectURL(p.artworkBlob):null;
+  state.project=p;state.charts=[...(p.charts||[])];state.chart=chart;state.difficulty=state.chart?.metadata.difficulty||'normal';state.diagnostics=null;state.analysis=null;if(p.audioBlob){if(mediaObjectUrl)URL.revokeObjectURL(mediaObjectUrl);mediaObjectUrl=URL.createObjectURL(p.audioBlob);state.audioFile=new File([p.audioBlob],p.audioName,{type:p.audioBlob.type||'audio/wav'});state.audioSrc=mediaObjectUrl;state.audioName=p.audioName;}else if(p.sourceUrl){state.audioFile=null;state.audioSrc=p.sourceUrl(p.audioName);state.audioName=p.audioName;}else if(p.audioName==='forge-demo.wav'){state.audioFile=null;state.audioSrc=AUDIO_DEMO;state.audioName=p.audioName;state.analysis=null;}else{state.audioFile=null;state.audioSrc='';state.audioName=p.audioName;}editorUndo=[];editorRedo=[];}
 function openProject(id){
   const project=state.projects.find(item=>item.id===id);
   if(!project)return;
@@ -2844,9 +2940,25 @@ function onClick(event){const target=event.target.closest('[data-action]');if(!t
     case 'winter-show-banner':writeLocal('rfv040-winter-banner:'+(accountId()||'guest'),true);render();break;
     case 'winter-hide-banner':writeLocal('rfv040-winter-banner:'+(accountId()||'guest'),false);render();root.querySelector('.osu-screen-home .lz-top .on')?.focus();break;
     case 'lunar-tab':lunarView.tab=target.dataset.id;render();break;
+    case 'lunar-chapter':
+      lunarView.chapter=target.dataset.id;render();
+      root.querySelector('[data-action="lunar-chapter"][aria-pressed="true"]')?.focus({preventScroll:true});
+      break;
+    case 'lunar-finale':lunarView.tab='finale';route('lunar');break;
+    case 'lunar-continue':
+      if(!lunarAvailable()||!lunarStageUnlocked(currentLunarPassport(),target.dataset.id))break;
+      lunarView.tab='expedition';
+      lunarView.chapter=lunarStage(target.dataset.id).chapter;
+      if(state.result?.difficulty)lunarView.difficulty=state.result.difficulty;
+      route('lunar');
+      if(state.screen==='lunar')showLunarDialogue(target.dataset.id,()=>void playLunarStage(target.dataset.id));
+      break;
     case 'lunar-scene':if(lunarAvailable()&&lunarStageUnlocked(currentLunarPassport(),target.dataset.id))
       showLunarDialogue(target.dataset.id,()=>void playLunarStage(target.dataset.id));break;
-    case 'lunar-read':showLunarDialogue(target.dataset.id);break;
+    case 'lunar-read':
+      if(lunarAvailable()&&target.dataset.id.startsWith('after-')&&Object.keys(currentLunarPassport().stages?.[target.dataset.id.slice(6)] ?? {}).length)
+        showLunarDialogue(target.dataset.id);
+      break;
     case 'lunar-seal':void changeLunarPassport('seal',target.dataset.id);break;
     case 'lunar-equip':void changeLunarPassport('equip',target.dataset.id);break;
     case 'winter-panel':winterView.panel=target.dataset.id;render();break;
@@ -3192,7 +3304,7 @@ function winterEventPage(){
   if(!winterCampaignAvailable()){
     const complete=currentWinterProgress().complete;
     return `<div class="winter-page"><section class="winter-panel">
-      <h1>WINTER FORGE 2026</h1><p>${edition.winterCampaign?"This pack is disabled. Enable it from Content Packs.":winterLiteNotice}</p>
+      <h1 data-event-logo="${WINTER_EVENT.id}">WINTER FORGE 2026</h1><p>${edition.winterCampaign?"This pack is disabled. Enable it from Content Packs.":winterLiteNotice}</p>
       <p>Winter Forge progress travels with your RF-USP backup.</p>
       <div class="winter-actions">
         <button class="btn btn-primary" data-action="navigate" data-screen="packs">Content Packs</button>
@@ -3824,6 +3936,9 @@ async function activateAccount(account,{remember=false,preserveDraft=true}={}){
   const previous=accountId();
   if(previous!==account.id){
     saveUi.preview=null;saveUi.file=null;saveUi.checkpoints=[];
+    lunarView.tab='expedition';
+    lunarView.chapter=null;
+    if(lunarArtUrl){URL.revokeObjectURL(lunarArtUrl);lunarArtUrl=null;}
   }
   if(previous&&previous!==account.id&&preserveDraft&&dirtyProjectIds.size){
     const draftProjects=state.projects.filter(project=>dirtyProjectIds.has(project.id));
@@ -3834,6 +3949,7 @@ async function activateAccount(account,{remember=false,preserveDraft=true}={}){
   bgmAudio.removeAttribute('src');bgmAudio.load();currentBgmId=null;
   if(currentBgmUrl){URL.revokeObjectURL(currentBgmUrl);currentBgmUrl='';}
   if(mediaObjectUrl){URL.revokeObjectURL(mediaObjectUrl);mediaObjectUrl=null;}
+  if(songArtworkUrl){URL.revokeObjectURL(songArtworkUrl);songArtworkUrl=null;}
   if(state.backgroundUrl)URL.revokeObjectURL(state.backgroundUrl);
   if(backgroundVideo){backgroundVideo.pause();backgroundVideo.remove();backgroundVideo=null;}
   backgroundMedia=null;

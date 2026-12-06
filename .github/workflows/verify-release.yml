@@ -100,6 +100,7 @@ jobs:
           for engine in chromium firefox webkit; do
             for edition in Web Full Lite; do
               node scripts/browser-lunar-forge.cjs "$engine" "$edition" | tee "$RUNNER_TEMP/rf-release/lunar-$engine-$edition.log"
+              RF_SEASONAL_EXTENDED=1 node scripts/browser-seasonal-isolation.cjs "$engine" "$edition" | tee "$RUNNER_TEMP/rf-release/seasonal-$engine-$edition.log"
             done
           done
       - name: Verify legacy mid-hold playback before distribution
