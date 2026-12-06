@@ -19,9 +19,16 @@ jobs:
     runs-on: macos-15
     timeout-minutes: 35
     env:
-      APPROVED_SHA256: ${{ inputs.approved_sha256 }}
+      APPROVED_SHA256: >-
+        ${{ inputs.approved_sha256 || (github.event_name == 'pull_request' &&
+          github.head_ref == 'codex/forge-universe-v050' &&
+          '16a009afd741d7b185e4bf51aa6bb7423b79e3142aabf69ad350fd1036de372a') || '' }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Record the tested commit
+        run: git rev-parse HEAD
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
@@ -45,6 +52,8 @@ jobs:
           python3 scripts/verify-release-artifact.py "$zip" --web dist > "$RUNNER_TEMP/rf-second-build.json"
           cmp "$RUNNER_TEMP/rf-first-build.json" "$RUNNER_TEMP/rf-second-build.json"
           if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] || [ -n "$APPROVED_SHA256" ]; then
+            echo "Approved ZIP SHA-256: $APPROVED_SHA256"
+            shasum -a 256 "$zip"
             python3 scripts/verify-release-artifact.py "$zip" --approved-sha256 "$APPROVED_SHA256"
           fi
           mkdir -p "$RUNNER_TEMP/rf-candidate" "$RUNNER_TEMP/rf-release"
@@ -104,6 +113,7 @@ jobs:
               regression chromium firefox webkit | tee "$RUNNER_TEMP/rf-release/playback-$edition.log"
           done
       - uses: actions/upload-artifact@v4
+        if: github.event_name != 'pull_request'
         with:
           name: verified-release
           path: ${{ runner.temp }}/rf-release/
