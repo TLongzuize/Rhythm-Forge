@@ -212,6 +212,7 @@ async function updateAndLiveIsolation(page,url) {
   await writeFile(fixture,new Uint8Array(await substitute.arrayBuffer()));
   await packs(page);
   // Settle the catalog refresh from opening Content Packs after the second tab closes.
+  await page.locator('.rf-pack-storage > summary').click();
   await page.getByRole('button',box('Refresh storage')).click();
   await status(page,'Storage refreshed.');
   await select(page,lunarPack);
