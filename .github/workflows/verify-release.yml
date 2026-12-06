@@ -105,13 +105,15 @@ jobs:
               tee LUNAR-FORGE-2027-SHA256.txt | shasum -a 256 -c -
           )
           export RF_LUNAR_QA="$RUNNER_TEMP/rf-lunar-qa"
+          failed=0
           for engine in chromium firefox webkit; do
             for edition in Web Full Lite; do
-              node scripts/browser-lunar-forge.cjs "$engine" "$edition" | tee "$RUNNER_TEMP/rf-release/lunar-$engine-$edition.log"
-              RF_SEASONAL_EXTENDED=1 node scripts/browser-seasonal-isolation.cjs "$engine" "$edition" | tee "$RUNNER_TEMP/rf-release/seasonal-$engine-$edition.log"
-              RF_LUNAR_THEME_RESULTS=1 node scripts/browser-lunar-theme.cjs "$engine" "$edition" | tee "$RUNNER_TEMP/rf-release/theme-$engine-$edition.log"
+              node scripts/browser-lunar-forge.cjs "$engine" "$edition" | tee "$RUNNER_TEMP/rf-release/lunar-$engine-$edition.log" || failed=1
+              RF_SEASONAL_EXTENDED=1 node scripts/browser-seasonal-isolation.cjs "$engine" "$edition" | tee "$RUNNER_TEMP/rf-release/seasonal-$engine-$edition.log" || failed=1
+              RF_LUNAR_THEME_RESULTS=1 node scripts/browser-lunar-theme.cjs "$engine" "$edition" | tee "$RUNNER_TEMP/rf-release/theme-$engine-$edition.log" || failed=1
             done
           done
+          test "$failed" = 0
           cp "$RF_LUNAR_PACK" "$RUNNER_TEMP/rf-release/"
           cp "$(dirname "$RF_LUNAR_PACK")/LUNAR-FORGE-2027-SHA256.txt" "$RUNNER_TEMP/rf-release/"
           cp "$(dirname "$RF_LUNAR_PACK")/LICENSES.md" "$RUNNER_TEMP/rf-release/LUNAR-FORGE-2027-LICENSES.md"

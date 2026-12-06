@@ -706,6 +706,7 @@ async function testExistingScreens(browser, url) {
     const context=await browser.newContext({
       viewport:{width,height},hasTouch:label!=='desktop',reducedMotion:'reduce',
     });
+    await context.addInitScript(()=>Object.defineProperty(Element.prototype,'requestFullscreen',{value:undefined}));
     const page=await context.newPage();
     page.setDefaultTimeout(10000);
     const errors=[];
@@ -713,8 +714,8 @@ async function testExistingScreens(browser, url) {
     async function capture(name,selectorText) {
       const target=page.locator(selectorText).first();
       await target.waitFor({state:'visible'});
-      await target.scrollIntoViewIfNeeded();
       const layout=await target.evaluate(node=>{
+        node.scrollIntoView({block:'nearest',inline:'nearest'});
         const box=node.getBoundingClientRect();
         return { width:innerWidth, scrollWidth:document.documentElement.scrollWidth, left:box.left, right:box.right };
       });
@@ -769,7 +770,10 @@ async function testExistingScreens(browser, url) {
         await capture('pack-uninstall','[role="dialog"] .rf-modal');
         await page.getByRole('dialog').getByRole('button',{name:'Cancel',exact:true}).click();
       });
-      await check('winter',()=>screen('winter','.winter-hero'));
+      await check('winter',async()=>{
+        await openWinter(page);
+        await capture('winter','.winter-hero');
+      });
       await check('game-journey',async()=>{
         await openScreen(page,'library');
         await page.getByRole('button',{name:'Options',exact:true}).click();

@@ -211,8 +211,18 @@ async function updateAndLiveIsolation(page,url) {
   const fixture=resolve(evidence,'test-update.rfpack');
   await writeFile(fixture,new Uint8Array(await substitute.arrayBuffer()));
   await packs(page);
+  // Settle the catalog refresh from opening Content Packs after the second tab closes.
+  await page.getByRole('button',box('Refresh storage')).click();
+  await status(page,'Storage refreshed.');
+  await select(page,lunarPack);
+  await page.getByRole('button',box('Open Lunar Forge')).waitFor();
   await page.locator('[data-pack-file]').setInputFiles(fixture);
-  await page.getByRole('button',box('Install update')).click({timeout:120_000});
+  try{
+    await page.getByRole('button',box('Install update')).click({timeout:120_000});
+  }catch(error){
+    const message=await page.locator('.rf-pack-status').textContent();
+    throw new Error(`Lunar update review: ${message}`,{cause:error});
+  }
   await status(page,'v1.0.1 is installed.');
   await assertHub(page,'Enabled','Verified archive required');
   await saveDialog(page);
