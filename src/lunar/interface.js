@@ -137,38 +137,3 @@ export function lunarResultsMarkup(result, escape) {
 export function lunarLanterns() {
   return '<div class="lf-theme-lanterns" aria-hidden="true"><i></i><i></i><i></i></div>';
 }
-
-export function lunarHomeMarkup(passport, icon) {
-  const cleared = lunarChapterProgress(passport).reduce((sum, chapter) => sum + chapter.cleared, 0);
-  const tools = [
-    ['practice','Practice & setlists','gauge'], ['generator','Generator','wand'],
-    ['editor','Chart editor','grid'], ['import','Import music','plus'], ['settings','Settings','settings'],
-  ];
-  const link = ([route,label,glyph]) => {
-    const target = route==='import'?'data-action="choose-audio"':`data-action="navigate" data-screen="${route}"`;
-    return `<button type="button" ${target}>${icon(glyph,22)}<span>${label}</span></button>`;
-  };
-  return `<section class="lf-theme-home" aria-labelledby="lf-home-title">
-    <div class="lf-home-stage">
-      ${lunarLanterns()}
-      <div class="lf-home-heading">
-        ${lunarWordmark()}
-        <h1 id="lf-home-title">The First<br><em>Dawn</em></h1>
-        <div class="lf-home-actions">
-          <button type="button" class="btn btn-primary" data-action="navigate" data-screen="library">${icon('play',18)} Song Select</button>
-          <button type="button" class="btn btn-secondary" data-action="navigate" data-screen="lunar">Enter expedition ${icon('arrow',17)}</button>
-        </div>
-      </div>
-      <button type="button" class="lf-home-passport" data-action="navigate" data-screen="lunar" aria-label="Open expedition, ${cleared} of ${LUNAR_STAGES.length} stages cleared">
-        <strong>${cleared}<span> / ${LUNAR_STAGES.length}</span></strong>
-        <small>Stages cleared</small>
-        <progress aria-label="Lunar stages cleared" value="${cleared}" max="${LUNAR_STAGES.length}"></progress>
-      </button>
-    </div>
-    <nav class="lf-home-tools" aria-label="Rhythm Forge shortcuts">${tools.map(link).join('')}</nav>
-  </section>`;
-}
-
-export function lunarWelcomeMark() {
-  return `<span class="lf-welcome-mark" aria-hidden="true">✦</span><span class="lf-welcome-label">Enter the festival</span>`;
-}

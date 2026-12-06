@@ -1,7 +1,7 @@
 import { LUNAR_COSMETICS, LUNAR_DIFFICULTIES, LUNAR_EVENT_ID, LUNAR_ID, LUNAR_STAGES, LUNAR_STORY } from './lunar/story.js';
 import { LUNAR_ACHIEVEMENTS, lunarAchievements, lunarChapterProgress, lunarClaimSeal, lunarEquip, lunarPassport, lunarRecordIsTrusted, lunarStage, lunarStageUnlocked, nextLunarProgress } from './lunar/event.js';
 import { createLunarBoss, drawLunarBossCue, lunarBossWindow, resolveLunarStrike } from './lunar/boss.js';
-import { lunarHubMarkup, lunarLineMarkup, lunarPackInvitation, lunarResultsMarkup, lunarWordmark, seasonalHubMarkup, lunarHomeMarkup, lunarLanterns, lunarWelcomeMark } from './lunar/interface.js';
+import { lunarHubMarkup, lunarLineMarkup, lunarPackInvitation, lunarResultsMarkup, lunarWordmark, seasonalHubMarkup, lunarLanterns } from './lunar/interface.js';
 import { LUNAR_PORTRAITS } from './lunar/portraits.js';
 import { resolveSavedPackContent, savedPackContentMessage } from './packs/save-content.js';
 import { comparePackVersions, isPackId, matchesPackRange, slicePackAsset } from './packs/format.js';
@@ -783,7 +783,8 @@ function shell(content,libraryActions=''){const rfEnter=lastShellScreen!==state.
   const packAccent = selectedPackTheme()?.accent;
   const packStyle = packAccent ? ` style="--accent:${safeHexColor(packAccent)};--rf-pack-accent:${safeHexColor(packAccent)}"` : '';
   const bgStyle=state.backgroundType==='image'&&state.backgroundUrl?` style="background-image:url('${state.backgroundUrl}')"`:'';
-  root.innerHTML=`<div class="app-shell osu theme-${escapeHtml(state.settings.theme)} osu-screen-${state.screen}${festival?' osu-festival':''}${rfEnter?' rf-enter':''}" data-skin="${escapeHtml(state.settings.skin||'midnight')}" data-event-brand="${screenEventBrand()}"${packStyle}><div class="osu-bg"${bgStyle}></div><div class="osu-dim"></div>${festival?winterAtmosphere:''}<header class="osu-top lz-top"><button class="lz-ico ${nav==='settings'?'danger':''}" data-action="navigate" data-screen="settings" title="Settings" aria-label="Settings">${icon('settings',22)}</button><button class="lz-ico ${nav==='home'?'on':''}" data-action="navigate" data-screen="home" title="Menu">${icon('home',22)}</button><nav class="lz-modes" aria-label="Workspace">${tab('library','Song select','library')}${tab('practice','Practice & setlists','gauge')}${tab('events','Events','lantern')}${winterBrandAvailable?tab('winter','Winter Forge','snow'):''}${lunarAvailable()?tab('lunar','Lunar Forge 2027','lantern'):''}${tab('generator','Generator','wand')}${tab('editor','Edit','grid')}${tab('tasks','Tasks','clock')}</nav><div class="lz-top-right"><button class="lz-ico lz-user-button" data-action="navigate" data-screen="profile" aria-label="Profile and local accounts" title="Profile and local accounts">${icon('user',21)}</button><span class="lz-clockbox">${icon('clock',22)}<span><b class="lz-clock">${new Date().toLocaleTimeString('en-GB')}</b><small class="lz-run">running 00:00:00</small></span></span></div>${festival&&state.screen!=='home'?winterFestoon():''}</header><main class="content-area osu-content" id="main-content">${content}</main><footer class="osu-bottom lz-bottom"><span>${icon('wave',13)} ${escapeHtml(state.project?.title||'Nothing playing')}</span><span>${state.projects.length} songs · ${state.bestResults.length} scores</span><span>Rhythm Forge</span></footer>${libraryActions?`<div class="rf-library-dock">${libraryActions}${mobileMenu}</div>`:mobileMenu}</div>`;
+  const atmosphere=festival?winterAtmosphere:state.screen==='home'&&usesLunarTheme()?lunarLanterns():'';
+  root.innerHTML=`<div class="app-shell osu theme-${escapeHtml(state.settings.theme)} osu-screen-${state.screen}${festival?' osu-festival':''}${rfEnter?' rf-enter':''}" data-skin="${escapeHtml(state.settings.skin||'midnight')}" data-event-brand="${screenEventBrand()}"${packStyle}><div class="osu-bg"${bgStyle}></div><div class="osu-dim"></div>${atmosphere}<header class="osu-top lz-top"><button class="lz-ico ${nav==='settings'?'danger':''}" data-action="navigate" data-screen="settings" title="Settings" aria-label="Settings">${icon('settings',22)}</button><button class="lz-ico ${nav==='home'?'on':''}" data-action="navigate" data-screen="home" title="Menu">${icon('home',22)}</button><nav class="lz-modes" aria-label="Workspace">${tab('library','Song select','library')}${tab('practice','Practice & setlists','gauge')}${tab('events','Events','lantern')}${winterBrandAvailable?tab('winter','Winter Forge','snow'):''}${lunarAvailable()?tab('lunar','Lunar Forge 2027','lantern'):''}${tab('generator','Generator','wand')}${tab('editor','Edit','grid')}${tab('tasks','Tasks','clock')}</nav><div class="lz-top-right"><button class="lz-ico lz-user-button" data-action="navigate" data-screen="profile" aria-label="Profile and local accounts" title="Profile and local accounts">${icon('user',21)}</button><span class="lz-clockbox">${icon('clock',22)}<span><b class="lz-clock">${new Date().toLocaleTimeString('en-GB')}</b><small class="lz-run">running 00:00:00</small></span></span></div>${festival&&state.screen!=='home'?winterFestoon():''}</header><main class="content-area osu-content" id="main-content">${content}</main><footer class="osu-bottom lz-bottom"><span>${icon('wave',13)} ${escapeHtml(state.project?.title||'Nothing playing')}</span><span>${state.projects.length} songs · ${state.bestResults.length} scores</span><span>Rhythm Forge</span></footer>${libraryActions?`<div class="rf-library-dock">${libraryActions}${mobileMenu}</div>`:mobileMenu}</div>`;
   if(festival)mountWinterPageSeal();
   if(state.screen==='game')mountGame();if(state.screen==='editor'&&state.chart)mountEditor();if(state.screen==='settings'){mountSettingsEnhancements();mountGameplayEnhancements();}const previewVideo=document.getElementById('background-preview-video');if(previewVideo&&state.backgroundUrl){previewVideo.src=state.backgroundUrl;previewVideo.muted=true;previewVideo.loop=true;previewVideo.playsInline=true;void previewVideo.play().catch(()=>{});}renderToast();}
 function render(){
@@ -952,9 +953,8 @@ function resumeGameLoop(){
 function judgeLabel(key){return JUDGEMENT_TIERS.find(t=>t.key===key)?.label||String(key||'READY').toUpperCase();}
 function judgementCountsMarkup(counts){return JUDGEMENT_TIERS.map(t=>`<span class="judge-count judge-${t.key}"><b>${t.key==='marvelous'?'MARV':t.key==='perfect'?'PERF':t.label}</b> <strong>${counts?.[t.key]||0}</strong></span>`).join('');}
 function dashboard(){
-  if(usesLunarTheme())return lunarHomeMarkup(currentLunarPassport(),icon);
   const festival=usesWinterTheme();
-  const banner=winterBrandAvailable&&state.settings.theme==='winter-forge'&&readLocal('rfv040-winter-banner:'+(accountId()||'guest'))!==false;
+  const banner=!usesLunarTheme()&&winterBrandAvailable&&state.settings.theme==='winter-forge'&&readLocal('rfv040-winter-banner:'+(accountId()||'guest'))!==false;
   const b=(cls,act,ico,label,extra='')=>`<button class="lz-mb ${cls}" ${act} ><span class="lz-mb-in">${ico==='logo'?rfLogoSvg(40):icon(ico,38)}<em>${label}</em></span></button>`;
   return `<div class="osu-menu lz-menu open${banner?' winter-banner-visible':''}">${festival?winterHomeOrnaments():''}<div class="lz-strip"><div class="lz-strip-btns">${b('lz-gray','data-action="navigate" data-screen="settings"','settings','settings')}<span class="lz-logo-gap"><button class="lz-logo" data-action="logo" aria-label="Rhythm Forge menu">${festival?winterWreath():''}${rfLogoSvg(96)}<span class="lz-wm">rhythm<b>forge</b></span></button></span>${b('lz-purple','data-action="navigate" data-screen="library"','logo','play')}${b('lz-orange','data-action="navigate" data-screen="editor"','grid','edit')}${b('lz-green','data-action="navigate" data-screen="generator"','wand','generate')}${b('lz-pink','data-action="choose-audio"','plus','import')}</div></div>${festival?'':Array.from({length:14},(_,i)=>`<i class="lz-tri" style="--x:${(i*37)%100}%;--s:${28+(i*23)%60}px;--d:${9+(i*7)%9}s;--dl:-${(i*5)%11}s"></i>`).join('')}<i class="lz-ring r1"></i><i class="lz-ring r2"></i><i class="lz-ring r3"></i>${banner?winterSpotlight(currentWinterProgress(),escapeHtml,winterCampaignAvailable()?'':winterLiteNotice):''}</div>`; }
 function statCard(ico,label,value,foot){return `<div class="stat-card"><div class="stat-top"><span class="stat-icon">${icon(ico,17)}</span><span class="stat-label">${label}</span></div><strong class="stat-value">${value}</strong><span class="stat-foot">${foot}</span></div>`;}
@@ -1789,7 +1789,7 @@ function renderLoader(keepTimer){clearRenderLoops();const l=state.loader;if(!l){
   const festival=usesWinterTheme();
   const event=screenEventBrand();
   root.innerHTML=`<div class="osu-loader${festival?' osu-festival':''}" data-event-brand="${event}" style="--dim:${s.dim}"><div class="ol-bg"${bg}></div><div class="ol-shade"></div>${festival?winterAtmosphere:''}
-    <div class="ol-center"><div class="ol-logo">${event===LUNAR_EVENT_ID||usesLunarTheme()?lunarWordmark():event===WINTER_EVENT.id?winterWreath()+brandMark(74,'rf-brand-hero')+winterWordmark():brandMark(74,'rf-brand-hero')}</div><h1>${escapeHtml(title)}</h1><div class="ol-banner"><span>${escapeHtml(title)}</span></div><h3 style="--dc:${DIFF_COLORS[diff]||'#ff66aa'}">${escapeHtml(diff)}</h3><div class="ol-star">★ ${stars}</div><dl><dt>Source</dt><dd>-</dd><dt>Mapper</dt><dd>Rhythm Forge</dd><dt>BPM · Note</dt><dd>${m.bpm||'—'} · ${c.notes.length}</dd></dl><div class="ol-progress"><i></i></div><button class="btn btn-primary ol-start" data-action="loader-start">Start now</button></div>
+    <div class="ol-center"><div class="ol-logo">${event===LUNAR_EVENT_ID?lunarWordmark():event===WINTER_EVENT.id?winterWreath()+brandMark(74,'rf-brand-hero')+winterWordmark():brandMark(74,'rf-brand-hero')}</div><h1>${escapeHtml(title)}</h1><div class="ol-banner"><span>${escapeHtml(title)}</span></div><h3 style="--dc:${DIFF_COLORS[diff]||'#ff66aa'}">${escapeHtml(diff)}</h3><div class="ol-star">★ ${stars}</div><dl><dt>Source</dt><dd>-</dd><dt>Mapper</dt><dd>Rhythm Forge</dd><dt>BPM · Note</dt><dd>${m.bpm||'—'} · ${c.notes.length}</dd></dl><div class="ol-progress"><i></i></div><button class="btn btn-primary ol-start" data-action="loader-start">Start now</button></div>
   <aside class="ol-panel"><h4>Visual settings</h4>${rg('Background dimming','dim',s.dim,0,.9,.05,Math.round(s.dim*100)+'%')}${tg('Visual effects','effects',!!s.effects)}${tg('Reduced motion','reducedMotion',!!s.reducedMotion)}
   <h4>Audio settings</h4>${rg('Music volume','volume',s.volume,0,1,.05,Math.round(s.volume*100)+'%')}${rg('Hit sound volume','sfx',s.sfx,0,1,.05,Math.round(s.sfx*100)+'%')}
   <div class="ol-row"><div><span>Beatmap audio offset</span><output id="beat-off-value">${fmtMs(beatOff(id))}</output></div><input type="range" data-field="beat-offset" min="-250" max="250" step="1" value="${beatOff(id)}"></div>
@@ -4180,15 +4180,13 @@ function applySplashTheme(el,festival,mayRevealArtwork){
   el.dataset.splashTheme=theme;
   el.classList.toggle('osu-festival',festival);
   el.classList.toggle('lf-theme-welcome',lunar);
-  el.setAttribute('aria-label',lunar?'Lunar Forge Welcome':'Rhythm Forge start screen');
   el.classList.remove('rf-splash-art-ready');
   el.querySelector('.rf-splash-decoration').innerHTML=lunar?lunarLanterns():festival?
     winterAtmosphere+winterHomeOrnaments()+'<div class="rf-intro-lights" aria-hidden="true"></div>'+
     '<div class="rf-intro-landscape" aria-hidden="true"><i></i><i></i><i></i></div>'+winterIntroOrbit:'';
   const logo=el.querySelector('#rf-splash-logo');
-  logo.innerHTML=lunar?lunarWelcomeMark():`${festival?winterWreath():''}${rfLogoSvg(110)}<span class="rf-wm">rhythm<b>forge</b></span>`;
+  logo.innerHTML=`${festival?winterWreath():''}${rfLogoSvg(110)}<span class="rf-wm">rhythm<b>forge</b></span>`;
   el.querySelector('.winter-period').hidden=!festival;
-  el.querySelector('.lf-welcome-caption').hidden=!lunar;
   el.querySelector('.rf-splash-bg .rf-splash-art')?.remove();
   if(festival&&winterCampaignAvailable()){
     const artwork=new Image();
@@ -4210,7 +4208,7 @@ function showSplash(replay=false){
   const el=document.createElement('div');el.id='rf-splash';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Rhythm Forge start screen');
   el.innerHTML=`<div class="rf-splash-bg"></div><div class="rf-splash-decoration"></div>
     <div class="rf-splash-logo-wrap"><button type="button" class="rf-splash-logo" id="rf-splash-logo" aria-label="Start Rhythm Forge">${rfLogoSvg(110)}<span class="rf-wm">rhythm<b>forge</b></span></button></div>
-    <div class="rf-splash-caption"><p>Forge Universe</p><p class="winter-period" hidden>Winter Forge 2026</p><div class="lf-welcome-caption" hidden>${lunarWordmark()}<h1>The First Dawn</h1></div>${edition.id==='lite'?'<p>Lite Edition</p>':''}<p class="rf-splash-hint" id="rf-splash-hint" role="status">Loading…</p></div>
+    <div class="rf-splash-caption"><p>Forge Universe</p><p class="winter-period" hidden>Winter Forge 2026</p>${edition.id==='lite'?'<p>Lite Edition</p>':''}<p class="rf-splash-hint" id="rf-splash-hint" role="status">Loading…</p></div>
     <div class="rf-splash-footer"><span class="rf-splash-ver">v${APP_VERSION}</span><button type="button" class="rf-splash-skip">Skip intro</button></div>`;
   const logo=el.querySelector('#rf-splash-logo'),skip=el.querySelector('.rf-splash-skip');
   let started=false,leaving=false,timeout=0;
@@ -4279,7 +4277,7 @@ function showSplash(replay=false){
   skip.addEventListener('click',()=>start(true));
   void rfReady.then(()=>{
     applySplashTheme(el,usesWinterTheme(),mayRevealArtwork);
-    if(!started)el.querySelector('#rf-splash-hint').textContent=usesLunarTheme()?'Ready to play':'Click the logo to start';
+    if(!started)el.querySelector('#rf-splash-hint').textContent='Click the logo to start';
   });
 }
 
