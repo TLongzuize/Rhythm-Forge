@@ -4,6 +4,19 @@ Forge Universe v0.5.0 is the base Content Pack release for Web, Full and Lite. L
 
 The base ZIP built for the optional pack has a different checksum from the original seek and resume ZIP. See the [current Lunar qualification](../lunar-forge-2027/QUALIFICATION.md) and [artifact receipt](../../artifacts/lunar-forge-2027/qualification-sha256.json) for the two downloads and their test evidence.
 
+## Published Lite v0.5.0 and RF-USP round trip
+
+On December 11, 2026, the Lite distribution repository published `Rhythm-Forge-v0.5.0-FORGE-UNIVERSE-Lite.html` (7,663,484 bytes) with SHA-256 `692e38b1f02a406d5cf5f81dcdfa1f230af5fe51e95bef592a9a8e45c3a7a2e0`. The downloaded release asset, the Lite HTML from the main v0.5.0 release, and the files served by GitHub Pages and both Vercel domains matched byte for byte. The release workflow checked this digest before publishing. [Lite v0.5.0 release](https://github.com/TLongzuize/Rthythm-Forge-Lite/releases/tag/v0.5.0) · [SHA256SUMS.txt](https://github.com/TLongzuize/Rthythm-Forge-Lite/releases/download/v0.5.0/SHA256SUMS.txt) · [Release workflow run](https://github.com/TLongzuize/Rthythm-Forge-Lite/actions/runs/48797884260)
+
+| Live round trip | Desktop Chromium result |
+| --- | --- |
+| [Web](https://tlongzuize.github.io/Rhythm-Forge/) → [Lite on GitHub Pages](https://tlongzuize.github.io/Rthythm-Forge-Lite/) → Web | **PASS.** Winter 18/18, Lunar 3/15, one Lantern Seal and the equipped Mộc Dương avatar survived the round trip. |
+| Web → [Lite on Vercel](https://rflite.vercel.app/) → Web | **PASS.** The same test fixture and assertions passed on the Vercel deployment. |
+
+Each run used fresh browser profiles and the public Save Manager to export, preview and import an AES-GCM-encrypted RF-USP v1 save. The test installed the GitHub release download of Lunar Forge 2027 v1.0.0 through Content Packs on Lite, opened Market at 5:59 and verified that its audio clock advanced. On the destination Web profile, both event totals appeared before Lunar was reinstalled. After separate installation and reload, the final export matched the source export for both seasonal modules, Winter equipment and the account ledger. Lite retained the Winter Passport, and the Winter campaign remained available in Web and Full. [Lunar pack download](https://github.com/TLongzuize/Rhythm-Forge/releases/download/v0.5.0/LUNAR-FORGE-2027.rfpack)
+
+**iPhone and iPad testing remains deferred.** The two live round trips used desktop Chromium and seeded test progress.
+
 ## Original seek and resume candidate
 
 **GO for Local Review. NO-GO for Stable/Production.** This decision applies to the seek and resume candidate with ZIP SHA-256 `9272a4ded2fea7389512909844f937c9b2ef99ec6fcdb99cb8a4f7e96a6b1fa9`. Production gates remain open for real-device operation, human campaign acceptance, GitHub runner verification, and owner approval.
