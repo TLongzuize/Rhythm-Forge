@@ -25,7 +25,12 @@ window.addEventListener('load',async()=>{
   result.started=true;
   d.getElementById('rf-splash-logo').click();
   (await wait(()=>d.querySelector('[data-action="dismiss-winter"]'))).click();
-  d.querySelector('header [data-screen="winter"]').click();
+  const events=d.querySelector('header [data-screen="events"]');
+  if(events){
+   events.click();
+   const winter=await wait(()=>d.querySelector('.rf-event-card[data-event-id="winter-forge-2026"] button[data-screen="winter"]'));
+   winter.click();
+  }else d.querySelector('header [data-screen="winter"]').click();
   const map=await wait(()=>d.querySelector('.winter-map'));
   const url=d.defaultView.getComputedStyle(map).backgroundImage.match(/url\\(["']?([^"')]+)/)?.[1];
   const image=new Image();image.src=url;await image.decode();

@@ -1,0 +1,304 @@
+/* Game-wide treatment for the verified, opted-in Lunar theme. */
+.rf-lunar-theme,
+#rf-splash.lf-theme-welcome {
+  --lf-night: #160d17;
+  --lf-plum: #27141e;
+  --lf-surface: #2c1925;
+  --lf-ink: #fff3df;
+  --lf-muted: #d6baa9;
+  --lf-gold: #f0be78;
+  --lf-jade: #8edfbd;
+  --lf-line: #a77755;
+  --lf-vermilion: #923940;
+  --lf-heading: Georgia, "Times New Roman", serif;
+  --lf-seal-edge: #f7d996;
+  --lf-seal-mark: #fff2cf;
+  --lf-seal-face:
+    radial-gradient(ellipse at 28% 17%,#f4b56b63,transparent 46%),
+    repeating-conic-gradient(from 9deg at 50% 50%,#fdd5970e 0deg 1deg,transparent 1deg 18deg),
+    radial-gradient(circle at 43% 31%,#a64b47 0%,#7b2c3f 52%,#321323 96%);
+}
+.rf-lunar-theme {
+  --accent: var(--lf-gold);
+  --accent2: var(--lf-jade);
+  --rf-border: #946d5357;
+  --rf-glass: #261722ed;
+  accent-color: #e4a85b;
+  background: var(--lf-night);
+}
+.rf-lunar-theme .app-shell.osu,
+.rf-lunar-theme .rhythm-fullscreen-shell,
+.rf-lunar-theme .osu-loader {
+  --accent: var(--lf-gold);
+  --accent2: var(--lf-jade);
+  --blue: var(--lf-jade);
+  --ink: var(--lf-night);
+  --card: #2a1825e8;
+  color: var(--lf-ink);
+}
+.rf-lunar-theme :is(.app-shell.osu:not(.osu-screen-library),.rhythm-fullscreen-shell,.osu-loader) {
+  --pink: #9c414d;
+  --pink2: #d2695e;
+}
+.rf-lunar-theme .app-shell.osu {
+  background:
+    radial-gradient(ellipse at 74% 2%, #522b3499, transparent 55%),
+    radial-gradient(ellipse at 6% 80%, #21413875, transparent 56%),
+    var(--lf-night);
+}
+.rf-lunar-theme .osu .osu-bg:not([style]) {
+  background: linear-gradient(105deg, #160b18f2, #1c111bde 54%, #30222bd4), var(--lf-theme-home, none) center / cover no-repeat;
+}
+.rf-lunar-theme :is(.lz-top,.osu-bottom,.rf-mobile-menu,.lz-foot-bar) {
+  background: #24131fed;
+  border-color: #bd87546b;
+}
+.rf-lunar-theme :is(.lz-modes .osu-tab.active,.rf-mobile-menu button[aria-current="page"]) {
+  color: #ffdf9e;
+  background: #783d393b;
+  border-color: #e3ae64;
+}
+.rf-lunar-theme .lz-top .osu-tab.active { box-shadow: inset 0 -3px #e6ad6a; }
+.rf-lunar-theme .lz-top .lz-ico { color: var(--lf-gold); }
+.rf-lunar-theme .lz-clockbox b { color: var(--lf-ink); }
+.rf-lunar-theme .rf-library-dock .lz-back { background: linear-gradient(115deg,#823b47,#50273a); color:#fff1d6; }
+.rf-lunar-theme .rf-library-dock .lz-fb { background: #43303b; color:#ffe7bf; }
+.rf-lunar-theme .rf-library-dock .lz-fb[data-action="play-project"] { background: linear-gradient(115deg,#315c4b,#264639); }
+.rf-lunar-theme .rf-library-dock .lz-fb[data-action="random-song"] { background: linear-gradient(115deg,#5a4037,#493234); }
+.rf-lunar-theme .rf-library-dock .lz-fb svg { color: #f3c783; }
+.rf-lunar-theme :is(.page-heading h1,.rf-pack-page-heading h1,.lz-title h2) {
+  font-family: var(--lf-heading);
+  font-weight: 500;
+  letter-spacing: -.035em;
+  color: var(--lf-ink);
+}
+.rf-lunar-theme :is(.panel,.lz-card,.rf-pack-shelf,.rf-pack-dossier,.settings-summary,.calibration-card,.lz-rank) {
+  border-color: #b5815c66;
+  background: linear-gradient(143deg,#472630db,#291825ed 63%,#241620ec);
+}
+.rf-lunar-theme :is(.lz-card.active,.rf-pack-row[aria-current="true"],.lz-pill.active) {
+  border-color: #e6ae64;
+  background: linear-gradient(125deg,#743239,#40272e);
+}
+.rf-lunar-theme :is(.lz-pill,.btn-secondary,.rf-pack-row,.lz-ico.on,.lz-settings select,.ol-back) {
+  background: #38232e;
+  border-color: #9c6c5e72;
+  color: var(--lf-ink);
+}
+.rf-lunar-theme :is(.btn-primary,.ol-start):not(:disabled) {
+  background: linear-gradient(135deg,#9d4249,#722e40);
+  color: #fff1dd;
+  border: 1px solid #da9b67;
+  box-shadow: 0 7px 24px #74394555;
+}
+.rf-lunar-theme :is(button,a,select,input):focus-visible {
+  outline: 2px solid #ffd99a;
+  outline-offset: 3px;
+}
+.rf-lunar-theme :is(select,input:not([type="range"]):not([type="checkbox"]),textarea) {
+  color-scheme: dark;
+  accent-color: var(--lf-gold);
+}
+.rf-lunar-theme :is(h3,.eyebrow,.rf-pack-row-status) { color: #f0cca0; }
+.rf-lunar-theme :is(.ol-panel,.save-card,.pause-menu,.dialog-card,.confirm-card,.result-modal) {
+  background: #261722f2;
+  border-color: #bd895671;
+}
+.rf-lunar-theme .osu-loader .ol-bg:not([style]) {
+  background: var(--lf-theme-home, linear-gradient(145deg,#642c32,#181a1c)) center / cover;
+}
+.rf-lunar-theme .osu-loader .ol-shade { background: linear-gradient(90deg,#1a0e1ae8,#2d1b26a8 65%,#220f1bcf); }
+.rf-lunar-theme .ol-logo { border-color: #d79f685e; background: #361f2e; color: #f9d7a3; }
+.rf-lunar-theme .ol-logo .lf-wordmark { justify-content:center; font-size:.61rem; line-height:1.1; padding:.35rem; }
+.rf-lunar-theme .ol-banner { background: linear-gradient(110deg,#784040,#304b3f); color:#fff0cd; }
+.rf-lunar-theme .ol-center h1 { font-family: var(--lf-heading); font-weight: 500; }
+.rf-lunar-theme .rhythm-fullscreen-shell { background: #150e17!important; }
+.rf-lunar-theme .rhythm-game .pause-overlay { background: #1a101be9; }
+.rf-lunar-theme :is(.pause-card,.pause-action,.pause-panel,.osu-res-panel,.osu-res-score,.osu-res-stat) {
+  background: #2b1923e8;
+  border-color: #bc875b75;
+}
+.rf-lunar-theme :is(.pause-action,.pause-menu button,.mobile-lanes button) { color: #ffe5b6; }
+.rf-lunar-theme .mobile-lanes button { border-color: #d7a06f78; background: #5f39413d; }
+.rf-lunar-theme :is(.osu-res-title h2,#pause-title,.pause-title) { font-family: var(--lf-heading); color: #ffe7bb; }
+
+/* Dress the shared Home menu without changing its controls or layout. */
+.rf-lunar-theme .osu.osu-screen-home .osu-bg:not([style]) {
+  background:
+    linear-gradient(115deg,#1b0d2080,#21131c44 64%,#341a1e18),
+    linear-gradient(0deg,#110913bf,transparent 57%),
+    var(--lf-theme-home,radial-gradient(ellipse at 72% 30%,#884c44,#311e31 72%)) center / cover no-repeat;
+}
+.rf-lunar-theme .osu-screen-home .osu-bg:not([style]) + .osu-dim { background: #160a161c; }
+.rf-lunar-theme .lz-strip {
+  background: linear-gradient(180deg,#4e2a33e8,#261521f2 66%,#1d1320f5);
+  box-shadow: inset 0 1px #f1bb7388,inset 0 -1px #bb7f5788,0 16px 55px #100a16c4;
+}
+.rf-lunar-theme .lz-mb {
+  background:
+    linear-gradient(155deg,#ffdb9b1b,transparent 43%,#14081868),
+    repeating-linear-gradient(-45deg,transparent 0 14px,#ffdfb011 14px 15px),var(--c);
+  color: #fff3d9;
+  box-shadow: inset 0 1px #f8cb7f99,inset 0 -1px #e2a16870;
+}
+.rf-lunar-theme .lz-gray { --c: #503a4a; }
+.rf-lunar-theme .lz-purple { --c: #a34847; }
+.rf-lunar-theme .lz-orange { --c: #895a36; }
+.rf-lunar-theme .lz-green { --c: #30644f; }
+.rf-lunar-theme .lz-pink { --c: #734052; }
+.rf-lunar-theme .lz-mb::after {
+  content: "";
+  position: absolute;
+  inset: 10px;
+  border-block: 1px solid #ffe3a63c;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.rf-lunar-theme .lz-mb-in { text-shadow: 0 2px 5px #23131ee6; }
+.rf-lunar-theme .app-shell .lz-logo,
+#rf-splash.lf-theme-welcome .rf-splash-logo,
+.rf-lunar-theme .lz-corner {
+  color: var(--lf-seal-mark);
+  background: var(--lf-seal-face) !important;
+  border-color: var(--lf-seal-edge) !important;
+  box-shadow:
+    inset 0 0 0 2px #753943,
+    inset 0 0 0 5px #e8af657f,
+    inset 0 0 38px #260a225e,
+    0 0 0 2px #8b4c3f,
+    0 13px 38px #120914c9 !important;
+}
+.rf-lunar-theme .lz-logo > svg,
+#rf-splash.lf-theme-welcome .rf-splash-logo > svg {
+  filter: drop-shadow(0 2px 0 #57232a) drop-shadow(0 0 10px #ffbc726f);
+}
+.rf-lunar-theme :is(.lz-card-icon,.lz-card.active .lz-card-icon) {
+  color: var(--lf-seal-mark);
+  background: var(--lf-seal-face);
+  border-color: #d6a76a99;
+}
+.rf-lunar-theme .lz-card.active .lz-card-icon {
+  filter: drop-shadow(0 0 calc(var(--rf-beat,0)*12px) #ecae72);
+}
+.rf-lunar-theme :is(.lz-card-icon,.lz-corner) .rf-brand-mark {
+  color: var(--lf-seal-mark);
+  filter: drop-shadow(0 0 calc(3px + var(--rf-beat,0)*14px) #e9ac6580) !important;
+}
+.rf-lunar-theme .lz-logo-gap::before,
+#rf-splash.lf-theme-welcome .rf-splash-logo-wrap::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: var(--lf-halo-size);
+  aspect-ratio: 1;
+  border: 1px solid #fbe0a6a6;
+  border-radius: 50%;
+  background: repeating-conic-gradient(from 4deg,#fce3aa 0deg .7deg,transparent .7deg 8deg);
+  mask-image: radial-gradient(circle closest-side,transparent 87%,#000 89%);
+  box-shadow: 0 0 24px #ff996958;
+  pointer-events: none;
+}
+.rf-lunar-theme .lz-logo-gap { --lf-halo-size: clamp(250px,29vw,430px); }
+#rf-splash.lf-theme-welcome .rf-splash-logo-wrap { --lf-halo-size: calc(100% + clamp(16px,3vmin,34px)); }
+.rf-lunar-theme .lz-tri { border-bottom-color: #ffbb6c25; }
+@media (max-width: 820px) {
+  .rf-lunar-theme .osu.osu-screen-home .osu-bg:not([style]) { background-position: 64% center; }
+  .rf-lunar-theme .lz-logo-gap { --lf-halo-size: min(71vw,322px); }
+  .rf-lunar-theme .lz-mb::after { inset: 5px 8px; }
+}
+
+.lf-theme-lanterns {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.lf-theme-lanterns i {
+  --lantern-width: clamp(1.3rem,3vw,2.5rem);
+  position: absolute;
+  top: 2rem;
+  right: 12%;
+  width: var(--lantern-width);
+  height: calc(var(--lantern-width) * 1.36);
+  border: 1px solid #ffcc87b7;
+  border-radius: .65rem;
+  background:
+    repeating-linear-gradient(90deg,transparent 0 5px,#f8b17c58 6px 7px),
+    radial-gradient(ellipse at 50% 46%,#ffd493bd,#bc523bcd 88%);
+  box-shadow: 0 0 28px #ff8c5d70;
+}
+.lf-theme-lanterns i:nth-child(2) { --lantern-width: clamp(1rem,2.4vw,2rem); top: 5.5rem; right: 22%; opacity: .78; }
+.lf-theme-lanterns i:nth-child(3) { --lantern-width: clamp(.85rem,2vw,1.7rem); top: 8.8rem; right: 8%; opacity: .65; }
+.lf-theme-lanterns i::before,.lf-theme-lanterns i::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  width: 1px;
+  background: #efbc8d8f;
+}
+.lf-theme-lanterns i::before { bottom: 100%; height: 11rem; }
+.lf-theme-lanterns i::after { top: 100%; height: .9rem; box-shadow: 2px 0 #d97b5f; }
+
+/* Keep the start gesture on the shared circular logo. */
+#rf-splash.lf-theme-welcome .rf-splash-bg {
+  background:
+    radial-gradient(ellipse at center,#33182736,#100a1680 87%),
+    linear-gradient(0deg,#190d18bc,transparent 70%),
+    var(--lf-theme-welcome,radial-gradient(ellipse at center,#873e3d,#321c25 60%,#170e18)) center / cover no-repeat;
+}
+#rf-splash.lf-theme-welcome .rf-splash-caption {
+  min-inline-size: 0;
+  max-inline-size: calc(100% - 2rem);
+}
+.lf-welcome-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(.4rem,1.4vw,1.1rem);
+  margin: 0;
+  padding-inline: .45rem;
+  color: var(--lf-seal-mark);
+  text-shadow: 0 3px 20px #180a17,0 0 46px #c885505e;
+  font: 400 clamp(2.9rem,7vw,6.4rem)/.94 var(--lf-heading);
+  letter-spacing: -.065em;
+}
+.lf-welcome-title > span { min-inline-size: 0; text-wrap: balance; }
+.lf-welcome-title em { color: #ffd296; font-weight: inherit; }
+.lf-welcome-title::before,.lf-welcome-title::after {
+  content: "";
+  width: clamp(.8rem,7vw,6.25rem);
+  height: .45rem;
+  background: #efbc78;
+  clip-path: polygon(0 50%,95% 40%,97% 0,100% 50%,97% 100%,95% 60%);
+  opacity: .72;
+}
+.lf-welcome-title::after { transform: scaleX(-1); }
+@media (max-width: 420px) {
+  .lf-welcome-title { font-size: clamp(2rem,9vw,2.9rem); }
+}
+@media (orientation: landscape) and (max-height: 440px) {
+  .lf-welcome-title { font-size: clamp(2rem,9vh,2.8rem); }
+}
+#rf-splash.lf-theme-welcome .rf-splash-skip {
+  background: #281621e6;
+  border-color: #d0a3708c;
+  color: #fff0d0;
+}
+#rf-splash.lf-theme-welcome .rf-splash-decoration .lf-theme-lanterns i {
+  top: 8vh;
+  right: 17%;
+}
+#rf-splash.lf-theme-welcome .rf-splash-decoration .lf-theme-lanterns i:nth-child(2) { top: 16vh; right: 26%; }
+#rf-splash.lf-theme-welcome .rf-splash-decoration .lf-theme-lanterns i:nth-child(3) { top: 22vh; right: 12%; }
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.rf-reduced-motion) .lf-theme-lanterns i {
+    transform-origin: 50% -2rem;
+    animation: lf-lantern-breathe 7s ease-in-out infinite alternate;
+  }
+  body:not(.rf-reduced-motion) .lf-theme-lanterns i:nth-child(2) { animation-delay: -2.4s; }
+  body:not(.rf-reduced-motion) .lf-theme-lanterns i:nth-child(3) { animation-delay: -4s; }
+}
+@keyframes lf-lantern-breathe { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }

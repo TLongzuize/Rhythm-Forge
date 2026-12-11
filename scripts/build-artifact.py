@@ -18,7 +18,7 @@ parser.add_argument('--edition', choices=standalone_targets, default='full')
 args = parser.parse_args()
 target = standalone_targets[args.edition]
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..'))
-core=re.sub(r"^import [^\n]*\n",'',open('src/'+'core.js').read(),count=1,flags=re.M); app=open('src/'+'app.js').read(); css=open('src/styles.css').read()+open('src/osu.css').read()+open('src/rf-fix.css').read()+open('src/packs/manager.css').read()+open('src/lunar/lunar.css').read(); html=open('index.html').read()
+core=re.sub(r"^import [^\n]*\n",'',open('src/'+'core.js').read(),count=1,flags=re.M); app=open('src/'+'app.js').read(); css=open('src/styles.css').read()+open('src/osu.css').read()+open('src/rf-fix.css').read()+open('src/packs/manager.css').read()+open('src/lunar/lunar.css').read()+open('src/lunar/theme.css').read(); html=open('index.html').read()
 edition_meta = '<meta name="rhythm-forge-edition" content="web" />'
 assert html.count(edition_meta) == 1, 'Missing Web edition marker in index.html.'
 html = html.replace(edition_meta, f'<meta name="rhythm-forge-edition" content="{args.edition}" />')
@@ -167,7 +167,7 @@ css = '/*\n' + '\n\n'.join(credits) + '\n*/\n' + css
 html=html.replace('<link rel="stylesheet" href="./src/styles.css" />',f'<style>{css}</style>')
 html=html.replace('<link rel="stylesheet" href="./src/osu.css" />','').replace('<link rel="stylesheet" href="./src/rf-fix.css" />','')
 html=html.replace('<link rel="stylesheet" href="./src/packs/manager.css" />','')
-html=html.replace('<link rel="stylesheet" href="./src/lunar/lunar.css" />','')
+html=html.replace('<link rel="stylesheet" href="./src/lunar/lunar.css" />','').replace('<link rel="stylesheet" href="./src/lunar/theme.css" />','')
 html=re.sub(r'<link rel="preconnect"[^>]*>','',html)
 html=re.sub(r'<link href="https://fonts\.googleapis\.com/[^>]*>','',html)
 html=re.sub(r'<link rel="preconnect"[^>]*>','',html)

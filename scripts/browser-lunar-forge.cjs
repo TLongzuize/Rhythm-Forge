@@ -6,6 +6,7 @@ const { mkdir, readFile, stat, writeFile } = require('node:fs/promises');
 const { extname, resolve, sep } = require('node:path');
 const { pathToFileURL } = require('node:url');
 const engines = require('playwright-core');
+const { openSeason } = require('./browser-seasonal-navigation.cjs');
 
 const [engine='chromium',edition='Web',naturalStage] = process.argv.slice(2);
 const { version } = require('../package.json');
@@ -103,7 +104,7 @@ async function lifecycle(page) {
   await page.getByRole('button',box('Roll back')).click();
   await page.getByRole('dialog').getByRole('button',box('Roll back')).click();
   await status('Previous pack version restored.');
-  await page.locator(nav('lunar')).click();
+  await openSeason(page,'lunar');
   await page.locator('.lf-hero img').waitFor();
   await manager();
   await page.locator('[data-pack-file]').setInputFiles(pack);
@@ -119,7 +120,7 @@ async function lifecycle(page) {
   await page.getByRole('button',box('Install pack')).waitFor({timeout:120_000});
   await page.getByRole('button',box('Install pack')).click();
   await status('v1.0.0 is installed.');
-  await page.locator(nav('lunar')).click();
+  await openSeason(page,'lunar');
   await page.locator('.lf-hero img').waitFor();
   console.log('PASS lifecycle, byte-identical export, trust rejected for unapproved update, rollback, repair and reinstall');
 }
@@ -160,16 +161,29 @@ async function playNatural(page,stage) {
   assert.ok(result.progress >= result.duration-1,JSON.stringify(result));
   assert.ok(result.eventsSent >= result.totalEvents-1,JSON.stringify(result));
   console.log('NATURAL',JSON.stringify(result));
-  if(await page.locator('#lf-dialog').isVisible()){
-    await page.screenshot({path:resolve(output,engine+'-'+edition+'-'+stage+'-aftermath.png')});
+  await page.locator('.lf-result').getByText(/^(Stage cleared|Chapter complete)$/).waitFor({timeout:20_000});
+  await page.locator('.lf-result').getByText(/Boss HP 0%/).waitFor();
+  const aftermath=page.locator('#lf-dialog');
+  await aftermath.waitFor({state:'visible'});
+  await page.screenshot({path:resolve(output,engine+'-'+edition+'-'+stage+'-aftermath.png')});
+  await aftermath.getByRole('button',box('Close scene')).click();
+  await aftermath.waitFor({state:'hidden'});
+  assert.equal(await page.locator('.lf-result [data-event-logo="lunar-forge-2027"]').count(),1);
+  assert.equal(await page.locator('.osu-screen-results .winter-atmosphere').count(),0);
+  await page.screenshot({path:resolve(output,engine+'-'+edition+'-'+stage+'-results.png')});
+  if(stage==='the-first-dawn'){
+    await page.getByRole('button',box('Open epilogue')).click();
+    await page.getByRole('heading',box('Expedition complete')).waitFor();
+    await page.screenshot({path:resolve(output,engine+'-'+edition+'-'+stage+'-completion.png')});
+    await page.getByRole('button',box('Watch epilogue')).click();
+    await page.locator('#lf-dialog.lf-dialog-finale [data-event-logo="lunar-forge-2027"]').waitFor();
     await page.getByRole('button',box('Close scene')).click();
   }
-  await page.locator('.lf-result').getByText('Stage cleared',{exact:true}).waitFor({timeout:20_000});
-  await page.locator('.lf-result').getByText(/Boss HP 0%/).waitFor();
-  await page.screenshot({path:resolve(output,engine+'-'+edition+'-'+stage+'-results.png')});
 }
 
-(async()=>{
+module.exports = { serve };
+
+if(require.main===module)(async()=>{
   const web=edition==='Web'?await serve():null;
   const url=web?.url ?? pathToFileURL(resolve(artifactRoot,basename+'-'+edition+'.html')).href;
   const browser=await engines[engine].launch();
@@ -199,10 +213,10 @@ async function playNatural(page,stage) {
     await page.getByRole('button',box('Install pack')).waitFor({timeout:120_000});
     await page.getByRole('button',box('Install pack')).click();
     await page.getByText(/LUNAR FORGE 2027 v1.0.0 is installed/).waitFor({timeout:120_000});
-    await page.locator(nav('lunar')).waitFor();
+    await page.getByRole('button',box('Open Lunar Forge')).waitFor();
     if(naturalStage&&naturalStage!=='market-at-559'){
       await seedChapter(page,naturalStage);
-      await page.locator(nav('lunar')).click();
+      await openSeason(page,'lunar');
     }else await page.getByRole('button',box('Open Lunar Forge')).click();
     await page.waitForFunction(()=>document.querySelector('.lf-hero img')?.naturalWidth>0);
     await page.waitForFunction(()=>document.querySelector('.lf-hero')?.getBoundingClientRect().top<innerHeight);

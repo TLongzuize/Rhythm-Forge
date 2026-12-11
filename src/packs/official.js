@@ -51,6 +51,7 @@ export function officialWinterProject(track) {
   return {
     id: 'rf-official-winter:' + track.id, packId: WINTER_PACK_ID, packOrigin: 'official',
     title: track.title, artist: track.artist ?? '', audioName: track.file, sourceUrl: winterAsset,
+    artworkUrl: winterAsset('stage-' + track.id + '.jpg'),
     audioDurationMs: charts[0].metadata.audioDurationMs, charts,
   };
 }

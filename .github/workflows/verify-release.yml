@@ -22,7 +22,10 @@ jobs:
       APPROVED_SHA256: >-
         ${{ inputs.approved_sha256 || (github.event_name == 'pull_request' &&
           github.head_ref == 'codex/forge-universe-v050' &&
-          '16a009afd741d7b185e4bf51aa6bb7423b79e3142aabf69ad350fd1036de372a') || '' }}
+          '16a009afd741d7b185e4bf51aa6bb7423b79e3142aabf69ad350fd1036de372a') ||
+          (github.event_name == 'pull_request' && github.head_ref == 'codex/lunar-forge-addendum' &&
+          '46e838cdf061be3b27479ef338893a4f0224fa456754a901daf2d3bfddcab2df') || '' }}
+      LUNAR_PACK_SHA256: dc46bf8ed0ba228dea54e34e953f8165e9ff7f13af8af89a07e433c364400ec2
     steps:
       - uses: actions/checkout@v4
         with:
@@ -94,14 +97,26 @@ jobs:
           export RF_LUNAR_WEB_ROOT="$RUNNER_TEMP/rf-candidate/Web"
           export RF_LUNAR_PACK="$RUNNER_TEMP/rf-lunar-addon/LUNAR-FORGE-2027.rfpack"
           npm run pack:lunar:local -- "$RF_LUNAR_PACK"
-          git diff --exit-code -- src/lunar/release-assets.js src/lunar/credits.js
+          git diff --exit-code -- src/lunar/release-assets.js src/lunar/credits.js content/lunar-forge-2027/LICENSES.md
           node "$RUNNER_TEMP/rf-candidate/SDK/scripts/rfpack.mjs" validate "$RF_LUNAR_PACK"
+          (
+            cd "$(dirname "$RF_LUNAR_PACK")"
+            printf '%s  %s\n' "$LUNAR_PACK_SHA256" "$(basename "$RF_LUNAR_PACK")" |
+              tee LUNAR-FORGE-2027-SHA256.txt | shasum -a 256 -c -
+          )
           export RF_LUNAR_QA="$RUNNER_TEMP/rf-lunar-qa"
+          failed=0
           for engine in chromium firefox webkit; do
             for edition in Web Full Lite; do
-              node scripts/browser-lunar-forge.cjs "$engine" "$edition" | tee "$RUNNER_TEMP/rf-release/lunar-$engine-$edition.log"
+              node scripts/browser-lunar-forge.cjs "$engine" "$edition" | tee "$RUNNER_TEMP/rf-release/lunar-$engine-$edition.log" || failed=1
+              RF_SEASONAL_EXTENDED=1 node scripts/browser-seasonal-isolation.cjs "$engine" "$edition" | tee "$RUNNER_TEMP/rf-release/seasonal-$engine-$edition.log" || failed=1
+              RF_LUNAR_THEME_RESULTS=1 node scripts/browser-lunar-theme.cjs "$engine" "$edition" | tee "$RUNNER_TEMP/rf-release/theme-$engine-$edition.log" || failed=1
             done
           done
+          test "$failed" = 0
+          cp "$RF_LUNAR_PACK" "$RUNNER_TEMP/rf-release/"
+          cp "$(dirname "$RF_LUNAR_PACK")/LUNAR-FORGE-2027-SHA256.txt" "$RUNNER_TEMP/rf-release/"
+          cp "$(dirname "$RF_LUNAR_PACK")/LICENSES.md" "$RUNNER_TEMP/rf-release/LUNAR-FORGE-2027-LICENSES.md"
       - name: Verify legacy mid-hold playback before distribution
         if: github.event_name == 'workflow_dispatch'
         shell: bash
