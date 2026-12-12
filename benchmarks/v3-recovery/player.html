@@ -56,6 +56,7 @@ async function play(pair,num,i){
  el('error').textContent='';
  menu.hidden=true;el('game').hidden=false;el('now').textContent='Cặp '+(num+1)+' · '+'AB'[i];
  const f=frame=document.createElement('iframe');
+ f.setAttribute('data-inline-playback','');
  f.allow="autoplay; fullscreen 'none'";f.title='Rhythm Forge Lite';
  playerURL??=URL.createObjectURL(new Blob([decode(data.player)],{type:'text/html;charset=utf-8'}));
  f.src=playerURL;

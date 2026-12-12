@@ -936,6 +936,9 @@ async function requestGameFullscreen(){
   // Some mobile browsers enter landscape as soon as native fullscreen starts.
   // Automatic uses the responsive playfield in the regular browser viewport.
   if(touchDevice&&(orientation==='auto'||!screen.orientation?.lock))return;
+  // An embedded player can reserve space for the host's navigation.
+  // WebKit reports a policy violation even when reading fullscreenEnabled.
+  if(window.frameElement?.hasAttribute('data-inline-playback'))return;
   if(document.fullscreenEnabled===false||document.fullscreenElement||!root.requestFullscreen)return;
   try{
     await root.requestFullscreen({navigationUI:'hide'});
