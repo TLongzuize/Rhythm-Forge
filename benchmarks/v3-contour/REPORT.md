@@ -7,8 +7,32 @@
 - GitHub main and branch base were `1896537a1a63a50dcc47a70aebeee40d07ebe2ae`. The original comparison was frozen at `d594062066178e53381e04838b993092d06067f3`. This investigation started with the unpublished candidate `51726fa58a5af2c4d231d04167061b0fd809a339` on `codex/v060-generator-v3`. It reproduced the previous two-audio comparison and 276 unit passes.
 - The tested runtime and packaging are at `e3fb159068c7718ca255d75819c5ff2e4be7fb05`. Subsequent test and report files do not enter the archive. There is no new release, migration, deployment or write to the Lite distribution repo. The repository's roadmap pointer did not yield a versioned v0.6 specification. The owner's V3 brief and AGENTS.md guided this work.
 - **Blocking musical evidence.** The additional soft piano test has 42 MIDI chord groups. Expert voices six jumps, none within 25 ms of a chord. It matches 40.43% of reference attacks with 93.44% precision. On soft validation, Expert matches 4 of 75 chord groups with 11 jumps. Preserving high precision at the expense of these omissions is inadequate evidence of polyphonic interpretation. Piano MIDI is a stress reference. The game need not chart every key.
-- The existing human consensus gate requires 90% precision and recall. The [historical evaluation](../v3-event-validation/REPORT.md) reported 60.7% and 66.9% on its holdout. This corpus was unavailable with confirmed usage rights for a fresh run. Those values are **historical**, not scores of this candidate. No confirmation from a physical Mac, Redmi or human player is available. [Blind playtest guide](PLAYTEST.md).
+- The existing human consensus gate requires 90% precision and recall. The [historical evaluation](../v3-event-validation/REPORT.md) reported 60.7% and 66.9% on its holdout. This corpus was unavailable with confirmed usage rights for a fresh run. Those values are **historical**, not scores of this candidate. The owner subsequently played three pairs on a MacBook. This single playtest does not measure the consensus gate. [Blind playtest guide](PLAYTEST.md).
 - Galaxy Collapse 3:20–3:40 remains **BLOCKED**. Reference charts exist but a matching authorized recording was unavailable. Signal Shift's rapid section, Spring Rush and compressed breaks provide fast material with different provenance. No result here measures Galaxy Collapse.
+
+## Owner playtest on MacBook
+
+One player rated the six 24-second charts below on a 1–5 scale. N/A means there were no holds. The final replay-interest rating for 03 B was supplied after reveal. The exact model, browser, output device and global offset were unreported. No Redmi result was supplied.
+
+| Pair and song | Side | Generator | Musical fit | Pattern feel | LN | Would play again |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| 01 Signal Shift Expert | A | V3 contour-1 | 5 | 4 | 5 | 4 |
+| 01 | B | V2 | 2 | 2 | N/A | 1 |
+| 02 Volatile Reaction Hard | A | V3 contour-1 | 2 | 4 | 2 | 3 |
+| 02 | B | V2 | 3 | 4 | 4 | 5 |
+| 03 Neon Circuit Hard | A | V3 spectral-1 | 4 | 5 | N/A | 5 |
+| 03 | B | V3 contour-1 | 4 | 5 | N/A | 5 |
+
+**02 A remains a blocker.** The player reported both off-beat notes and audible events with no corresponding note. They supplied no timestamps. Assess timing on matched accents separately from missing accents. Pattern feel tied at 4/5. The strong synthetic result on 01 did not carry over to 02, and 03 showed no perceived advantage over the earlier V3.
+
+### Post-playtest diagnostic leads
+
+The recorded Blind-AB.zip SHA-256 is `ccb578a207332b5414c84f17770bcbfde2e568b02a2a15bb097b3fd4ab33b299`. REVEAL.json identifies 02 A as `rf3-4013063-24000-hard`. Both Hard charts use the same WAV (source seconds 20–44) and chart offset 0 ms. Regeneration with the settings in `scripts/prepare-v3-comparison.mjs` plus `traceEvents:true` reproduced all 116 notes in 02 A exactly. Inspect `generateV3Set(...)[2].diagnostics.lineage` against the following excerpt-relative times.
+
+- **Timing.** Consecutive V3 heads at 6745, 6859, 6936 and 7118 ms give gaps of 114, 77 and 182 ms. V2 places heads at 6753, 6900, 7046 and 7193 ms. Check which musical layer the short V3 interval follows. Equal file offsets cannot establish whether either chart follows the intended accents.
+- **Coverage.** Between heads at 17321 and 17979 ms, V3 rejected five candidates as `uncorroborated-envelope` and two as `unconfirmed-spectral-attack`. No hold spans this gap. Review attack evidence and phrase context here before changing the filters. Multiple detections can describe a single sound or accompaniment.
+
+These are analyst-selected review windows. Neither is a player-identified timestamp or a verified count of missing beats. Annotate required and optional accents independently of the charts before scoring. Do not award recall for indiscriminately filling rests or apply a global shift based on this report.
 
 ## Algorithm and compatibility
 
@@ -87,7 +111,7 @@ Cloud was Linux with four CPU equivalents and a 16 GiB memory limit. Node 22.24.
 - **PASS** packaged SDK First Signal validation, 68 notes, RF-USP compatibility. All nine packaged Web/Full/Lite × browser pack lifecycles passed including install, reload, sample play and offline request checks. Chromium also covered recovery, quota failure, interrupted commit, account separation, encrypted save and replay restoration, catalog corruption, rollback, practice, setlist and Winter migration. The separate Lunar add-on reproduced its workflow digest and validated with the SDK.
 - **PASS** dashboard through results. The old headline and pre-loader selectors were obsolete. The updated test waits for actual playback and a judgement before seeking, checks MARVELOUS, pause, resume, exit, editor, import/export, V2 worker cache and portrait/landscape. A first attempt that jumped to the very end before a judged input timed out on Watch replay under load. The updated test retained the result and replay assertions. The compact Chromium emulation also passed V3 cancel, generation, save, direct import, export, load and play. Legacy v14.5 chart checks passed in Firefox and Playwright Chromium during integration. The system Chromium policy blocked a local file navigation, so the packaged browser was used for that check.
 - **PASS** six imported charts opened with audio in the final Lite HTML. The comparison viewer played, switched songs and sought offline at widths 390 and 1120 in Chromium. These checks use automated input. They supply no listener ratings.
-- **NOT RUN** physical device, Bluetooth, display latency, real touch ergonomics, long-term battery/thermal behavior, human listening confirmation, original Onset_Leveau audio and GitHub-hosted macOS CI. No attempt to release, deploy or write to the distribution repository.
+- **NOT RUN** physical Redmi, instrumented device testing, Bluetooth, display latency, real touch ergonomics, long-term battery/thermal behavior, original Onset_Leveau audio and GitHub-hosted macOS CI. No attempt to release, deploy or write to the distribution repository.
 
 ### Diagnosis and failure history
 
