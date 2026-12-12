@@ -7,8 +7,8 @@
 - GitHub main and branch base were `1896537a1a63a50dcc47a70aebeee40d07ebe2ae`. The original comparison was frozen at `d594062066178e53381e04838b993092d06067f3`. This investigation started with the unpublished candidate `51726fa58a5af2c4d231d04167061b0fd809a339` on `codex/v060-generator-v3`. It reproduced the previous two-audio comparison and 276 unit passes.
 - The tested runtime and packaging are at `e3fb159068c7718ca255d75819c5ff2e4be7fb05`. Subsequent test and report files do not enter the archive. There is no new release, migration, deployment or write to the Lite distribution repo. The repository's roadmap pointer did not yield a versioned v0.6 specification. The owner's V3 brief and AGENTS.md guided this work.
 - **Blocking musical evidence.** The additional soft piano test has 42 MIDI chord groups. Expert voices six jumps, none within 25 ms of a chord. It matches 40.43% of reference attacks with 93.44% precision. On soft validation, Expert matches 4 of 75 chord groups with 11 jumps. Preserving high precision at the expense of these omissions is inadequate evidence of polyphonic interpretation. Piano MIDI is a stress reference. The game need not chart every key.
-- The existing human consensus gate requires 90% precision and recall. The [historical evaluation](../v3-event-validation/REPORT.md) reported 60.7% and 66.9% on its holdout. This corpus was unavailable with confirmed usage rights for a fresh run. Those values are **historical**, not scores of this candidate. The owner subsequently played three pairs on a MacBook. This single playtest does not measure the consensus gate. [Blind playtest guide](PLAYTEST.md).
-- Galaxy Collapse 3:20–3:40 remains **BLOCKED**. Reference charts exist but a matching authorized recording was unavailable. Signal Shift's rapid section, Spring Rush and compressed breaks provide fast material with different provenance. No result here measures Galaxy Collapse.
+- The existing human consensus gate requires 90% precision and recall. The [historical evaluation](../v3-event-validation/REPORT.md) reported 60.7% and 66.9% on its holdout. The original build lacked this corpus. The follow-up below reproduced both values with contour-1. The owner subsequently played three pairs on a MacBook. This single playtest does not measure the consensus gate. [Blind playtest guide](PLAYTEST.md).
+- Galaxy Collapse was blocked at build time. The owner subsequently supplied the matching MP3 and independent audio controls for local testing. See the follow-up below.
 
 ## Owner playtest on MacBook
 
@@ -33,6 +33,40 @@ The recorded Blind-AB.zip SHA-256 is `ccb578a207332b5414c84f17770bcbfde2e568b02a
 - **Coverage.** Between heads at 17321 and 17979 ms, V3 rejected five candidates as `uncorroborated-envelope` and two as `unconfirmed-spectral-attack`. No hold spans this gap. Review attack evidence and phrase context here before changing the filters. Multiple detections can describe a single sound or accompaniment.
 
 These are analyst-selected review windows. Neither is a player-identified timestamp or a verified count of missing beats. Annotate required and optional accents independently of the charts before scoring. Do not award recall for indiscriminately filling rests or apply a global shift based on this report.
+
+## Recording replay after the owner playtest
+
+**NO-GO** at engine checkout 1e26fc7979304ecfab6c0d33a1a17386972ff60c, protocol locked in 84f2a3b. Local testing only. The five parts formed 132,493,016 bytes, SHA-256 `ef3917966319d3363e95c76c6f9cdf67d2ef51a6b1e9748f3a6434eee410b937`. All 150 outer ZIP entries passed CRC. Excluded duplicated playtest clips, archives and metadata. The test covers 12 complete MP3s, 12 annotated WAVs and five MAESTRO performances. No recording enters source control or builds.
+
+**Galaxy Collapse 200–220 s.** The MP3 and full decoded PCM match both frozen hashes in v3-event-validation/reference.json. Both engines repeated identically on all four levels, including a V3 rerun with tracing. Use the 149 historical madmom consensus cues. This is an estimate on familiar material. It cannot identify the intended foreground of a mix. The per-window [raw table](recording-scores.csv) includes all four levels, independent human and MIDI references. Signed error is head minus cue. Quantiles describe matched pairs. Near and gap partition the missed cues after primary matching. Near pairs use otherwise unused heads within 50 ms. Detail and outside partition unused heads in a separate pass. There is no 50 ms credit.
+
+| Level | Matched V2 → V3 | Median/p95 ms V2 → V3 | V3 near / gap | Outside both tiers V2 → V3 |
+| --- | --- | --- | --- | --- |
+| Easy | 16 → 20 | 12/25 → 6/19 | 7 / 122 | 26 → 14 |
+| Normal | 26 → 31 | 12/25 → 8/24 | 9 / 109 | 43 → 16 |
+| Hard | 57 → 124 | 12/24 → 5/19 | 0 / 25 | 94 → 10 |
+| Expert | 57 → 129 | 12/24 → 6/19 | 2 / 18 | 94 → 16 |
+
+On Expert, V3 alone matched 82 cues, V2 alone matched ten, and both missed ten. Of 18 V3 gaps, the nearest traced candidate within 25 ms failed envelope corroboration in nine, confidence in two, spectral confirmation in one and phrase selection in one. Five lacked a candidate that close. At 208.875–209.175 s, a 300 ms space interrupts a series of roughly 100 ms attacks. V2 plays 208.980 and 209.094 against 208.980 and 209.080. V3 omits both on Hard and Expert. The two V3 near misses on Expert are 48 and 28 ms early at 201.775 and 219.285 s. A fixed offset cannot fill a missing gesture. The signed median for matched V3 Expert heads is −5 ms on this passage and +6.38 ms on the human holdout. No global shift is justified.
+
+**Controls.** Across the six machine windows Expert matches 532/610 vs V2 279/610. Mutilator is a warning. V3 gets 78 vs 56 but produces 68 outside both tiers vs 20. Its primary F1 is lower (0.542 vs 0.583). On the four Onset_Leveau holdouts the V3 Expert micro precision and recall are 111/183 and 111/166 (60.7%, 66.9%). V2 gets 70/346 and 70/166. V3 misses 55 cues, of which 14 have a near pair. Violin accounts for 35 misses. On five pianos V3 Expert matches 1,230/1,949 attacks and 195/708 chords, V2 matches 498 and 85. MIDI timestamps were checked against all five original MIDI files. A missing piano key is not necessarily a missing playable gesture.
+
+**Rejected probe.** In a disposable checkout bypass only the early uncorroborated-envelope veto in prepareV3Composition, retaining all other checks. On Galaxy Expert 200–220 s this raises matches from 129 to 131 and outside heads from 16 to 34. Across the six windows it adds nine matches and 105 outside heads. Human holdout precision falls to 113/221 (51.1%). Keep the veto. A future test should seek repeated timbre and timing support for weak events while controlling false positives on strings and soft piano. Neither the probe nor a change to production code is part of this checkpoint.
+
+**Structure and limits.** 230/232 charts were nonempty. No same-lane overlap or press within 45 ms after a hold release was observed. On 14.7 s classic3 the engine emits zero notes on Easy and Normal. The worker explicitly refuses empty output. Hard and Expert produce one and three heads respectively, matching none of the four consensus cues. The failure was retained when the harness changed from stopping on first failure to reporting all failures. An independent repeat of four human holdouts and MAESTRO test reproduced all 40 note sequences. No physical Galaxy test or new gameplay, distribution or device certification is inferred.
+
+From the checkout root use Node 22 and FFmpeg with a private extracted directory. Both replay and scoring currently exit 1 for the failures above. Inspect both outputs. Only score complete matching runs in a fresh directory. Each tracks.csv elapsedMs measures analysis plus all four levels once per file and engine, excluding decoding. It repeats on four rows. It is a single Cloud sample.
+
+```bash
+audio=/path/to/audio_file_to_test
+work=$(mktemp -d)
+node scripts/replay-v3-audio.mjs "$audio" "$work"
+node scripts/score-v3-audio.mjs "$audio" "$work"
+for split in development holdout; do
+  node scripts/benchmark-v3-annotated.mjs "$audio/onset-leveau" "$split" >"$work/$split.json"
+done
+node scripts/benchmark-v3-piano.mjs "$audio/maestro-v3" train validation test unseen-test unseen-validation >"$work/piano.json"
+```
 
 ## Algorithm and compatibility
 
@@ -111,7 +145,7 @@ Cloud was Linux with four CPU equivalents and a 16 GiB memory limit. Node 22.24.
 - **PASS** packaged SDK First Signal validation, 68 notes, RF-USP compatibility. All nine packaged Web/Full/Lite × browser pack lifecycles passed including install, reload, sample play and offline request checks. Chromium also covered recovery, quota failure, interrupted commit, account separation, encrypted save and replay restoration, catalog corruption, rollback, practice, setlist and Winter migration. The separate Lunar add-on reproduced its workflow digest and validated with the SDK.
 - **PASS** dashboard through results. The old headline and pre-loader selectors were obsolete. The updated test waits for actual playback and a judgement before seeking, checks MARVELOUS, pause, resume, exit, editor, import/export, V2 worker cache and portrait/landscape. A first attempt that jumped to the very end before a judged input timed out on Watch replay under load. The updated test retained the result and replay assertions. The compact Chromium emulation also passed V3 cancel, generation, save, direct import, export, load and play. Legacy v14.5 chart checks passed in Firefox and Playwright Chromium during integration. The system Chromium policy blocked a local file navigation, so the packaged browser was used for that check.
 - **PASS** six imported charts opened with audio in the final Lite HTML. The comparison viewer played, switched songs and sought offline at widths 390 and 1120 in Chromium. These checks use automated input. They supply no listener ratings.
-- **NOT RUN** physical Redmi, instrumented device testing, Bluetooth, display latency, real touch ergonomics, long-term battery/thermal behavior, original Onset_Leveau audio and GitHub-hosted macOS CI. No attempt to release, deploy or write to the distribution repository.
+- **NOT RUN** physical Redmi, instrumented device testing, Bluetooth, display latency, real touch ergonomics, long-term battery/thermal behavior, GitHub-hosted macOS CI. No attempt to release, deploy or write to the distribution repository.
 
 ### Diagnosis and failure history
 
