@@ -6,13 +6,21 @@ const [url, ...paths] = process.argv.slice(2);
 async function profile() {
   const browser = await chromium.launch();
   try {
-    const page = await browser.newPage({reducedMotion:'reduce',viewport:{width:1280,height:800}});
+    const compact = process.env.RF_V3_COMPACT === '1';
+    const page = await browser.newPage({reducedMotion:'reduce', isMobile:compact, hasTouch:compact,
+      viewport:compact ? {width:390,height:844} : {width:1280,height:800}});
+    if (compact) {
+      const session = await page.context().newCDPSession(page);
+      await session.send('Emulation.setCPUThrottlingRate', {rate:4});
+      await page.addInitScript(() => Object.defineProperty(navigator,'hardwareConcurrency',{value:4}));
+    }
     await page.addInitScript(() => {
       window.work = {jobs:[], terminated:0, maxDelay:0};
       const post = Worker.prototype.postMessage;
       const stop = Worker.prototype.terminate;
       Worker.prototype.postMessage = function(input,...transfer) {
         if (input && input.opts && (input.samples || input.analysis)) {
+          window.work.resourceClass = input.opts.resourceClass;
           window.work.jobs.push(input.analysis ? 'cached' : 'decoded');
           this.generation = true;
         }
@@ -32,7 +40,7 @@ async function profile() {
     await page.goto(url);
     await page.getByRole('button',{name:'Skip intro'}).click();
     await page.locator('#rf-splash').waitFor({state:'detached'});
-    await page.locator('.lz-top [data-screen="generator"]:visible').first().click();
+    await page.locator('.lz-top [data-screen="generator"]:visible, .rf-mobile-menu [data-screen="generator"]:visible').first().click();
     await page.locator('[data-engine="v3"]').click();
     for (const file of paths) {
       await page.locator('[data-action="choose-audio"] input').first().setInputFiles(file);
@@ -47,6 +55,7 @@ async function profile() {
       }
       const work = await page.evaluate(()=>window.work);
       console.log(JSON.stringify({file:basename(file),times,...work}));
+      if (compact) assert.equal(work.resourceClass, 'compact');
       assert.equal(work.terminated,4);
       assert.deepEqual(work.jobs, ['decoded','cached','cached','cached']);
     }

@@ -26,8 +26,13 @@ for(const backend of process.argv.slice(2)){
    const errors=[];
    page.on('pageerror',e=>errors.push(e.message));
    await page.goto(url,{waitUntil:'domcontentloaded'});
-   await page.locator('#rf-splash-logo').click();
-   await page.locator('[data-action="navigate"][data-screen="generator"]').first().click();
+   const archived = url.endsWith('Rhythm-Forge-Standalone-v14.5.html');
+   if (archived) await page.locator('#rf-splash-logo').click();
+   else {
+     await page.getByRole('button', {name:'Skip intro'}).click();
+     await page.locator('#rf-splash').waitFor({state:'detached'});
+   }
+   await page.locator('[data-action="navigate"][data-screen="generator"]:visible').first().click();
    const defaults=await page.locator('[data-engine="v2"]').getAttribute('aria-pressed');
    assert.equal(defaults,'true');
    await page.locator('[data-engine="v3"]').click();
@@ -39,7 +44,7 @@ for(const backend of process.argv.slice(2)){
    const download=page.waitForEvent('download');
    await page.locator(selector('export-chart')).click();
    const chart=JSON.parse(await fs.readFile(await (await download).path(),'utf8'));
-   assert.equal(chart.generator.compositionRevision,'spectral-1');
+   assert.equal(chart.generator.compositionRevision,archived ? 'spectral-1' : 'contour-1');
    assert.ok(chart.notes.length>0);
    await page.locator(selector('preview-chart')).click();
    const start=page.locator(selector('loader-start'));

@@ -29,7 +29,10 @@ for (const track of tracks) {
   const bytes = execFileSync('ffmpeg', ['-v','error','-i',audio,'-ac','1','-ar',String(sr),'-f','f32le','-'],
     { maxBuffer: 4 * 1024 * 1024 });
   const analysis = analyzeV3(new Float32Array(bytes.buffer, bytes.byteOffset, bytes.length / 4), sr);
-  const timeline = interpretTimeline(analysis);
+  const currentTimeline = interpretTimeline(analysis);
+  const timeline = analysis.analysisGain ? interpretTimeline(analyzeV3(
+    new Float32Array(bytes.buffer, bytes.byteOffset, bytes.length / 4), sr, undefined, undefined,
+    {quietGain:false})) : currentTimeline;
   const timesOf = notes => [...new Set(notes.map(n => n.timeMs))];
   const pool = {
     broadBand: timesOf(timeline.events.filter(e => e.confidence >= 0.1)),
@@ -37,11 +40,12 @@ for (const track of tracks) {
   };
   const prior = generateV3(timeline, track, { difficulty:'expert', seed:25094, compositionRevision:'context-1' }).chart;
   const opts = { difficulty:'expert', seed:25094, mode:'balanced', densityScale:1 };
-  const current = generateV3(timeline, track, opts).chart;
+  const current = generateV3(currentTimeline, track, opts).chart;
   const legacy = analyzeSamples(new Float32Array(bytes.buffer, bytes.byteOffset, bytes.length / 4), sr);
   pool.v1 = timesOf(generateChart(legacy, track, opts).chart.notes);
   pool.v2 = timesOf(generateRfV2(legacy, track, opts).chart.notes);
-  pool.spectralChart = timesOf(current.notes);
+  pool.spectralChart = timesOf(generateV3(timeline, track, {...opts, compositionRevision:'spectral-1'}).chart.notes);
+  pool.contourChart = timesOf(current.notes);
   const priorHeads = new Set(timesOf(prior.notes));
   const broadHeads = new Set(timeline.events.map(e => Math.round(e.timeMs)));
   pool.contextChart = [...priorHeads];

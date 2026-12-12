@@ -22,12 +22,15 @@ for (const split of splits) {
   }
   const bytes = execFileSync('ffmpeg',['-v','error','-i',wav,'-ac','1','-ar','22050','-f','f32le','-'],{maxBuffer:24e6});
   const pcm = new Float32Array(bytes.buffer,bytes.byteOffset,bytes.length/4);
-  const tl = interpretTimeline(analyzeV3(pcm,22050));
+  const analysis = analyzeV3(pcm,22050);
+  const tl = interpretTimeline(analysis);
+  const old = analysis.analysisGain ? interpretTimeline(analyzeV3(pcm,22050,undefined,undefined,{quietGain:false})) : tl;
   const legacy = analyzeSamples(pcm,22050);
   const opts = { difficulty:'expert',mode:'balanced',densityScale:1,seed:25094 };
   const charts = { v1:generateChart(legacy,split,opts).chart, v2:generateRfV2(legacy,split,opts).chart,
-    phrase:generateV3(tl,split,{...opts, compositionRevision:'phrase-1'}).chart,
-    spectral:generateV3(tl,split,opts).chart };
+    phrase:generateV3(old,split,{...opts, compositionRevision:'phrase-1'}).chart,
+    spectral:generateV3(old,split,{...opts,compositionRevision:'spectral-1'}).chart,
+    contour:generateV3(tl,split,opts).chart };
   const stats = {};
   for (const [key,c] of Object.entries(charts)) {
     const byTime = Map.groupBy(c.notes, n => n.timeMs);

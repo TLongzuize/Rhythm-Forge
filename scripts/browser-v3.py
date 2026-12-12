@@ -30,7 +30,7 @@ with sync_playwright() as pw:
             const send=worker.postMessage.bind(worker);
             worker.postMessage=(job,...args)=>{
               record.cached=!!job.analysis;
-              record.effortSent=Object.hasOwn(job.opts,'effort');
+              record.effortSent=!!job.opts && Object.hasOwn(job.opts,'effort');
               return send(job,...args);
             };
             worker.addEventListener('message',event=>{
@@ -45,29 +45,37 @@ with sync_playwright() as pw:
           }});
         """)
         page.goto(url, wait_until="domcontentloaded")
-        page.locator("#rf-splash-logo").click()
-        page.locator('[data-action="navigate"][data-screen="generator"]').first.click()
+        def enter():
+            if archived:
+                page.locator("#rf-splash-logo").click()
+            else:
+                page.get_by_role('button', name='Skip intro').click()
+                page.locator('#rf-splash').wait_for(state='detached')
+
+        def navigate(screen):
+            page.locator(f'[data-action="navigate"][data-screen="{screen}"]:visible').first.click()
+
+        archived = url.endswith('Rhythm-Forge-Standalone-v14.5.html')
+        enter()
+        navigate('generator')
         expect(page.locator('[data-engine="v2"]')).to_have_attribute('aria-pressed', 'true')
         page.locator('[data-engine="v3"]').click()
         expect(page.locator('[data-field="v3-effort"]')).to_have_count(0)
-        # Click Cancel within the same UI event turn so a fast machine cannot
-        # complete the fixture before the cancellation path is exercised.
+        # A fresh session offers the original demo before the first import.
+        expect(page.locator('[data-action="analyze"]')).to_be_enabled()
+        page.locator('[data-action="choose-audio"] input').first.set_input_files(root/'public/audio/forge-demo.wav')
+        expect(page.locator('.source-details')).to_contain_text("forge-demo.wav")
+        # Cancel once while queued, again once a Worker has reported progress.
         page.evaluate("""()=>{
           document.querySelector('[data-action="analyze"]').click();
           document.querySelector('[data-action="cancel-analysis"]').click();
         }""")
         expect(page.locator('.gen-row')).to_have_count(0)
-        # Exercise the real file importer and cancel an already created worker.
-        page.locator('[data-action="choose-audio"] input').set_input_files(root/'public/audio/forge-demo.wav')
-        page.evaluate("""()=>{
-          document.querySelector('[data-action="analyze"]').click();
-          if (!window.v3TestWorkers.length) throw Error('Worker missing');
-          document.querySelector('[data-action="cancel-analysis"]').click();
-          if (!window.v3TestWorkers.at(-1).terminated) throw Error('Worker still running');
-        }""")
+        page.wait_for_function("!document.querySelector('[data-action=cancel-analysis]')")
+        assert page.evaluate("window.v3TestWorkers.every(job => job.terminated)")
         page.evaluate("""()=>{window.cancelV3OnProgress=true;
           document.querySelector('[data-action="analyze"]').click();}""")
-        page.wait_for_function("!window.cancelV3OnProgress && window.v3TestWorkers.at(-1).terminated")
+        page.wait_for_function("!window.cancelV3OnProgress && window.v3TestWorkers.at(-1)?.terminated")
         expect(page.locator('.gen-row')).to_have_count(0)
         page.locator('[data-action="analyze"]').click()
         try:
@@ -85,7 +93,7 @@ with sync_playwright() as pw:
         chart = json.loads(Path(output.value.path()).read_text())
         assert chart['generator']['engine'] == 'rf-v3'
         assert chart['generator']['policyRevision'] == 'automatic-1'
-        assert chart['generator']['compositionRevision'] == 'spectral-1'
+        assert chart['generator']['compositionRevision'] == ('spectral-1' if archived else 'contour-1')
         if compact:
             assert chart['generator']['resourceClass'] == 'compact'
         assert 'effort' not in chart['generator']
@@ -93,10 +101,12 @@ with sync_playwright() as pw:
         assert page.evaluate("localStorage.getItem('rf-v3-effort')") == 'max'
         assert chart['notes'] and chart['metadata']['difficulty']=='easy'
         page.locator('[data-action="save-chart"]').click()
-        page.get_by_text('Project saved locally', exact=True).wait_for()
+        page.get_by_text('Project saved locally' if archived else 'Project saved locally.', exact=True).wait_for()
         page.reload(wait_until="domcontentloaded")
-        page.locator('#rf-splash-logo').click()
-        page.locator('[data-action="navigate"][data-screen="library"]').first.click()
+        enter()
+        navigate('library')
+        if not archived:
+            page.locator('.lz-card').filter(has_text='forge-demo').first.click()
         page.locator('.lz-actions [data-action="open-project"]').click()
         expect(page.locator('#editor-canvas')).to_be_visible()
         with page.expect_download() as saved:
@@ -112,8 +122,8 @@ with sync_playwright() as pw:
         with page.expect_download() as imported:
             page.locator('[data-action="export-chart"]').click()
         assert json.loads(Path(imported.value.path()).read_text()) == legacy
-        page.locator('[data-action="navigate"][data-screen="generator"]').first.click()
-        page.locator('[data-action="choose-audio"] input').set_input_files(root/'public/audio/forge-demo.wav')
+        navigate('generator')
+        page.locator('[data-action="choose-audio"] input').first.set_input_files(root/'public/audio/forge-demo.wav')
         expect(page.locator('.gen-row')).to_have_count(0)
         workers = page.evaluate("window.v3TestWorkers.length")
         generator_import = page.locator('.gen-card [data-field="import-chart"]')
