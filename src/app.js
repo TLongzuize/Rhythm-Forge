@@ -2917,7 +2917,9 @@ async function analyzeAndGenerate(singleDifficulty){
     if(dirtyProjectIds.has(project.id))throw Error('Save your chart edits before generating again.');
     state.analysisError='';
     generationManager.enqueue({accountId:owner,projectId:project.id,projectRevision:projectRevision(project),
-      audio,audioHash:project.audioHash,sourceKey:project.audioBlob||audio||AUDIO_DEMO,demo,
+      // IndexedDB returns a new Blob wrapper after each commit. The active
+      // File stays stable until the user changes recordings.
+      audio,audioHash:project.audioHash,sourceKey:audio||AUDIO_DEMO,demo,
       title:project.title,engine,options});
   }catch(error){
     if(state.screen==='generator'&&accountId()===owner){state.analysisError=error.message;render();}

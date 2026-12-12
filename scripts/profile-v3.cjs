@@ -1,0 +1,55 @@
+// Profile the same user-visible regeneration action on short and long recordings.
+const {chromium} = require('playwright-core');
+const assert = require('node:assert/strict');
+const {basename} = require('node:path');
+const [url, ...paths] = process.argv.slice(2);
+async function profile() {
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage({reducedMotion:'reduce',viewport:{width:1280,height:800}});
+    await page.addInitScript(() => {
+      window.work = {jobs:[], terminated:0, maxDelay:0};
+      const post = Worker.prototype.postMessage;
+      const stop = Worker.prototype.terminate;
+      Worker.prototype.postMessage = function(input,...transfer) {
+        if (input && input.opts && (input.samples || input.analysis)) {
+          window.work.jobs.push(input.analysis ? 'cached' : 'decoded');
+          this.generation = true;
+        }
+        return post.call(this,input,...transfer);
+      };
+      Worker.prototype.terminate = function() {
+        if (this.generation) window.work.terminated++;
+        return stop.call(this);
+      };
+      let last = performance.now();
+      setInterval(() => {
+        const now = performance.now();
+        window.work.maxDelay = Math.max(window.work.maxDelay, now - last - 50);
+        last = now;
+      },50);
+    });
+    await page.goto(url);
+    await page.getByRole('button',{name:'Skip intro'}).click();
+    await page.locator('#rf-splash').waitFor({state:'detached'});
+    await page.locator('.lz-top [data-screen="generator"]:visible').first().click();
+    await page.locator('[data-engine="v3"]').click();
+    for (const file of paths) {
+      await page.locator('[data-action="choose-audio"] input').first().setInputFiles(file);
+      await page.locator('.source-details').filter({hasText:basename(file)}).waitFor();
+      await page.evaluate(()=>{window.work = {jobs:[], terminated:0, maxDelay:0};});
+      const times = [];
+      for(let i=0;i<4;i++) {
+        const start = performance.now();
+        await page.locator('[data-action="analyze"]').click();
+        await page.locator('.gen-row').nth(3).waitFor();
+        times.push(Math.round(performance.now()-start));
+      }
+      const work = await page.evaluate(()=>window.work);
+      console.log(JSON.stringify({file:basename(file),times,...work}));
+      assert.equal(work.terminated,4);
+      assert.deepEqual(work.jobs, ['decoded','cached','cached','cached']);
+    }
+  } finally {await browser.close();}
+}
+profile().catch(error=>{console.error(error);process.exitCode=1;});
