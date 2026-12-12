@@ -81,6 +81,7 @@ async function run() {
     assert.equal(original.length, 4);
     for (const chart of original) {
       assert.equal(chart.generator.engine, 'rf-v3');
+      assert.equal(chart.generator.compositionRevision, 'contour-1');
       assert.equal(chart.generator.generationOptions.densityScale, 1);
       assert.ok(chart.notes.length);
     }
@@ -114,6 +115,18 @@ async function run() {
         console.log('warm x' + count, Math.round(performance.now() - begin), 'ms');
       }
     }
+    await action('gen-adv').click();
+    const density = page.locator('[data-field="density"]');
+    for (const value of [0.55, 1.45, 1]) {
+      await density.fill(String(value));
+      assert.equal(await page.locator('#density-value').innerText(), value.toFixed(2) + '×');
+      await generate();
+      const changed = await savedCharts(page);
+      assert.deepEqual(changed.map(c => c.metadata.difficulty), original.map(c => c.metadata.difficulty));
+      assert.ok(changed.every(c => c.generator.generationOptions.densityScale === value));
+      if (value === 0.55) assert.ok(changed[0].notes.length < original[0].notes.length);
+    }
+    console.log('PASS density and restoration');
     await enter();
     const restored = await savedCharts(page);
     assert.deepEqual(restored.map(c => c.notes), original.map(c => c.notes));
@@ -125,12 +138,18 @@ async function run() {
     if (await action('resume-audio').isVisible()) await action('resume-audio').click();
     await page.waitForFunction(() => document.querySelector('#global-audio').currentTime > 0.60);
     for (const key of ['d','f','j','k']) await page.keyboard.press(key);
+    const readScore = () => page.locator('#hud-score').innerText();
+    await page.waitForFunction(() => document.querySelector('#global-audio').currentTime > 1);
+    const firstScore = await readScore();
+    assert.ok(Number(firstScore.replaceAll(',', '')) > 0);
     await page.getByRole('button', {name:'Watch replay', exact:true}).click({timeout:40000});
     await action('loader-start').click();
     await page.locator('#game-canvas').waitFor();
     await page.locator('#spectator-position').waitFor({state:'attached'});
     if (await action('resume-audio').isVisible()) await action('resume-audio').click();
     await page.waitForFunction(() => document.querySelector('#global-audio').currentTime > 1);
+    assert.equal(await readScore(), firstScore);
+    console.log('Score matched at 1 s', firstScore);
     assert.deepEqual(errors, []);
     console.log('PASS', engine, url, 'V2 default, V3 generation, cancel, save, reload, keyboard play and replay');
   } catch (error) {

@@ -2405,9 +2405,10 @@ function updateGameHud(judgement){
   if(judgement){const last=document.getElementById('last-judgement');if(last){last.textContent=judgeLabel(judgement);last.className=`judgement-${judgement}`;}}
   const counts=document.getElementById('judge-counts');if(counts)counts.innerHTML=judgementCountsMarkup(game.counts);
   const scoreEl=document.getElementById('hud-score'),accuracyEl=document.getElementById('hud-accuracy'),comboEl=document.getElementById('hud-combo');
-  if(comboEl)comboEl.textContent=Math.round(game.displayCombo??game.combo).toLocaleString('en-US');
-  if(scoreEl)scoreEl.textContent=Math.round(game.displayScore??game.score).toLocaleString('en-US');
-  if(accuracyEl)accuracyEl.textContent=`${Number(game.displayAccuracy??scoreAccuracyFor(game.counts)).toFixed(2)}%`;
+  // This DOM snapshot updates on judgements only. Interpolation belongs to the per-frame canvas.
+  if(comboEl)comboEl.textContent=Math.round(game.combo).toLocaleString('en-US');
+  if(scoreEl)scoreEl.textContent=Math.round(game.score).toLocaleString('en-US');
+  if(accuracyEl)accuracyEl.textContent=`${scoreAccuracyFor(game.counts).toFixed(2)}%`;
 }
 function mountGame(){
   const canvas=document.getElementById('game-canvas');
