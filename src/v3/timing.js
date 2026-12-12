@@ -53,6 +53,7 @@ export function detectAttacks(samples, sampleRate, onProgress = () => {}, rawTra
       end = Math.min(samples.length, start + hop);
     for (let s = start; s < end; s++) {
       const x = samples[s];
+      if (!Number.isFinite(x)) throw Error('V3 found invalid audio samples. Re-export the song as WAV and try again.');
       low += lowGain * (x - low);
       mid += midGain * (x - mid);
       a += low * low;

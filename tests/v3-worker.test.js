@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { synthClicks } from './helpers.js';
 import { runV3 } from '../src/v3/client.js';
 
 test('cancellation terminates the worker and a queued stale reply cannot overwrite cached features', async (t) => {
@@ -85,17 +86,23 @@ test('worker ignores obsolete effort options while reusing analysis and reportin
   globalThis.self = { postMessage: message => messages.push(message) };
   try {
     await import('../src/v3/worker.js');
-    const analysis = analyzeV3(new Float32Array(22050), 22050);
+    const { samples, sr } = synthClicks({ sr: 22050, segments: [{ bpm: 120, ms: 4000 }] });
+    const analysis = analyzeV3(samples, sr);
     const opts = { effort:'max', difficulty:'expert', seed:27, resourceClass:'compact' };
-    self.onmessage({data:{analysis,title:'Silence',opts}});
+    self.onmessage({data:{analysis,title:'Clicks',opts}});
     assert.equal(opts.effort, 'max');
     assert.deepEqual(messages.slice(0,2), [{progress:78},{progress:99}]);
     assert.equal(messages.at(-1).analysis, undefined);
     const [result] = messages.at(-1).results;
     assert.deepEqual(result.chart,
-      generateV3Set(analysis,'Silence',{difficulty:'expert',seed:27,resourceClass:'compact'})[0].chart);
+      generateV3Set(analysis,'Clicks',{difficulty:'expert',seed:27,resourceClass:'compact'})[0].chart);
     assert.equal(result.chart.generator.policyRevision,'automatic-1');
     assert.equal(Object.hasOwn(result.chart.generator,'effort'),false);
+
+    messages.length = 0;
+    self.onmessage({data:{samples:new Float32Array(22050).buffer, sampleRate:22050, title:'Silence'}});
+    assert.match(messages.at(-1).error, /no playable notes.*silent audio/i);
+    assert.ok(messages.every(message => !message.results));
   } finally {
     if (previous === undefined) delete globalThis.self;
     else globalThis.self = previous;

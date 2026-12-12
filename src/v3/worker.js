@@ -17,6 +17,9 @@ self.onmessage = ({ data }) => {
       progress(78 + 21 * fraction)
     );
     for (const { chart, diagnostics } of results) {
+      if (!chart.notes.length) {
+        throw Error(`V3 detected no playable notes for ${chart.metadata.difficulty}. Check for silent audio or choose a song with clearer attacks. Existing charts are preserved.`);
+      }
       const validation = validateChart(chart);
       if (!validation.valid) throw Error(validation.errors[0].message);
       if (diagnostics.report.counts.collisions) throw Error('V3 produced a lane collision.');

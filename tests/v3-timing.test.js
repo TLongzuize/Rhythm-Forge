@@ -58,3 +58,11 @@ test('syncopated low-energy attacks survive long gaps and a dense 80 ms fill', (
     events.forEach((event, i) => assert.ok(Math.abs(event.timeMs - truth[i]) < 2));
   }
 });
+
+test('invalid PCM cannot silently poison subsequent attack detection', () => {
+  for (const value of [NaN, Infinity, -Infinity]) {
+    const samples = new Float32Array(22050);
+    samples[103] = value;
+    assert.throws(() => detectAttacks(samples, 22050), /invalid audio samples/);
+  }
+});

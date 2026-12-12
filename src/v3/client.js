@@ -18,7 +18,12 @@ async function decodeV3(file, signal, compact) {
   const bytes = await file.arrayBuffer();
   checkV3Abort(signal);
   const decoder = new Offline(1, 1, 22050);
-  const audio = await decoder.decodeAudioData(bytes);
+  let audio;
+  try {
+    audio = await decoder.decodeAudioData(bytes);
+  } catch (cause) {
+    throw Error('V3 could not decode this audio. Check the file or re-export it as WAV.', { cause });
+  }
   checkV3Abort(signal);
   if (
     audio.duration > (compact ? 900 : 1800) ||

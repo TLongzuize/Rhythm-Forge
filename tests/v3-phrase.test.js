@@ -109,3 +109,19 @@ test('sustained 51 ms attack runs respect the chart key limit and keep heavy acc
   assert.ok(chart.notes.length > 80);
   assert.deepEqual(generateV3(fixture, 'Dense attacks', { difficulty:'expert', mode:'technical' }).chart, chart);
 });
+
+test('Expert handstream alternates compound and single attacks without lane overlap', () => {
+  const times = Array.from({ length: 16 }, (_, i) => 100 + 175 * i);
+  const fixture = phraseFixture(times, i => i % 4 === 2 ? {
+    salience: 0.8, components: { pitched: 0.22, impact: 0.1, independentPitch: true }
+  } : {});
+  const { chart } = generateV3(fixture, 'Handstream', { difficulty: 'expert', densityScale: 1 });
+  const widths = times.map(time => chart.notes.filter(n => n.timeMs === time).length);
+  assert.ok(widths.includes(3) && widths.includes(1));
+  assert.ok(widths.every(width => width > 0));
+  const nextFree = Array(4).fill(0);
+  for (const note of chart.notes) {
+    assert.ok(note.timeMs >= nextFree[note.lane]);
+    nextFree[note.lane] = note.timeMs + 105;
+  }
+});
