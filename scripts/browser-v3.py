@@ -93,7 +93,7 @@ with sync_playwright() as pw:
         chart = json.loads(Path(output.value.path()).read_text())
         assert chart['generator']['engine'] == 'rf-v3'
         assert chart['generator']['policyRevision'] == 'automatic-1'
-        assert chart['generator']['compositionRevision'] == ('spectral-1' if archived else 'contour-1')
+        assert chart['generator']['compositionRevision'] == ('spectral-1' if archived else 'recovery-1')
         if compact:
             assert chart['generator']['resourceClass'] == 'compact'
         assert 'effort' not in chart['generator']

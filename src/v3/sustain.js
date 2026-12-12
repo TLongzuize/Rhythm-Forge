@@ -346,7 +346,11 @@ function findSpectralAttacks(brief, tonal, durationMs, events, waveform, progres
   // The decay vectors are needed only for source attribution. Keep the
   // reusable Worker analysis sparse when it crosses into the browser cache.
   for (const peak of peaksByTime) { delete peak.tail; delete peak.height; }
-  const recoveries = [...tonalChanges(tonal,durationMs,events), ...maskedAttacks(peaksByTime,separated), ...pulseDetails(peaksByTime,events)]
+  const recoveries = [
+    ...tonalChanges(tonal, durationMs, events),
+    ...maskedAttacks(peaksByTime, separated),
+    ...pulseDetails(peaksByTime, events)
+  ]
     .sort((a,b)=>a.timeMs-b.timeMs);
   for (const set of [events, additional, extra, recoveries]) {
     for (const event of set) {

@@ -1,3 +1,4 @@
+import { mergeRecoveries } from './recovery.js';
 import { MAX_TRACKED_SUSTAIN_MS } from './sustain.js';
 
 // Profiles constrain both event selection and hand motion. Changing the
@@ -544,23 +545,7 @@ export function prepareV3Composition(
     } else if (trace) trace.decision = e.confidence < minConfidence ? 'confidence' : 'rank';
   }
   if (recovery && phrasePlan && minConfidence === .1 && timeline.recoveries?.length) {
-    const accepted = groups.flat();
-    let cursor = 0, rest = 0, last = -Infinity;
-    for (const e of timeline.recoveries) {
-      const t=e.timeMs;
-      while (quiet[rest]?.endMs <= t) rest++;
-      if (quiet[rest]?.startMs <= t) continue;
-      const masked = e.recovery!=='tonal';
-      if (masked && !technical || !masked && e.strength < (technical ? .34 : .46)) continue;
-      while (accepted[cursor]?.e.timeMs < t) cursor++;
-      const distance=Math.min(t-(accepted[cursor-1]?.e.timeMs ?? -Infinity),
-        (accepted[cursor]?.e.timeMs ?? Infinity)-t, t-last);
-      if (distance < (e.recovery==="pulse" ? 135 : masked ? Math.max(76,gap*.72) : Math.max(105,gap))) continue;
-      groups[e.phraseId].push({e,rank:e.strength,accent:0,rhythm:masked ? .45 : 0,arrival:0});
-      last=t;
-      if (eventTrace) eventTrace.get(e).decision='phrase-spacing-or-path';
-    }
-    for (const group of groups) group.sort((a,b)=>a.e.timeMs-b.e.timeMs);
+    mergeRecoveries(groups, timeline.recoveries, quiet, technical, gap, eventTrace);
   }
   const layeredAccents = phrasePlan && p.chord ? phraseAccents(groups, difficulty, minConfidence, spectralPlan, contour, recovery) : null;
   let planned = revised && technical

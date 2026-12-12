@@ -39,13 +39,18 @@ function signal(level, hiss, type = 'plucks') {
 function compare({pcm,times,level,hiss,type}) {
   const peak = pcm.reduce((max,x) => Math.max(max,Math.abs(x)),0);
   const results = {};
-  for (const policy of ['original','normalize','bounded']) {
+  for (const policy of ['original','ungained','normalize','bounded']) {
     const samples = policy === 'normalize' ? pcm.map(x => .8*x/peak) : pcm;
     const analysis = analyzeV3(samples,sr,undefined,undefined,{quietGain:policy === 'bounded'});
-    const [{chart}] = generateV3Set(analysis,'Level test',{difficulty:'expert'});
+    // The comparator frozen in v3-contour predates the recovery pass.
+    // Keep the unamplified current composer as an independent fourth arm.
+    const compositionRevision = policy === 'original' ? 'contour-1' : undefined;
+    const [{chart}] = generateV3Set(analysis,'Level test',{difficulty:'expert',compositionRevision});
     const heads = [...new Set(chart.notes.map(n => n.timeMs))];
     results[policy] = {gain:analysis.analysisGain ?? 1, ...compareAttacks(heads,times,25)};
   }
+  if (type !== 'plucks' || level === .4) assert.deepEqual(results.bounded,results.ungained);
+  else assert(results.bounded.f1 >= results.ungained.f1 - .050001);
   console.error(type,level,hiss,...Object.values(results).map(r=>[r.matched,r.unmatchedHeads,r.f1].join('/')));
   return {level,hiss,type,results};
 }

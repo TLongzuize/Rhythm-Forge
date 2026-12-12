@@ -72,7 +72,7 @@ function draw(){
  }
  const tick=span/(w<600?4:8);
  for(let t=Math.ceil(start/tick)*tick;t<start+span;t+=tick)text((t/1000).toFixed(2),x(t)-12,15,'#c9d7ee');
- const labels=['V2 · Default','V3 · spectral-1','V3 · contour-1'],colors=['#b3c7ff','#cbacf5','#78e4d3'];
+ const labels=['V2 · Default','V3 · spectral-1','V3 · recovery-1'],colors=['#b3c7ff','#cbacf5','#78e4d3'];
  track.charts[diff.selectedIndex].forEach((notes,i)=>{
   const y=103+i*129;
   text(labels[i],8,y-9,colors[i]);
