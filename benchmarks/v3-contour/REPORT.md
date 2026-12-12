@@ -1,5 +1,7 @@
 # Rhythm Forge · V3 engineering qualification
 
+Historical checkpoint. See the [recovery-1 report](../v3-recovery/REPORT.md) for the later engine, validation and current decision.
+
 **NO-GO for Stable. Ready for focused playtesting.** V3 `contour-1` remains Experimental under `rf-v3`. V2 remains the default, V1 remains available. The package still uses the repository's 0.5.0 version string. These local artifacts contain development code and must be distinguished from the published v0.5.0 release.
 
 ## Scope and decision

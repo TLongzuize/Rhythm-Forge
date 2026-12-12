@@ -1,0 +1,46 @@
+{
+  "runtime": "4b3dd1089711d238bfb98f0702d378b4729475e2",
+  "environment": "Playwright 1.57.0, Linux, null audio sink",
+  "generatorAndAB": {
+    "chromium-Lite": "PASS",
+    "webkit-Lite": "PASS",
+    "chromium-Web": "PASS",
+    "webkit-Web": "PASS",
+    "chromium-Full": "PASS",
+    "webkit-Full": "PASS",
+    "chromium-AB": "PASS",
+    "webkit-AB": "PASS",
+    "firefox-Lite": "PASS",
+    "firefox-Web": "PASS",
+    "firefox-Full": "PASS",
+    "firefox-AB": "PASS"
+  },
+  "additional": {
+    "firefox-packs": "PASS",
+    "webkit-packs": "PASS",
+    "chromium-packs": "PASS",
+    "offline": "PASS",
+    "mobile": "PASS"
+  },
+  "dashboardBeforeFix": "FAIL",
+  "dashboardWithClockAndSeekChecks": {
+    "1": "FAIL",
+    "2": "PASS"
+  },
+  "dashboardSerial": {
+    "1": "PASS",
+    "2": "PASS"
+  },
+  "startupWebkitLite": 8,
+  "delayedPrime": {
+    "new": "PASS",
+    "old": "FAIL",
+    "new-lite": "PASS"
+  },
+  "legacyWebkitLite": "PASS",
+  "limitations": [
+    "The old delayed-prime run is a negative control.",
+    "The additional mobile run uses Chromium viewport and touch emulation.",
+    "Human ratings and physical hardware runs are pending."
+  ]
+}
