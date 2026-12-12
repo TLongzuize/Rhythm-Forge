@@ -125,3 +125,43 @@ test('Expert handstream alternates compound and single attacks without lane over
     nextFree[note.lane] = note.timeMs + 105;
   }
 });
+
+test('a stronger entrance can displace a weak pickup across a phrase boundary', () => {
+  const fixture = phraseFixture([100,500,900,980,1500], i => ({
+    phraseId: Number(i >= 3), salience: i === 3 ? .9 : .48
+  }));
+  fixture.phrases.push({ ...fixture.phrases[0], id:1, startMs:960 });
+  for (const difficulty of ['easy','normal']) {
+    const layout = compositionRevision => composeV3(fixture, { difficulty, compositionRevision }).map(n => n.timeMs);
+    assert.deepEqual(layout('spectral-1'), [100,500,900,1500]);
+    assert.deepEqual(layout('contour-1'), [100,500,980,1500]);
+  }
+});
+
+test('corroborated pulses survive thinning on Hard without inventing or moving attacks', () => {
+  const times = Array.from({length:16}, (_,i) => 100 + i*80);
+  const fixture = phraseFixture(times, () => ({ period:320, salience:.78 }));
+  fixture.sections[0].texture = 'thinning';
+  const layout = compositionRevision => composeV3(fixture, { difficulty:'hard', compositionRevision });
+  const notes = layout('contour-1');
+  assert.ok(notes.length > layout('spectral-1').length);
+  assert.ok(notes.every(n => times.includes(n.timeMs)));
+  assert.ok(notes.every((n,i) => !notes.slice(0,i).some(m => m.lane === n.lane && n.timeMs - m.timeMs < 155)));
+});
+
+test('Hard breaks repeated jumps with a single while preserving independent voices and Expert gestures', () => {
+  const times = Array.from({length:16}, (_,i) => 100 + i*240);
+  const fixture = phraseFixture(times, i => i % 2 ? {} : {
+    pulse:.8, band:0, bandSpread:.6, salience:.8, coattack:.6, components:{ pitched:.23, impact:.21 }
+  });
+  const widths = (difficulty, compositionRevision = 'contour-1') => {
+    const notes = composeV3(fixture, { difficulty, compositionRevision });
+    return times.map(time => notes.filter(n => n.timeMs === time).length);
+  };
+  const full = times.map((_,i) => i % 2 ? 1 : 2);
+  assert.deepEqual(widths('hard','spectral-1'), full);
+  assert.deepEqual(widths('expert'), full);
+  assert.deepEqual(widths('hard'), full.with(4,1).with(10,1));
+  fixture.events[4].components.independentPitch = true;
+  assert.equal(widths('hard')[4], 2);
+});

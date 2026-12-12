@@ -128,7 +128,7 @@ function pitchedArrival(t, tonal) {
   });
   voices.sort((a,b) => b.power-a.power);
   const lead = voices[0];
-  let dyad;
+  let dyad, pairedRise;
   if (lead) for (const other of voices.slice(1)) {
     if (other.relative < .045 || other.power < .18*lead.power) continue;
     const low = Math.min(lead.k,other.k), high = Math.max(lead.k,other.k), ratio = high/low;
@@ -142,6 +142,10 @@ function pitchedArrival(t, tonal) {
       if (nearPower(body,bin) >= other.power*.10) shared = true;
     }
     if (shared) continue;
+    // Comparable, newly emerging peaks can decay together under a pedal.
+    // Keep this weaker cue separate from the staggered-release dyad test.
+    if (other.relative >= 0.09 && other.power >= 0.30 * lead.power)
+      pairedRise = true;
     // Staggered disappearances give additional evidence for separate tones.
     const later = tonal.at(t+90);
     const decayA = nearPower(later,lead.k)/Math.max(MIN_POWER,nearPower(body,lead.k));
@@ -182,7 +186,7 @@ function pitchedArrival(t, tonal) {
     }
   }
   return { voice:(lead || harmonicDyad) && { hz:lead ? Math.round(lead.k*tonal.binHz) : harmonicDyad[0],
-      share:lead?.relative ?? pitched, ...(dyad || harmonicDyad ? {dyad:dyad ?? harmonicDyad} : {}) },
+      share:lead?.relative ?? pitched, ...(pairedRise ? {pairedRise} : {}), ...(dyad || harmonicDyad ? {dyad:dyad ?? harmonicDyad} : {}) },
     pitched, ...(clearPitch ? { clearPitch: true } : {}), ...(independentPitch ? { independentPitch: true } : {}) };
 }
 

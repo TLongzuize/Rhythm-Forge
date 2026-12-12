@@ -1,11 +1,11 @@
 import { interpretTimeline } from './timeline.js';
 import { composeV3, addV3DensityDetail, prepareV3Composition, technicalRhythm,
-  V3_COMPOSITION_REVISION, V3_PHRASE_REVISION, V3_SPECTRAL_REVISION, V3_PROFILES } from './composer.js';
+  V3_COMPOSITION_REVISION, V3_PHRASE_REVISION, V3_SPECTRAL_REVISION, V3_CONTOUR_REVISION, V3_PROFILES } from './composer.js';
 import { assessV3, layoutUtility, measureV3Workload, phraseLayoutUtility, rateV3Difficulty } from './quality.js';
 import { effortBudget, V3_POLICY_REVISION } from './effort.js';
 import { arrangeV3Technical } from './arrangement.js';
 
-export const V3_ENGINE_REVISION = V3_SPECTRAL_REVISION;
+export const V3_ENGINE_REVISION = V3_CONTOUR_REVISION;
 
 export function generateV3(timeline, title, opts = {}) {
   const {
@@ -18,15 +18,16 @@ export function generateV3(timeline, title, opts = {}) {
   const compositionRevision = opts.compositionRevision ??
     (effort === undefined ? V3_ENGINE_REVISION : 'event-1');
   if (!['event-1', 'articulation-1', 'articulation-2', 'articulation-3',
-    V3_COMPOSITION_REVISION, 'context-1', V3_PHRASE_REVISION, V3_ENGINE_REVISION].includes(compositionRevision))
+    V3_COMPOSITION_REVISION, 'context-1', V3_PHRASE_REVISION, V3_SPECTRAL_REVISION, V3_ENGINE_REVISION].includes(compositionRevision))
     throw Error('Unknown V3 composition revision.');
   const sourceEvents = opts.traceEvents ? [...timeline.events, ...(timeline.spectralAttacks ?? []), ...(timeline.envelopes ?? [])] : null;
   const contextual = compositionRevision === 'context-1';
-  const phraseRevision = compositionRevision === V3_ENGINE_REVISION || compositionRevision === V3_PHRASE_REVISION;
+  const spectral = compositionRevision === V3_ENGINE_REVISION || compositionRevision === V3_SPECTRAL_REVISION;
+  const phraseRevision = spectral || compositionRevision === V3_PHRASE_REVISION;
   const phrasePlan = phraseRevision && mode !== 'beat' && mode !== 'relax';
   if (phrasePlan && (difficulty === 'hard' || difficulty === 'expert') && (timeline.spectralAttacks?.length || timeline.envelopes?.length))
     timeline = { ...timeline, events: [...timeline.events, ...(timeline.spectralAttacks ?? []),
-      ...(compositionRevision === V3_ENGINE_REVISION ? timeline.envelopes ?? [] : [])].sort((a, b) => a.timeMs - b.timeMs) };
+      ...(spectral ? timeline.envelopes ?? [] : [])].sort((a, b) => a.timeMs - b.timeMs) };
   const coreRevision = contextual || phraseRevision && !phrasePlan
     ? V3_COMPOSITION_REVISION : compositionRevision;
   const densityScale = Math.max(0.55, Math.min(1.45, opts.densityScale ?? 1));
@@ -109,7 +110,7 @@ export function generateV3(timeline, title, opts = {}) {
       audioDurationMs: Math.max(1, Math.round(durationMs)),
       bpm: tempoMap.globalBpm,
       offsetMs: Math.round(tempoMap.firstBeatMs),
-      difficultyRating: compositionRevision === V3_SPECTRAL_REVISION ? rateV3Difficulty(notes,durationMs) : Math.min(10, Math.max(0.5, report.counts.nps * 0.66 + report.estimates.strainPerHead))
+      difficultyRating: spectral ? rateV3Difficulty(notes,durationMs) : Math.min(10, Math.max(0.5, report.counts.nps * 0.66 + report.estimates.strainPerHead))
     },
     generator: {
       engine: 'rf-v3',

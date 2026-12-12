@@ -4,6 +4,7 @@ import { MAX_TRACKED_SUSTAIN_MS } from './sustain.js';
 // search budget never relaxes these constraints.
 export const V3_COMPOSITION_REVISION = 'difficulty-1';
 export const V3_PHRASE_REVISION = 'phrase-1';
+export const V3_CONTOUR_REVISION = 'contour-1';
 export const V3_SPECTRAL_REVISION = 'spectral-1';
 const MAX_KEYS_PER_SECOND = 18;
 const JACK_RECOVERY = { easy: Infinity, normal: 195, hard: 155, expert: 105 };
@@ -174,7 +175,7 @@ function selectTechnicalPhrase(group, spacing, previousTime, difficulty, thresho
 
 // Use evidence for a transition between actual selected heads. Recognition is
 // local and doesn't need the same global beat phase on either side of a seam.
-function planTechnicalHeads(groups, timeline, profile, gap, difficulty, calibration, eventTrace) {
+function planTechnicalHeads(groups, timeline, profile, gap, difficulty, calibration, eventTrace, contour) {
   const events = groups.flat();
   const times = events.map(({ e }) => Math.round(e.timeMs));
   const quiet = timeline.quietRanges ?? [];
@@ -183,8 +184,12 @@ function planTechnicalHeads(groups, timeline, profile, gap, difficulty, calibrat
     while (quiet[pause]?.endMs <= time) pause++;
     return pause;
   });
-  const ordinary = events.map(({ e }) =>
-    gap * (timeline.sections[timeline.phrases[e.phraseId].sectionId].texture === 'thinning' ? 1.1 : 1));
+  // A quiet section can begin with the tail of a fast passage. Apply the
+  // ordinary gap to that tail only while repeated intervals corroborate it.
+  const ordinary = events.map(({ e, rhythm }) => {
+    const thinning = timeline.sections[timeline.phrases[e.phraseId].sectionId].texture === 'thinning';
+    return thinning && !(contour && rhythm >= 0.35) ? gap * 1.1 : gap;
+  });
   const minimum = difficulty === 'hard' ? 76 : 50;
   const close = (a, b) => Math.abs(a - b) <= Math.max(9, a * 0.10);
   const corroborated = (i, j, interval) => {
@@ -258,7 +263,7 @@ function planTechnicalHeads(groups, timeline, profile, gap, difficulty, calibrat
 // A compound arrival can stand on its own. Otherwise an attack needs
 // prominence relative to the surrounding sounds and an audible neighbor.
 // Local comparison works inside compressed passages and through tempo aliases.
-function phraseAccents(groups, difficulty, minConfidence, spectralPlan) {
+function phraseAccents(groups, difficulty, minConfidence, spectralPlan, contour) {
   const attacks = groups.flat();
   const accents = new Map();
   for (const [i, { e, tonalTexture }] of attacks.entries()) {
@@ -266,7 +271,8 @@ function phraseAccents(groups, difficulty, minConfidence, spectralPlan) {
     const voice = spectralPlan && (e.voice ?? e.envelope?.voice);
     const transientWithPitch = voice && voice.hz < 1800 && (e.components?.impact ?? 0) >= 0.08 &&
       e.envelope?.recurrence && e.envelope.shape[3] >= 28;
-    const tonalDyad = voice?.dyad || tonalTexture && e.components?.independentPitch;
+    const paired = contour && (difficulty === 'expert' || difficulty === 'hard') && voice?.pairedRise;
+    const tonalDyad = voice?.dyad || paired || tonalTexture && e.components?.independentPitch;
     const layered = spectralPlan && !!(e.envelope?.layerPair || tonalDyad || transientWithPitch);
     if (tonalTexture && !layered) continue;
     if (e.confidence < minConfidence && !(layered && minConfidence === 0.1)) continue;
@@ -444,7 +450,8 @@ export function prepareV3Composition(
   if (!p || !personality) throw Error('Unknown V3 difficulty or mode.');
   const gap = (p.gap * personality[0]) / Math.max(0.55, Math.min(1.45, densityScale));
   const technical = difficulty === 'hard' || difficulty === 'expert';
-  const spectralPlan = compositionRevision === V3_SPECTRAL_REVISION;
+  const contour = compositionRevision === V3_CONTOUR_REVISION;
+  const spectralPlan = contour || compositionRevision === V3_SPECTRAL_REVISION;
   const phrasePlan = (spectralPlan || compositionRevision === V3_PHRASE_REVISION) && mode !== 'relax' && mode !== 'beat';
   const calibrated = phrasePlan || compositionRevision === V3_COMPOSITION_REVISION;
   const trackSustain = calibrated || compositionRevision === 'articulation-3';
@@ -523,9 +530,9 @@ export function prepareV3Composition(
       if (trace) trace.decision = 'phrase-spacing-or-path';
     } else if (trace) trace.decision = e.confidence < minConfidence ? 'confidence' : 'rank';
   }
-  const layeredAccents = phrasePlan && p.chord ? phraseAccents(groups, difficulty, minConfidence, spectralPlan) : null;
+  const layeredAccents = phrasePlan && p.chord ? phraseAccents(groups, difficulty, minConfidence, spectralPlan, contour) : null;
   let planned = revised && technical
-    ? planTechnicalHeads(groups, timeline, p, gap, difficulty, calibration, eventTrace) : null;
+    ? planTechnicalHeads(groups, timeline, p, gap, difficulty, calibration, eventTrace, contour) : null;
   if (eventTrace && planned) for (const event of planned) eventTrace.get(event).decision = 'one-second-key-limit';
   if (phrasePlan && planned) planned = limitHeadRuns(planned);
   if (eventTrace && planned) for (const event of planned) eventTrace.get(event).decision = 'finger-recovery';
@@ -533,7 +540,7 @@ export function prepareV3Composition(
   const nextPlanned = planned ? new Map(planned.map((event, i) => [event, planned[i + 1]])) : null;
   if (planned) for (const event of planned) byPhrase[event.phraseId].push(event);
   return { p, gap, technical, phrasePlan, calibrated, trackSustain, sustainLanes, revised,
-    localAccents, groups, calibration, layeredAccents, planned, byPhrase, nextPlanned, textures };
+    localAccents, groups, calibration, layeredAccents, planned, byPhrase, nextPlanned, textures, spectralPlan, contour };
 }
 
 export function composeV3(
@@ -546,7 +553,7 @@ export function composeV3(
 ) {
   const { difficulty = 'normal', seed = 1337, mode = 'balanced' } = options;
   const { p, gap, technical, phrasePlan, calibrated, trackSustain, sustainLanes, revised,
-    localAccents, groups, calibration, layeredAccents, planned, byPhrase, nextPlanned, textures } =
+    localAccents, groups, calibration, layeredAccents, planned, byPhrase, nextPlanned, textures, spectralPlan, contour } =
     prepared ?? prepareV3Composition(timeline, options, rhythmEvidence);
   const selectedAttacks = revised ? new Map() : null;
   const optionalChordNotes = phrasePlan ? new Set() : null;
@@ -563,7 +570,7 @@ export function composeV3(
     lastLane = -1;
   let previousEvent = null, previousLane = -1;
   let previousWasChord = false;
-  let lastChordEvent, lastChordFingers;
+  let lastChordEvent, lastChordFingers, priorChord;
   const figureLanes = new Map();
   for (const phrase of timeline.phrases) {
     const group = groups[phrase.id];
@@ -572,6 +579,7 @@ export function composeV3(
     const section = timeline.sections[phrase.sectionId];
     const phrasePolicy = calibration?.[phrase.id];
     const spacing = gap * (phrasePolicy?.gapScale ?? 1) * (section.texture === 'thinning' ? 1.1 : 1);
+    const entrance = groups[phrase.id + 1]?.[0]?.e;
     const selected = planned ? byPhrase[phrase.id] :
       technical ? selectTechnicalPhrase(group, spacing, lastTime, difficulty, p.threshold) : [];
     const accentPool = technical ? group.filter(x => x.accent >= p.threshold * 0.72) : group.slice();
@@ -590,6 +598,10 @@ export function composeV3(
         accents.add(e);
       const readableGap = phrasePlan && !technical && phrasePolicy.active && arrival >= 0.14
         ? Math.max(difficulty === 'easy' ? 200 : 125, spacing * 0.84) : spacing;
+      // Reserve room for a clear phrase entrance before committing a
+      // weaker pickup. Compare acoustic salience independently of beat phase.
+      if (contour && !technical && entrance && entrance.timeMs - e.timeMs < readableGap &&
+          entrance.salience > e.salience * 1.25 && entrance.confidence >= 0.5) continue;
       if (!technical && e.timeMs - lastTime >= readableGap && selected.every((x) => Math.abs(x.timeMs - e.timeMs) >= readableGap))
         selected.push(e);
     }
@@ -615,7 +627,7 @@ export function composeV3(
       const jackRecovery = JACK_RECOVERY[difficulty];
       if (phrasePlan && technical && t >= lastRoll + e.period &&
           !sustained) {
-        const figure = phraseFingering(e, nextPlanned, p.laneGap, difficulty, key & 1, options.compositionRevision === V3_SPECTRAL_REVISION);
+        const figure = phraseFingering(e, nextPlanned, p.laneGap, difficulty, key & 1, spectralPlan);
         if (figure) {
           const order = [figure.fingers, figure.fingers.map(finger => 3 - finger)].find(fingers =>
             figure.attacks.every((attack, i) => Math.round(attack.timeMs) >= available[fingers[i]]));
@@ -749,7 +761,14 @@ export function composeV3(
             t - lastPress[l] >= p.laneGap * 1.5);
         }
       }
-      if (
+      // Give Hard a single-key recovery on the third beat of a repeated
+      // jump figure. Preserve independent pitched attacks and irregular hits.
+      const crowded = contour && difficulty === 'hard' && priorChord &&
+        !tonalTexture && !e.components?.independentPitch && !e.voice?.dyad &&
+        e.band === lastChordEvent.band && e.band === priorChord.band &&
+        Math.abs(t - lastChord - e.period) < e.period * 0.08 &&
+        Math.abs(lastChord - priorChord.timeMs - e.period) < e.period * 0.08;
+      if (!crowded && (
         detailFinger !== undefined || !tonalTexture && opposite !== undefined &&
         (!phrasePlan || leavesRoomForFigure(available, opposite, next, nextOf, t, p.laneGap, figureLanes) &&
           availableChordKeys(notes, nextOf, next, t) >= 1) &&
@@ -762,7 +781,7 @@ export function composeV3(
         (!technical || ahead >= p.laneGap || shortJump) &&
         (!calibrated || technical || Math.min(delta, ahead) >= 150) &&
         note.type === 'tap'
-      ) {
+      )) {
         const fingers = thirdFinger === undefined ? [detailFinger ?? opposite] : [detailFinger, thirdFinger];
         for (const finger of fingers) {
           const extra = { id: 'v3-' + notes.length, timeMs: t, lane: finger, type: 'tap' };
@@ -774,6 +793,7 @@ export function composeV3(
         }
         lastChord = t;
         if (phrasePlan) {
+          priorChord = lastChordEvent;
           lastChordEvent = e;
           lastChordFingers = [lane, ...fingers];
         }
@@ -783,7 +803,7 @@ export function composeV3(
         trace.decision = 'selected';
         trace.pattern = figure?.family ?? (jack && lane === lastLane ? 'jack' : 'single');
         trace.chordEligible = !!(detail || !tonalTexture && (accents.has(e) || localAccents?.has(e) || localAccent));
-        trace.chordDecision = previousWasChord ? 'placed' : !p.chord ? 'difficulty' :
+        trace.chordDecision = previousWasChord ? 'placed' : crowded ? 'jump-recovery' : !p.chord ? 'difficulty' :
           sustained && !detail && layeredAccents?.has(e) ? 'reserved-sustain' : !trace.chordEligible ? 'no-accent-evidence' :
           lanes.length < 2 ? 'finger-recovery' : detail && Math.min(delta, ahead) < chordGap ? 'adjacent-head-spacing' :
           detail && t - lastChord < cadence ? 'chord-cadence' :
@@ -797,7 +817,7 @@ export function composeV3(
     }
   }
   return revised ? articulateHolds(notes, selectedAttacks, timeline, p, mode, sustainLanes, trackSustain, calibrated,
-    optionalChordNotes, options.compositionRevision === V3_SPECTRAL_REVISION ? layeredAccents : null) : notes;
+    optionalChordNotes, spectralPlan ? layeredAccents : null) : notes;
 }
 
 // First build a complete, playable attack layout, then give its strongest
