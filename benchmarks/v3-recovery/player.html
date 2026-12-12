@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rhythm Forge · Chơi thử V3</title>
+<style>
+*{box-sizing:border-box}body{background:#101425;color:#eef3ff;font:16px/1.55 system-ui;margin:0}main{max-width:790px;padding:5vh 5%;margin:auto}
+h1{font-size:clamp(27px,5vw,44px);line-height:1.1}p{color:#ccd4e6}
+section{padding:16px;background:#1c263e;border-radius:14px;margin:12px 0}
+small,a{color:#68e7d2}button,input::file-selector-button{font:inherit;background:#83eedb;color:#142032;border:0;font-weight:650;padding:10px 18px;border-radius:8px;margin:6px;cursor:pointer}
+button:disabled{opacity:.4}input{width:100%}iframe{width:100%;height:calc(100dvh - 54px);border:0;display:block}header{height:54px;background:#101425}
+header button{padding:6px 12px}summary{cursor:pointer}#error{color:#ffaea5}code{overflow-wrap:anywhere}
+</style>
+<main>
+<small>RHYTHM FORGE · V3 / EXPERIMENTAL</small>
+<h1>Ba cặp chart, cùng bản nhạc</h1>
+<p>So hai bản V3. Chơi A rồi B ở cặp 1 và 3, B rồi A ở cặp 2. Giữ nguyên offset, tốc độ 1× và âm lượng. Mỗi lượt khoảng 23 giây. Dùng cửa sổ riêng tư để tách dữ liệu thử. Game có thể lưu chart và bản nhạc vào bộ nhớ trình duyệt.</p>
+<div id="one"></div>
+<section><label for="audio">Cặp 2 và 3 dùng file <code>rc-playtest/galaxy.wav</code> trong thư mục bạn đã giải nén.</label>
+<input id="audio" type="file" accept=".wav"><div role="status" id="state">File chỉ được đọc trên máy bạn.</div></section>
+<div id="others"></div>
+<p id="error" role="alert"></p>
+<p>Ghi lại cảm giác bám nhịp, tiếng bị bỏ qua, độ tự nhiên khi đổi tay và LN. Ghi mốc giây nếu thấy lệch. Bạn có thể chọn hòa. Trang không gửi điểm đi.</p>
+<details><summary>Hiện đáp án sau khi chấm</summary><div id="answers"></div></details>
+<p><small>Nhạc cặp 1 • <a href="https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1400039">Volatile Reaction</a> của Kevin MacLeod. <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Cắt giây 20–44 và đổi sang WAV mono.</small></p>
+</main>
+<div id="game" hidden><header><button id="back">‹ Trở lại</button><span id="now"></span></header></div>
+<script>
+const data=/*LOCAL_DATA*/;
+const el=id=>document.getElementById(id);
+const menu=document.querySelector('main');
+const decode=s=>Uint8Array.from(atob(s),x=>x.charCodeAt(0));
+const local=new File([decode(data.wav)],'Volatile.wav',{type:'audio/wav'});
+let galaxy, frame, playerURL, generation=0;
+el('audio').onchange=async e=>{
+ const seq=++generation;
+ galaxy=null;
+ el('others').querySelectorAll('button').forEach(b=>b.disabled=true);
+ const file=e.target.files[0];
+ if(!file)return;
+ const bytes=file.size<2000000?await file.arrayBuffer():null;
+ const hash=bytes&&Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),x=>x.toString(16).padStart(2,'0')).join('');
+ if(seq!==generation)return;
+ if(hash!==data.hash){el('state').textContent='File không khớp. Hãy chọn bản WAV 22,2 giây trong rc-playtest.';return;}
+ galaxy=file;
+ el('state').textContent='Đã xác nhận đúng bản WAV.';
+ el('others').querySelectorAll('button').forEach(b=>b.disabled=false);
+};
+function back(){
+ frame?.remove();frame=null;menu.hidden=false;el('game').hidden=true;
+}
+el('back').onclick=back;
+async function play(pair,num,i){
+ const audio=num?galaxy:local;
+ const chart=pair.charts[i];
+ el('error').textContent='';
+ menu.hidden=true;el('game').hidden=false;el('now').textContent='Cặp '+(num+1)+' · '+'AB'[i];
+ const f=frame=document.createElement('iframe');
+ f.allow="autoplay; fullscreen 'none'";f.title='Rhythm Forge Lite';
+ playerURL??=URL.createObjectURL(new Blob([decode(data.player)],{type:'text/html;charset=utf-8'}));
+ f.src=playerURL;
+ el('game').append(f);
+ function setFile(input,file){
+   const transfer=new DataTransfer();transfer.items.add(file);
+   input.files=transfer.files;input.dispatchEvent(new Event('change',{bubbles:true}));
+ }
+ async function wait(fn){
+   const until=performance.now()+20000;
+   while(frame===f && performance.now()<until){
+     const element=f.contentDocument && fn(f.contentDocument);
+     if(element)return element;
+     await new Promise(r=>setTimeout(r,80));
+   }
+   throw Error('Không mở được game. Hãy kiểm tra quyền lưu dữ liệu của trình duyệt.');
+ }
+ try {
+   (await wait(d=>d.querySelector('[aria-label="Skip intro"]')||Array.from(d.querySelectorAll('button')).find(b=>b.textContent.trim()==='Skip intro'))).click();
+   (await wait(d=>!d.querySelector('#rf-splash') && d.querySelector('.lz-top [data-screen="generator"], .rf-mobile-menu [data-screen="generator"]'))).click();
+   setFile(await wait(d=>d.querySelector('[data-action="choose-audio"] input')),audio);
+   const input=await wait(d=>d.querySelector('.source-details')?.textContent.includes(audio.name) && d.querySelector('[data-field="import-chart"]'));
+   setFile(input,new File([JSON.stringify(chart)],'review.json',{type:'application/json'}));
+   (await wait(d=>d.querySelector('[data-action="preview-chart"]'))).click();
+   f.focus();
+ } catch(e){if(f===frame){back();el('error').textContent=e.message;}}
+}
+data.pairs.forEach((pair,n)=>{
+ const box=document.createElement('section');
+ box.textContent=(n+1)+' · '+pair.title+' / '+pair.charts[0].metadata.difficulty.toUpperCase()+' ';
+ for(const i of [0,1]){
+   const b=document.createElement('button');b.disabled=n>0;b.textContent='Chơi '+'AB'[i];
+   b.onclick=()=>play(pair,n,i);box.append(b);
+ }
+ el(n?'others':'one').append(box);
+ const row=document.createElement('p');
+ row.textContent='Cặp '+(n+1)+' · Bản mới là '+(pair.first==='recovery-1'?'A':'B');
+ el('answers').append(row);
+});
+</script></html>

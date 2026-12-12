@@ -936,7 +936,7 @@ async function requestGameFullscreen(){
   // Some mobile browsers enter landscape as soon as native fullscreen starts.
   // Automatic uses the responsive playfield in the regular browser viewport.
   if(touchDevice&&(orientation==='auto'||!screen.orientation?.lock))return;
-  if(document.fullscreenElement||!root.requestFullscreen)return;
+  if(document.fullscreenEnabled===false||document.fullscreenElement||!root.requestFullscreen)return;
   try{
     await root.requestFullscreen({navigationUI:'hide'});
     if(state.screen!=='loader'&&state.screen!=='game'){exitBrowserFullscreen();return;}
