@@ -71,3 +71,22 @@ for (const split of ['development','holdout']) {
   assert.ok(mean(gains)>0);
   console.log('PASS',split,tracks.length,'tracks and',rows.length,'level controls');
 }
+
+const voices = load('voices');
+const prior = load('voices-before',reference);
+assert.equal(voices.length,prior.length);
+const improvements = [];
+for (const [index,test] of voices.entries()) {
+  const control = prior[index];
+  for (const prop of ['low','high','level','noise','decay']) assert.equal(test[prop],control[prop]);
+  assert.equal(test.scores.length,2);
+  for (const [i,row] of test.scores.entries()) {
+    const before = control.scores[i];
+    assert.equal(row.difficulty,before.difficulty);
+    assert.ok(row.attacks.f1 >= before.attacks.f1-.050001);
+    if (test.level === .018) improvements.push(row.chords.f1-before.chords.f1);
+    else assert.deepEqual(row,before);
+  }
+}
+assert.ok(mean(improvements)>0);
+console.log('PASS voice controls, quiet chord F1 change in points', (100*mean(improvements)).toFixed(2));

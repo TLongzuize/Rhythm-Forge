@@ -6,8 +6,8 @@ const { performance } = require('node:perf_hooks');
 const [engine, url, wav, mode] = process.argv.slice(2);
 const playwright = require('playwright-core');
 
-async function savedCharts(page) {
-  return page.evaluate(async () => {
+async function savedCharts(page, name = 'Signal-Shift.wav') {
+  return page.evaluate(async audioName => {
     const db = await new Promise((resolve, reject) => {
       const request = indexedDB.open('rhythm-forge-usp1');
       request.onsuccess = () => resolve(request.result);
@@ -19,9 +19,9 @@ async function savedCharts(page) {
         request.onsuccess = () => resolve(request.result);
         request.onerror = () => reject(request.error);
       });
-      return projects.find(p => p.audioName === 'Signal-Shift.wav')?.charts;
+      return projects.find(p => p.audioName === audioName)?.charts;
     } finally { db.close(); }
-  });
+  }, name);
 }
 
 async function run() {
@@ -127,6 +127,17 @@ async function run() {
       if (value === 0.55) assert.ok(changed[0].notes.length < original[0].notes.length);
     }
     console.log('PASS density and restoration');
+    // Scale the original PCM16 fixture without changing its timing or header.
+    const quiet = Buffer.from(audio);
+    assert.equal(quiet.readUInt16LE(quiet.indexOf('fmt ') + 22), 16);
+    for (let i = quiet.indexOf('data') + 8; i < quiet.length; i += 2)
+      quiet.writeInt16LE(Math.round(quiet.readInt16LE(i) / 20), i);
+    await load({name:'Low-Level.wav', mimeType:'audio/wav', buffer:quiet});
+    await generate();
+    const soft = await savedCharts(page, 'Low-Level.wav');
+    assert.equal(soft.length, 4);
+    assert.ok(soft.every(c => c.generator.analysisGain > 1 && c.notes.length));
+    console.log('PASS quiet source switch', soft[0].generator.analysisGain);
     await enter();
     const restored = await savedCharts(page);
     assert.deepEqual(restored.map(c => c.notes), original.map(c => c.notes));
@@ -153,7 +164,7 @@ async function run() {
     assert.deepEqual(errors, []);
     console.log('PASS', engine, url, 'V2 default, V3 generation, cancel, save, reload, keyboard play and replay');
   } catch (error) {
-    console.error(errors, (await page.locator('body').innerText()).slice(0,750));
+    console.error(errors, (await page.locator('body').innerText({timeout:1000}).catch(()=>'Page unavailable')).slice(0,750));
     throw error;
   } finally { await context.close(); }
 }
