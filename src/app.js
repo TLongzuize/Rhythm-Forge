@@ -1769,6 +1769,7 @@ function clearLoader(){clearTimeout(loaderTimer);clearInterval(loaderTick);loade
 function openLoader(chart,fn,meta={}){clearLoader();songResumeId=state.project?.id||songResumeId;requestGameFullscreen();pauseMenuBgm();pauseWinterMusic();stopSongPreview();primeLatency();audio.pause();state.paused=false;state.loader={chart,fn,meta,t0:performance.now()};state.screen='loader';render();loaderTimer=setTimeout(launchLoader,LOADER_MS);}
 function launchLoader(){const l=state.loader;if(!l||state.screen!=='loader')return;clearLoader();l.fn();}
 function prepareGameAudio(src){
+  finishAudioPrime?.();
   if(audio.src!==new URL(src,location.href).href)audio.src=src;
 }
 function startGame(chart=state.chart,reset=true,autoplay=null,extras={}){
@@ -4181,7 +4182,28 @@ function navigate_to_library(){route('library');}
 
 
 // The start gesture unlocks browser audio before the visual transition into Home.
-const SILENT_WAV='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
+// Prime the existing recording inside the gesture. Swapping the preloaded
+// source for an empty WAV and back can stall WebKit's media pipeline.
+// A delayed play promise must never pause a subsequent game or restore
+// the demo over a recording selected from the library.
+let finishAudioPrime=null;
+function unlockGameplayAudio(){
+  if(audioUnlocked)return;
+  audioUnlocked=true;
+  const source=audio.src;
+  const finish=()=>{
+    if(finishAudioPrime!==finish)return;
+    finishAudioPrime=null;
+    if(audio.src===source){
+      audio.pause();
+      if(audio.currentTime>0)audio.currentTime=0;
+    }
+    audio.muted=false;
+  };
+  finishAudioPrime=finish;
+  audio.muted=true;
+  try{void audio.play().then(finish,finish);}catch{finish();}
+}
 function applySplashTheme(el,festival,mayRevealArtwork){
   if(!mayRevealArtwork())return;
   const lunar=usesLunarTheme();
@@ -4270,8 +4292,7 @@ function showSplash(replay=false){
     started=true;
     bgmUnlocked=true;
     try{primeLatency();latCtx?.resume?.();}catch{}
-    // Unlock the gameplay <audio> element inside this user gesture so later programmatic play() is allowed (iOS/Safari).
-    if(!audioUnlocked)try{audioUnlocked=true;const keep=audio.src;audio.muted=true;audio.src=SILENT_WAV;void audio.play().then(()=>{audio.pause();audio.muted=false;audio.src=keep;}).catch(()=>{audio.muted=false;audio.src=keep;});}catch{}
+    unlockGameplayAudio();
     resumeMenuMusic();
     logo.disabled=true;
     skip.focus({preventScroll:true});
