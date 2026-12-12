@@ -1,4 +1,4 @@
-"""Fetch three fixed MAESTRO v3 performances for offline qualification."""
+"""Fetch fixed MAESTRO v3 performances for offline qualification."""
 import csv
 import io
 import json
@@ -50,7 +50,8 @@ def main(directory):
     records = list(csv.DictReader(meta.splitlines()))
     with zipfile.ZipFile(Archive()) as archive:
         for output, split, rank in [('train','train',0), ('validation','validation',0), ('test','test',0),
-                                    ('unseen-validation','validation',1), ('unseen-test','test',1)]:
+                                    ('unseen-validation','validation',1), ('unseen-test','test',1),
+                                    ('reserve-validation','validation',2), ('reserve-test','test',2)]:
             # Choose independently of generated charts or musical statistics.
             entry = sorted((r for r in records if r['split']==split and float(r['duration'])>=35),
                            key=lambda r: (float(r['duration']),r['audio_filename']))[rank]
