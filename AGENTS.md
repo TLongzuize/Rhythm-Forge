@@ -7,3 +7,8 @@
 - Preserve data-only pack ingestion, bounded assets, safe text and atomic catalog/archive writes. Keep the browser and SDK on the same validation rules. Update the standalone bundler and RF-USP worker dependency lists with new runtime modules.
 - Verify normal UI flows on Web, Full and Lite. Record viewport and real-device scope separately, test failed storage operations and exercise existing Winter, gameplay and RF-USP regression cases before release.
 - Use the [format specification](docs/development/RF_CONTENT_PACK_1_0.md), [development checkpoint](docs/development/V050_PROGRESS.md) and [release qualification](docs/development/V050_QUALIFICATION.md). Publishing, pushing and deploying production require explicit project owner approval.
+
+## V3 candidate
+
+- See `benchmarks/v3-contour/PROTOCOL.md` and `REPORT.md` in the source tree. Retain `rf-v3`, V2 default and the Experimental badge pending player and device review. Treat shipped research fixtures as regression tests once inspected.
+- Run `node scripts/benchmark-v3-acceptance.mjs /tmp/rf-audio` before the V3 UI test. Serve the built Web directory and run `node scripts/browser-v3-acceptance.cjs chromium http://127.0.0.1:4173 /tmp/rf-audio/Signal-Shift.wav batch` with playwright-core 1.57.0 available. Keep research recordings out of distributions.

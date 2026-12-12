@@ -104,7 +104,7 @@ The archived 12-track comparison covers 48 charts per engine. Note-weighted hold
 
 ### RF Generator V3 — Next-Generation Chart Generator
 
-The current V3 build combines measured spectral arrivals with recurring rhythmic figures and voiced accents. V2 remains the default. [Engineering evidence](benchmarks/v3-event-validation/REPORT.md) · [Six playable comparisons](benchmarks/v3-event-validation/README.md)
+The experimental V3 build protects stronger phrase entrances, spaces repeated jumps on Hard and measures quiet transients. V2 remains the default. [Engineering evidence and open gates](benchmarks/v3-contour/REPORT.md) · [Six playable comparisons](benchmarks/v3-event-validation/README.md)
 
 **Experimental.** Select **Generate → RF Generator V3** to generate the four difficulties. V3 measures attacks in the decoded audio, groups them into phrases, and compares playable lane layouts. Search runs automatically within a deterministic budget tuned to song length and device resource limits. The difficulty determines spacing, chords and hold limits. V3 runs locally in a Web Worker, including in the standalone HTML.
 

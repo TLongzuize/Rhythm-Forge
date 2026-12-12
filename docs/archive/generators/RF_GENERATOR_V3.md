@@ -1,6 +1,6 @@
 # RF Generator V3 development report
 
-**Status — NOT RELEASE READY.** The current experimental composition revision is `spectral-1`. V2 remains the default. The spectral envelope path measures frequency-specific arrivals, recurring intervals and simultaneous pitch evidence. The search can retain a supported chord on another finger at a measured hold start. Legacy revision options replay earlier charts. [Current evidence and reproduction commands](../../../benchmarks/v3-event-validation/REPORT.md) · [Playable comparisons](../../../benchmarks/v3-event-validation/README.md) · [Preserved phrase-1 report](../../../benchmarks/v3-phrase-validation/REPORT.md)
+**Status — NOT RELEASE READY.** The current experimental composition revision is [`contour-1`](../../../benchmarks/v3-contour/REPORT.md). This archive records the preceding `spectral-1` work. V2 remains the default. The spectral envelope path measures frequency-specific arrivals, recurring intervals and simultaneous pitch evidence. The search can retain a supported chord on another finger at a measured hold start. Legacy revision options replay earlier charts. [Spectral evidence and reproduction commands](../../../benchmarks/v3-event-validation/REPORT.md) · [Playable comparisons](../../../benchmarks/v3-event-validation/README.md) · [Preserved phrase-1 report](../../../benchmarks/v3-phrase-validation/REPORT.md)
 
 ## E.0 · Automatic generation policy
 
