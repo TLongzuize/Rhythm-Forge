@@ -761,6 +761,12 @@ export function composeV3(
             t - lastPress[l] >= p.laneGap * 1.5);
         }
       }
+      // Gain can lift a pure tone across adjacent filters. Require evidence
+      // beyond that spill before voicing it as more than one key.
+      const voice = e.voice ?? e.envelope?.voice;
+      const singleVoice = contour && timeline.analysisGain > 1 && voice?.share >= .80 &&
+        !voice.dyad && !voice.pairedRise && !e.components?.independentPitch &&
+        !e.envelope?.layerPair && (e.components?.impact ?? 0) < .08;
       // Give Hard a single-key recovery on the third beat of a repeated
       // jump figure. Preserve independent pitched attacks and irregular hits.
       const crowded = contour && difficulty === 'hard' && priorChord &&
@@ -768,7 +774,7 @@ export function composeV3(
         e.band === lastChordEvent.band && e.band === priorChord.band &&
         Math.abs(t - lastChord - e.period) < e.period * 0.08 &&
         Math.abs(lastChord - priorChord.timeMs - e.period) < e.period * 0.08;
-      if (!crowded && (
+      if (!singleVoice && !crowded && (
         detailFinger !== undefined || !tonalTexture && opposite !== undefined &&
         (!phrasePlan || leavesRoomForFigure(available, opposite, next, nextOf, t, p.laneGap, figureLanes) &&
           availableChordKeys(notes, nextOf, next, t) >= 1) &&
@@ -803,7 +809,7 @@ export function composeV3(
         trace.decision = 'selected';
         trace.pattern = figure?.family ?? (jack && lane === lastLane ? 'jack' : 'single');
         trace.chordEligible = !!(detail || !tonalTexture && (accents.has(e) || localAccents?.has(e) || localAccent));
-        trace.chordDecision = previousWasChord ? 'placed' : crowded ? 'jump-recovery' : !p.chord ? 'difficulty' :
+        trace.chordDecision = previousWasChord ? 'placed' : singleVoice ? 'single-voice' : crowded ? 'jump-recovery' : !p.chord ? 'difficulty' :
           sustained && !detail && layeredAccents?.has(e) ? 'reserved-sustain' : !trace.chordEligible ? 'no-accent-evidence' :
           lanes.length < 2 ? 'finger-recovery' : detail && Math.min(delta, ahead) < chordGap ? 'adjacent-head-spacing' :
           detail && t - lastChord < cadence ? 'chord-cadence' :

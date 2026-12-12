@@ -165,3 +165,16 @@ test('Hard breaks repeated jumps with a single while preserving independent voic
   fixture.events[4].components.independentPitch = true;
   assert.equal(widths('hard')[4], 2);
 });
+
+test('a lifted isolated voice does not get a jump just because it crosses two filter bands', () => {
+  const fixture = phraseFixture(Array.from({length:12}, (_,i) => 100+i*240), i => i%2 ? {} : {
+    pulse:.8, band:0, bandSpread:.7, salience:.8, coattack:.8,
+    voice:{share:.92, hz:220}, components:{pitched:.92, impact:0}
+  });
+  fixture.analysisGain = 4;
+  const width = () => composeV3(fixture,{difficulty:'expert',compositionRevision:'contour-1'})
+    .filter(n => n.timeMs === 1060).length;
+  assert.equal(width(),1);
+  fixture.events[4].voice.pairedRise = true;
+  assert.ok(width() > 1);
+});
