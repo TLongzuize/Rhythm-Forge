@@ -10,6 +10,15 @@ with sync_playwright() as p:
     browser = p.chromium.launch(headless=True, executable_path=CHROMIUM, args=['--no-sandbox','--no-proxy-server','--autoplay-policy=no-user-gesture-required'])
     page = browser.new_page(viewport={ 'width': 1440, 'height': 1000 })
     page.add_init_script("""
+      // Read the browser's actual output delay for the timed input. Observe
+      // the native context without substituting timings or a fake clock.
+      if (window.AudioContext) window.AudioContext = new Proxy(window.AudioContext, {
+        construct(target, args, newTarget) {
+          const context = Reflect.construct(target, args, newTarget);
+          if (args[0]?.latencyHint === 'interactive') window.__rfOutput = context;
+          return context;
+        }
+      });
       window.__rfWorkerCreations = 0; window.__rfIndexedDbOpenAttempts = 0;
       if (window.Worker) window.Worker = new Proxy(window.Worker, { construct(target, args) { window.__rfWorkerCreations++; return Reflect.construct(target, args); } });
       if (window.IDBFactory) { const open = IDBFactory.prototype.open; IDBFactory.prototype.open = function(...args) { window.__rfIndexedDbOpenAttempts++; return open.apply(this, args); }; }
@@ -50,8 +59,19 @@ with sync_playwright() as p:
     assert box and abs(box['width'] - 1440) < 3 and abs(box['height'] - 1000) < 3, f'play shell did not fill the viewport: {box}'
     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 2 && document.documentElement.scrollHeight <= window.innerHeight + 2"), 'play screen scrolls beyond viewport'
     # Hit the known first demo note (lane 4 at 1 second) to verify real judgement feedback.
-    page.wait_for_function("document.getElementById('global-audio') && document.getElementById('global-audio').currentTime >= 0.990", timeout=10000)
+    # The output clock trails currentTime by the device latency. Scheduling
+    # from media time alone can land outside the 45 ms window before sound
+    # reaches the output. Use the native context's reported delay.
+    page.evaluate("""() => {
+      window.demoDelay = () => Math.min(.25,
+        (window.__rfOutput?.outputLatency || 0) + (window.__rfOutput?.baseLatency || 0));
+      document.addEventListener('keydown', event => {
+        window.firstKey = [event.code, document.getElementById('global-audio').currentTime, demoDelay()];
+      }, {once: true, capture: true});
+    }""")
+    page.wait_for_function("document.getElementById('global-audio').currentTime >= 1 + demoDelay()", polling=4, timeout=10000)
     page.keyboard.press('k')
+    print('First demo input, media time and output delay', page.evaluate("window.firstKey"))
     page.wait_for_function("document.querySelector('#last-judgement').textContent === 'MARVELOUS'", timeout=1000)
     assert page.locator('#last-judgement').inner_text().lower() == 'marvelous', 'input did not trigger expected hit judgement'
     page.locator('[data-action="pause-game"]').click()
@@ -127,7 +147,25 @@ with sync_playwright() as p:
     page.wait_for_function("document.querySelector('#global-audio').currentTime >= 0.98", timeout=10000)
     page.keyboard.press('k')
     page.wait_for_function("document.querySelector('#last-judgement').textContent !== 'READY'", timeout=1000)
-    page.evaluate("const a=document.getElementById('global-audio'); a.currentTime=a.duration-1")
+    # A buffered WAV on a server without byte ranges can still have a
+    # zero-length seekable interval. Chromium clamps a premature seek to 0.
+    # Seek only inside a reported range, or play through to the final second.
+    duration_ms = page.evaluate("""() => {
+      const a = document.getElementById('global-audio');
+      return Math.ceil(1000 * a.duration / a.playbackRate);
+    }""")
+    page.wait_for_function("""() => {
+      const a = document.getElementById('global-audio');
+      const target = a.duration - 1;
+      if (a.ended || a.currentTime >= target) return true;
+      for (let i = 0; i < a.seekable.length; i++) {
+        if (a.seekable.start(i) <= target && target <= a.seekable.end(i)) {
+          a.currentTime = target;
+          return true;
+        }
+      }
+      return false;
+    }""", timeout=duration_ms)
     page.get_by_role('button', name='Watch replay', exact=True).wait_for(timeout=5000)
     assert page.locator('.osu-results').count() == 1, 'results screen did not render'
     if errors:
