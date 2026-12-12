@@ -119,7 +119,7 @@ if target['winter_media']:
     assets = {**dict.fromkeys(tracks, 'audio/mpeg'), **dict.fromkeys(scenes, 'image/jpeg')}
     for file, mime in sorted(assets.items()):
         encoded = base64.b64encode((winter_dir / file).read_bytes()).decode('ascii')
-        winter_assets.append(f'<script type="application/octet-stream" id="rf-asset-{escape(file)}" data-mime="{mime}">{encoded}</script>')
+        winter_assets.append(f'<div hidden id="rf-asset-{escape(file)}" data-mime="{mime}" data-bytes="{encoded}"></div>')
 winter_asset_source = "return new URL('./public/winter/' + file, document.baseURI).href;"
 winter_asset_wrapper = "return loadWinterAsset(file);"
 winter_loader = """const loadWinterAsset=(()=>{
@@ -128,7 +128,7 @@ winter_loader = """const loadWinterAsset=(()=>{
     if(urls.has(file))return urls.get(file);
     const asset=document.getElementById('rf-asset-'+file);
     if(!asset)return '';
-    const encoded=asset.textContent;
+    const encoded=asset.dataset.bytes;
     const bytes=Uint8Array.fromBase64?Uint8Array.fromBase64(encoded):Uint8Array.from(atob(encoded),char=>char.charCodeAt(0));
     const url=URL.createObjectURL(new Blob([bytes],{type:asset.dataset.mime}));
     urls.set(file,url);
@@ -144,8 +144,25 @@ for path in feature_paths:
     elif path == 'rf-winter.js':
         asset_lookup = winter_asset_wrapper if target['winter_media'] else "return '';"
         feature_modules += flatten_feature(path, (winter_asset_source, asset_lookup))
-    elif path == 'winter-charts.js' and not target['winter_chartbook']:
-        feature_modules += 'const WINTER_CHARTS = Object.freeze({});\n'
+    elif path == 'winter-charts.js':
+        if not target['winter_chartbook']:
+            feature_modules += 'const WINTER_CHARTS = Object.freeze({});\n'
+            continue
+        # Avoid compiling a multi-megabyte object literal in WebKit. One
+        # inert record per song bounds the parser's largest text node.
+        source = Path('src/winter-charts.js').read_text()
+        records = json.loads(source.split('export const WINTER_CHARTS = ', 1)[1].strip().removesuffix(';'))
+        for key, charts in records.items():
+            payload = json.dumps([key, charts], separators=(',', ':')).replace('<', r'\u003c')
+            winter_assets.append(f'<script type="application/json" class="rf-chart-data">{payload}</script>')
+        feature_modules += """const WINTER_CHARTS = Object.fromEntries(
+  Array.from(document.querySelectorAll('script.rf-chart-data'), element => {
+    const entry = JSON.parse(element.textContent);
+    element.remove();
+    return entry;
+  })
+);
+"""
     else:
         feature_modules += flatten_feature(path)
 for path in feature_paths:

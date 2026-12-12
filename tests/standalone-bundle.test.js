@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { WINTER_CHARTS } from '../src/winter-charts.js';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
@@ -46,7 +47,7 @@ test('standalone bundle binds every core dependency and can build a tempo map', 
     assert.match(html, /\.gen-mode-grid\s*\{/, 'mode card styling must be embedded in the standalone HTML');
     assert.match(script, /osu-menu lz-menu open/, 'the home action strip must be visible on first launch');
 
-    const soundtrack = html.match(/<script type="application\/octet-stream" id="rf-asset-jingle-bells\.mp3" data-mime="audio\/mpeg">([A-Za-z0-9+/=]+)<\/script>/);
+    const soundtrack = html.match(/<div hidden id="rf-asset-jingle-bells\.mp3" data-mime="audio\/mpeg" data-bytes="([A-Za-z0-9+/=]+)"><\/div>/);
     assert.ok(soundtrack, 'standalone audio must be stored outside executable JavaScript');
     assert.deepEqual(Buffer.from(soundtrack[1], 'base64'), readFileSync('public/winter/jingle-bells.mp3'));
     assert.ok(!script.includes(soundtrack[1]), 'encoded audio must stay outside executable JavaScript');
@@ -67,7 +68,14 @@ test('standalone bundle binds every core dependency and can build a tempo map', 
       globalThis.__rfStandaloneSmoke = map.segments[0].bpm;
     `;
     const context = { console, performance, setTimeout, clearTimeout, Date, Math, Map, Set, Uint8Array, Float32Array, ArrayBuffer, DataView, Blob, URL, TextEncoder, TextDecoder };
-    vm.runInNewContext(`${modulePreamble}\n${smoke}`, context, { timeout: 20000 });
+    const data = [...html.matchAll(/<script type="application\/json" class="rf-chart-data">([^<]+)<\/script>/g)];
+    context.document = { querySelectorAll(selector) {
+      assert.equal(selector, 'script.rf-chart-data');
+      return data.map(([, textContent]) => ({ textContent, remove() {} }));
+    }};
+    vm.runInNewContext(`${modulePreamble}
+globalThis.chartData = JSON.stringify(WINTER_CHARTS);\n${smoke}`, context, { timeout: 20000 });
+    assert.deepEqual(JSON.parse(context.chartData), WINTER_CHARTS);
     assert.ok(Math.abs(context.__rfStandaloneSmoke - 120) < 3, `expected 120 BPM, received ${context.__rfStandaloneSmoke}`);
 
     const worker = script.match(/new Blob\(\[("(?:\\.|[^"\\])*")\],\{type:'text\/javascript'\}\)/);
