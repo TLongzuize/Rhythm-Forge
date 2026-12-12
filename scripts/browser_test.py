@@ -110,21 +110,24 @@ with sync_playwright() as p:
     # Test portrait and landscape viewports while in play: neither should rotate or overflow.
     page.set_viewport_size({'width':390,'height':844})
     demo()
-    page.locator('#game-canvas').wait_for(state='visible', timeout=5000)
     assert page.evaluate("window.innerWidth < window.innerHeight"), 'test viewport should remain portrait'
     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 2 && document.documentElement.scrollHeight <= window.innerHeight + 2"), 'portrait play screen overflowed the viewport'
     assert page.locator('.game-song, #hud-combo, #judge-counts').count() == 0
     page.locator('.play-controls [data-action="exit-game"]').click()
     page.set_viewport_size({'width':844,'height':390})
     demo()
-    page.locator('#game-canvas').wait_for(state='visible', timeout=5000)
     assert page.evaluate("window.innerWidth > window.innerHeight"), 'test viewport should remain landscape'
     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 2 && document.documentElement.scrollHeight <= window.innerHeight + 2"), 'landscape play screen overflowed the viewport'
     page.locator('.play-controls [data-action="exit-game"]').click()
     # End a separate run and verify that results still work.
     demo()
-    page.wait_for_function("document.getElementById('global-audio') && document.getElementById('global-audio').currentTime > 0.2", timeout=10000)
-    page.evaluate("const a=document.getElementById('global-audio'); a.currentTime=Math.max(0,a.duration-0.06); a.play()")
+    # The audio element is shared across sessions. Wait for this run to
+    # actually judge an input before seeking past most of the demo.
+    page.locator('#rhythm-game[data-playback="playing"]').wait_for(timeout=10000)
+    page.wait_for_function("document.querySelector('#global-audio').currentTime >= 0.98", timeout=10000)
+    page.keyboard.press('k')
+    page.wait_for_function("document.querySelector('#last-judgement').textContent !== 'READY'", timeout=1000)
+    page.evaluate("const a=document.getElementById('global-audio'); a.currentTime=a.duration-1")
     page.get_by_role('button', name='Watch replay', exact=True).wait_for(timeout=5000)
     assert page.locator('.osu-results').count() == 1, 'results screen did not render'
     if errors:

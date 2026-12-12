@@ -12,6 +12,8 @@ import { generateV3Set } from '../src/v3/engine.js';
 const [out, signal, lite] = process.argv.slice(2);
 assert.ok(lite, 'Supply a fresh directory, Signal-Shift.wav and the local Lite HTML');
 mkdirSync(out);
+copyFileSync('benchmarks/v3-contour/PLAYTEST.md',join(out,'README.md'));
+copyFileSync('LICENSE',join(out,'LICENSE'));
 copyFileSync(lite, join(out, 'Play.html'));
 const key = {};
 for (const [folder,source,title,index,offset,control] of [

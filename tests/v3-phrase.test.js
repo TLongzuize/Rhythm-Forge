@@ -178,3 +178,22 @@ test('a lifted isolated voice does not get a jump just because it crosses two fi
   fixture.events[4].voice.pairedRise = true;
   assert.ok(width() > 1);
 });
+
+test('two quiet ringing tones supply independent peak evidence while a single tone stays unpaired', () => {
+  const pcm = new Float32Array(sampleRate * 8);
+  for (let head = 0; head < 12; head++) {
+    const start = Math.round(sampleRate*(.3 + head*.6));
+    for (let i = 0; i < sampleRate*.6; i++) {
+      const t = i / sampleRate;
+      const voice = hz => Math.sin(2*Math.PI*hz*t);
+      pcm[start+i] = .016*Math.exp(-4*t)*(voice(520)+(head%2 ? 0 : .9*voice(730)));
+    }
+  }
+  const result = analyzeV3(pcm,sampleRate);
+  assert.ok(result.analysisGain > 1);
+  for (let i = 0; i < 12; i++) {
+    const event = result.events.find(e=>Math.abs(e.timeMs-(300+i*600))<15);
+    assert.ok(event);
+    assert.equal(!!event.voice?.pairedRise, i%2 === 0);
+  }
+});

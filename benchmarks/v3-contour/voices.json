@@ -25,14 +25,14 @@
           "meanErrorMs": 0.0227
         },
         "chords": {
-          "detected": 12,
+          "detected": 11,
           "annotated": 11,
           "matched": 11,
-          "unmatchedHeads": 1,
+          "unmatchedHeads": 0,
           "missedReferences": 0,
-          "precision": 0.9167,
+          "precision": 1,
           "recall": 1,
-          "f1": 0.9565,
+          "f1": 1,
           "signedMedianMs": 0,
           "medianErrorMs": 0,
           "p90ErrorMs": 0,
@@ -60,14 +60,14 @@
           "meanErrorMs": 0.0227
         },
         "chords": {
-          "detected": 13,
+          "detected": 11,
           "annotated": 11,
           "matched": 11,
-          "unmatchedHeads": 2,
+          "unmatchedHeads": 0,
           "missedReferences": 0,
-          "precision": 0.8462,
+          "precision": 1,
           "recall": 1,
-          "f1": 0.9167,
+          "f1": 1,
           "signedMedianMs": 0,
           "medianErrorMs": 0,
           "p90ErrorMs": 0,
@@ -183,20 +183,20 @@
           "meanErrorMs": 0.8182
         },
         "chords": {
-          "detected": 1,
+          "detected": 11,
           "annotated": 11,
-          "matched": 0,
-          "unmatchedHeads": 1,
-          "missedReferences": 11,
-          "precision": 0,
-          "recall": 0,
-          "f1": 0,
-          "signedMedianMs": null,
-          "medianErrorMs": null,
-          "p90ErrorMs": null,
-          "p95ErrorMs": null,
-          "maxErrorMs": null,
-          "meanErrorMs": null
+          "matched": 11,
+          "unmatchedHeads": 0,
+          "missedReferences": 0,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "signedMedianMs": 0,
+          "medianErrorMs": 0,
+          "p90ErrorMs": 0,
+          "p95ErrorMs": 0,
+          "maxErrorMs": 0,
+          "meanErrorMs": 0
         }
       },
       {
@@ -218,20 +218,20 @@
           "meanErrorMs": 0.8182
         },
         "chords": {
-          "detected": 1,
+          "detected": 11,
           "annotated": 11,
-          "matched": 0,
-          "unmatchedHeads": 1,
-          "missedReferences": 11,
-          "precision": 0,
-          "recall": 0,
-          "f1": 0,
-          "signedMedianMs": null,
-          "medianErrorMs": null,
-          "p90ErrorMs": null,
-          "p95ErrorMs": null,
-          "maxErrorMs": null,
-          "meanErrorMs": null
+          "matched": 11,
+          "unmatchedHeads": 0,
+          "missedReferences": 0,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "signedMedianMs": 0,
+          "medianErrorMs": 0,
+          "p90ErrorMs": 0,
+          "p95ErrorMs": 0,
+          "maxErrorMs": 0,
+          "meanErrorMs": 0
         }
       }
     ]

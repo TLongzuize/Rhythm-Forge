@@ -149,18 +149,24 @@ async function run() {
     if (await action('resume-audio').isVisible()) await action('resume-audio').click();
     await page.waitForFunction(() => document.querySelector('#global-audio').currentTime > 0.60);
     for (const key of ['d','f','j','k']) await page.keyboard.press(key);
-    const readScore = () => page.locator('#hud-score').innerText();
-    await page.waitForFunction(() => document.querySelector('#global-audio').currentTime > 1);
-    const firstScore = await readScore();
-    assert.ok(Number(firstScore.replaceAll(',', '')) > 0);
+    // Compare after the last release before the 3.5–5.1 s rest. At 1 s
+    // input can still be in flight and a miss may not yet have been judged.
+    const snapshot = async () => {
+      await page.waitForFunction(() => document.querySelector('#global-audio').currentTime >= 4.2);
+      return page.evaluate(() => ({
+        score: document.querySelector('#hud-score').innerText,
+        accuracy: document.querySelector('#hud-accuracy').innerText
+      }));
+    };
+    const firstScore = await snapshot();
+    assert.ok(Number(firstScore.score.replaceAll(',', '')) > 0);
     await page.getByRole('button', {name:'Watch replay', exact:true}).click({timeout:40000});
     await action('loader-start').click();
     await page.locator('#game-canvas').waitFor();
     await page.locator('#spectator-position').waitFor({state:'attached'});
     if (await action('resume-audio').isVisible()) await action('resume-audio').click();
-    await page.waitForFunction(() => document.querySelector('#global-audio').currentTime > 1);
-    assert.equal(await readScore(), firstScore);
-    console.log('Score matched at 1 s', firstScore);
+    assert.deepEqual(await snapshot(), firstScore);
+    console.log('Score and accuracy matched in the first rest', firstScore);
     assert.deepEqual(errors, []);
     console.log('PASS', engine, url, 'V2 default, V3 generation, cancel, save, reload, keyboard play and replay');
   } catch (error) {
