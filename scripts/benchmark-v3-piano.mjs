@@ -30,7 +30,8 @@ for (const split of splits) {
   const charts = { v1:generateChart(legacy,split,opts).chart, v2:generateRfV2(legacy,split,opts).chart,
     phrase:generateV3(old,split,{...opts, compositionRevision:'phrase-1'}).chart,
     spectral:generateV3(old,split,{...opts,compositionRevision:'spectral-1'}).chart,
-    contour:generateV3(tl,split,opts).chart };
+    contour:generateV3(tl,split,{...opts,compositionRevision:'contour-1'}).chart,
+    recovery:generateV3(tl,split,{...opts,compositionRevision:'recovery-1'}).chart };
   const stats = {};
   for (const [key,c] of Object.entries(charts)) {
     const byTime = Map.groupBy(c.notes, n => n.timeMs);

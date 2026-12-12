@@ -1,4 +1,4 @@
-// Paired 24s MAESTRO excerpts. Supply a second checkout at 4961709.
+// Paired 24s MAESTRO excerpts. Supply the baseline checkout to compare.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
