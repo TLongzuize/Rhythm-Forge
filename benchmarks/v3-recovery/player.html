@@ -58,8 +58,13 @@ async function play(pair,num,i){
  const f=frame=document.createElement('iframe');
  f.setAttribute('data-inline-playback','');
  f.allow="autoplay; fullscreen 'none'";f.title='Rhythm Forge Lite';
- playerURL??=URL.createObjectURL(new Blob([decode(data.player)],{type:'text/html;charset=utf-8'}));
- f.src=playerURL;
+ // Chromium assigns a fresh opaque origin to blob:null from a local file.
+ // srcdoc inherits the parent context, allowing the normal import controls.
+ if(location.protocol==='file:')f.srcdoc=new TextDecoder().decode(decode(data.player));
+ else {
+   playerURL??=URL.createObjectURL(new Blob([decode(data.player)],{type:'text/html;charset=utf-8'}));
+   f.src=playerURL;
+ }
  el('game').append(f);
  function setFile(input,file){
    const transfer=new DataTransfer();transfer.items.add(file);
