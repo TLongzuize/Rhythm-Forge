@@ -167,6 +167,7 @@ export function interpretTimeline(analysis, { bpmOverride, offsetOverrideMs, eff
   };
   const spectralAttacks = interpretAdditional(analysis.spectralAttacks);
   return {
+    ...(analysis.analysisGain ? {analysisGain:analysis.analysisGain} : {}),
     envelopes:interpretAdditional(analysis.envelopes),
     events: timeline,
     spectralAttacks,
@@ -224,7 +225,30 @@ function measureHold(event, energy, hopMs, nextAttack, durationMs) {
   return undefined;
 }
 
-export function analyzeV3(samples, sampleRate, onProgress = () => {}, rawTrace) {
+// Lift only uniformly low-level, high-contrast recordings. Peak alone
+// would amplify steady hiss. Bound both gain and the resulting RMS level.
+function quietRecordingGain(samples, sampleRate) {
+  if (!(samples instanceof Float32Array) || !samples.length || samples.length > sampleRate*1800) return 1;
+  let peak = 0, power = 0;
+  for (let i = 0; i < samples.length; i++) {
+    const x = samples[i];
+    peak = Math.max(peak, Math.abs(x));
+    if (peak >= .1) return 1;
+    power += x*x;
+  }
+  const rms = Math.sqrt(power / samples.length);
+  if (!(peak >= .002 && peak >= 4*rms)) return 1;
+  return Math.max(1, Math.min(12, .1/peak, .012/rms));
+}
+
+export function analyzeV3(samples, sampleRate, onProgress = () => {}, rawTrace, {quietGain = true, ownsSamples = false} = {}) {
+  const analysisGain = quietGain ? quietRecordingGain(samples, sampleRate) : 1;
+  if (analysisGain > 1) {
+    // The worker owns a transferred buffer. Direct callers retain their original PCM.
+    const lifted = ownsSamples ? samples : new Float32Array(samples.length);
+    for (let i = 0; i < samples.length; i++) lifted[i] = samples[i] * analysisGain;
+    samples = lifted;
+  }
   const { events, energy, hopMs, durationMs } = detectAttacks(samples, sampleRate, fraction => onProgress(fraction * 0.5), rawTrace);
   const nextAttack = [Infinity, Infinity, Infinity];
   for (let i = events.length - 1; i >= 0; i--) {
@@ -270,5 +294,6 @@ export function analyzeV3(samples, sampleRate, onProgress = () => {}, rawTrace) 
     fraction => onProgress(0.5 + 0.49 * fraction), { energy, hopMs, rawTrace });
   const tempoMap = trackTempo(events, durationMs);
   onProgress(1);
-  return { events, spectralAttacks, envelopes, durationMs, quietRanges, tempoMap };
+  return { events, spectralAttacks, envelopes, durationMs, quietRanges, tempoMap,
+    ...(analysisGain > 1 ? {analysisGain} : {}) };
 }

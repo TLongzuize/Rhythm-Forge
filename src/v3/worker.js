@@ -7,7 +7,8 @@ self.onmessage = ({ data }) => {
     const progress = (value) => self.postMessage({ progress: value });
     const analysis =
       data.analysis ||
-      analyzeV3(new Float32Array(data.samples), data.sampleRate, (fraction) => progress(20 + 55 * fraction));
+      analyzeV3(new Float32Array(data.samples), data.sampleRate,
+        fraction => progress(20 + 55 * fraction), undefined, { ownsSamples:true });
     progress(78);
     const opts = { ...data.opts };
     // Older clients may send an effort preference. The application worker

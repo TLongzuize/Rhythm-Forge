@@ -61,3 +61,21 @@ test('separate plucks on the same pitch do not turn into a continuous hold', () 
   assert.deepEqual(analysis.events.map(e => Math.round(e.timeMs)), [250, 390, 530, 670, 810]);
   assert.ok(analysis.events.every(e => !e.tonalHoldEvidence));
 });
+
+test('bounded gain recovers quiet plucks without changing the source or amplifying stationary noise', () => {
+  const sr = 22050;
+  const pcm = new Float32Array(sr*4);
+  for (let i = 0; i < pcm.length; i++) {
+    const t = (i / sr) % .25;
+    pcm[i] = .004 * Math.sin(2*Math.PI*440*t) * Math.exp(-50*t);
+  }
+  const copy = pcm.slice();
+  const analysis = analyzeV3(pcm, sr);
+  assert.equal(analysis.analysisGain, 12);
+  assert.deepEqual(pcm, copy);
+  const original = analyzeV3(pcm, sr, undefined, undefined, {quietGain:false});
+  assert.ok(analysis.events.length >= 15 && analysis.events.length > original.events.length);
+  assert.deepEqual(analysis, analyzeV3(copy, sr, undefined, undefined, {ownsSamples:true}));
+  assert.equal(analyzeV3(pcm.fill(.005), sr).analysisGain, undefined);
+  assert.equal(analyzeV3(pcm.fill(0), sr).analysisGain, undefined);
+});

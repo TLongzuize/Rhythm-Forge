@@ -116,6 +116,7 @@ export function generateV3(timeline, title, opts = {}) {
       engine: 'rf-v3',
       name: 'RF Generator V3',
       version: '3.0.0-experimental',
+      ...(timeline.analysisGain ? {analysisGain:timeline.analysisGain} : {}),
       seed,
       mode,
       ...(effort === undefined ? {

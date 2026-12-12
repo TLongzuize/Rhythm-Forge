@@ -100,14 +100,16 @@ function metrics(chart, reference) {
 function evaluate(name, samples, reference) {
   console.error(name);
   const analysis = analyzeV3(samples, sr);
-  const v3 = compositionRevision => generateV3Set(analysis,name,{...settings,compositionRevision});
+  const original = analysis.analysisGain ? analyzeV3(samples,sr,undefined,undefined,{quietGain:false}) : analysis;
+  const v3 = compositionRevision => generateV3Set(compositionRevision === 'spectral-1' ? original : analysis,
+    name,{...settings,compositionRevision});
   const legacy = generateAllRfV2(analyzeSamples(samples,sr),name,settings.seed,settings);
   const results = {v2:legacy, spectral:v3('spectral-1'), candidate:v3(V3_ENGINE_REVISION)};
   assert.deepEqual(v3(V3_ENGINE_REVISION).map(r=>r.chart), results.candidate.map(r=>r.chart));
   const scores = {};
   for (const [engine, charts] of Object.entries(results))
     scores[engine] = charts.map(({chart})=>metrics(chart,reference));
-  return {name, title:reference?.title, samples:samples.length, pcm:digest(Buffer.from(samples.buffer,samples.byteOffset,samples.byteLength)), scores};
+  return {name, title:reference?.title, analysisGain:analysis.analysisGain, samples:samples.length, pcm:digest(Buffer.from(samples.buffer,samples.byteOffset,samples.byteLength)), scores};
 }
 
 const cases = held ? [synth('asymmetric',[283,141,283,141,212],.36,0,0),synth('quiet-noise',[170,170,340],.017,.001,0)]
