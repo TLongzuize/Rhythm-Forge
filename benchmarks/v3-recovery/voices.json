@@ -1,0 +1,476 @@
+[
+  {
+    "low": 330,
+    "high": 698,
+    "noise": 0.04,
+    "decay": 12,
+    "level": 0.018,
+    "scores": [
+      {
+        "difficulty": "hard",
+        "attacks": {
+          "detected": 44,
+          "annotated": 44,
+          "matched": 44,
+          "unmatchedHeads": 0,
+          "missedReferences": 0,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "signedMedianMs": 0,
+          "medianErrorMs": 0,
+          "p90ErrorMs": 0,
+          "p95ErrorMs": 0,
+          "maxErrorMs": 1,
+          "meanErrorMs": 0.0227
+        },
+        "chords": {
+          "detected": 11,
+          "annotated": 11,
+          "matched": 11,
+          "unmatchedHeads": 0,
+          "missedReferences": 0,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "signedMedianMs": 0,
+          "medianErrorMs": 0,
+          "p90ErrorMs": 0,
+          "p95ErrorMs": 0,
+          "maxErrorMs": 0,
+          "meanErrorMs": 0
+        }
+      },
+      {
+        "difficulty": "expert",
+        "attacks": {
+          "detected": 44,
+          "annotated": 44,
+          "matched": 44,
+          "unmatchedHeads": 0,
+          "missedReferences": 0,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "signedMedianMs": 0,
+          "medianErrorMs": 0,
+          "p90ErrorMs": 0,
+          "p95ErrorMs": 0,
+          "maxErrorMs": 1,
+          "meanErrorMs": 0.0227
+        },
+        "chords": {
+          "detected": 11,
+          "annotated": 11,
+          "matched": 11,
+          "unmatchedHeads": 0,
+          "missedReferences": 0,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "signedMedianMs": 0,
+          "medianErrorMs": 0,
+          "p90ErrorMs": 0,
+          "p95ErrorMs": 0,
+          "maxErrorMs": 0,
+          "meanErrorMs": 0
+        }
+      }
+    ]
+  },
+  {
+    "low": 440,
+    "high": 147,
+    "noise": 0,
+    "decay": 12,
+    "level": 0.018,
+    "scores": [
+      {
+        "difficulty": "hard",
+        "attacks": {
+          "detected": 44,
+          "annotated": 44,
+          "matched": 44,
+          "unmatchedHeads": 0,
+          "missedReferences": 0,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "signedMedianMs": 0,
+          "medianErrorMs": 0,
+          "p90ErrorMs": 0,
+          "p95ErrorMs": 0,
+          "maxErrorMs": 0,
+          "meanErrorMs": 0
+        },
+        "chords": {
+          "detected": 11,
+          "annotated": 11,
+          "matched": 11,
+          "unmatchedHeads": 0,
+          "missedReferences": 0,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "signedMedianMs": 0,
+          "medianErrorMs": 0,
+          "p90ErrorMs": 0,
+          "p95ErrorMs": 0,
+          "maxErrorMs": 0,
+          "meanErrorMs": 0
+        }
+      },
+      {
+        "difficulty": "expert",
+        "attacks": {
+          "detected": 44,
+          "annotated": 44,
+          "matched": 44,
+          "unmatchedHeads": 0,
+          "missedReferences": 0,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "signedMedianMs": 0,
+          "medianErrorMs": 0,
+          "p90ErrorMs": 0,
+          "p95ErrorMs": 0,
+          "maxErrorMs": 0,
+          "meanErrorMs": 0
+        },
+        "chords": {
+          "detected": 11,
+          "annotated": 11,
+          "matched": 11,
+          "unmatchedHeads": 0,
+          "missedReferences": 0,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "signedMedianMs": 0,
+          "medianErrorMs": 0,
+          "p90ErrorMs": 0,
+          "p95ErrorMs": 0,
+          "maxErrorMs": 0,
+          "meanErrorMs": 0
+        }
+      }
+    ]
+  },
+  {
+    "low": 587,
+    "high": 880,
+    "noise": 0,
+    "decay": 4,
+    "level": 0.018,
+    "scores": [
+      {
+        "difficulty": "hard",
+        "attacks": {
+          "detected": 44,
+          "annotated": 44,
+          "matched": 44,
+          "unmatchedHeads": 0,
+          "missedReferences": 0,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "signedMedianMs": 0,
+          "medianErrorMs": 0,
+          "p90ErrorMs": 2,
+          "p95ErrorMs": 4,
+          "maxErrorMs": 6,
+          "meanErrorMs": 0.8182
+        },
+        "chords": {
+          "detected": 11,
+          "annotated": 11,
+          "matched": 11,
+          "unmatchedHeads": 0,
+          "missedReferences": 0,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "signedMedianMs": 0,
+          "medianErrorMs": 0,
+          "p90ErrorMs": 0,
+          "p95ErrorMs": 0,
+          "maxErrorMs": 0,
+          "meanErrorMs": 0
+        }
+      },
+      {
+        "difficulty": "expert",
+        "attacks": {
+          "detected": 44,
+          "annotated": 44,
+          "matched": 44,
+          "unmatchedHeads": 0,
+          "missedReferences": 0,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "signedMedianMs": 0,
+          "medianErrorMs": 0,
+          "p90ErrorMs": 2,
+          "p95ErrorMs": 4,
+          "maxErrorMs": 6,
+          "meanErrorMs": 0.8182
+        },
+        "chords": {
+          "detected": 11,
+          "annotated": 11,
+          "matched": 11,
+          "unmatchedHeads": 0,
+          "missedReferences": 0,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "signedMedianMs": 0,
+          "medianErrorMs": 0,
+          "p90ErrorMs": 0,
+          "p95ErrorMs": 0,
+          "maxErrorMs": 0,
+          "meanErrorMs": 0
+        }
+      }
+    ]
+  },
+  {
+    "low": 330,
+    "high": 698,
+    "noise": 0.04,
+    "decay": 12,
+    "level": 0.35,
+    "scores": [
+      {
+        "difficulty": "hard",
+        "attacks": {
+          "detected": 46,
+          "annotated": 44,
+          "matched": 44,
+          "unmatchedHeads": 2,
+          "missedReferences": 0,
+          "precision": 0.9565,
+          "recall": 1,
+          "f1": 0.9778,
+          "signedMedianMs": 0,
+          "medianErrorMs": 0,
+          "p90ErrorMs": 0,
+          "p95ErrorMs": 0,
+          "maxErrorMs": 0,
+          "meanErrorMs": 0
+        },
+        "chords": {
+          "detected": 11,
+          "annotated": 11,
+          "matched": 11,
+          "unmatchedHeads": 0,
+          "missedReferences": 0,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "signedMedianMs": 0,
+          "medianErrorMs": 0,
+          "p90ErrorMs": 0,
+          "p95ErrorMs": 0,
+          "maxErrorMs": 0,
+          "meanErrorMs": 0
+        }
+      },
+      {
+        "difficulty": "expert",
+        "attacks": {
+          "detected": 46,
+          "annotated": 44,
+          "matched": 44,
+          "unmatchedHeads": 2,
+          "missedReferences": 0,
+          "precision": 0.9565,
+          "recall": 1,
+          "f1": 0.9778,
+          "signedMedianMs": 0,
+          "medianErrorMs": 0,
+          "p90ErrorMs": 0,
+          "p95ErrorMs": 0,
+          "maxErrorMs": 0,
+          "meanErrorMs": 0
+        },
+        "chords": {
+          "detected": 11,
+          "annotated": 11,
+          "matched": 11,
+          "unmatchedHeads": 0,
+          "missedReferences": 0,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "signedMedianMs": 0,
+          "medianErrorMs": 0,
+          "p90ErrorMs": 0,
+          "p95ErrorMs": 0,
+          "maxErrorMs": 0,
+          "meanErrorMs": 0
+        }
+      }
+    ]
+  },
+  {
+    "low": 440,
+    "high": 147,
+    "noise": 0,
+    "decay": 12,
+    "level": 0.35,
+    "scores": [
+      {
+        "difficulty": "hard",
+        "attacks": {
+          "detected": 44,
+          "annotated": 44,
+          "matched": 44,
+          "unmatchedHeads": 0,
+          "missedReferences": 0,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "signedMedianMs": 0,
+          "medianErrorMs": 0,
+          "p90ErrorMs": 0,
+          "p95ErrorMs": 0,
+          "maxErrorMs": 0,
+          "meanErrorMs": 0
+        },
+        "chords": {
+          "detected": 11,
+          "annotated": 11,
+          "matched": 11,
+          "unmatchedHeads": 0,
+          "missedReferences": 0,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "signedMedianMs": 0,
+          "medianErrorMs": 0,
+          "p90ErrorMs": 0,
+          "p95ErrorMs": 0,
+          "maxErrorMs": 0,
+          "meanErrorMs": 0
+        }
+      },
+      {
+        "difficulty": "expert",
+        "attacks": {
+          "detected": 44,
+          "annotated": 44,
+          "matched": 44,
+          "unmatchedHeads": 0,
+          "missedReferences": 0,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "signedMedianMs": 0,
+          "medianErrorMs": 0,
+          "p90ErrorMs": 0,
+          "p95ErrorMs": 0,
+          "maxErrorMs": 0,
+          "meanErrorMs": 0
+        },
+        "chords": {
+          "detected": 11,
+          "annotated": 11,
+          "matched": 11,
+          "unmatchedHeads": 0,
+          "missedReferences": 0,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "signedMedianMs": 0,
+          "medianErrorMs": 0,
+          "p90ErrorMs": 0,
+          "p95ErrorMs": 0,
+          "maxErrorMs": 0,
+          "meanErrorMs": 0
+        }
+      }
+    ]
+  },
+  {
+    "low": 587,
+    "high": 880,
+    "noise": 0,
+    "decay": 4,
+    "level": 0.35,
+    "scores": [
+      {
+        "difficulty": "hard",
+        "attacks": {
+          "detected": 44,
+          "annotated": 44,
+          "matched": 44,
+          "unmatchedHeads": 0,
+          "missedReferences": 0,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "signedMedianMs": 0,
+          "medianErrorMs": 0,
+          "p90ErrorMs": 2,
+          "p95ErrorMs": 3,
+          "maxErrorMs": 4,
+          "meanErrorMs": 0.4545
+        },
+        "chords": {
+          "detected": 11,
+          "annotated": 11,
+          "matched": 11,
+          "unmatchedHeads": 0,
+          "missedReferences": 0,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "signedMedianMs": 0,
+          "medianErrorMs": 0,
+          "p90ErrorMs": 0,
+          "p95ErrorMs": 0,
+          "maxErrorMs": 0,
+          "meanErrorMs": 0
+        }
+      },
+      {
+        "difficulty": "expert",
+        "attacks": {
+          "detected": 44,
+          "annotated": 44,
+          "matched": 44,
+          "unmatchedHeads": 0,
+          "missedReferences": 0,
+          "precision": 1,
+          "recall": 1,
+          "f1": 1,
+          "signedMedianMs": 0,
+          "medianErrorMs": 0,
+          "p90ErrorMs": 2,
+          "p95ErrorMs": 3,
+          "maxErrorMs": 4,
+          "meanErrorMs": 0.4545
+        },
+        "chords": {
+          "detected": 13,
+          "annotated": 11,
+          "matched": 11,
+          "unmatchedHeads": 2,
+          "missedReferences": 0,
+          "precision": 0.8462,
+          "recall": 1,
+          "f1": 0.9167,
+          "signedMedianMs": 0,
+          "medianErrorMs": 0,
+          "p90ErrorMs": 0,
+          "p95ErrorMs": 0,
+          "maxErrorMs": 0,
+          "meanErrorMs": 0
+        }
+      }
+    ]
+  }
+]
