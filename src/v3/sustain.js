@@ -1,3 +1,4 @@
+import { tonalChanges, maskedAttacks, pulseDetails } from './recovery.js';
 import { spectralEnvelopeTracker, attributeLayers, collectEnvelopeAttacks, recurringEnvelopes } from './attack-spectrum.js';
 
 // Track a narrow spectral peak beginning at a measured attack. A sustained
@@ -345,7 +346,9 @@ function findSpectralAttacks(brief, tonal, durationMs, events, waveform, progres
   // The decay vectors are needed only for source attribution. Keep the
   // reusable Worker analysis sparse when it crosses into the browser cache.
   for (const peak of peaksByTime) { delete peak.tail; delete peak.height; }
-  return { additional, envelopes:extra };
+  const recoveries = [...tonalChanges(tonal,durationMs,events), ...maskedAttacks(peaksByTime,separated), ...pulseDetails(peaksByTime,events)]
+    .sort((a,b)=>a.timeMs-b.timeMs);
+  return { additional, envelopes:extra, recoveries };
 }
 
 // A weak broadband rise can be a new pitched note over steady accompaniment.

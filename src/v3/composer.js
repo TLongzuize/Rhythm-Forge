@@ -4,6 +4,7 @@ import { MAX_TRACKED_SUSTAIN_MS } from './sustain.js';
 // search budget never relaxes these constraints.
 export const V3_COMPOSITION_REVISION = 'difficulty-1';
 export const V3_PHRASE_REVISION = 'phrase-1';
+export const V3_RECOVERY_REVISION = 'recovery-1';
 export const V3_CONTOUR_REVISION = 'contour-1';
 export const V3_SPECTRAL_REVISION = 'spectral-1';
 const MAX_KEYS_PER_SECOND = 18;
@@ -175,7 +176,7 @@ function selectTechnicalPhrase(group, spacing, previousTime, difficulty, thresho
 
 // Use evidence for a transition between actual selected heads. Recognition is
 // local and doesn't need the same global beat phase on either side of a seam.
-function planTechnicalHeads(groups, timeline, profile, gap, difficulty, calibration, eventTrace, contour) {
+function planTechnicalHeads(groups, timeline, profile, gap, difficulty, calibration, eventTrace, contour, recovery) {
   const events = groups.flat();
   const times = events.map(({ e }) => Math.round(e.timeMs));
   const quiet = timeline.quietRanges ?? [];
@@ -233,6 +234,13 @@ function planTechnicalHeads(groups, timeline, profile, gap, difficulty, calibrat
       if (interval < short || !Number.isFinite(best[j])) continue;
       const follows = interval <= 235 && corroborated(j, i, interval);
       if (interval < spacing && !follows || !eligible && !follows) continue;
+      // Hard needs distinct evidence for an isolated burst. Busy background
+      // can generate many accidental matches between short *raw* intervals.
+      if (recovery && difficulty === 'hard' && interval < spacing &&
+          Math.min(rank,events[j].rank)<.34 && !events[i].e.envelope?.recurrence &&
+          !events[j].e.envelope?.recurrence &&
+          !close(interval,times[j]-times[j-1]) && !close(interval,times[i+1]-t) &&
+          !events[i].e.recovery && !events[j].e.recovery) continue;
       const path = best[j] + (follows ? 0.025 + (arrival !== undefined ? 0.01 : 0) : 0);
       if (path <= score) continue;
       score = path;
@@ -450,7 +458,8 @@ export function prepareV3Composition(
   if (!p || !personality) throw Error('Unknown V3 difficulty or mode.');
   const gap = (p.gap * personality[0]) / Math.max(0.55, Math.min(1.45, densityScale));
   const technical = difficulty === 'hard' || difficulty === 'expert';
-  const contour = compositionRevision === V3_CONTOUR_REVISION;
+  const recovery = compositionRevision === V3_RECOVERY_REVISION;
+  const contour = recovery || compositionRevision === V3_CONTOUR_REVISION;
   const spectralPlan = contour || compositionRevision === V3_SPECTRAL_REVISION;
   const phrasePlan = (spectralPlan || compositionRevision === V3_PHRASE_REVISION) && mode !== 'relax' && mode !== 'beat';
   const calibrated = phrasePlan || compositionRevision === V3_COMPOSITION_REVISION;
@@ -499,7 +508,11 @@ export function prepareV3Composition(
     const recurrence = envelope?.recurrence || envelope?.phrasePeriodMs;
     const envelopeSupport = recurrence || envelope && envelope.relative >= 1.65 &&
       (envelope.band >= 2 || envelope.pitched || e.confidence >= 0.14);
-    const selectionRank = (envelopeSupport ? Math.max(rank, Math.min(0.67, 0.17 * envelope.relative + (recurrence ? 0.18 : 0))) : rank) + rhythm * (mode === 'relax' || mode === 'beat' ? 0.045 : 0.105) +
+    // Protect a single high-contrast accent from two weaker flanking taps
+    // whose combined path reward would otherwise erase its actual attack.
+    const emphasis = recovery && technical && envelope?.relative >= 3 && arrival >= .2
+      ? Math.min(.16, .04 * (envelope.relative - 2)) : 0;
+    const selectionRank = emphasis + (envelopeSupport ? Math.max(rank, Math.min(0.67, 0.17 * envelope.relative + (recurrence ? 0.18 : 0))) : rank) + rhythm * (mode === 'relax' || mode === 'beat' ? 0.045 : 0.105) +
       (phrasePlan ? articulation : 0) +
       (phrasePlan && mode === 'melodic' ? Math.min(0.14, pitched * 0.21) : 0);
     const threshold = calibration?.[e.phraseId].threshold ?? p.threshold;
@@ -530,9 +543,28 @@ export function prepareV3Composition(
       if (trace) trace.decision = 'phrase-spacing-or-path';
     } else if (trace) trace.decision = e.confidence < minConfidence ? 'confidence' : 'rank';
   }
+  if (recovery && phrasePlan && minConfidence === .1 && timeline.recoveries?.length) {
+    const accepted = groups.flat();
+    let cursor = 0, rest = 0, last = -Infinity;
+    for (const e of timeline.recoveries) {
+      const t=e.timeMs;
+      while (quiet[rest]?.endMs <= t) rest++;
+      if (quiet[rest]?.startMs <= t) continue;
+      const masked = e.recovery!=='tonal';
+      if (masked && !technical || !masked && e.strength < (technical ? .34 : .46)) continue;
+      while (accepted[cursor]?.e.timeMs < t) cursor++;
+      const distance=Math.min(t-(accepted[cursor-1]?.e.timeMs ?? -Infinity),
+        (accepted[cursor]?.e.timeMs ?? Infinity)-t, t-last);
+      if (distance < (e.recovery==="pulse" ? 135 : masked ? Math.max(76,gap*.72) : Math.max(105,gap))) continue;
+      groups[e.phraseId].push({e,rank:e.strength,accent:0,rhythm:masked ? .45 : 0,arrival:0});
+      last=t;
+      if (eventTrace) eventTrace.get(e).decision='phrase-spacing-or-path';
+    }
+    for (const group of groups) group.sort((a,b)=>a.e.timeMs-b.e.timeMs);
+  }
   const layeredAccents = phrasePlan && p.chord ? phraseAccents(groups, difficulty, minConfidence, spectralPlan, contour) : null;
   let planned = revised && technical
-    ? planTechnicalHeads(groups, timeline, p, gap, difficulty, calibration, eventTrace, contour) : null;
+    ? planTechnicalHeads(groups, timeline, p, gap, difficulty, calibration, eventTrace, contour, recovery) : null;
   if (eventTrace && planned) for (const event of planned) eventTrace.get(event).decision = 'one-second-key-limit';
   if (phrasePlan && planned) planned = limitHeadRuns(planned);
   if (eventTrace && planned) for (const event of planned) eventTrace.get(event).decision = 'finger-recovery';
