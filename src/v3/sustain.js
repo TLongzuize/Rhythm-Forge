@@ -1,4 +1,4 @@
-import { tonalChanges, maskedAttacks, pulseDetails } from './recovery.js';
+import { tonalChanges, maskedAttacks, pulseDetails, simultaneousPitches } from './recovery.js';
 import { spectralEnvelopeTracker, attributeLayers, collectEnvelopeAttacks, recurringEnvelopes } from './attack-spectrum.js';
 
 // Track a narrow spectral peak beginning at a measured attack. A sustained
@@ -348,6 +348,12 @@ function findSpectralAttacks(brief, tonal, durationMs, events, waveform, progres
   for (const peak of peaksByTime) { delete peak.tail; delete peak.height; }
   const recoveries = [...tonalChanges(tonal,durationMs,events), ...maskedAttacks(peaksByTime,separated), ...pulseDetails(peaksByTime,events)]
     .sort((a,b)=>a.timeMs-b.timeMs);
+  for (const set of [events, additional, extra, recoveries]) {
+    for (const event of set) {
+      if ((event.recovery === 'tonal' || event.envelope?.pitched || event.components?.pitched >= .07 || event.voice)
+          && simultaneousPitches(tonal,event.timeMs)) event.persistentPair = true;
+    }
+  }
   return { additional, envelopes:extra, recoveries };
 }
 

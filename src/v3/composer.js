@@ -271,7 +271,7 @@ function planTechnicalHeads(groups, timeline, profile, gap, difficulty, calibrat
 // A compound arrival can stand on its own. Otherwise an attack needs
 // prominence relative to the surrounding sounds and an audible neighbor.
 // Local comparison works inside compressed passages and through tempo aliases.
-function phraseAccents(groups, difficulty, minConfidence, spectralPlan, contour) {
+function phraseAccents(groups, difficulty, minConfidence, spectralPlan, contour, recovery) {
   const attacks = groups.flat();
   const accents = new Map();
   for (const [i, { e, tonalTexture }] of attacks.entries()) {
@@ -280,7 +280,7 @@ function phraseAccents(groups, difficulty, minConfidence, spectralPlan, contour)
     const transientWithPitch = voice && voice.hz < 1800 && (e.components?.impact ?? 0) >= 0.08 &&
       e.envelope?.recurrence && e.envelope.shape[3] >= 28;
     const paired = contour && (difficulty === 'expert' || difficulty === 'hard') && voice?.pairedRise;
-    const tonalDyad = voice?.dyad || paired || tonalTexture && e.components?.independentPitch;
+    const tonalDyad = voice?.dyad || paired || recovery && e.persistentPair && difficulty !== 'normal' || tonalTexture && e.components?.independentPitch;
     const layered = spectralPlan && !!(e.envelope?.layerPair || tonalDyad || transientWithPitch);
     if (tonalTexture && !layered) continue;
     if (e.confidence < minConfidence && !(layered && minConfidence === 0.1)) continue;
@@ -562,7 +562,7 @@ export function prepareV3Composition(
     }
     for (const group of groups) group.sort((a,b)=>a.e.timeMs-b.e.timeMs);
   }
-  const layeredAccents = phrasePlan && p.chord ? phraseAccents(groups, difficulty, minConfidence, spectralPlan, contour) : null;
+  const layeredAccents = phrasePlan && p.chord ? phraseAccents(groups, difficulty, minConfidence, spectralPlan, contour, recovery) : null;
   let planned = revised && technical
     ? planTechnicalHeads(groups, timeline, p, gap, difficulty, calibration, eventTrace, contour, recovery) : null;
   if (eventTrace && planned) for (const event of planned) eventTrace.get(event).decision = 'one-second-key-limit';

@@ -120,3 +120,40 @@ export function pulseDetails(peaks, events) {
   }
   return result;
 }
+
+// Estimate concurrent pitched attacks even below the absolute voice floor.
+// Require independent growth, persistence and substantial local peak energy.
+export function simultaneousPitches(tonal, time) {
+  const past = tonal.at(time-40), body = tonal.at(time+40), tail = tonal.at(time+80);
+  const power = (s,k) => s[k-1]+s[k]+s[k+1];
+  let total=0;
+  for (const x of body) total+=x;
+  if (total<.00004) return false;
+  const peaks=[];
+  for (let k=Math.ceil(90/tonal.binHz); k<body.length-4 && k*tonal.binHz<1650;k++) {
+    if (body[k]<total*.018 || body[k]<body[k-1] || body[k]<=body[k+1]) continue;
+    const current=power(body,k);
+    if (current<total*.052 || power(tail,k)<.25*current ||
+      current<6*Math.max(power(past,k-1),power(past,k),power(past,k+1))) continue;
+    peaks.push({k,current});
+  }
+  if (peaks.length<2) return false;
+  peaks.sort((a,b)=>b.current-a.current);
+  const lead=peaks[0];
+  if (lead.current<.10*total) return false;
+  for (let j=1;j<peaks.length;j++) {
+    const other=peaks[j];
+    if (other.current<.20*lead.current) break;
+    const low=Math.min(lead.k,other.k),high=Math.max(lead.k,other.k);
+    if (high-low<4 || Math.abs(high-low*Math.round(high/low))<2) continue;
+    let common=false;
+    for(let d=2;d<=6;d++) {
+      const base=low/d;
+      if(base*tonal.binHz<48)break;
+      if(Math.abs(high-base*Math.round(high/base))<1.6 &&
+        power(body,Math.round(base))>.04*other.current) common=true;
+    }
+    if (!common) return true;
+  }
+  return false;
+}
