@@ -108,7 +108,7 @@ function pitchedArrival(t, tonal) {
     }
     // A quiet but isolated partial can enter under a much louder sound
     // in another register. Compare against the immediate spectral region.
-    if (emergence >= 0.0004 && nearPower(body, k) >= amount * 0.95) {
+    if (emergence >= tonal.voiceFloor && nearPower(body, k) >= amount * 0.95) {
       let local = 0;
       for (let j = k - 4; j <= k + 4; j++) local += body[j];
       if (emergence >= local * 0.48 && amount >= background * 6) {
@@ -452,6 +452,10 @@ export function addSustainEvidence(samples, sampleRate, events, durationMs, prog
   if (!events.length && (!waveform || !waveform.energy.some(value => value > 0.001)))
     return waveform ? { additional:[], envelopes:[] } : [];
   const tonal = sustainSpectra(samples, sampleRate);
+  // A quiet ringing voice can clear the local SNR test but fall below the
+  // normal absolute threshold even after gain. Keep the sixfold floor and
+  // the independent comparisons against nearby bins and pre-attack noise.
+  tonal.voiceFloor = waveform?.analysisGain > 1 ? 6 * MIN_POWER : .0004;
   const { at, binHz } = tonal;
   for (const [i, event] of events.entries()) {
     if (i % 64 === 0) progress(i / events.length * (waveform ? 0.65 : 1));

@@ -291,7 +291,7 @@ export function analyzeV3(samples, sampleRate, onProgress = () => {}, rawTrace, 
     }
   }
   const { additional:spectralAttacks, envelopes } = addSustainEvidence(samples, sampleRate, events, durationMs,
-    fraction => onProgress(0.5 + 0.49 * fraction), { energy, hopMs, rawTrace });
+    fraction => onProgress(0.5 + 0.49 * fraction), { energy, hopMs, rawTrace, analysisGain });
   const tempoMap = trackTempo(events, durationMs);
   onProgress(1);
   return { events, spectralAttacks, envelopes, durationMs, quietRanges, tempoMap,
