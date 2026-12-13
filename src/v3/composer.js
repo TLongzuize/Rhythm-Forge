@@ -299,7 +299,8 @@ function phraseAccents(groups, difficulty, minConfidence, spectralPlan, contour,
     if (e.lineLevel >= 1.8 && e.envelope?.relative >= 2 &&
         !layered && e.timeMs-attacks[i-1]?.e.timeMs >= 290 && attacks[i+1]?.e.timeMs-e.timeMs >= 290) {
       const [bass, low, middle, high] = e.envelope.signature;
-      if (bass >= 10 && middle >= 20 || difficulty === 'expert' && low >= 15 && high >= 10)
+      const broad = bass >= 10 && middle >= 20 && low+high >= 8;
+      if (broad || difficulty === 'expert' && (low >= 15 && high >= 10 || bass >= 20 && middle >= 20))
         accents.set(e, { stable:true });
     }
     if (tonalTexture && !layered) continue;

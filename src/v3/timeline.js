@@ -168,7 +168,7 @@ export function interpretTimeline(analysis, { bpmOverride, offsetOverrideMs, eff
   const spectralAttacks = interpretAdditional(analysis.spectralAttacks);
   return {
     ...(analysis.analysisGain ? {analysisGain:analysis.analysisGain} : {}),
-    lines:analysis.lines && { ranges:analysis.lines.ranges, cues:interpretAdditional(analysis.lines.cues) },
+    lines:analysis.lines && { ranges:analysis.lines.ranges, sustained:analysis.lines.sustained, cues:interpretAdditional(analysis.lines.cues) },
     recoveries:interpretAdditional(analysis.recoveries),
     pulseCues:interpretAdditional(analysis.pulseCues),
     envelopes:interpretAdditional(analysis.envelopes),

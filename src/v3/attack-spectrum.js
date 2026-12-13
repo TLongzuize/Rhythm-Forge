@@ -34,7 +34,7 @@ export function spectralEnvelopeTracker(binHz, bins, frames, analysisGain) {
       }
     }
     curve[i] = sum;
-    line.observe(i, peaksByBand);
+    line.observe(i, peaksByBand, power);
   }
   function peaks(hop) {
     // Quantized moving medians keep peak picking linear in recording length.

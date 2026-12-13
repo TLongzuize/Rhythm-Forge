@@ -35,6 +35,19 @@ export function generateV3(timeline, title, opts = {}) {
   if (phrasePlan && (difficulty === 'hard' || difficulty === 'expert') && (timeline.spectralAttacks?.length || timeline.envelopes?.length))
     timeline = { ...timeline, events: [...timeline.events, ...(timeline.spectralAttacks ?? []),
       ...(spectral ? timeline.envelopes ?? [] : [])].sort((a, b) => a.timeMs - b.timeMs) };
+  if (lines && timeline.lines?.sustained?.length) {
+    const outsideBends = events => {
+      let i = 0;
+      const spans = timeline.lines.sustained;
+      return events?.filter(e => {
+        while (spans[i]?.endMs <= e.timeMs) i++;
+        return !(spans[i]?.startMs <= e.timeMs);
+      });
+    };
+    timeline = { ...timeline, events:outsideBends(timeline.events),
+      recoveries:outsideBends(timeline.recoveries), pulseCues:outsideBends(timeline.pulseCues),
+      lines:{ ...timeline.lines, cues:outsideBends(timeline.lines.cues) } };
+  }
   const coreRevision = contextual || phraseRevision && !phrasePlan
     ? V3_COMPOSITION_REVISION : compositionRevision;
   const densityScale = Math.max(0.55, Math.min(1.45, opts.densityScale ?? 1));
