@@ -1,6 +1,8 @@
 // Original test signals only. Labels come from the score, before synthesis.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { measureV3Workload } from '../src/v3/quality.js';
+import { V3_PROFILES } from '../src/v3/composer.js';
 import { analyzeV3 } from '../src/v3/timeline.js';
 import { generateV3Set } from '../src/v3/engine.js';
 import { validateChart } from '../src/core.js';
@@ -15,7 +17,7 @@ function render(seed, kind) {
   let state = seed;
   const random = () => (state = (1664525*state+1013904223)>>>0)/2**32;
   const root = 170+random()*90;
-  const targets = [];
+  const targets = [], melody = [];
   // A continuous resonating voice. Neither tremolo nor vibrato is a note.
   const modulation = 4.5+random()*2;
   const drone = kind === 'vibrato' || kind === 'pedal';
@@ -37,6 +39,7 @@ function render(seed, kind) {
     targets.push(next);
     const gap = gaps[j%gaps.length]+Math.round(19*(random()-.5));
     next += gap;
+    if (line) melody.push(pitches[j%pitches.length]);
     const hz = root * (line ? 1.75 : 1.19) * 2**(pitches[j%pitches.length]/12);
     const volume = (.6+.4*random()) * (kind === 'pedal' ? .018 : .074);
     const length = line ? gap/1000+.024 : .83;
@@ -56,12 +59,27 @@ function render(seed, kind) {
   if (room) for (let i=pcm.length-1; i>=0; i--) {
     pcm[i] += .31*(pcm[i-937]??0) + .19*(pcm[i-1901]??0) + .12*(pcm[i-2722]??0);
   }
-  return { pcm, targets };
+  return { pcm, targets, melody };
+}
+
+function directions(pairs, notes, heads, melody) {
+  if (!melody.length) return undefined;
+  const groups = Map.groupBy(notes,n=>n.timeMs);
+  let eligible = 0, right = 0;
+  for (let i=1; i<pairs.length; i++) {
+    const [a,u] = pairs[i-1], [b,v] = pairs[i];
+    const x = groups.get(heads[a]), y = groups.get(heads[b]);
+    if (b-a !== 1 || v-u !== 1 || x.length !== 1 || y.length !== 1 ||
+        heads[b]-heads[a] > 300 || melody[v] === melody[u]) continue;
+    eligible++;
+    if ((melody[v]-melody[u])*(y[0].lane-x[0].lane)>0) right++;
+  }
+  return { eligible, right };
 }
 
 const rows = [];
 for (const seed of seeds) for (const kind of ['bowed','pedal','room','vibrato']) {
-  const { pcm, targets } = render(seed,kind);
+  const { pcm, targets, melody } = render(seed,kind);
   const digest = createHash('sha256').update(pcm).digest('hex');
   const analysis = analyzeV3(pcm,rate);
   const results = [];
@@ -80,6 +98,7 @@ for (const seed of seeds) for (const kind of ['bowed','pedal','room','vibrato'])
       results.push({ compositionRevision, difficulty, ...compareAttacks(heads,targets,25),
         early:errors.filter(e=>e < -10).length, late:errors.filter(e=>e > 10).length,
         chords:notes.length-heads.length, holds:notes.filter(n=>n.type==='hold').length,
+        motion:directions(pairs,notes,heads,melody), fastFinger:measureV3Workload(notes,V3_PROFILES[difficulty]).fastFinger,
         heads });
     }
   }

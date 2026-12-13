@@ -6,14 +6,15 @@ export function lineTracker(edges, binHz, frames, analysisGain) {
   const history = Array.from({ length:5 }, () => new Float32Array(edges.length));
   const direct = new Float32Array(frames), drift = new Float32Array(frames);
   const treble = new Float32Array(frames), bass = new Float32Array(frames);
-  const energy = new Float32Array(frames);
+  const energy = new Float32Array(frames), lead = new Float32Array(frames);
   const lowEnd = edges.findIndex(k => k*binHz >= 240);
   const highStart = edges.findIndex(k => k*binHz >= 4000);
   function observe(i, power) {
     const now = history[i%5], prior = history[(i+3)%5], old = history[(i+1)%5];
-    let total = 0, lo = 0, hi = 0, short = 0, long = 0;
+    let peak = 0, total = 0, lo = 0, hi = 0, short = 0, long = 0;
     for (let b = 0; b < power.length; b++) {
       total += power[b];
+      if (power[b] > power[peak]) peak = b;
       if (b < lowEnd) lo += power[b];
       if (b >= highStart) hi += power[b];
       const level = now[b] = Math.log1p(compression * Math.sqrt(power[b]));
@@ -21,6 +22,13 @@ export function lineTracker(edges, binHz, frames, analysisGain) {
       long += Math.max(0, level-Math.max(old[b-1] ?? 0,old[b],old[b+1] ?? 0));
     }
     if (total > .000004) {
+      // A local register estimate, not a fundamental-frequency claim.
+      // Interpolate across the strongest band to avoid bin-edge flips.
+      if (peak && peak+1 < power.length && power[peak] >= total*.23) {
+        const mass = power[peak-1]+power[peak]+power[peak+1];
+        lead[i] = binHz*(power[peak-1]*edges[peak-1]+power[peak]*edges[peak]+
+          power[peak+1]*edges[peak+1])/mass;
+      }
       energy[i] = total;
       treble[i] = Math.sqrt(hi/total);
       bass[i] = lo/total;
@@ -115,7 +123,9 @@ export function lineTracker(edges, binHz, frames, analysisGain) {
           cues.pop();
         }
         const strength = Math.min(.6,level*.18);
-        cues.push({ timeMs, level, fast, strength, confidence:strength, band:bass[i] > .5 ? 0 : 1, bandSpread:0,
+        const a = lead[i+3], b = lead[i+6];
+        const register = a > 110 && a < 1700 && Math.abs(a-b) < a*.06 ? (a+b)/2 : 0;
+        cues.push({ timeMs, register, level, fast, strength, confidence:strength, band:bass[i] > .5 ? 0 : 1, bandSpread:0,
           recovery:'line', sustainEndMs:timeMs });
       }
     }
@@ -146,11 +156,12 @@ export function guideLines(groups, { ranges, cues }, quiet, eventTrace) {
     if (closest) {
       keep.add(closest);
       const e = closest.e;
-      if (e.waveformEdge && distance <= 38 || (e.trackedSustain || e.tonalHoldEvidence) && distance <= 24) continue;
-      closest.e = { ...e, timeMs:time };
+      const precise = e.waveformEdge && distance <= 38 || (e.trackedSustain || e.tonalHoldEvidence) && distance <= 24;
+      closest.e = { ...e, timeMs:precise ? e.timeMs : time, register:cue.register, lineLevel:cue.level };
       const trace = eventTrace?.get(e);
       if (trace) {
-        trace.refinedMs = time;
+        trace.refinedMs = closest.e.timeMs;
+        trace.linePeakMs = time;
         eventTrace.set(closest.e,trace);
       }
     } else {

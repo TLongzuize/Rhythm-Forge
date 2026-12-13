@@ -71,6 +71,12 @@ function phraseCalibration(timeline, difficulty, profile, mode, confidence) {
   });
 }
 
+function registerStep(a,b) {
+  if (!a?.register || !b?.register || b.timeMs-a.timeMs > 520) return 0;
+  if (Math.abs(b.register-a.register) <= .045*a.register) return 0;
+  return Math.sign(b.register-a.register);
+}
+
 function repeatedFigure(previous, current, next, recovery, difficulty) {
   if (!previous || !next || previous.band !== current.band || current.band !== next.band ||
       Math.min(previous.confidence, current.confidence, next.confidence) < 0.16) return false;
@@ -287,6 +293,15 @@ function phraseAccents(groups, difficulty, minConfidence, spectralPlan, contour,
     const paired = contour && (difficulty === 'expert' || difficulty === 'hard') && voice?.pairedRise;
     const tonalDyad = voice?.dyad || paired || recovery && e.persistentPair && difficulty !== 'normal' || tonalTexture && e.components?.independentPitch;
     const layered = spectralPlan && !!(e.envelope?.layerPair || tonalDyad || transientWithPitch);
+    // On a spacious melodic line, voice an unusually broad arrival. Two
+    // separated registers must rise together. This is an optional accent,
+    // never an independent timestamp or an inferred third finger.
+    if (e.lineLevel >= 1.8 && e.envelope?.relative >= 2 &&
+        !layered && e.timeMs-attacks[i-1]?.e.timeMs >= 290 && attacks[i+1]?.e.timeMs-e.timeMs >= 290) {
+      const [bass, low, middle, high] = e.envelope.signature;
+      if (bass >= 10 && middle >= 20 || difficulty === 'expert' && low >= 15 && high >= 10)
+        accents.set(e, { stable:true });
+    }
     if (tonalTexture && !layered) continue;
     if (e.confidence < minConfidence && !(layered && minConfidence === 0.1)) continue;
     const compound = layered || pitched >= 0.095 && impact >= 0.055;
@@ -355,6 +370,14 @@ function leavesRoomForFigure(available, lane, next, following, time, recovery, f
 function phraseFingering(first, following, recovery, difficulty, mirror, spectralPlan) {
   const attacks = [first];
   while (attacks.length < 4 && following.get(attacks.at(-1))) attacks.push(following.get(attacks.at(-1)));
+  // Four clearly ascending or descending tones make a directional roll.
+  // The old attack confidence is independent of the register estimate.
+  if (attacks.length === 4 && first.register) {
+    const step = registerStep(first, attacks[1]);
+    if (step && attacks.slice(1).every((e,i) => registerStep(attacks[i],e) === step &&
+        e.timeMs-attacks[i].timeMs >= Math.max(90,recovery*.72) && e.timeMs-attacks[i].timeMs <= 230))
+      return { attacks, fingers:step > 0 ? [0,1,2,3] : [3,2,1,0], family:'roll', directed:true };
+  }
   if (attacks.length < 4 || attacks.some(e => e.confidence < 0.16 &&
       !(spectralPlan && (e.envelope?.recurrence || e.envelope?.phrasePeriodMs)))) return null;
   const gaps = attacks.slice(1).map((e, i) => Math.round(e.timeMs) - Math.round(attacks[i].timeMs));
@@ -658,7 +681,8 @@ export function composeV3(
           !sustained) {
         const figure = phraseFingering(e, nextPlanned, p.laneGap, difficulty, key & 1, spectralPlan);
         if (figure) {
-          const order = [figure.fingers, figure.fingers.map(finger => 3 - finger)].find(fingers =>
+          const shapes = figure.directed ? [figure.fingers] : [figure.fingers, figure.fingers.map(finger => 3 - finger)];
+          const order = shapes.find(fingers =>
             figure.attacks.every((attack, i) => Math.round(attack.timeMs) >= available[fingers[i]]));
           if (order) {
             figure.attacks.forEach((attack, i) => figureLanes.set(attack, { lane: order[i], family: figure.family }));
@@ -697,6 +721,8 @@ export function composeV3(
       const lanes = [0, 1, 2, 3].filter((l) =>
         available[l] <= t || jack && l === lastLane && t - lastPress[l] >= jackRecovery);
       const oppositeReady = technical && delta < p.laneGap && lanes.some(l => (l >> 1) !== (lastLane >> 1));
+      const contourStep = registerStep(previousEvent, e);
+      const aheadStep = registerStep(e, next);
       const laneScore = (l) => {
         const shapeScore = (l === preferred ? 1 : 0) - load[l] * 0.12 -
           (l === lastLane ? 1.4 : l >> 1 === lastLane >> 1 ? 0.35 : 0);
@@ -707,7 +733,11 @@ export function composeV3(
         // second key. A motif can retain its fingering when there is room.
         const fastHand = t - Math.max(lastPress[l], lastPress[l ^ 1]) < p.laneGap;
         const fastFinger = t - lastPress[l] < p.laneGap * 1.5;
-        return shapeScore - (fastHand ? 2.2 : 0) - (fastFinger && !intentionalRepeat ? 1.35 : 0) +
+        // Reward melodic motion below recovery and reserved figure costs.
+        const follow = contourStep && Math.sign(l-lastLane) === contourStep;
+        const space = aheadStep && (l+aheadStep < 0 || l+aheadStep > 3);
+        const motion = (follow ? 1.75 : 0) - (space ? 1.25 : 0);
+        return shapeScore + motion - (fastHand ? 2.2 : 0) - (fastFinger && !intentionalRepeat ? 1.35 : 0) +
           (intentionalRepeat ? 3.15 : 0) + (l === figureLane ? 2.6 : 0);
       };
       lanes.sort((a, b) => laneScore(b) - laneScore(a));
