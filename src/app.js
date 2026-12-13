@@ -85,6 +85,11 @@ const state = {
 };
 let dbPromise;
 let mediaObjectUrl = null;
+let correctedV3Url = null;
+function releaseV3Playback(){
+  if(correctedV3Url)URL.revokeObjectURL(correctedV3Url);
+  correctedV3Url=null;
+}
 let songArtworkUrl = null;
 let backgroundMedia = null;
 let backgroundVideo = null;
@@ -350,7 +355,7 @@ document.addEventListener('pointercancel',e=>{const laneButton=e.target.closest?
 document.addEventListener('change', onChange);
 document.addEventListener('input', onInput);
 document.addEventListener('keydown', onGlobalKeyDown);
-window.addEventListener('beforeunload', () => { if (mediaObjectUrl) URL.revokeObjectURL(mediaObjectUrl); if(songArtworkUrl) URL.revokeObjectURL(songArtworkUrl); if (state.backgroundUrl) URL.revokeObjectURL(state.backgroundUrl); });
+window.addEventListener('beforeunload', () => { releaseV3Playback(); if (mediaObjectUrl) URL.revokeObjectURL(mediaObjectUrl); if(songArtworkUrl) URL.revokeObjectURL(songArtworkUrl); if (state.backgroundUrl) URL.revokeObjectURL(state.backgroundUrl); });
 
 function icon(name, size = 16) {
   const p = {
@@ -968,7 +973,7 @@ function statCard(ico,label,value,foot){return `<div class="stat-card"><div clas
 function actionCard(no,ico,title,copy,tag,action){return `<button class="action-card" data-action="${action}"><div class="action-card-top"><span class="action-icon">${icon(ico,19)}</span><span class="action-number">/${no}</span></div><h3>${title}</h3><p>${copy}</p><div class="action-card-footer"><span>${tag}</span><span class="action-arrow">↗</span></div></button>`;}
 function projectRow(p){return `<button class="project-row" data-action="open-project" data-id="${escapeHtml(p.id)}"><div class="project-art">${icon('wave',20)}</div><div class="project-main"><strong>${escapeHtml(p.title)}</strong><span>${[p.audioName].filter(Boolean).map(escapeHtml).join(' · ')}</span></div><div class="project-chart-count"><b>${(p.charts||[]).length}</b><span>CHARTS</span></div><div class="project-duration">${icon('clock',13)} ${formatDuration(p.audioDurationMs)}</div><span class="project-open">↗</span></button>`;}
 function diffStars(chart){return chart.rating??unifiedDifficulty(chart).rating;}
-import { runV3 } from './v3/client.js';
+import { runV3, prepareV3Playback } from './v3/client.js';
 import { V2_MODES as MODES } from './rfgen-v2.js';
 import { generateAllRfV2Async, generateRfV2Async, generateV1Async } from './genclient.js';
 let genMode='balanced';
@@ -1765,9 +1770,19 @@ function setBeatOff(id,v){if(!id)return;v=clamp(Math.round(v),-250,250);beatOffC
 function fmtMs(v){return `${v>0?'+':''}${v} ms`;}
 function prevPlay(id){try{const p=JSON.parse(localStorage.getItem('rfv040-prev:'+accountId()+':'+id)||'null');return p&&p.e?.length>=5?p:null;}catch{return null;}}
 function savePrevPlay(){try{const id=game?.chartId,e=game?.allErrors;if(!id||!e?.length)return;localStorage.setItem('rfv040-prev:'+game.ownerId+':'+id,JSON.stringify({o:playOffsetMs(),e:e.slice(-4000).map(x=>Math.round(x*10)/10)}));}catch{}}
-function clearLoader(){clearTimeout(loaderTimer);clearInterval(loaderTick);loaderTimer=loaderTick=0;state.loader=null;}
+function clearLoader(){state.loader?.preparing?.abort();clearTimeout(loaderTimer);clearInterval(loaderTick);loaderTimer=loaderTick=0;state.loader=null;}
 function openLoader(chart,fn,meta={}){clearLoader();songResumeId=state.project?.id||songResumeId;requestGameFullscreen();pauseMenuBgm();pauseWinterMusic();stopSongPreview();primeLatency();audio.pause();state.paused=false;state.loader={chart,fn,meta,t0:performance.now()};state.screen='loader';render();loaderTimer=setTimeout(launchLoader,LOADER_MS);}
-function launchLoader(){const l=state.loader;if(!l||state.screen!=='loader')return;clearLoader();l.fn();}
+function launchLoader(){
+  const loader=state.loader;
+  if(!loader||state.screen!=='loader')return;
+  if(loader.preparing){
+    loader.startRequested=true;
+    showToast('Preparing audio for playback…');
+    return;
+  }
+  clearLoader();
+  loader.fn();
+}
 function prepareGameAudio(src){
   finishAudioPrime?.();
   if(audio.src!==new URL(src,location.href).href)audio.src=src;
@@ -1779,10 +1794,29 @@ function startGame(chart=state.chart,reset=true,autoplay=null,extras={}){
     showToast('This content pack is disabled or unavailable. Re-enable it to play.');
     return;
   }
-  const source=extras.audioSrc||state.audioSrc;
+  let source=extras.audioSrc||state.audioSrc;
   if(!source){showToast('The audio file is missing. Reselect it before playing.');return;}
   openLoader(chart,()=>startGameNow(chart,reset,autoplay,source,extras),extras);
   prepareGameAudio(source);
+  const file=state.audioFile;
+  if(chart.generator?.engine!=='rf-v3'||source!==state.audioSrc||!file||
+     state.project?.packOrigin||!(/\.mp3$/i.test(file.name)||file.type==='audio/mpeg'))return;
+  const loader=state.loader;
+  const controller=loader.preparing=new AbortController();
+  const active=()=>state.loader===loader&&state.screen==='loader'&&!controller.signal.aborted;
+  void prepareV3Playback(audio,file,chart.metadata.audioDurationMs,controller.signal).then(wave=>{
+    if(!active()||!wave)return;
+    const url=URL.createObjectURL(wave);
+    releaseV3Playback();
+    source=correctedV3Url=url;
+    prepareGameAudio(source);
+  }).catch(()=>{
+    if(active())showToast('Playback duration may be inaccurate. Try importing a WAV copy.');
+  }).finally(()=>{
+    if(!active())return;
+    loader.preparing=null;
+    if(loader.startRequested)launchLoader();
+  });
 }
 function startDemo(){const n=createDemoCharts().find(x=>x.chart.metadata.difficulty==='normal');openLoader(n.chart,()=>startDemoNow(),{title:'NEON CIRCUIT',artist:'Rhythm Forge Original Demo'});}
 function loaderAdjust(global){const l=state.loader;if(!l)return;const p=prevPlay(l.chart.chartId);if(!p)return;const mean=p.e.reduce((a,b)=>a+b,0)/p.e.length,ideal=p.o-mean;if(global){changeSetting('offset',Math.round(ideal-beatOff(l.chart.chartId)),false);}else setBeatOff(l.chart.chartId,ideal-state.settings.offset);showToast(`Adjusted using your previous play (${mean<0?'early':'late'} ${Math.abs(mean).toFixed(1)} ms).`);renderLoader(true);}
@@ -2735,8 +2769,9 @@ function nudgeSelected(delta,laneDelta=0){
 }
 (function(){const ACC='audio/*,.mp3,.wav,.ogg,.oga,.flac,.m4a,.aac,.webm';const go=f=>{if(f)importAudio(f).catch(e=>showToast('Import failed: '+(e?.message||e)));};const mk=()=>document.querySelectorAll('[data-action="choose-audio"]').forEach(b=>{if(b.querySelector('input[type=file]'))return;b.style.position='relative';const i=document.createElement('input');i.type='file';i.accept=ACC;i.style.cssText='position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0';i.addEventListener('change',()=>{const f=i.files&&i.files[0];i.value='';go(f);});b.appendChild(i);});new MutationObserver(mk).observe(document.body,{childList:true,subtree:true});mk();document.addEventListener('dragover',e=>e.preventDefault());document.addEventListener('drop',e=>{e.preventDefault();go(e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0]);});})();
 function chooseAudio(){let input=document.getElementById('rf-audio-input');if(!input){input=document.createElement('input');input.id='rf-audio-input';input.type='file';input.accept='audio/*,.mp3,.wav,.ogg,.oga,.flac,.m4a,.aac,.webm';input.style.cssText='position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0';input.addEventListener('change',()=>{const file=input.files?.[0];input.value='';if(file)importAudio(file).catch(e=>showToast('Import failed: '+(e?.message||e)));});document.body.appendChild(input);}input.click();}
-async function importAudio(file){if(!file.type.startsWith('audio/')&&!/\.(mp3|wav|ogg|oga|flac|m4a|aac|webm)$/i.test(file.name)){showToast('Choose an audio file (MP3, WAV, OGG, FLAC, M4A, AAC, or WebM).');return;}if(file.size>500*1024*1024){showToast('Audio files are limited to 500 MB.');return;}if(state.screen==='game'||state.screen==='loader')return;if(mediaObjectUrl)URL.revokeObjectURL(mediaObjectUrl);mediaObjectUrl=URL.createObjectURL(file);state.audioFile=file;state.audioSrc=mediaObjectUrl;state.audioName=file.name;state.analysis=null;state.diagnostics=null;state.analysisError='';state.charts=[];state.chart=null;state.difficulty='normal';const project={id:newId(),title:file.name.replace(/\.[^.]+$/,''),artist:'',audioName:file.name,audioDurationMs:0,createdAt:Date.now(),updatedAt:Date.now(),charts:[],audioBlob:file};state.project=project;void saveProject(project);state.screen='generator';render();showToast(`Loaded ${file.name}. Analyze it to generate charts.`);}
+async function importAudio(file){if(!file.type.startsWith('audio/')&&!/\.(mp3|wav|ogg|oga|flac|m4a|aac|webm)$/i.test(file.name)){showToast('Choose an audio file (MP3, WAV, OGG, FLAC, M4A, AAC, or WebM).');return;}if(file.size>500*1024*1024){showToast('Audio files are limited to 500 MB.');return;}if(state.screen==='game'||state.screen==='loader')return;releaseV3Playback();if(mediaObjectUrl)URL.revokeObjectURL(mediaObjectUrl);mediaObjectUrl=URL.createObjectURL(file);state.audioFile=file;state.audioSrc=mediaObjectUrl;state.audioName=file.name;state.analysis=null;state.diagnostics=null;state.analysisError='';state.charts=[];state.chart=null;state.difficulty='normal';const project={id:newId(),title:file.name.replace(/\.[^.]+$/,''),artist:'',audioName:file.name,audioDurationMs:0,createdAt:Date.now(),updatedAt:Date.now(),charts:[],audioBlob:file};state.project=project;void saveProject(project);state.screen='generator';render();showToast(`Loaded ${file.name}. Analyze it to generate charts.`);}
 function loadProjectChart(p,chart){
+  releaseV3Playback();
   if(songArtworkUrl)URL.revokeObjectURL(songArtworkUrl);
   songArtworkUrl=p.artworkBlob?URL.createObjectURL(p.artworkBlob):null;
   state.project=p;state.charts=[...(p.charts||[])];state.chart=chart;state.difficulty=state.chart?.metadata.difficulty||'normal';state.diagnostics=null;state.analysis=null;if(p.audioBlob){if(mediaObjectUrl)URL.revokeObjectURL(mediaObjectUrl);mediaObjectUrl=URL.createObjectURL(p.audioBlob);state.audioFile=new File([p.audioBlob],p.audioName,{type:p.audioBlob.type||'audio/wav'});state.audioSrc=mediaObjectUrl;state.audioName=p.audioName;}else if(p.sourceUrl){state.audioFile=null;state.audioSrc=p.sourceUrl(p.audioName);state.audioName=p.audioName;}else if(p.audioName==='forge-demo.wav'){state.audioFile=null;state.audioSrc=AUDIO_DEMO;state.audioName=p.audioName;state.analysis=null;}else{state.audioFile=null;state.audioSrc='';state.audioName=p.audioName;}editorUndo=[];editorRedo=[];}
@@ -4016,6 +4051,7 @@ async function activateAccount(account,{remember=false,preserveDraft=true}={}){
   stopSongPreview();pauseMenuBgm();
   bgmAudio.removeAttribute('src');bgmAudio.load();currentBgmId=null;
   if(currentBgmUrl){URL.revokeObjectURL(currentBgmUrl);currentBgmUrl='';}
+  releaseV3Playback();
   if(mediaObjectUrl){URL.revokeObjectURL(mediaObjectUrl);mediaObjectUrl=null;}
   if(songArtworkUrl){URL.revokeObjectURL(songArtworkUrl);songArtworkUrl=null;}
   if(state.backgroundUrl)URL.revokeObjectURL(state.backgroundUrl);

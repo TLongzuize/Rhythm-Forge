@@ -1,0 +1,107 @@
+// A media demuxer can include a large ID3 picture in its duration estimate
+// or seek into unrelated MP3 frames. Chart times use the Web Audio decoder.
+// Keep the original bytes for persistence, hashing and future analysis.
+const MiB = 1024 * 1024;
+
+function mediaDuration(media, signal) {
+  return new Promise((resolve) => {
+    const events = ['durationchange', 'loadedmetadata', 'canplay', 'error'];
+    const finish = (value) => {
+      clearTimeout(timer);
+      clearInterval(check);
+      for (const name of events) media.removeEventListener(name, inspect);
+      signal.removeEventListener('abort', cancel);
+      resolve(value);
+    };
+    const cancel = () => finish(null);
+    const inspect = () => {
+      if (media.currentSrc !== media.src) return;
+      if (media.error) return cancel();
+      if (media.readyState >= 1 && media.duration > 0 && Number.isFinite(media.duration))
+        finish(media.duration * 1000);
+    };
+    // Some media backends publish duration=0 at loadedmetadata, then
+    // expose a finite duration without another durationchange event.
+    const check = setInterval(inspect, 80);
+    const timer = setTimeout(cancel, 1800);
+    signal.addEventListener('abort', cancel, { once: true });
+    for (const name of events) media.addEventListener(name, inspect);
+    // Let a newly assigned src invalidate the previous element's metadata.
+    queueMicrotask(inspect);
+  });
+}
+
+// Produce 16-bit PCM in short blocks so the loader remains cancellable.
+// Never place a whole recording in an array of JS numbers.
+export async function playbackWave(audio, signal) {
+  const channels = audio.numberOfChannels;
+  if (channels !== 1 && channels !== 2) throw Error('Unsupported playback channel count');
+  const tracks = Array.from({ length: channels }, (_, i) => audio.getChannelData(i));
+  const bytes = audio.length * channels * 2;
+  const header = new DataView(new ArrayBuffer(44));
+  header.setUint32(0, 0x52494646); // RIFF
+  header.setUint32(4, 36 + bytes, true);
+  header.setUint32(8, 0x57415645); // WAVE
+  header.setUint32(12, 0x666d7420); // fmt
+  header.setUint32(16, 16, true);
+  header.setUint16(20, 1, true);
+  header.setUint16(22, channels, true);
+  header.setUint32(24, audio.sampleRate, true);
+  header.setUint32(28, audio.sampleRate * channels * 2, true);
+  header.setUint16(32, channels * 2, true);
+  header.setUint16(34, 16, true);
+  header.setUint32(40, bytes, true);
+  header.setUint32(36, 0x64617461); // data
+  const parts = [header];
+  let last = performance.now();
+  for (let i = 0; i < audio.length; i += 32768) {
+    signal.throwIfAborted();
+    const end = Math.min(i + 32768, audio.length);
+    const block = new DataView(new ArrayBuffer((end - i) * channels * 2));
+    let cursor = 0;
+    for (let j = i; j < end; j++) {
+      for (let k = 0; k < channels; k++) {
+        const sample = Math.round(tracks[k][j] * 32768);
+        block.setInt16(cursor, Math.min(32767, Math.max(-32768, sample)), true);
+        cursor += 2;
+      }
+    }
+    parts.push(block);
+    if (performance.now() - last > 8) {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      last = performance.now();
+    }
+  }
+  signal.throwIfAborted();
+  return new Blob(parts, { type: 'audio/wav' });
+}
+
+export async function playbackCorrection(media, file, durationMs, signal, enqueue) {
+  signal.throwIfAborted();
+  const observed = await mediaDuration(media, signal);
+  signal.throwIfAborted();
+  // Ordinary encoder padding is much smaller. Do not infer an offset from
+  // the duration, and never rewrite a chart on the basis of a file header.
+  // A valid V3 file which the media element cannot open also needs repair.
+  if (observed && Math.abs(observed - durationMs) <= 150) return null;
+  return enqueue(async () => {
+    signal.throwIfAborted();
+    const Offline = globalThis.OfflineAudioContext || globalThis.webkitOfflineAudioContext;
+    const compact =
+      (globalThis.navigator?.deviceMemory ?? 8) <= 4 || (globalThis.navigator?.hardwareConcurrency ?? 8) <= 4;
+    const budget = (compact ? 80 : 160) * MiB;
+    const rate = (durationMs / 1000) * 44100 * 8 <= budget ? 44100 : 22050;
+    if (!Offline || !(durationMs > 0) || (durationMs / 1000) * rate * 8 > budget || file.size > 32 * MiB)
+      throw Error('Playback conversion exceeds budget');
+    const data = await file.arrayBuffer();
+    signal.throwIfAborted();
+    const audio = await new Offline(1, 1, rate).decodeAudioData(data);
+    signal.throwIfAborted();
+    if (
+      audio.length * audio.numberOfChannels * 4 > budget ||
+      Math.abs(audio.duration * 1000 - durationMs) > 50
+    )
+      throw Error('Recording duration differs from chart');
+    return playbackWave(audio, signal);
+  });
+}

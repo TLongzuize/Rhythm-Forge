@@ -1,6 +1,20 @@
+import { playbackCorrection } from './playback.js';
+
 let cachedSource = null,
   cachedAnalysis = null,
   decodeQueue = Promise.resolve();
+
+// Both generation and the exceptional playback repair can require a full
+// native decode. Keep at most one of those operations live at a time.
+function enqueueDecode(decode) {
+  const task = decodeQueue.then(decode);
+  decodeQueue = task.then(() => {}, () => {});
+  return task;
+}
+
+export function prepareV3Playback(media, file, durationMs, signal) {
+  return playbackCorrection(media, file, durationMs, signal, enqueueDecode);
+}
 
 function makeV3Worker() {
   return new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
@@ -99,15 +113,11 @@ export async function runV3(file, title, opts, signal, onProgress = () => {}, so
       else {
         // Native decode cannot be interrupted. Serialize retries and discard a
         // cancelled decode before any features are extracted or results applied.
-        const decoded = decodeQueue.then(() => {
+        const decoded = enqueueDecode(() => {
           checkV3Abort(signal);
           if (finished) throw Error('V3 worker closed before audio decode.');
           return decodeV3(file, signal, compact);
         });
-        decodeQueue = decoded.then(
-          () => {},
-          () => {}
-        );
         const samples = await decoded;
         job.samples = samples.buffer;
         job.sampleRate = 22050;

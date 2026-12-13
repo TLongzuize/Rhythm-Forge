@@ -66,12 +66,12 @@ def flatten_v3(path):
 # Scope the core privately so its helpers cannot collide with V3 modules.
 worker_core = "const validateChart=(()=>{\n" + core + "\nreturn validateChart;})();\n"
 worker_source = worker_core + '\n'.join(flatten_v3(m) for m in ['timing','effort','intonation','attack-spectrum','pulse','recovery','sustain','timeline','composer','quality','arrangement','engine','worker'])
-client_source = flatten_v3('client')
+client_source = flatten_v3('playback') + '\n' + flatten_v3('client')
 worker_factory = "return new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });"
 assert worker_factory in client_source
 client_source = client_source.replace(worker_factory, "const url = URL.createObjectURL(new Blob([" + json.dumps(worker_source) + "],{type:'text/javascript'})); try { return new Worker(url); } finally { URL.revokeObjectURL(url); }")
-mods += '\nconst runV3=(()=>{\n'+client_source+'\nreturn runV3;})();\n'
-app=app.replace("import { runV3 } from './v3/client.js';","")
+mods += '\nconst {runV3,prepareV3Playback}=(()=>{\n'+client_source+'\nreturn {runV3,prepareV3Playback};})();\n'
+app=app.replace("import { runV3, prepareV3Playback } from './v3/client.js';","")
 app=app.replace("import { V2_MODES as MODES } from './rfgen-v2.js';","").replace("import { generateAllRfV2Async, generateRfV2Async, generateV1Async } from './genclient.js';","")
 app=re.sub(r"^import \{[^}]*\} from './core\.js';\n","",app,count=1,flags=re.M|re.S)
 app=re.sub(r"^import \{[^}]*\} from './score-v2\.js';\n","",app,count=1,flags=re.M|re.S)
