@@ -108,6 +108,7 @@ export function detectAttacks(samples, sampleRate, onProgress = () => {}, rawTra
     const confidence = 1 - Math.exp(-Math.max(0, novelty[peak]));
     events.push({
       timeMs: (attack * 1000) / sampleRate,
+      ...(maximum > 2 * prior ? { waveformEdge: true } : {}),
       band,
       bandSpread,
       coattack: coattackRise(energy, peak),

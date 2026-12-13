@@ -31,6 +31,9 @@ function localPulse(peaks, center, hop) {
   const limit = Math.min(24, 0.2 * step);
   const aligned = strong.filter(p => Math.abs(error(p.peakMs - hop)) <= limit);
   if (aligned.length < 9 || !aligned.some(p => Math.abs(p.peakMs - center) <= 800)) return;
+  // Reject aliases where the proposed subdivision is consistently empty.
+  if (!aligned.some(p => peaks.some(q => q.relative >= 1.05 &&
+      Math.abs(Math.abs(p.peakMs - q.peakMs) - step) < limit))) return;
   // Retain expressive timing when there is substantial timing scatter.
   const spread = aligned.reduce((sum, p) => sum + Math.abs(error(p.peakMs - hop)), 0) / aligned.length;
   const weight = Math.min(0.8, Math.max(0.2, 1.55 - 0.16 * spread));
@@ -101,7 +104,9 @@ export function guidePulse(groups, cues, quiet, eventTrace) {
     if (distance <= 36) {
       row = closest.row;
       const e = row.e;
-      if (e.phraseId !== cue.phraseId || shifted.has(row) || e.trackedSustain || e.tonalHoldEvidence || e.holdEvidence ||
+      // A sample-level edge or confident broadband attack is a better clock
+      // than the center of a spectral window, especially on isolated plucks.
+      if (e.waveformEdge || e.confidence >= 0.45 || e.phraseId !== cue.phraseId || shifted.has(row) || e.trackedSustain || e.tonalHoldEvidence || e.holdEvidence ||
           Math.abs(e.timeMs - cue.timeMs) > 36) continue;
       row.rank += 0.12;
       shifted.add(row);
