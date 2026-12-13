@@ -1,14 +1,14 @@
 {
   "archive": "Rhythm-Forge-v0.5.0-FORGE-UNIVERSE.zip",
-  "sha256": "37ef1b6b0ad885cb2d66cf5184691913991364cd15c7c4efb5b5f2b0f336171a",
-  "bytes": 132757665,
-  "members": 172,
+  "sha256": "67697b198cdb71c83e975fd89f7b11d5cc456c6b31369ef8892a1fdbc983951e",
+  "bytes": 132764212,
+  "members": 173,
   "standalone": {
-    "Rhythm-Forge-v0.5.0-FORGE-UNIVERSE-Full.html": "fa6140b350ed068aa52188369a41469404347a1bffce01a3a15aea49da3cb3c5",
-    "Rhythm-Forge-v0.5.0-FORGE-UNIVERSE-Lite.html": "575266750ff6f8406e63bdd419d9f1b9c3e5b3d6a6c8835929ebbdc9b8d3a13a"
+    "Rhythm-Forge-v0.5.0-FORGE-UNIVERSE-Full.html": "8db6d76ef9942b06ac087ed474682887eef397ef9c4dfc365df37b396c389908",
+    "Rhythm-Forge-v0.5.0-FORGE-UNIVERSE-Lite.html": "e53ce5c4c57417e3256498186fff2778c39402de5987353b0df760b450c52689"
   },
   "sample": {
     "First-Signal.rfpack": "da84df620cffd1d12f4839e5a9573742629c5f7dbb5687898a68c3cc229034a3"
   },
-  "webTreeSha256": "d3f51e1a5eb52bcd8451a45c3e02b0c78875b9971914c7a200c9a061239b7e75"
+  "webTreeSha256": "421ed680e3ebe01d6970320bc4dd7230bb923c40ac4662f0558fcfaaf755b32d"
 }
