@@ -25,12 +25,17 @@ function localPulse(peaks, center, hop) {
     }
   }
   const coherence = Math.sqrt(best) / weights.reduce((a, b) => a + b, 0);
-  if (coherence < 0.52) return;
+  if (coherence < 2 / 3) return;
   const origin = center + phase;
   const error = t => t - origin - Math.round((t - origin) / step) * step;
   const limit = Math.min(24, 0.2 * step);
   const aligned = strong.filter(p => Math.abs(error(p.peakMs - hop)) <= limit);
   if (aligned.length < 9 || !aligned.some(p => Math.abs(p.peakMs - center) <= 800)) return;
+  // A fast sequence from a single singing string can have high phase
+  // coherence. Require recurrent low-end attacks (below 320 Hz) as well
+  // as higher spectral rises before using it as a backing pulse.
+  const bass = aligned.filter(p => p.signature[0] + p.signature[1] >= 40).length;
+  if (3 * bass < aligned.length || !aligned.some(p => p.band >= 2)) return;
   // Reject aliases where the proposed subdivision is consistently empty.
   if (!aligned.some(p => peaks.some(q => q.relative >= 1.05 &&
       Math.abs(Math.abs(p.peakMs - q.peakMs) - step) < limit))) return;
