@@ -1,6 +1,6 @@
 # Generator V3 recovery qualification
 
-**NO-GO for Stable.** Use this build for playtesting. Keep V2 the default and V3 Experimental. Human onset agreement fails both required thresholds. Missed weak sounds, extra attacks in sparse recordings and poor correspondence to piano key releases remain material. The previous MacBook feedback belongs to the earlier generator. No player has rated this candidate yet.
+**NO-GO for Stable.** Use this build for playtesting. Keep V2 the default and V3 Experimental. Human onset agreement fails both required thresholds. Missed weak sounds, extra attacks in sparse recordings and poor correspondence to piano key releases remain material. The previous MacBook feedback belongs to the earlier generator. One player preferred recovery-1 on both Galaxy difficulties and reported a tie on Volatile Reaction. See the [player check](#player-check) for limitations.
 
 ## Scope and implementation
 
@@ -51,7 +51,7 @@ Expert now catches the missing 208,980 and 209,080 ms pair at 208,992 and 209,07
 - The prior synthetic gate passed 388/388 required V3 anchors. NEON CIRCUIT Hard and Expert each have 96 heads, with 35 versus 48 chords and 11 versus zero hand changes between singles. The new legato controls improved on Expert from 20/28 to 28/28 and from 29/33 to 33/33. The masked synthetic stayed at 51/51 and 59/60. Silence stayed empty. Hiss, glissando and amplitude modulation still yielded a single initial Expert head each.
 - Five piano performances had 195 correct chord heads from 253 attempts before and 259 from 327 now, out of 708 MIDI chord groups. The separate [soft excerpts](soft.json) improved from 0/42 to 8/42 and 4/75 to 12/75. The nearest key-up median error on matched hold heads remains about 267 ms versus 266 ms earlier, with p95 about 1.49 s. Key-up does not account for pedal or player intent. Playability of releases remains unresolved.
 - [Sensitivity](sensitivity.json) covered 432 charts. No new chart was empty, versus ten empty contour-1 charts. No individual attack F1 loss exceeded five points and no split/difficulty average fell by over two points. Expert matches on the original holdout changed from 80 to 100 at low level, 109 to 117 with echoes and 110 to 125 after MP3 compression, each out of 166. With reflections, precision declined from 109/177 to 117/197. The new proposal stage also responds to reflections.
-- On the previously criticized Volatile Reaction Hard excerpt, 101 distinct heads became 99. Weak taps at 5.124 and 5.232 s became one accent at 5.181 s, a head appeared at 17.570 s, and the 19.351 s hold became a tap at 19.316 s. The 12.571–13.070 s hold remained. Whether the changes sound right is an open question for the player.
+- On the previously criticized Volatile Reaction Hard excerpt, 101 distinct heads became 99. Weak taps at 5.124 and 5.232 s became one accent at 5.181 s, a head appeared at 17.570 s, and the 19.351 s hold became a tap at 19.316 s. The 12.571–13.070 s hold remained. The overall preference was a tie. The player did not rate these individual changes.
 
 ## Reliability and cost
 
@@ -83,7 +83,7 @@ Test environment was Linux Cloud, four CPU equivalents and 16 GiB memory, using 
 - The first A/B page allowed native fullscreen to cover its Back button on Firefox and WebKit. Restricting it to the review iframe fixed navigation but WebKit reported permission errors when the game still tried fullscreen. A first fix checked `document.fullscreenEnabled`, but even reading it produced a WebKit permission error on each transition. The wrapper now opts into inline playback with `data-inline-playback` on its iframe. The game checks that opt-in before accessing the fullscreen API. The hosted wrapper loads a single local Blob of the packaged Lite file and uses its normal audio import and chart preview. Unrelated fullscreen behavior stays on the normal path. The final hosted wrapper passed six starts, working Back navigation, rejection of an invalid WAV, and zero external HTTP requests on each of Chromium, Firefox, WebKit and a 390 × 844 touch viewport on Chromium. The test waits for playback to advance past 0.5 seconds on each side. It does not evaluate the player's timing or enjoyment.
 - A downloaded review initially failed in Chromium because the file-origin Blob had an opaque origin. The parent could not access its controls and IndexedDB was unavailable. For local files only, the review now uses inherited-origin srcdoc instead. **PASS** on six Chromium file starts. The hosted path retains the Blob. The delivered review has SHA-256 `54d54e44218f467b70c1d20b6732f95405888ffaa65a17d71448647ad0c20757`. Rebuilding the review shuffles its blind sides. The release archive has deterministic hashes.
 - **PASS** on the Lunar add-on build in a scratch copy, pinned workflow SHA-256 and final packaged SDK validation of 15 songs and 60 charts. **NOT RUN** on the full separate Lunar event, seasonal isolation and theme browser matrices for this candidate. Hosted macOS CI, signed owner approval and a physical-device release check were outside this local run.
-- **NOT RUN** for human A/B ratings of recovery-1. The older Volatile rating should remain attributed to contour-1. No measurements were made of Bluetooth latency, thermal throttling, long-term battery consumption or finger comfort.
+- **FOLLOW-UP** after the automated run recorded one overall preference per pair for recovery-1 versus contour-1. The older Volatile rating should remain attributed to contour-1. No measurements were made of Bluetooth latency, thermal throttling, long-term battery consumption or finger comfort.
 
 ## Reproduction
 
@@ -143,4 +143,14 @@ npm run browser:test
 
 ## Player check
 
-Use headphones and one unchanged game offset, volume and 1× rate. Play AB, BA, AB in order. Pair one uses Volatile Reaction Hard at 20–44 s. Pairs two and three use the local hash-verified Galaxy excerpt on Hard and Expert. Mark A, B or tie separately for rhythm, missing accents, hand comfort and LN where present. Include the device, browser, offset, an approximate timestamp and whether a note feels early or late. Reveal only after writing down the result. Test a fresh generation and cancellation on the phone to check the compact stall. The next engineering priority is to distinguish genuine rearticulation from ongoing resonances and reflections in sparse passages while preserving weak entrances. New independent music is needed before making a broader claim.
+On 2026-12-13 the owner returned “Hòa / B / A”, interpreted in displayed pair order as overall preferences. The hosted and downloadable copies of Review.html matched the SHA-256 recorded above. The key comes from that file's stored pair order. Generating a fresh review would reshuffle the sides.
+
+| Pair | Passage | A | B | Choice |
+| --- | --- | --- | --- | --- |
+| 1 | Volatile Reaction 0:20–0:44 Hard | recovery-1 | contour-1 | Tie |
+| 2 | Galaxy Collapse 3:20–3:40 Hard | contour-1 | recovery-1 | B |
+| 3 | Galaxy Collapse 3:20–3:40 Expert | recovery-1 | contour-1 | A |
+
+Both wins cover the same passage without holds. The suggested AB, BA, AB order happened to put recovery-1 first in every pair. Actual order, device, offset and reasons for the choices were unreported. These preferences cannot isolate timing, missed accents, layout or release quality. The original 90% thresholds still apply.
+
+For future comparisons, balance which revision plays first independently of the hidden side assignment, and record the order. Use headphones and one unchanged game offset, volume and 1× rate. Pair one uses Volatile Reaction Hard at 20–44 s. Pairs two and three use the local hash-verified Galaxy excerpt on Hard and Expert. Mark A, B or tie separately for rhythm, missing accents, hand comfort and LN where present. Include the device, browser, offset, an approximate timestamp and whether a note feels early or late. Reveal only after writing down the result. Test a fresh generation and cancellation on the phone to check the compact stall. The next engineering priority is to distinguish genuine rearticulation from ongoing resonances and reflections in sparse passages while preserving weak entrances. New independent music is needed before making a broader claim.
