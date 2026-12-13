@@ -42,7 +42,7 @@ for (const id of ['volatile','galaxy','volatileReserve','galaxyReserve']) {
       input:Buffer.from(wav, 'base64'), maxBuffer:4*1024*1024
     });
   const analysis = analyzeV3(new Float32Array(pcm.buffer,pcm.byteOffset,pcm.length/4),22050);
-  for (const revision of ['recovery-1','pulse-1']) {
+  for (const revision of process.argv.includes('--intonation') ? ['pulse-1','intonation-1'] : ['recovery-1','pulse-1']) {
     const run = traceEvents => generateV3Set(analysis, id, {
       compositionRevision:revision, traceEvents, seed:1337, mode:'balanced', densityScale:1,
       ...(!galaxy ? { offsetOverrideMs:0 } : {})
@@ -53,7 +53,7 @@ for (const id of ['volatile','galaxy','volatileReserve','galaxyReserve']) {
       if (i < 2 || id === 'volatile' && i === 3) continue;
       assert(validateChart(chart).valid && !diagnostics.report.counts.collisions && !diagnostics.report.counts.releaseConflicts);
       const notes = chart.notes.filter(n => n.timeMs >= start && n.timeMs < end);
-      if (!reserve && revision === 'recovery-1') {
+      if (!reserve && revision === (process.argv.includes('--intonation') ? 'pulse-1' : 'recovery-1')) {
         const pair = pairs[galaxy ? i-1 : 0];
         const original = pair.charts[Number(pair.first !== revision)].notes;
         const geometry = (n, offset) => [n.timeMs-offset,n.lane,n.type,n.endTimeMs ? n.endTimeMs-offset : null];

@@ -14,7 +14,8 @@ import { compareAttacks } from './onset-matching.mjs';
 const dir = join(process.argv[2], 'onset-leveau');
 const settings = { seed: 1337, mode: 'balanced', densityScale: 1, minConfidence: 0.1 };
 const hash = (b) => createHash('sha256').update(b).digest('hex');
-const [prior, candidate] = process.argv.includes('--pulse')
+const [prior, candidate] = process.argv.includes('--intonation')
+  ? ['pulse-1', 'intonation-1'] : process.argv.includes('--pulse')
   ? ['recovery-1', 'pulse-1'] : ['contour-1', 'recovery-1'];
 const sr = 22050;
 function decode(path) {

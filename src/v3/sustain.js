@@ -359,7 +359,7 @@ function findSpectralAttacks(brief, tonal, durationMs, events, waveform, progres
           && simultaneousPitches(tonal,event.timeMs)) event.persistentPair = true;
     }
   }
-  return { additional, envelopes:extra, recoveries, pulseCues:pulseEvidence(peaksByTime, novelty, hop, waveform) };
+  return { additional, envelopes:extra, recoveries, lines:envelopes.lines(hop), pulseCues:pulseEvidence(peaksByTime, novelty, hop, waveform) };
 }
 
 // A weak broadband rise can be a new pitched note over steady accompaniment.

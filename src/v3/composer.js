@@ -1,3 +1,4 @@
+import { guideLines } from './intonation.js';
 import { guidePulse } from './pulse.js';
 import { mergeRecoveries } from './recovery.js';
 import { MAX_TRACKED_SUSTAIN_MS } from './sustain.js';
@@ -6,6 +7,7 @@ import { MAX_TRACKED_SUSTAIN_MS } from './sustain.js';
 // search budget never relaxes these constraints.
 export const V3_COMPOSITION_REVISION = 'difficulty-1';
 export const V3_PHRASE_REVISION = 'phrase-1';
+export const V3_LINE_REVISION = 'intonation-1';
 export const V3_PULSE_REVISION = 'pulse-1';
 export const V3_RECOVERY_REVISION = 'recovery-1';
 export const V3_CONTOUR_REVISION = 'contour-1';
@@ -461,7 +463,8 @@ export function prepareV3Composition(
   if (!p || !personality) throw Error('Unknown V3 difficulty or mode.');
   const gap = (p.gap * personality[0]) / Math.max(0.55, Math.min(1.45, densityScale));
   const technical = difficulty === 'hard' || difficulty === 'expert';
-  const pulsePlan = compositionRevision === V3_PULSE_REVISION;
+  const lines = compositionRevision === V3_LINE_REVISION;
+  const pulsePlan = lines || compositionRevision === V3_PULSE_REVISION;
   const recovery = pulsePlan || compositionRevision === V3_RECOVERY_REVISION;
   const contour = recovery || compositionRevision === V3_CONTOUR_REVISION;
   const spectralPlan = contour || compositionRevision === V3_SPECTRAL_REVISION;
@@ -553,6 +556,9 @@ export function prepareV3Composition(
   if (pulsePlan && technical && (mode === 'balanced' || mode === 'technical') &&
       minConfidence === 0.1 && timeline.pulseCues?.length)
     guidePulse(groups, timeline.pulseCues, quiet, eventTrace);
+  if (lines && technical && (mode === 'balanced' || mode === 'technical') &&
+      minConfidence === 0.1 && timeline.lines?.ranges.length)
+    guideLines(groups, timeline.lines, quiet, eventTrace);
   const layeredAccents = phrasePlan && p.chord ? phraseAccents(groups, difficulty, minConfidence, spectralPlan, contour, recovery) : null;
   let planned = revised && technical
     ? planTechnicalHeads(groups, timeline, p, gap, difficulty, calibration, eventTrace, contour, recovery) : null;

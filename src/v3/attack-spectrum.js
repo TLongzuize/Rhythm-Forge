@@ -1,3 +1,5 @@
+import { lineTracker } from './intonation.js';
+
 // Compare compressed spectral envelopes in approximate semitone bands. A
 // neighboring band in the earlier frame can explain pitch drift without an onset.
 export function spectralEnvelopeTracker(binHz, bins, frames) {
@@ -13,6 +15,8 @@ export function spectralEnvelopeTracker(binHz, bins, frames) {
   const powerBands = Array.from({ length:7 }, () => new Float32Array(frames));
   const register = edges.map(k => k*binHz < 250 ? 0 : k*binHz < 800 ? 1 : k*binHz < 2400 ? 2 : 3);
   const layers = Array.from({ length:4 }, () => new Float32Array(frames));
+  const peaksByBand = new Float32Array(count);
+  const line = lineTracker(edges, binHz, frames);
   function observe(i, power) {
     const now = history[i % 3], past = history[(i + 1) % 3];
     let sum = 0;
@@ -21,6 +25,7 @@ export function spectralEnvelopeTracker(binHz, bins, frames) {
       const end = edges[band + 1] ?? bins;
       for (let k = edges[band]; k < end; k++) max = Math.max(max, power[k]);
       powerBands[region[band]][i] += max;
+      peaksByBand[band] = max;
       now[band] = Math.log1p(800 * Math.sqrt(max));
       const rise = now[band] - Math.max(past[band], past[band - 1] ?? 0, past[band + 1] ?? 0);
       if (rise > 0 && i >= 2) {
@@ -29,6 +34,7 @@ export function spectralEnvelopeTracker(binHz, bins, frames) {
       }
     }
     curve[i] = sum;
+    line.observe(i, peaksByBand);
   }
   function peaks(hop) {
     // Quantized moving medians keep peak picking linear in recording length.
@@ -75,7 +81,7 @@ export function spectralEnvelopeTracker(binHz, bins, frames) {
     }
     return peaks;
   }
-  return { observe, peaks };
+  return { observe, peaks, lines:line.finish };
 }
 
 function movingMedian(values, radius, unit) {
