@@ -1,5 +1,7 @@
 # Generator V3 recovery qualification
 
+Historical checkpoint. See the [pulse-1 follow-up](../v3-pulse/REPORT.md) for subsequent timing feedback, comparison data and the current decision.
+
 **NO-GO for Stable.** Use this build for playtesting. Keep V2 the default and V3 Experimental. Human onset agreement fails both required thresholds. Missed weak sounds, extra attacks in sparse recordings and poor correspondence to piano key releases remain material. The previous MacBook feedback belongs to the earlier generator. One player preferred recovery-1 on both Galaxy difficulties and reported a tie on Volatile Reaction. See the [player check](#player-check) for limitations.
 
 ## Scope and implementation
