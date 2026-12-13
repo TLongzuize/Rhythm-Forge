@@ -33,7 +33,7 @@ for (const [folder,source,title,index,offset,control] of [
   const baseline = control === 'V2' ? generateAllRfV2(analyzeSamples(pcm,22050),title,opts.seed,opts)
     : generateV3Set(analysis,title,{...opts,compositionRevision:control});
   const current = generateV3Set(analysis,title,opts);
-  const pair = [[control,baseline[index].chart],['recovery-1',current[index].chart]];
+  const pair = [[control,baseline[index].chart],[current[index].chart.generator.compositionRevision,current[index].chart]];
   if (randomInt(2)) pair.reverse();
   assert.notDeepEqual(pair[0][1].notes,pair[1][1].notes);
   key[folder] = {};

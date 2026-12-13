@@ -14,6 +14,8 @@ import { compareAttacks } from './onset-matching.mjs';
 const dir = join(process.argv[2], 'onset-leveau');
 const settings = { seed: 1337, mode: 'balanced', densityScale: 1, minConfidence: 0.1 };
 const hash = (b) => createHash('sha256').update(b).digest('hex');
+const [prior, candidate] = process.argv.includes('--pulse')
+  ? ['recovery-1', 'pulse-1'] : ['contour-1', 'recovery-1'];
 const sr = 22050;
 function decode(path) {
   const bytes = execFileSync(
@@ -77,7 +79,7 @@ for (const split of ['development', 'holdout']) {
     for (const [variant, signal] of Object.entries(variants)) {
       const pcmHash = hash(signal);
       const analysis = analyzeV3(signal, sr);
-      for (const revision of ['v2', 'contour-1', 'recovery-1']) {
+      for (const revision of ['v2', prior, candidate]) {
         const charts =
           revision === 'v2'
             ? generateAllRfV2(analyzeSamples(signal, sr), track, settings.seed, settings)
@@ -100,7 +102,7 @@ for (const split of ['development', 'holdout']) {
   }
 }
 const groups = Map.groupBy(
-  rows.filter((r) => r.revision === 'recovery-1'),
+  rows.filter((r) => r.revision === candidate),
   (r) => [r.variant, r.split, r.difficulty].join('/')
 );
 const flags = [];
@@ -111,7 +113,7 @@ for (const [key, items] of groups) {
         x.track === r.track &&
         x.variant === r.variant &&
         x.difficulty === r.difficulty &&
-        x.revision === 'contour-1'
+        x.revision === prior
     );
     if (!r.detected) flags.push({ key, track: r.track, empty: true });
     const delta = r.f1 - old.f1;

@@ -9,7 +9,10 @@ h1{font-size:clamp(27px,5vw,44px);line-height:1.1}p{color:#ccd4e6}
 section{padding:16px;background:#1c263e;border-radius:14px;margin:12px 0}
 small,a{color:#68e7d2}button,input::file-selector-button{font:inherit;background:#83eedb;color:#142032;border:0;font-weight:650;padding:10px 18px;border-radius:8px;margin:6px;cursor:pointer}
 button:disabled{opacity:.4}input{width:100%}iframe{width:100%;height:calc(100dvh - 54px);border:0;display:block}header{height:54px;background:#101425}
-header button{padding:6px 12px}summary{cursor:pointer}#error{color:#ffaea5}code{overflow-wrap:anywhere}
+header{display:flex;align-items:center;gap:4px;font-size:14px}
+header button{padding:6px 10px}#mark{margin-left:auto}
+@media(max-width:400px){header{font-size:12px}header button{padding:6px}}
+#marks{color:#83eedb;white-space:pre-wrap}summary{cursor:pointer}#error{color:#ffaea5}code{overflow-wrap:anywhere}
 </style>
 <main>
 <small>RHYTHM FORGE · V3 / EXPERIMENTAL</small>
@@ -19,12 +22,14 @@ header button{padding:6px 12px}summary{cursor:pointer}#error{color:#ffaea5}code{
 <section><label for="audio">Cặp 2 và 3 dùng file <code>rc-playtest/galaxy.wav</code> trong thư mục bạn đã giải nén.</label>
 <input id="audio" type="file" accept=".wav"><div role="status" id="state">File chỉ được đọc trên máy bạn.</div></section>
 <div id="others"></div>
+<p>Khi nghe thấy chỗ lệch hoặc thiếu tiếng, nhấn <strong>M</strong> hoặc nút <strong>Ghi mốc</strong>. Bấm Trở lại để xem các mốc theo thời gian bài gốc. Mốc ghi lúc bạn bấm, có thể sau nhịp bị lỗi. Danh sách mất khi tải lại trang.</p>
+<p id="marks"></p>
 <p id="error" role="alert"></p>
 <p>Ghi lại cảm giác bám nhịp, tiếng bị bỏ qua, độ tự nhiên khi đổi tay và LN. Ghi mốc giây nếu thấy lệch. Bạn có thể chọn hòa. Trang không gửi điểm đi.</p>
 <details><summary>Hiện đáp án sau khi chấm</summary><div id="answers"></div></details>
 <p><small>Nhạc cặp 1 • <a href="https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1400039">Volatile Reaction</a> của Kevin MacLeod. <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Cắt giây 20–44 và đổi sang WAV mono.</small></p>
 </main>
-<div id="game" hidden><header><button id="back">‹ Trở lại</button><span id="now"></span></header></div>
+<div id="game" hidden><header><button id="back">‹ Trở lại</button><span id="now"></span><button id="mark" disabled>Ghi mốc</button></header></div>
 <script>
 const data=/*LOCAL_DATA*/;
 const el=id=>document.getElementById(id);
@@ -47,7 +52,7 @@ el('audio').onchange=async e=>{
  el('others').querySelectorAll('button').forEach(b=>b.disabled=false);
 };
 function back(){
- frame?.remove();frame=null;menu.hidden=false;el('game').hidden=true;
+ el('mark').onclick=null;el('mark').disabled=true;frame?.remove();frame=null;menu.hidden=false;el('game').hidden=true;
 }
 el('back').onclick=back;
 async function play(pair,num,i){
@@ -86,6 +91,21 @@ async function play(pair,num,i){
    const input=await wait(d=>d.querySelector('.source-details')?.textContent.includes(audio.name) && d.querySelector('[data-field="import-chart"]'));
    setFile(input,new File([JSON.stringify(chart)],'review.json',{type:'application/json'}));
    (await wait(d=>d.querySelector('[data-action="preview-chart"]'))).click();
+   const mark=()=>{
+     const track=f.contentDocument?.querySelector('#global-audio');
+     if(frame!==f || !track || track.paused || !f.contentDocument.querySelector('#game-canvas'))return;
+     const seconds=track.currentTime+(num ? data.galaxyStart : 20);
+     const label=Math.floor(seconds/60)+':'+(Math.floor(seconds*100)%6000/100).toFixed(2).padStart(5,'0');
+     el('marks').textContent+=el('now').textContent+' · '+label+'\n';
+     el('mark').textContent='✓ '+label;
+   };
+   el('mark').textContent='Ghi mốc';
+   el('mark').disabled=false;
+   el('mark').onmousedown=e=>e.preventDefault();
+   el('mark').onclick=()=>{mark();f.focus();};
+   f.contentDocument.addEventListener('keydown',e=>{
+     if(e.code==='KeyM' && !e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey)mark();
+   });
    f.focus();
  } catch(e){if(f===frame){back();el('error').textContent=e.message;}}
 }
@@ -98,7 +118,7 @@ data.pairs.forEach((pair,n)=>{
  }
  el(n?'others':'one').append(box);
  const row=document.createElement('p');
- row.textContent='Cặp '+(n+1)+' · Bản mới là '+(pair.first==='recovery-1'?'A':'B');
+ row.textContent='Cặp '+(n+1)+' · Bản mới là '+(pair.first===data.candidate?'A':'B');
  el('answers').append(row);
 });
 </script></html>

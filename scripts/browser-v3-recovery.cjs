@@ -48,6 +48,16 @@ async function run() {
       await frame.waitForFunction(() => document.querySelector('#global-audio')?.currentTime > 0.5);
       const duration = await frame.locator('#global-audio').evaluate((el) => el.duration);
       assert(Math.abs(duration - (i ? 22.2 : 24)) < 0.01);
+      if (await page.locator('#mark').count()) {
+        const markers = page.locator('#marks');
+        const before = await markers.textContent();
+        if (side) await page.locator('#mark').click();
+        else await page.keyboard.press('m');
+        await page.locator('#mark').filter({hasText:'✓'}).waitFor();
+        const mark = (await markers.textContent()).slice(before.length);
+        assert(mark.startsWith('Cặp ' + (i + 1) + ' · ' + 'AB'[side] + ' · ' + (i ? '3:' : '0:')), mark);
+        assert.match(mark, /[0-5]\d\.\d{2}\n$/);
+      }
       console.log('PASS', engine, i + 1, 'AB'[side], duration);
       await page.locator('#back').click();
       await page.locator('iframe').waitFor({ state: 'detached' });

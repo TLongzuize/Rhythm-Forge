@@ -7,6 +7,8 @@ import { compareAttacks } from './onset-matching.mjs';
 
 const split = process.argv[2];
 assert(['development', 'holdout'].includes(split));
+const [prior, candidate] = process.argv.includes('--pulse')
+  ? ['recovery-1', 'pulse-1'] : ['contour-1', 'recovery-1'];
 const sr = 22050,
   seconds = 12,
   tau = 2 * Math.PI;
@@ -53,7 +55,7 @@ const rows = [];
 for (const kind of ['legato', 'masked', 'modulated', 'glide', 'hiss', 'silence']) {
   const { samples, target } = synth(kind);
   const analysis = analyzeV3(samples, sr);
-  for (const compositionRevision of ['contour-1', 'recovery-1']) {
+  for (const compositionRevision of [prior, candidate]) {
     const results = generateV3Set(analysis, kind, {
       compositionRevision,
       mode: 'balanced',

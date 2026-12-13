@@ -9,7 +9,12 @@ import { analyzeV3 } from '../src/v3/timeline.js';
 import { generateV3Set } from '../src/v3/engine.js';
 import { validateChart } from '../src/core.js';
 
-const [audio, lite, destination] = process.argv.slice(2);
+const [audio, lite, destination, option] = process.argv.slice(2);
+assert(!option || option === '--pulse');
+const versions = option ? ['recovery-1','pulse-1'] : ['contour-1','recovery-1'];
+// With the AB / BA / AB instructions each Galaxy side should get one
+// first exposure. Keep the assignment hidden until after the player votes.
+const galaxyFirst = randomInt(2);
 assert(destination, 'Supply audio_file_to_test, Lite HTML and a new HTML output path.');
 const read = (path) => JSON.parse(readFileSync(path));
 const hash = (b) => createHash('sha256').update(b).digest('hex');
@@ -47,7 +52,6 @@ for (const galaxy of [false, true]) {
   const pcm = new Float32Array(bytes.buffer, bytes.byteOffset, bytes.length / 4);
   const a = analyzeV3(pcm, 22050);
   const title = galaxy ? 'Galaxy Collapse' : 'Volatile Reaction';
-  const versions = ['contour-1', 'recovery-1'];
   const sets = versions.map((compositionRevision) =>
     generateV3Set(a, title, {
       compositionRevision,
@@ -59,7 +63,7 @@ for (const galaxy of [false, true]) {
     })
   );
   for (const index of galaxy ? [2, 3] : [2]) {
-    const first = randomInt(2);
+    const first = galaxy ? galaxyFirst : randomInt(2);
     const charts = [first, 1 - first].map((v, i) => {
       const source = sets[v][index].chart;
       const notes = source.notes
@@ -73,7 +77,7 @@ for (const galaxy of [false, true]) {
         }));
       const chart = {
         schemaVersion: 1,
-        chartId: 'review-' + pairs.length + '-' + i,
+        chartId: (option ? 'pulse-review-' : 'review-') + pairs.length + '-' + i,
         metadata: {
           difficulty: source.metadata.difficulty,
           title: title + ' · ' + 'AB'[i],
@@ -92,6 +96,8 @@ for (const galaxy of [false, true]) {
   }
 }
 const data = {
+  candidate: versions[1],
+  galaxyStart: excerpt.fromMs / 1000,
   pairs,
   hash: excerpt.audioSha,
   wav: wav.toString('base64'),

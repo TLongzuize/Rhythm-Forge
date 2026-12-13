@@ -26,7 +26,9 @@ for (const [title,file] of [['Signal Shift',join(folder,'Signal-Shift.wav')],['N
     const chunk = samples.subarray(Math.floor(i*220.5),Math.floor((i+1)*220.5));
     return Math.round(100*Math.sqrt(Math.max(...chunk.map(Math.abs))));
   });
-  data.push({labels,charts,peaks,audio:readFileSync(file).toString('base64')});
+  const revision = read(title+'-V3-expert.json').generator.compositionRevision;
+  assert.match(revision, /^[a-z]+-[0-9]+$/);
+  data.push({labels,charts,peaks,revision,audio:readFileSync(file).toString('base64')});
 }
 writeFileSync(destination, `<!doctype html><html lang="vi"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Rhythm Forge · So nhịp</title>
@@ -72,7 +74,7 @@ function draw(){
  }
  const tick=span/(w<600?4:8);
  for(let t=Math.ceil(start/tick)*tick;t<start+span;t+=tick)text((t/1000).toFixed(2),x(t)-12,15,'#c9d7ee');
- const labels=['V2 · Default','V3 · spectral-1','V3 · recovery-1'],colors=['#b3c7ff','#cbacf5','#78e4d3'];
+ const labels=['V2 · Default','V3 · spectral-1','V3 · '+track.revision],colors=['#b3c7ff','#cbacf5','#78e4d3'];
  track.charts[diff.selectedIndex].forEach((notes,i)=>{
   const y=103+i*129;
   text(labels[i],8,y-9,colors[i]);

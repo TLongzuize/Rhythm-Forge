@@ -1,10 +1,10 @@
 // Compare chart geometry independently of the composer's internal scoring.
-// Input is the two replay-v3-audio output directories. No recordings needed.
+// Supply contour and recovery replay folders, optionally a pulse replay too.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const [prior, current] = process.argv.slice(2);
+const [prior, current, pulse] = process.argv.slice(2);
 function measure(notes) {
   const grouped = Map.groupBy(notes, (n) => n.timeMs);
   const times = [...grouped.keys()].sort((a, b) => a - b);
@@ -58,12 +58,19 @@ for (const line of lines) {
   assert.equal(b.engines.v2.digest, v2);
   assert.equal(a.engines.v3.digest, contour);
   assert.equal(b.engines.v3.digest, recovery);
+  const latest = pulse && read(pulse);
+  if (latest) {
+    assert.equal(latest.pcmHash, pcm);
+    assert.equal(latest.engines.v2.digest, v2);
+    for (const chart of latest.engines.v3.charts) assert.equal(chart.generator.compositionRevision, 'pulse-1');
+  }
   const ranges = [['whole', 0, b.durationMs]];
   if (id === 'galaxy') ranges.push(['stress', 200000, 220000]);
   for (const [revision, engine] of [
     ['v2', b.engines.v2],
     ['contour-1', a.engines.v3],
     ['recovery-1', b.engines.v3],
+    ...(latest ? [['pulse-1',latest.engines.v3]] : []),
   ]) {
     for (const chart of engine.charts)
       for (const [section, start, end] of ranges) {
