@@ -7,11 +7,13 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { analyzeV3 } from '../src/v3/timeline.js';
 import { generateV3Set } from '../src/v3/engine.js';
-import { validateChart } from '../src/core.js';
+import { generateAllRfV2 } from '../src/rfgen-v2.js';
+import { analyzeSamples, validateChart } from '../src/core.js';
 
 const [audio, lite, destination, option] = process.argv.slice(2);
-assert(!option || option === '--pulse');
-const versions = option ? ['recovery-1','pulse-1'] : ['contour-1','recovery-1'];
+const compareDefault = option === '--intonation';
+assert(!option || option === '--pulse' || compareDefault);
+const versions = compareDefault ? ['v2','intonation-1'] : option ? ['recovery-1','pulse-1'] : ['contour-1','recovery-1'];
 // With the AB / BA / AB instructions each Galaxy side should get one
 // first exposure. Keep the assignment hidden until after the player votes.
 const galaxyFirst = randomInt(2);
@@ -27,9 +29,9 @@ const ref = read('benchmarks/v3-event-validation/reference.json').cuts.find(
 );
 assert.equal(hash(readFileSync(full)), ref.sourceSha256);
 const run = (args, input) => execFileSync('ffmpeg', ['-v', 'error', ...args], { input, maxBuffer: 64e6 });
-const wav = run([
+const snippet = name => run([
   '-i',
-  'public/winter/volatile-reaction.mp3',
+  'public/winter/'+name+'.mp3',
   '-ss',
   '20',
   '-t',
@@ -42,17 +44,22 @@ const wav = run([
   'wav',
   '-',
 ]);
+const wav = snippet('volatile-reaction');
+const fairy = compareDefault ? snippet('sugar-plum') : null;
 const pairs = [];
-for (const galaxy of [false, true]) {
+for (const track of compareDefault ? ['volatile','galaxy','fairy'] : ['volatile','galaxy']) {
+  const galaxy = track === 'galaxy';
   const bytes = run(
     ['-i', galaxy ? full : '-', '-ac', '1', '-ar', '22050', '-f', 'f32le', '-'],
-    galaxy ? undefined : wav
+    galaxy ? undefined : track === 'fairy' ? fairy : wav
   );
   if (galaxy) assert.equal(hash(bytes), ref.pcmSha256);
   const pcm = new Float32Array(bytes.buffer, bytes.byteOffset, bytes.length / 4);
   const a = analyzeV3(pcm, 22050);
-  const title = galaxy ? 'Galaxy Collapse' : 'Volatile Reaction';
+  const title = galaxy ? 'Galaxy Collapse' : track === 'fairy' ? 'Dance of the Sugar Plum Fairy' : 'Volatile Reaction';
   const sets = versions.map((compositionRevision) =>
+    compositionRevision === 'v2' ? generateAllRfV2(analyzeSamples(pcm,22050),title,1337,
+      { seed:1337, mode:'balanced',densityScale:1,minConfidence:.1, ...(!galaxy ? {offsetOverrideMs:0} : {}) }) :
     generateV3Set(a, title, {
       compositionRevision,
       mode: 'balanced',
@@ -62,7 +69,7 @@ for (const galaxy of [false, true]) {
       ...(!galaxy ? { offsetOverrideMs: 0 } : {}),
     })
   );
-  for (const index of galaxy ? [2, 3] : [2]) {
+  for (const index of galaxy ? [2, 3] : track === 'fairy' ? [3] : [2]) {
     const first = galaxy ? galaxyFirst : randomInt(2);
     const charts = [first, 1 - first].map((v, i) => {
       const source = sets[v][index].chart;
@@ -77,7 +84,7 @@ for (const galaxy of [false, true]) {
         }));
       const chart = {
         schemaVersion: 1,
-        chartId: (option ? 'pulse-review-' : 'review-') + pairs.length + '-' + i,
+        chartId: (compareDefault ? 'intonation-review-' : option ? 'pulse-review-' : 'review-') + pairs.length + '-' + i,
         metadata: {
           difficulty: source.metadata.difficulty,
           title: title + ' · ' + 'AB'[i],
@@ -97,6 +104,7 @@ for (const galaxy of [false, true]) {
 }
 const data = {
   candidate: versions[1],
+  ...(fairy ? { fairy:fairy.toString('base64') } : {}),
   galaxyStart: excerpt.fromMs / 1000,
   pairs,
   hash: excerpt.audioSha,

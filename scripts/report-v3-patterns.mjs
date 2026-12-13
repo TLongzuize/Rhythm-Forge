@@ -1,10 +1,10 @@
 // Compare chart geometry independently of the composer's internal scoring.
-// Supply contour and recovery replay folders, optionally a pulse replay too.
+// Supply contour and recovery replay folders, optionally followed by pulse and intonation.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const [prior, current, pulse] = process.argv.slice(2);
+const [prior, current, pulse, intonation] = process.argv.slice(2);
 function measure(notes) {
   const grouped = Map.groupBy(notes, (n) => n.timeMs);
   const times = [...grouped.keys()].sort((a, b) => a - b);
@@ -64,6 +64,12 @@ for (const line of lines) {
     assert.equal(latest.engines.v2.digest, v2);
     for (const chart of latest.engines.v3.charts) assert.equal(chart.generator.compositionRevision, 'pulse-1');
   }
+  const next = intonation && read(intonation);
+  if (next) {
+    assert.equal(next.pcmHash, pcm);
+    assert.equal(next.engines.v2.digest, v2);
+    for (const chart of next.engines.v3.charts) assert.equal(chart.generator.compositionRevision, 'intonation-1');
+  }
   const ranges = [['whole', 0, b.durationMs]];
   if (id === 'galaxy') ranges.push(['stress', 200000, 220000]);
   for (const [revision, engine] of [
@@ -71,6 +77,7 @@ for (const line of lines) {
     ['contour-1', a.engines.v3],
     ['recovery-1', b.engines.v3],
     ...(latest ? [['pulse-1',latest.engines.v3]] : []),
+    ...(next ? [['intonation-1',next.engines.v3]] : []),
   ]) {
     for (const chart of engine.charts)
       for (const [section, start, end] of ranges) {

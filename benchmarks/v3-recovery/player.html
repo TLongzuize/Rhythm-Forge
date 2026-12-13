@@ -16,12 +16,12 @@ header button{padding:6px 10px}#mark{margin-left:auto}
 </style>
 <main>
 <small>RHYTHM FORGE · V3 / EXPERIMENTAL</small>
-<h1>Ba cặp chart, cùng bản nhạc</h1>
-<p>So hai bản V3. Chơi A rồi B ở cặp 1 và 3, B rồi A ở cặp 2. Giữ nguyên offset, tốc độ 1× và âm lượng. Mỗi lượt khoảng 23 giây. Dùng cửa sổ riêng tư để tách dữ liệu thử. Game có thể lưu chart và bản nhạc vào bộ nhớ trình duyệt.</p>
+<h1 id="title">Ba cặp chart, cùng bản nhạc</h1>
+<p id="intro">So hai bản V3. Chơi A rồi B ở cặp 1 và 3, B rồi A ở cặp 2. Giữ nguyên offset, tốc độ 1× và âm lượng. Mỗi lượt khoảng 23 giây. Dùng cửa sổ riêng tư để tách dữ liệu thử. Game có thể lưu chart và bản nhạc vào bộ nhớ trình duyệt.</p>
 <div id="one"></div>
 <section><label for="audio">Cặp 2 và 3 dùng file <code>rc-playtest/galaxy.wav</code> trong thư mục bạn đã giải nén.</label>
 <input id="audio" type="file" accept=".wav"><div role="status" id="state">File chỉ được đọc trên máy bạn.</div></section>
-<div id="others"></div>
+<div id="others"></div><div id="bonus"></div>
 <p>Khi nghe thấy chỗ lệch hoặc thiếu tiếng, nhấn <strong>M</strong> hoặc nút <strong>Ghi mốc</strong>. Bấm Trở lại để xem các mốc theo thời gian bài gốc. Mốc ghi lúc bạn bấm, có thể sau nhịp bị lỗi. Danh sách mất khi tải lại trang.</p>
 <p id="marks"></p>
 <p id="error" role="alert"></p>
@@ -35,6 +35,14 @@ const data=/*LOCAL_DATA*/;
 const el=id=>document.getElementById(id);
 const menu=document.querySelector('main');
 const decode=s=>Uint8Array.from(atob(s),x=>x.charCodeAt(0));
+const bonus=data.fairy && new File([decode(data.fairy)],'Sugar-Plum.wav',{type:'audio/wav'});
+if(bonus){
+ el('title').textContent='V2 và V3 · Bốn cặp chart';
+ el('intro').textContent='So V2 mặc định với V3 thử nghiệm. Cặp 1 và 4 có sẵn nhạc. Cặp 2 và 3 dùng Galaxy trên máy. Chơi A rồi B ở cặp 1 và 3, B rồi A ở cặp 2 và 4. Giữ cùng thiết bị, offset và tốc độ 1×. Mỗi lượt khoảng 23 giây. Dùng cửa sổ riêng tư để tách dữ liệu thử. Game có thể lưu chart và nhạc vào bộ nhớ trình duyệt.';
+ const credit=document.createElement('p');
+ credit.innerHTML='<small>Nhạc cặp 4 • <a href="https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100625">Dance of the Sugar Plum Fairy</a> của Kevin MacLeod. <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Cắt giây 20–44 và đổi sang WAV mono.</small>';
+ menu.append(credit);
+}
 const local=new File([decode(data.wav)],'Volatile.wav',{type:'audio/wav'});
 let galaxy, frame, playerURL, generation=0;
 el('audio').onchange=async e=>{
@@ -56,7 +64,7 @@ function back(){
 }
 el('back').onclick=back;
 async function play(pair,num,i){
- const audio=num?galaxy:local;
+ const audio=num===3?bonus:num?galaxy:local;
  const chart=pair.charts[i];
  el('error').textContent='';
  menu.hidden=true;el('game').hidden=false;el('now').textContent='Cặp '+(num+1)+' · '+'AB'[i];
@@ -94,7 +102,7 @@ async function play(pair,num,i){
    const mark=()=>{
      const track=f.contentDocument?.querySelector('#global-audio');
      if(frame!==f || !track || track.paused || !f.contentDocument.querySelector('#game-canvas'))return;
-     const seconds=track.currentTime+(num ? data.galaxyStart : 20);
+     const seconds=track.currentTime+(audio===galaxy ? data.galaxyStart : 20);
      const label=Math.floor(seconds/60)+':'+(Math.floor(seconds*100)%6000/100).toFixed(2).padStart(5,'0');
      el('marks').textContent+=el('now').textContent+' · '+label+'\n';
      el('mark').textContent='✓ '+label;
@@ -113,10 +121,10 @@ data.pairs.forEach((pair,n)=>{
  const box=document.createElement('section');
  box.textContent=(n+1)+' · '+pair.title+' / '+pair.charts[0].metadata.difficulty.toUpperCase()+' ';
  for(const i of [0,1]){
-   const b=document.createElement('button');b.disabled=n>0;b.textContent='Chơi '+'AB'[i];
+   const b=document.createElement('button');b.disabled=n===1||n===2;b.textContent='Chơi '+'AB'[i];
    b.onclick=()=>play(pair,n,i);box.append(b);
  }
- el(n?'others':'one').append(box);
+ el(n===3?'bonus':n?'others':'one').append(box);
  const row=document.createElement('p');
  row.textContent='Cặp '+(n+1)+' · Bản mới là '+(pair.first===data.candidate?'A':'B');
  el('answers').append(row);

@@ -25,6 +25,7 @@ async function run() {
     assert.equal(await page.locator('section button:disabled').count(), 4);
     await input.setInputFiles(wav);
     await page.locator('#state').filter({ hasText: 'Đã xác nhận' }).waitFor();
+    const extra = await page.locator('section button').count() === 8;
     for (const [i, side] of [
       [0, 0],
       [0, 1],
@@ -32,6 +33,7 @@ async function run() {
       [1, 0],
       [2, 0],
       [2, 1],
+      ...(extra ? [[3,1],[3,0]] : []),
     ]) {
       await page
         .locator('section button')
@@ -47,7 +49,7 @@ async function run() {
       const frame = page.frames()[1];
       await frame.waitForFunction(() => document.querySelector('#global-audio')?.currentTime > 0.5);
       const duration = await frame.locator('#global-audio').evaluate((el) => el.duration);
-      assert(Math.abs(duration - (i ? 22.2 : 24)) < 0.01);
+      assert(Math.abs(duration - (i===1 || i===2 ? 22.2 : 24)) < 0.01);
       if (await page.locator('#mark').count()) {
         const markers = page.locator('#marks');
         const before = await markers.textContent();
@@ -55,7 +57,7 @@ async function run() {
         else await page.keyboard.press('m');
         await page.locator('#mark').filter({hasText:'✓'}).waitFor();
         const mark = (await markers.textContent()).slice(before.length);
-        assert(mark.startsWith('Cặp ' + (i + 1) + ' · ' + 'AB'[side] + ' · ' + (i ? '3:' : '0:')), mark);
+        assert(mark.startsWith('Cặp ' + (i + 1) + ' · ' + 'AB'[side] + ' · ' + (i===1 || i===2 ? '3:' : '0:')), mark);
         assert.match(mark, /[0-5]\d\.\d{2}\n$/);
       }
       console.log('PASS', engine, i + 1, 'AB'[side], duration);
