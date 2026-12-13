@@ -1,3 +1,4 @@
+import { pulseEvidence } from './pulse.js';
 import { tonalChanges, maskedAttacks, pulseDetails, simultaneousPitches } from './recovery.js';
 import { spectralEnvelopeTracker, attributeLayers, collectEnvelopeAttacks, recurringEnvelopes } from './attack-spectrum.js';
 
@@ -358,7 +359,7 @@ function findSpectralAttacks(brief, tonal, durationMs, events, waveform, progres
           && simultaneousPitches(tonal,event.timeMs)) event.persistentPair = true;
     }
   }
-  return { additional, envelopes:extra, recoveries };
+  return { additional, envelopes:extra, recoveries, pulseCues:pulseEvidence(peaksByTime, novelty, hop, waveform) };
 }
 
 // A weak broadband rise can be a new pitched note over steady accompaniment.

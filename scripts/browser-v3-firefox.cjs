@@ -44,7 +44,7 @@ for(const backend of process.argv.slice(2)){
    const download=page.waitForEvent('download');
    await page.locator(selector('export-chart')).click();
    const chart=JSON.parse(await fs.readFile(await (await download).path(),'utf8'));
-   assert.equal(chart.generator.compositionRevision,archived ? 'spectral-1' : 'recovery-1');
+   assert.equal(chart.generator.compositionRevision,archived ? 'spectral-1' : 'pulse-1');
    assert.ok(chart.notes.length>0);
    await page.locator(selector('preview-chart')).click();
    const start=page.locator(selector('loader-start'));
