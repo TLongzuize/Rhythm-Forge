@@ -2,7 +2,7 @@ import { lineTracker } from './intonation.js';
 
 // Compare compressed spectral envelopes in approximate semitone bands. A
 // neighboring band in the earlier frame can explain pitch drift without an onset.
-export function spectralEnvelopeTracker(binHz, bins, frames) {
+export function spectralEnvelopeTracker(binHz, bins, frames, analysisGain) {
   const edges = [];
   for (let i = 0; i <= 90; i++) {
     const k = Math.round(55 * 2 ** (i / 12) / binHz);
@@ -16,7 +16,7 @@ export function spectralEnvelopeTracker(binHz, bins, frames) {
   const register = edges.map(k => k*binHz < 250 ? 0 : k*binHz < 800 ? 1 : k*binHz < 2400 ? 2 : 3);
   const layers = Array.from({ length:4 }, () => new Float32Array(frames));
   const peaksByBand = new Float32Array(count);
-  const line = lineTracker(edges, binHz, frames);
+  const line = lineTracker(edges, binHz, frames, analysisGain);
   function observe(i, power) {
     const now = history[i % 3], past = history[(i + 1) % 3];
     let sum = 0;

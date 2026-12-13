@@ -219,7 +219,7 @@ function findSpectralAttacks(brief, tonal, durationMs, events, waveform, progres
   const hop = 8;
   const frames = Math.ceil(durationMs / hop);
   const novelty = Array.from({ length: 3 }, () => new Float32Array(frames));
-  const envelopes = spectralEnvelopeTracker(brief.binHz, brief.bins, frames);
+  const envelopes = spectralEnvelopeTracker(brief.binHz, brief.bins, frames, waveform.analysisGain);
   const bandEnds = [350, 1700, 7600].map(hz => Math.ceil(hz / brief.binHz));
   let eventIndex = 0;
   for (let i = 2; i < frames; i++) {

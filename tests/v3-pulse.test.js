@@ -60,8 +60,8 @@ test('repeated mixed attacks preserve older V3, rests and Easy/Normal with or wi
   const analysis = analyzeV3(samples,sr);
   assert(analysis.pulseCues.length>10);
   const old = generateV3Set(analysis,'Prior',{compositionRevision:'recovery-1'});
-  const current = generateV3Set(analysis,'New');
-  const traced = generateV3Set(structuredClone(analysis),'New',{traceEvents:true});
+  const current = generateV3Set(analysis,'New',{compositionRevision:'pulse-1'});
+  const traced = generateV3Set(structuredClone(analysis),'New',{traceEvents:true,compositionRevision:'pulse-1'});
   const legacy = structuredClone(analysis);
   delete legacy.pulseCues;
   assert.deepEqual(generateV3Set(legacy,'Prior',{compositionRevision:'recovery-1'}).map(r=>r.chart),old.map(r=>r.chart));

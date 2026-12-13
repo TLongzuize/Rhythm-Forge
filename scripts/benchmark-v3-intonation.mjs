@@ -1,0 +1,88 @@
+// Original test signals only. Labels come from the score, before synthesis.
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { analyzeV3 } from '../src/v3/timeline.js';
+import { generateV3Set } from '../src/v3/engine.js';
+import { validateChart } from '../src/core.js';
+import { compareAttacks, matchAttacks } from './onset-matching.mjs';
+
+const split = process.argv[2];
+assert(['development', 'reserve'].includes(split));
+const seeds = split === 'development' ? [701,703,709] : [941,947,953];
+const rate = 22050, duration = 16, tau = 2*Math.PI;
+function render(seed, kind) {
+  const pcm = new Float32Array(duration*rate);
+  let state = seed;
+  const random = () => (state = (1664525*state+1013904223)>>>0)/2**32;
+  const root = 170+random()*90;
+  const targets = [];
+  // A continuous resonating voice. Neither tremolo nor vibrato is a note.
+  const modulation = 4.5+random()*2;
+  const drone = kind === 'vibrato' || kind === 'pedal';
+  let phase = 0;
+  for (let i=0; i<pcm.length; i++) {
+    const t = i/rate;
+    phase += tau*root/rate * (1+.019*Math.sin(tau*modulation*t));
+    const bow = Math.min(1,t*30,(duration-t)*30)*(.065+.012*Math.cos(tau*5.2*t));
+    pcm[i] = .00035*(random()-.5) + (drone ?
+      bow*(Math.sin(phase)+.55*Math.sin(2*phase)+.28*Math.sin(4*phase)+.08*Math.sin(9*phase)) : 0);
+  }
+  const room = kind === 'room';
+  const line = kind === 'bowed';
+  const pitches = [0,4,7,9,7,4,4,2,0,2,4,7];
+  const gaps = line ? [114,118,125,144,127,224] : [370,173,259,112,336,293,502];
+  let next = 457;
+  for (let j=0; kind !== 'vibrato' && next<15100; j++) {
+    const start = Math.round(next*rate/1000);
+    targets.push(next);
+    const gap = gaps[j%gaps.length]+Math.round(19*(random()-.5));
+    next += gap;
+    const hz = root * (line ? 1.75 : 1.19) * 2**(pitches[j%pitches.length]/12);
+    const volume = (.6+.4*random()) * (kind === 'pedal' ? .018 : .074);
+    const length = line ? gap/1000+.024 : .83;
+    const attack = line ? .026 : j%3 ? .004 : .019;
+    const voices = !line && j%4===0 ? [1,1.5] : [1];
+    for (const ratio of voices) {
+      let angle = random()*tau;
+      for (let i=start; i<Math.min(pcm.length,start+length*rate); i++) {
+        const t = (i-start)/rate;
+        angle += tau*hz*ratio/rate * (1+.013*Math.sin(tau*modulation*t));
+        const env = Math.min(1,t/attack,(length-t)/.024)*Math.exp(-(line ? 1.5 : 7)*t);
+        pcm[i] += volume*env*(Math.sin(angle)+.4*Math.sin(angle*2)+.26*Math.sin(angle*3)+
+          .13*Math.sin(angle*6)+.12*(random()-.5)*Math.exp(-130*t));
+      }
+    }
+  }
+  if (room) for (let i=pcm.length-1; i>=0; i--) {
+    pcm[i] += .31*(pcm[i-937]??0) + .19*(pcm[i-1901]??0) + .12*(pcm[i-2722]??0);
+  }
+  return { pcm, targets };
+}
+
+const rows = [];
+for (const seed of seeds) for (const kind of ['bowed','pedal','room','vibrato']) {
+  const { pcm, targets } = render(seed,kind);
+  const digest = createHash('sha256').update(pcm).digest('hex');
+  const analysis = analyzeV3(pcm,rate);
+  const results = [];
+  for (const compositionRevision of ['pulse-1','intonation-1']) {
+    const opts = { seed:1337, mode:'balanced', densityScale:1, compositionRevision };
+    const generate = traceEvents => generateV3Set(analysis,kind,{...opts,traceEvents});
+    const set = generate(false);
+    assert.deepEqual(set.map(r=>r.chart),generate(true).map(r=>r.chart));
+    for (const { chart, diagnostics } of set) {
+      const { notes, metadata:{ difficulty } } = chart;
+      if (kind !== 'vibrato' || notes.length) assert(validateChart(chart).valid);
+      assert(!diagnostics.report.counts.collisions && !diagnostics.report.counts.releaseConflicts);
+      const heads = [...new Set(notes.map(n=>n.timeMs))];
+      const pairs = matchAttacks(heads,targets,25);
+      const errors = pairs.map(([i,j])=>heads[i]-targets[j]);
+      results.push({ compositionRevision, difficulty, ...compareAttacks(heads,targets,25),
+        early:errors.filter(e=>e < -10).length, late:errors.filter(e=>e > 10).length,
+        chords:notes.length-heads.length, holds:notes.filter(n=>n.type==='hold').length,
+        heads });
+    }
+  }
+  rows.push({ seed,kind,digest,targets,results });
+}
+console.log(JSON.stringify({split,rows},null,2));
