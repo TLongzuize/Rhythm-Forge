@@ -1,5 +1,6 @@
 // This checks regression evidence. A pass cannot establish player preference.
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { compareAttacks, matchAttacks } from './onset-matching.mjs';
@@ -178,3 +179,17 @@ for (const [key, values] of changes) {
     console.log(key, 'mean/min F1 change', mean(values).toFixed(4), Math.min(...values).toFixed(4));
 }
 console.log('PASS paired recording and transfer limits, full Volatile diagnostics recomputed');
+
+const comparison = execFileSync(process.execPath, ['scripts/report-v3-groove.mjs', dir]);
+assert(comparison.equals(readFileSync(join(dir, 'comparison.csv'))), 'Recompute comparison.csv');
+const events = table(join(dir, 'comparison.csv'));
+assert.equal(events.length, 14 * 12 * 3 + 12 * 12 + 4 * (3 * 3 + 1));
+const patterns = table(join(dir, 'patterns.csv'));
+assert.equal(patterns.length, 720);
+for (const b of patterns.filter(r => r.revision === current)) {
+  const a = unique(patterns, r => r.id === b.id && r.section === b.section &&
+    r.difficulty === b.difficulty && r.revision === old);
+  if (levels.indexOf(b.difficulty) < 2) assert.deepEqual({ ...a, revision: current }, b);
+  assert(+b.keys >= +b.heads && +b.keys >= +b.holds);
+}
+console.log('PASS independent scoring, phase sensitivity and 720 pattern rows');
