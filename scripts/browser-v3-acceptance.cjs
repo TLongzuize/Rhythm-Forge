@@ -33,6 +33,10 @@ async function run() {
   const action = name => page.locator('[data-action="' + name + '"]:visible').first();
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
+  page.on('console', event => {
+    if (event.type() === 'error' && event.text().includes('Rhythm Forge startup recovery'))
+      console.error(event.text());
+  });
   page.setDefaultTimeout(20000);
   async function enter() {
     await page.goto(url, {waitUntil: 'domcontentloaded'});
@@ -81,7 +85,7 @@ async function run() {
     assert.equal(original.length, 4);
     for (const chart of original) {
       assert.equal(chart.generator.engine, 'rf-v3');
-      assert.equal(chart.generator.compositionRevision, 'strike-1');
+      assert.equal(chart.generator.compositionRevision, 'strike-2');
       assert.equal(chart.generator.generationOptions.densityScale, 1);
       assert.ok(chart.notes.length);
     }

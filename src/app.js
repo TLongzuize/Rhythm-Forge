@@ -121,7 +121,6 @@ let songResumeId = null;
 let audioUnlocked = false;
 let pulseBeat = 0;
 let rfReadyResolve;
-let openingAccount = true;
 const rfReady = new Promise(r => { rfReadyResolve = r; });
 let currentBgmId = null;
 let currentPreviewId = null;
@@ -469,7 +468,9 @@ function saveSettings(){
   }).catch(()=>{if(accountId()===owner)showToast('Preferences could not be saved to the local account.');});
 }
 function openDb(){
-  dbPromise??=openRfAccountDb();
+  // Share an in-flight open, including one still pending after a UI timeout.
+  // An actual rejection must allow the next explicit retry to open again.
+  dbPromise??=openRfAccountDb().catch(error=>{dbPromise=null;throw error;});
   return dbPromise;
 }
 function withTimeout(promise,ms,message){let timer;return Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error(message||'Storage operation timed out')),ms);})]).finally(()=>clearTimeout(timer));}
@@ -1114,9 +1115,14 @@ function library(){let ps=libraryProjects();const stats=libraryProjectStats(ps);
   return {content,actions,selected:p};
 }
 function generator(){
-  // activateAccount restores the saved engine and replaces the current
-  // project. An early import would be discarded, or saved without an owner.
-  if(openingAccount)return '<div class="subpage"><p role="status" data-generator-loading>Opening your local account…</p></div>';
+  // Every generator saves to a local account. Keep a failed startup
+  // recoverable before the user chooses audio or requests an analysis.
+  if(!accountId())return `<div class="subpage generator-page"><div class="panel gen-card">
+    <h1>Open local storage</h1>
+    <p role="status">${switchingAccount?'Opening your local account…':'Generator needs local storage to save charts. Allow storage for this page and close other tabs running Rhythm Forge, then retry.'}</p>
+    ${state.accountStatus?'<p class="inline-error">'+escapeHtml(state.accountStatus)+'</p>':''}
+    <button class="btn btn-primary" data-action="retry-generator-storage" ${switchingAccount?'disabled':''}>Retry local storage</button>
+  </div></div>`;
   const job=activeGeneration();
   state.analyzing=!!job;state.progress=job?.progress??0;state.generationStage=job?.status;
   const hasAudio=!!(state.audioFile||state.audioSrc),cs=state.charts||[],p=state.project;
@@ -2786,7 +2792,11 @@ function nudgeSelected(delta,laneDelta=0){
 function chooseAudio(){let input=document.getElementById('rf-audio-input');if(!input){input=document.createElement('input');input.id='rf-audio-input';input.type='file';input.accept='audio/*,.mp3,.wav,.ogg,.oga,.flac,.m4a,.aac,.webm';input.style.cssText='position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0';input.addEventListener('change',()=>{const file=input.files?.[0];input.value='';if(file)importAudio(file).catch(e=>showToast('Import failed: '+(e?.message||e)));});document.body.appendChild(input);}input.click();}
 async function importAudio(file){
   // The global file picker and drop handler can run outside Generator.
-  if(openingAccount)await rfReady;
+  if(!accountId())await rfReady;
+  if(!accountId()){
+    showToast('Open local storage in Generator before importing audio.');
+    return;
+  }
   if(!file.type.startsWith('audio/')&&!/\.(mp3|wav|ogg|oga|flac|m4a|aac|webm)$/i.test(file.name)){showToast('Choose an audio file (MP3, WAV, OGG, FLAC, M4A, AAC, or WebM).');return;}if(file.size>500*1024*1024){showToast('Audio files are limited to 500 MB.');return;}if(state.screen==='game'||state.screen==='loader')return;releaseV3Playback();if(mediaObjectUrl)URL.revokeObjectURL(mediaObjectUrl);mediaObjectUrl=URL.createObjectURL(file);state.audioFile=file;state.audioSrc=mediaObjectUrl;state.audioName=file.name;state.analysis=null;state.diagnostics=null;state.analysisError='';state.charts=[];state.chart=null;state.difficulty='normal';const project={id:newId(),title:file.name.replace(/\.[^.]+$/,''),artist:'',audioName:file.name,audioDurationMs:0,createdAt:Date.now(),updatedAt:Date.now(),charts:[],audioBlob:file};state.project=project;void saveProject(project);state.screen='generator';render();showToast(`Loaded ${file.name}. Analyze it to generate charts.`);}
 function loadProjectChart(p,chart){
   releaseV3Playback();
@@ -3043,6 +3053,13 @@ function changeSetting(key,value,shouldRender=true){
   const numKeys=['speed','line','volume','sfx','dim','offset','rate',...Object.keys(SETTING_RANGES)];if(numKeys.includes(key))value=Number(value);if(SETTING_RANGES[key])value=clamp(value,...SETTING_RANGES[key]);if(key==='offset')value=clamp(value,-250,250);if(key==='rate')value=clamp(value,.5,1.5);if(key==='practiceStartPct')value=Math.min(value,Number(state.settings.practiceEndPct)-5);if(key==='practiceEndPct')value=Math.max(value,Number(state.settings.practiceStartPct)+5);if(key==='volume'||key==='sfx')value=clamp(value,0,1);if(key==='dim')value=clamp(value,0,.9);if(key==='bgmVolume')value=clamp(value,0,1);if(key==='skinAccent')value=safeHexColor(value,DEFAULT_SETTINGS.skinAccent);state.settings={...state.settings,[key]:value};if(key==='reducedMotion')document.body.classList.toggle('rf-reduced-motion',value);saveSettings();refreshSongOptions();audio.volume=state.settings.volume;previewAudio.volume=state.settings.volume*.82;bgmAudio.volume=Number(state.settings.bgmVolume??.22);const rootEl=document.querySelector('.app-shell');if(rootEl){rootEl.classList.remove('theme-violet','theme-cyan','theme-amber');rootEl.classList.add(`theme-${state.settings.theme}`);rootEl.setAttribute('data-skin',state.settings.skin||'midnight');}if(shouldRender&&state.screen==='settings')render();}
 function setBackground(file){if(!file)return;if(!file.type.startsWith('image/')&&!file.type.startsWith('video/')){showToast('Choose an image or video background.');return;}if(state.backgroundUrl)URL.revokeObjectURL(state.backgroundUrl);state.backgroundUrl=URL.createObjectURL(file);state.backgroundType=file.type.startsWith('video/')?'video':'image';if(backgroundVideo){backgroundVideo.pause();backgroundVideo.remove();backgroundVideo=null;}if(state.backgroundType==='video'){backgroundVideo=document.createElement('video');backgroundVideo.src=state.backgroundUrl;backgroundVideo.muted=true;backgroundVideo.loop=true;backgroundVideo.playsInline=true;void backgroundVideo.play().catch(()=>{});backgroundMedia=backgroundVideo;}else{backgroundMedia=new Image();backgroundMedia.src=state.backgroundUrl;}render();showToast('Background loaded for this session.');}
 function onClick(event){const target=event.target.closest('[data-action]');if(!target)return;const action=target.dataset.action;if(action.startsWith('pack-')){packAction(action.slice(5),target);return;}if(action!=='select-song'&&action!=='play-project'&&action!=='touch-lane')unlockMenuAudio();switch(action){case 'navigate':route(target.dataset.screen);break;
+    case 'retry-generator-storage':
+      if(!accountId()&&!switchingAccount&&!saveUi.controller&&state.screen==='generator'){
+        const restore=withAccountOperation(loadInitialAccount);
+        render();
+        void restore.then(()=>{if(state.screen==='generator')render();});
+      }
+      break;
     case 'check-release':void checkRelease();break;
     case 'skip-release':writeLocal('rfv040-skip-release',releaseInfo?.tag);releaseInfo=null;render();break;
     case 'later-release':releaseInfo=null;versionStatus='Update reminder dismissed.';render();break;
@@ -4199,10 +4216,7 @@ document.addEventListener('change',event=>{
   if(!event.target.matches('[data-account-remember]')||!state.account||state.account.guest||state.account.pin)return;
   writeLocal(REMEMBER_ACCOUNT,event.target.checked?accountId():null);
 });
-async function init(){
-  // Paint the application shell immediately, before the local database or migration is ready.
-  render();
-  const db=await withTimeout(openDb(),4500,'Local account storage is unavailable.');
+async function loadInitialAccount(db){
   const {preferences,device}=separateDeviceSettings(loadSettings());
   const legacyOwner=await migrateLegacyRfAccount(db,legacyRecords,preferences);
   legacyPreferences(legacyOwner,device);
@@ -4212,8 +4226,13 @@ async function init(){
   const packReady=refreshContentPacks();
   await activateAccount(account,{remember:account===remembered});
   await packReady;
+}
+async function init(){
+  // Paint the application shell immediately, before the local database or migration is ready.
+  render();
+  const db=await withTimeout(openDb(),4500,'Local account storage is unavailable.');
+  await loadInitialAccount(db);
   state.accounts=await readRfStore(db,'accounts','getAll');
-  openingAccount=false;
   render();
   rfReadyResolve();
   if(bgmUnlocked)resumeMenuMusic();
@@ -4221,7 +4240,6 @@ async function init(){
 
 showSplash();
 void init().catch(error=>{
-  openingAccount=false;
   rfReadyResolve();
   console.error('Rhythm Forge startup recovery:',error);
   state.projects=state.projects||[];state.bestResults=state.bestResults||[];state.localPlays=state.localPlays||[];
