@@ -27,8 +27,9 @@ const network = read('benchmarks/v3-event-validation/networks.json').rows.find(
 const digest = data => createHash('sha256').update(data).digest('hex');
 const input = join(root, filename);
 assert.equal(digest(readFileSync(input)), network.sourceSha256);
-const groove = process.argv.includes('--groove');
-const revisions = groove ? ['intonation-1','groove-1'] :
+const accent = process.argv.includes('--accent');
+const groove = accent || process.argv.includes('--groove');
+const revisions = accent ? ['groove-1','accent-1'] : groove ? ['intonation-1','groove-1'] :
   process.argv.includes('--intonation') ? ['pulse-1','intonation-1'] : ['recovery-1','pulse-1'];
 const results = [];
 for (const id of ['volatile','galaxy','volatileReserve','galaxyReserve']) {

@@ -7,11 +7,34 @@ import { createHash } from 'node:crypto';
 import { generateV3Set } from '../src/v3/engine.js';
 import { analyzeV3 } from '../src/v3/timeline.js';
 import { compareAttacks } from './onset-matching.mjs';
-const root = process.argv[2],
+const root = process.argv.slice(2).find((s) => s !== '--relative'),
   dir = 'benchmarks/v3-accents';
 const load = (name) => JSON.parse(readFileSync(join(dir, name + '.json')));
 const sr = 22050;
-function origin(x) {
+const origin = process.argv.includes('--relative') ? relativeOrigin : fixedOrigin;
+
+function relativeOrigin(x) {
+  const w = Math.round(sr * 0.003);
+  const values = new Float64Array(Math.min(x.length, sr * 2));
+  let energy = 0, peak = 0;
+  for (let i = 0; i < values.length; i++) {
+    energy += x[i] ** 2;
+    if (i >= w) energy -= x[i - w] ** 2;
+    if (i < w - 1) continue;
+    values[i] = energy;
+    peak = Math.max(peak, energy);
+  }
+  if (!peak) return 0;
+  const start = values.findIndex((e) => e > peak * 0.05 ** 2) - w + 1;
+  let marker = start;
+  for (let i = start; i < Math.min(x.length, start + Math.round(sr * 0.01)); i++) {
+    if (Math.abs(x[i]) > Math.abs(x[marker])) marker = i;
+  }
+  const step = Math.round(sr * 0.04);
+  return marker - Math.ceil(marker / step) * step;
+}
+
+function fixedOrigin(x) {
   const w = Math.round(sr * 0.003),
     headroom = Math.round(sr * 0.01);
   let energy = 0;
@@ -66,7 +89,9 @@ for (const song of [
       offsets.push({ padding, name, errorSamples: origin(test) - padding - shift });
     }
   }
-  const charts = generateV3Set(analyzeV3(pcm.subarray(shift), sr), song, source.settings);
+  const adjusted = shift >= 0 ? pcm.subarray(shift) : new Float32Array(pcm.length - shift);
+  if (shift < 0) adjusted.set(pcm, -shift);
+  const charts = generateV3Set(analyzeV3(adjusted, sr), song, source.settings);
   const scores = [];
   for (const { chart } of charts.slice(2)) {
     assert.equal(chart.generator.compositionRevision, 'accent-1');

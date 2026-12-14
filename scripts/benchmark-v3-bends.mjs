@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { analyzeV3 } from '../src/v3/timeline.js';
 import { generateV3Set } from '../src/v3/engine.js';
-const revisions = process.argv.includes('--groove') ? ['intonation-1', 'groove-1'] : ['pulse-1', 'intonation-1'];
+const revisions = process.argv.includes('--accent') ? ['groove-1', 'accent-1'] : process.argv.includes('--groove') ? ['intonation-1', 'groove-1'] : ['pulse-1', 'intonation-1'];
 const sr = 22050,
   tau = Math.PI * 2;
 let state = 703;

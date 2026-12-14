@@ -35,6 +35,20 @@ for (const {path,id,folder,hash} of inputs.sort((a,b) => Number(b.id==='galaxy')
   for (const c of cuts.filter(c=>c.track===id)) assert.equal(pcmHash,c.pcmSha256);
   const row = {id,folder,hash,pcmHash,durationMs:pcm.length/22.05, engines:{}};
   for (const engine of ['v2','v3']) {
+    // Optional offline reuse for repeated V3-only experiments on identical PCM.
+    // Keep the original timing separate from this run.
+    if (engine === 'v2' && process.env.RF_V2_REPLAY_CACHE) {
+      const frozen = JSON.parse(readFileSync(join(process.env.RF_V2_REPLAY_CACHE, hash+'.json')));
+      assert.equal(frozen.hash, hash);
+      assert.equal(frozen.pcmHash, pcmHash);
+      assert.equal(frozen.id, id);
+      const cached = frozen.engines.v2;
+      assert.equal(sha(JSON.stringify(cached.charts.map(c=>c.notes))), cached.digest);
+      assert.equal(cached.charts.length, 4);
+      assert(cached.charts.every(c=>c.notes.length && validateChart(c).valid));
+      row.engines.v2 = { ...cached, cached:true };
+      continue;
+    }
     const start = performance.now();
     const run = traceEvents => engine === 'v2'
       ? generateAllRfV2(analyzeSamples(pcm,22050),id,opts.seed,opts)

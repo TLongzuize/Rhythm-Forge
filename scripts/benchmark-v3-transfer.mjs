@@ -24,6 +24,7 @@ const rate = 22050,
   rows = [];
 const hash = (bytes) => createHash('sha256').update(bytes).digest('hex');
 const first = process.argv.includes('--volatile');
+const revisions = process.argv.includes('--accent') ? ['v2','groove-1','accent-1'] : ['v2','intonation-1','groove-1'];
 for (const song of first ? ['volatile-reaction'] : songs) {
   const raw = execFileSync(
     'ffmpeg',
@@ -52,7 +53,7 @@ for (const song of first ? ['volatile-reaction'] : songs) {
       ]
     : JSON.parse(execFileSync('python3', ['scripts/reference-v3-pulse.py', '--transfer'], { input: raw }));
   const analysis = analyzeV3(pcm, rate);
-  const sets = ['v2', 'intonation-1', 'groove-1'].map((revision) => {
+  const sets = revisions.map((revision) => {
     const charts =
       revision === 'v2'
         ? generateAllRfV2(analyzeSamples(pcm, rate), song, settings.seed, settings)

@@ -22,6 +22,7 @@ const groups = {
 const versions = ['v2', 'groove-1', 'accent-1'];
 const rows = [],
   overview = [],
+  changes = [],
   errors = [];
 function requireGate(ok, name) {
   if (!ok) errors.push(name);
@@ -98,9 +99,25 @@ for (const [group, songs] of Object.entries(groups))
             rows.push({ group, song, difficulty, start: k * 24, kind, revision: versions[i], ...score });
           matched += measurements[2].matched - measurements[1].matched;
           strict += measurements[2].strict - measurements[1].strict;
-          supported += matchAttacks(heads[2], ref, 25).filter(
-            ([i]) => !priorHeads.has(heads[2][i] + offset)
-          ).length;
+          // Count displaced reference events, even if a net gain hides them.
+          const assignments = heads.slice(1).map((times) =>
+            new Map(matchAttacks(times, ref, 25).map(([i, j]) => [times[i], j]))
+          );
+          for (const [i, direction] of ['removed', 'added'].entries()) {
+            const other = i ? priorHeads : nowHeads;
+            const retained = new Set(assignments[1 - i].values());
+            for (const t of heads[i + 1]) {
+              if (other.has(t + offset)) continue;
+              const j = assignments[i].get(t);
+              if (i && j !== undefined) supported++;
+              changes.push({
+                group, song, difficulty, kind, direction,
+                timeMs: t + offset,
+                targetMs: j === undefined ? '' : Math.round((ref[j] + offset) * 100) / 100,
+                alsoMatchedByOtherVersion: j === undefined ? '' : Number(retained.has(j)),
+              });
+            }
+          }
         }
         Object.assign(summary, {
           [key('Support')]: supported,
@@ -156,9 +173,11 @@ function csv(data) {
 for (const [file, data] of [
   ['windows', rows],
   ['overview', overview],
+  ['changes', changes],
 ]) {
-  const path = join(process.argv[3] || root, file + '.csv');
-  if (process.argv[3]) writeFileSync(path, csv(data));
+  const verify = process.argv[3] === '--verify';
+  const path = join((verify ? process.argv[4] : process.argv[3]) || root, file + '.csv');
+  if (process.argv[3] && !verify) writeFileSync(path, csv(data));
   else assert.equal(readFileSync(path, 'utf8'), csv(data));
 }
 console.error(rows.length, 'rows from', overview.length / 4, 'whole recordings');

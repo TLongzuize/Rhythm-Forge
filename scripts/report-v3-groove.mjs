@@ -8,7 +8,7 @@ import { matchAttacks, compareAttacks } from './onset-matching.mjs';
 
 const root = process.argv[2] || 'benchmarks/v3-groove';
 const read = name => JSON.parse(readFileSync(join(root, name + '.json')));
-const network = read('networks').rows;
+const network = (process.argv[3] ? JSON.parse(readFileSync(process.argv[3])) : read('networks')).rows;
 const galaxy = JSON.parse(readFileSync('benchmarks/v3-event-validation/networks.json'))
   .rows.find(r => r.track === 'galaxy' && r.start === 200);
 const refs = JSON.parse(readFileSync('benchmarks/v3-pulse/targets.json'));
