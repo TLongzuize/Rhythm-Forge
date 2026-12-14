@@ -121,6 +121,7 @@ let songResumeId = null;
 let audioUnlocked = false;
 let pulseBeat = 0;
 let rfReadyResolve;
+let openingAccount = true;
 const rfReady = new Promise(r => { rfReadyResolve = r; });
 let currentBgmId = null;
 let currentPreviewId = null;
@@ -1113,6 +1114,9 @@ function library(){let ps=libraryProjects();const stats=libraryProjectStats(ps);
   return {content,actions,selected:p};
 }
 function generator(){
+  // activateAccount restores the saved engine and replaces the current
+  // project. An early import would be discarded, or saved without an owner.
+  if(openingAccount)return '<div class="subpage"><p role="status" data-generator-loading>Opening your local account…</p></div>';
   const job=activeGeneration();
   state.analyzing=!!job;state.progress=job?.progress??0;state.generationStage=job?.status;
   const hasAudio=!!(state.audioFile||state.audioSrc),cs=state.charts||[],p=state.project;
@@ -2780,7 +2784,10 @@ function nudgeSelected(delta,laneDelta=0){
 }
 (function(){const ACC='audio/*,.mp3,.wav,.ogg,.oga,.flac,.m4a,.aac,.webm';const go=f=>{if(f)importAudio(f).catch(e=>showToast('Import failed: '+(e?.message||e)));};const mk=()=>document.querySelectorAll('[data-action="choose-audio"]').forEach(b=>{if(b.querySelector('input[type=file]'))return;b.style.position='relative';const i=document.createElement('input');i.type='file';i.accept=ACC;i.style.cssText='position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0';i.addEventListener('change',()=>{const f=i.files&&i.files[0];i.value='';go(f);});b.appendChild(i);});new MutationObserver(mk).observe(document.body,{childList:true,subtree:true});mk();document.addEventListener('dragover',e=>e.preventDefault());document.addEventListener('drop',e=>{e.preventDefault();go(e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0]);});})();
 function chooseAudio(){let input=document.getElementById('rf-audio-input');if(!input){input=document.createElement('input');input.id='rf-audio-input';input.type='file';input.accept='audio/*,.mp3,.wav,.ogg,.oga,.flac,.m4a,.aac,.webm';input.style.cssText='position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0';input.addEventListener('change',()=>{const file=input.files?.[0];input.value='';if(file)importAudio(file).catch(e=>showToast('Import failed: '+(e?.message||e)));});document.body.appendChild(input);}input.click();}
-async function importAudio(file){if(!file.type.startsWith('audio/')&&!/\.(mp3|wav|ogg|oga|flac|m4a|aac|webm)$/i.test(file.name)){showToast('Choose an audio file (MP3, WAV, OGG, FLAC, M4A, AAC, or WebM).');return;}if(file.size>500*1024*1024){showToast('Audio files are limited to 500 MB.');return;}if(state.screen==='game'||state.screen==='loader')return;releaseV3Playback();if(mediaObjectUrl)URL.revokeObjectURL(mediaObjectUrl);mediaObjectUrl=URL.createObjectURL(file);state.audioFile=file;state.audioSrc=mediaObjectUrl;state.audioName=file.name;state.analysis=null;state.diagnostics=null;state.analysisError='';state.charts=[];state.chart=null;state.difficulty='normal';const project={id:newId(),title:file.name.replace(/\.[^.]+$/,''),artist:'',audioName:file.name,audioDurationMs:0,createdAt:Date.now(),updatedAt:Date.now(),charts:[],audioBlob:file};state.project=project;void saveProject(project);state.screen='generator';render();showToast(`Loaded ${file.name}. Analyze it to generate charts.`);}
+async function importAudio(file){
+  // The global file picker and drop handler can run outside Generator.
+  if(openingAccount)await rfReady;
+  if(!file.type.startsWith('audio/')&&!/\.(mp3|wav|ogg|oga|flac|m4a|aac|webm)$/i.test(file.name)){showToast('Choose an audio file (MP3, WAV, OGG, FLAC, M4A, AAC, or WebM).');return;}if(file.size>500*1024*1024){showToast('Audio files are limited to 500 MB.');return;}if(state.screen==='game'||state.screen==='loader')return;releaseV3Playback();if(mediaObjectUrl)URL.revokeObjectURL(mediaObjectUrl);mediaObjectUrl=URL.createObjectURL(file);state.audioFile=file;state.audioSrc=mediaObjectUrl;state.audioName=file.name;state.analysis=null;state.diagnostics=null;state.analysisError='';state.charts=[];state.chart=null;state.difficulty='normal';const project={id:newId(),title:file.name.replace(/\.[^.]+$/,''),artist:'',audioName:file.name,audioDurationMs:0,createdAt:Date.now(),updatedAt:Date.now(),charts:[],audioBlob:file};state.project=project;void saveProject(project);state.screen='generator';render();showToast(`Loaded ${file.name}. Analyze it to generate charts.`);}
 function loadProjectChart(p,chart){
   releaseV3Playback();
   if(songArtworkUrl)URL.revokeObjectURL(songArtworkUrl);
@@ -4206,6 +4213,7 @@ async function init(){
   await activateAccount(account,{remember:account===remembered});
   await packReady;
   state.accounts=await readRfStore(db,'accounts','getAll');
+  openingAccount=false;
   render();
   rfReadyResolve();
   if(bgmUnlocked)resumeMenuMusic();
@@ -4213,6 +4221,7 @@ async function init(){
 
 showSplash();
 void init().catch(error=>{
+  openingAccount=false;
   rfReadyResolve();
   console.error('Rhythm Forge startup recovery:',error);
   state.projects=state.projects||[];state.bestResults=state.bestResults||[];state.localPlays=state.localPlays||[];

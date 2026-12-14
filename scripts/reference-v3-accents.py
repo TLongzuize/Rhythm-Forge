@@ -23,6 +23,7 @@ def settings():
     args.add_argument('destination', type=Path)
     args.add_argument('--audio', type=Path)
     args.add_argument('--timing-reserve', action='store_true')
+    args.add_argument('--bounded-reserve', action='store_true')
     return args.parse_args()
 
 
@@ -31,6 +32,8 @@ def main():
     args.destination.mkdir(exist_ok=True, parents=True)
     titles = ['carol-of-the-bells', 'frozen-star', 'krampus-workshop', 'march-of-the-spoons',
               'the-ice-giants', 'village-consort'] if args.timing_reserve else songs
+    if args.bounded_reserve:
+        titles = ['jingle-calm', 'little-town', 'silent-night', 'the-machine-thinks', 'we-wish-you']
     paths = {name: Path('public/winter', name + '.mp3') for name in titles}
     if args.audio:
         for name, pattern in private.items():

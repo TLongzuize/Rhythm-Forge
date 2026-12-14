@@ -2,6 +2,7 @@
 const assert = require('node:assert/strict');
 const { readFileSync } = require('node:fs');
 const { webkit } = require('playwright-core');
+const handoff = process.argv.includes('--handoff');
 
 // page.evaluate has no default deadline. A native media stall can prevent
 // all renderer timers from firing, including the polling loop below.
@@ -48,11 +49,11 @@ async function run() {
           return a.src;
         };
         try {
-          if (i % 3 !== 0) {
+          if (variant !== 'waveOnly' && i % 3 !== 0) {
             a.src = URL.createObjectURL(mp3);
             await new Promise(r => setTimeout(r, 120));
           }
-          if (variant === 'fixed') {
+          if (variant === 'fixed' || variant === 'waveOnly') {
             await installPlaybackWave(a, wave, new AbortController().signal, replace);
           } else {
             replace(wave);
@@ -77,12 +78,20 @@ async function run() {
       };
     }, readFileSync('src/v3/playback.js', 'utf8'));
     const rows = [];
+    // Isolate source handoff using exactly the same installer on both arms.
+    // Every third control skips MP3 too, as in the original stress case.
+    const other = handoff ? 'waveOnly' : 'direct';
     for (let i = 0; i < 24; i++) {
-      for (const variant of i % 2 ? ['direct', 'fixed'] : ['fixed', 'direct']) {
+      for (const variant of i % 2 ? [other, 'fixed'] : ['fixed', other]) {
         const row = await take(page, variant, i);
         console.log(JSON.stringify(row));
         rows.push(row);
       }
+    }
+    if (handoff) {
+      const waveOnly = rows.filter(r => r.variant === 'waveOnly');
+      assert.equal(waveOnly.length, 24);
+      assert(waveOnly.every(r => r.ready && r.attempts <= 4), 'WAV without MP3 preload');
     }
     const actual = rows.filter(r => r.variant === 'fixed');
     assert.equal(actual.length, 24);

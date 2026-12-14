@@ -81,7 +81,7 @@ test('prior default stays available, diagnostics and recovery order are reproduc
     now,
   );
   for (const [i, c] of now.entries()) {
-    assert.equal(c.generator.compositionRevision, 'strike-1');
+    assert.equal(c.generator.compositionRevision, 'strike-2');
     assert.equal(before[i].generator.compositionRevision, 'accent-1');
     if (i < 2) assert.deepEqual(c.notes, before[i].notes);
     assert.deepEqual(
@@ -89,4 +89,15 @@ test('prior default stays available, diagnostics and recovery order are reproduc
       before[i].notes.map((n) => [n.id, n.lane, n.type]),
     );
   }
+});
+
+test('the bounded pass keeps both sides of a chord within twelve ms and checks the new gap', () => {
+  for (const [peak, final] of [[780,798], [840,822], [800,800]]) {
+    const out = lockStrikes(peaks(peak), pair, options, [], 12);
+    assert.deepEqual(out.map(n => n.timeMs), [600, final, final, 960]);
+    assert.deepEqual(out.map(n => n.lane), [0, 2, 3, 0]);
+  }
+  const tight = [tap(746, 0), tap(810, 2), tap(975, 1)];
+  assert.equal(lockStrikes(peaks(842), tight, options, [], 12), tight);
+  assert.equal(lockStrikes(peaks(842), tight, options, [], 42)[1].timeMs, 842);
 });

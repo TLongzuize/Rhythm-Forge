@@ -23,7 +23,7 @@ function fitsStrikeWindow(notes, start, end, t, limit) {
   return true;
 }
 
-export function lockStrikes(timeline, notes, options, edits) {
+export function lockStrikes(timeline, notes, options, edits, bound = 42) {
   const { difficulty, mode, densityScale = 1, minConfidence = 0.1 } = options;
   const hard = difficulty === 'hard';
   if (
@@ -56,11 +56,15 @@ export function lockStrikes(timeline, notes, options, edits) {
     bend = 0;
   function choose(start, end) {
     const time = notes[start].timeMs;
-    const target = Math.round(nearestStrike(timeline.transients, time).timeMs);
-    const delta = Math.abs(target - time);
+    const peakTime = Math.round(nearestStrike(timeline.transients, time).timeMs);
+    const delta = Math.abs(peakTime - time);
     // The comparison window runs at an 8 ms hop. Sub-hop changes do
     // not justify overriding an existing estimate or a measured pulse.
     if (delta <= 8 || delta > 42) return;
+    // The attack and its spectral peak can be distinct. Let evidence
+    // select the same nearby peak, but cap the correction itself before
+    // checking spacing, release clearance and the local burst limit.
+    const target = time + Math.sign(peakTime - time) * Math.min(delta, bound);
     const left = out[start - 1].timeMs,
       right = notes[end].timeMs;
     if (
@@ -76,7 +80,7 @@ export function lockStrikes(timeline, notes, options, edits) {
     const event = nearestStrike(timeline.events, time);
     if (event?.waveformEdge && event.confidence >= 0.5 && Math.abs(event.timeMs - time) <= 8) return;
     const cue = nearestStrike(pulse, time, 'targetMs');
-    if (cue && Math.abs(cue.targetMs - time) < 14 && Math.abs(cue.targetMs - target) > 20) return;
+    if (cue && Math.abs(cue.targetMs - time) < 14 && Math.abs(cue.targetMs - peakTime) > 20) return;
     for (let k = start; k < end; k++) {
       const n = notes[k],
         before = previous[n.lane],
