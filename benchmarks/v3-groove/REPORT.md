@@ -111,3 +111,134 @@ Flux denominators are 78 and 170 for each difficulty respectively. Decoded clock
 Chromium Web generated the four difficulties in 1642 ms on Signal Shift. The warm ×10 and ×100 batches took 3965 and 38145 ms respectively during concurrent QA. Cancellation at 78% preserved saved content. The standard UI suite checks intermediate progress, corrupt and silent inputs, density and restoration, quiet source change, load after reload, keyboard gameplay and replay in the first rest. These runs are limited in duration. They do not guarantee identical full-song results at every hold release.
 
 The chart-freeze build, before the Linux MP3 loader changes, ran a separate 101-generation Chromium session with one decode and 100 cache hits. All 101 workers terminated. Warm median was 338 ms, p95 746 ms. Forced-GC renderer JS heap went from 14,713,896 to 14,952,556 bytes, documents stayed at one and listeners at 60. The measured renderer heap excludes peak worker and decoder memory. On a 390×844 emulation at 4× CPU throttling, the first generation took 2399 ms for Signal Shift and 7383 ms for full Volatile. Maximum observed event-loop delays reached 446 and 495 ms respectively. This is a responsiveness concern under shared load. It cannot predict the Redmi or Intel MacBook.
+
+Three warmed, rotating [Node trials](profile.txt) on whole Galaxy with the same PCM and no concurrent browser suite give median analysis plus generation of all four levels of 3622 ms for pulse-1, 4021 ms for intonation-1 and 4305 ms for groove-1. The new median is 284 ms higher than intonation-1, about 7%. All three note hashes within each revision agree. The process peak was 216,912 KiB across all variants, not an isolated allocation per engine. The 96 stress settings are 384 charts. The 600 s loop reached a process peak of about 248 MiB. These are engineering costs, not acceptance evidence for either physical device.
+
+On this host [isolated Full startup](startup.txt) to DOMContentLoaded in WebKit took a median 6708 ms. In disposable diagnostic copies, disabling execution took 6401 ms, and additionally stripping the embedded winter data took 2753 ms. These are three trials per condition. The large offline media payload has a measurable startup cost even without running the game. This does not explain all interaction timeouts. Diagnostics never replace the actual playable file in browser tests.
+
+## Local qualification
+
+The first and repeat outcomes are separate in [browser-status.txt](browser-status.txt). Zero is a successful command. The evidence archive includes the logs and failures. RC4 is the package at 375b32f. Earlier RC2 and RC3 logs describe earlier playback code. Tests ran locally on Linux with Playwright, including touch and compact viewport simulations. No remote workflow was dispatched.
+
+| Check | Outcome | Scope |
+|---|---|---|
+| Clean install, typecheck, unit and Web build | PASS | Node 22, Python 3.13, 302/302 tests |
+| Local release and verification | PASS | Identical ZIP on two builds and a rebuild after npm ci from a clean git archive. Verified Web, Full, Lite, SDK and First Signal. Rebuilt and validated the Lunar pack separately |
+| Musical controls and geometry | PASS within the stated bounds | See the regression evidence above. A pass does not imply player approval |
+| Generator UI | PASS 9/9 | Chromium, Firefox and WebKit on Web, Full and Lite, including cancel, storage and replay. ×10 and ×100 on Chromium Web only |
+| Full MP3 import, generate and start | PASS 7/7 | Both tracks on all three engines and a throttled Chromium Galaxy run. Linux and virtual audio only |
+| Dashboard | FAIL once, PASS on repeat and revised test | A real browser key event arrived about 163 ms past the adjusted first note during concurrent work. The unchanged case passed twice in isolation. Commit 61560b2 schedules the key before layout reads, retains trusted input, MARVELOUS, HUD and timing checks, and logs a 12 ms residual |
+| First Signal and pack lifecycle | FAIL once, PASS on repeat | Firefox passed. WebKit Lite could not click Skip intro in 9 seconds once. An unchanged isolated WebKit rerun passed all three editions |
+| Lunar, theme and isolation | FAIL once, PASS 27/27 including repeat | WebKit Full timed out waiting 30 seconds for welcome artwork after reload. Unchanged isolated repeat passed. Startup cost and load are plausible factors. These observations do not prove the root cause |
+| Mid-hold offline gameplay | PASS 6/6 | Also ran the manual-distribution playback tests locally on Full and Lite across all engines. These exercise pause, interruption, resize, rejected play, resume and blur in a 390×844 viewport. WebKit does not enter native fullscreen in this test |
+| Offline blind review | FAIL on previous harness, PASS after 6c4de34 | [Eight starts per engine](media/review.json), plus a second WebKit cycle. MP3 and WAV clips agree at zero sample lag on all three probes in each run. Chromium touch emulation completed the first 24 s take and played the next selection. Timings include test actions and the first Chromium result includes the entire song excerpt |
+| Physical devices, blind listening and human play of this candidate | NOT RUN | Owner feedback applies to earlier candidates only |
+| Release publication, remote workflows, tags, merge, push and changes to the Lite distribution repo | NOT RUN | Deliberately outside this local qualification |
+
+The Chromium [isolated virtual monitor](media/media-chromium.jsonl) identified all twelve windows in the enabled arm, between −8.15 and +16.36 ms. An earlier concurrent recording did not always yield an identifiable signal. Missing correlations are not zero errors. These observations do not diagnose a player's hardware.
+
+### Review player investigation
+
+Play.html is a separate offline harness around the byte-identical Lite build. The original harness created and removed a frame with each selection. WebKit stalled on startup after four takes during concurrent tests and after two in isolation. Explicitly pausing and unloading media before removing the frame also stalled after two takes. A failed diagnostic request for error text masked the original startup timeout. The runner now preserves the first exception.
+
+Keep one initialized game for normal switches. Use its ordinary exit and navigation controls, stop hidden media, remove the old marker handler, reuse the audio only for the same source and import the new chart. If startup is cancelled before preview, discard the instance so a pending import cannot race the next take. An early prototype inspected the file input before the game's MutationObserver had added it. Check for the generator button on exit and wait for the input on entry. Verify chart title and note count before preview. The browser regression checks the displayed count, marker, waveform, duration, return to a hidden player without a live canvas or playing media, feedback collection and the absence of network requests. No startup timeout increased. This avoids the observed lifecycle problem without establishing a specific WebKit backend deadlock.
+
+### Certification
+
+**NO-GO.** The technical criteria for keeping the timing improvement are met. The Galaxy reference misses remain essentially unchanged at the standard tolerance. Agreement with the independent models improves only slightly on the transfer recordings. Support for adding further fast transitions does not transfer. The annotated development data show substantial excess heads. Dense sections and hand comfort still need direct human judgement. Chart generation also costs about 7% more on the measured long song. Neither device has been validated and some browser interactions remain intermittent. Keep V3 selectable and Experimental and keep V2 as the default.
+
+For a subsequent algorithm change, distinguish skipped high-confidence accents from intentional rests and optional fills in the phrase optimizer. Preserve all already inspected examples as regressions. Freeze new recordings and allowable hand load before tuning, then score entire performances as well as selected excerpts. The rejected transition rule shows how to gain locally and lose on the rest of a song. Do not promote from an excerpt score or tune a global offset to the virtual monitor.
+
+## Reproduction and handoff
+
+Use Node 22, Python 3.13, FFmpeg 7.1, NumPy and SciPy for research. Playwright Core 1.57 plus the three browser binaries, Linux PulseAudio utilities and Python Playwright are needed for system tests. The runtime has no new dependencies. The SHA in build.json identifies the local ZIP, separate from official release approval. For the exact build use commit 375b32f. For the complete report and checks use this branch tip.
+
+~~~sh
+npm ci
+npm run typecheck
+npm test
+npm run build
+name=$(python3 scripts/build-local-release.py --basename)
+zip="artifacts/v0.5.0/$name.zip"
+temp=$(mktemp -d)
+for run in 1 2; do
+  npm run release:local
+  python3 scripts/verify-release-artifact.py "$zip" --web dist > "$temp/build-$run.json"
+done
+cmp "$temp/build-1.json" "$temp/build-2.json"
+cmp "$temp/build-2.json" benchmarks/v3-groove/build.json
+unzip -q "$zip" -d "$temp/rc"
+node "$temp/rc/SDK/scripts/rfpack.mjs" validate "$temp/rc/First-Signal.rfpack"
+node scripts/check-v3-groove.mjs
+node scripts/check-v3-pulse.mjs --intonation
+node scripts/benchmark-v3-transfer.mjs > "$temp/transfer.json"
+node scripts/benchmark-v3-transfer.mjs --volatile > "$temp/volatile.json"
+node scripts/report-v3-groove.mjs > "$temp/comparison.csv"
+cmp "$temp/comparison.csv" benchmarks/v3-groove/comparison.csv
+node scripts/benchmark-v3-acceptance.mjs "$temp/controls"
+cp "$temp/controls/scores.json" "$temp/controls/acceptance.json"
+node scripts/stress-v3.mjs "$temp/controls/Signal-Shift.wav"
+node scripts/benchmark-v3-intonation.mjs development --groove
+node scripts/benchmark-v3-intonation.mjs reserve --groove
+node scripts/benchmark-v3-bends.mjs --groove
+node scripts/benchmark-v3-voices.mjs > "$temp/controls/voices.json"
+for split in development holdout; do
+  node scripts/benchmark-v3-levels.mjs "$split" > "$temp/controls/levels-$split.json"
+  node scripts/benchmark-v3-recovery.mjs "$split" --groove > "$temp/synth-$split.json"
+  node scripts/benchmark-v3-recovery.mjs "$split" > "$temp/controls/synth-$split.json"
+  node scripts/benchmark-v3-contour.mjs "$split" "$maestro" > "$temp/controls/$split.json"
+done
+node scripts/check-v3-contour.mjs "$temp/controls"
+~~~
+
+Use the permitted local research files for the following commands. The audio variable denotes the folder containing the original MP3 files, onset-leveau, maestro-v3 and rc-playtest. The separate maestro variable above points to the contour MIDI and WAV controls. Never add private audio, decoded samples or editor exports to source or to the public package.
+
+~~~sh
+node scripts/replay-v3-audio.mjs "$audio" "$temp/replay"
+node scripts/score-v3-audio.mjs "$audio" "$temp/replay"
+node scripts/benchmark-v3-sensitivity.mjs "$audio" --groove
+node scripts/prepare-v3-recovery.mjs "$audio" "$temp/rc/$name-Lite.html" "$temp/Play.html" --groove
+node scripts/prepare-v3-recovery.mjs "$audio" "$temp/rc/$name-Lite.html" "$temp/Prior.html" --intonation
+node scripts/benchmark-v3-pulse.mjs "$audio" "$temp/Prior.html" benchmarks/v3-pulse/targets.json --groove
+node scripts/render-v3-groove.mjs "$temp/Play.html" "$temp/Timing.html"
+node scripts/report-v3-patterns.mjs "$contour" "$recovery" "$pulse" "$intonation" "$temp/replay"
+node --expose-gc scripts/profile-v3-revisions.mjs "$galaxy" "$pulseTree" "$previousTree" .
+~~~
+
+The pattern inputs are replay directories for successive compositions. The performance inputs are source trees at 49c48c0 and 36da37f and this candidate. The pulse benchmark requires the previous intonation-1 review to confirm baseline note geometry. The timeline renderer separately compares groove-1 heads to the new review. It asserts identical traced and untraced output. The review randomizes the key so its file hash is specific to each generation.
+
+For the optional secondary network reference only, use a separate Python 3.12 environment. This run used CPJKU/madmom 27f032e with CPJKU/madmom_models 7e3dc1b in madmom/models, NumPy 1.26.4, SciPy 1.14.1, mido 1.3.3, Cython 3.0.12, setuptools 75.8, pytest-runner 6.0.1 and wheel. Build with GCC and python setup.py build_ext --inplace egg_info. Put that source checkout on PYTHONPATH for the research command only. The models are CC BY-NC-SA 4.0. No weights or code are embedded in the client. Use the stored numeric estimates to recompute the report without downloading anything.
+
+~~~sh
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python scripts/reference-v3-networks.py --repository "$temp/networks.json"
+~~~
+
+Follow the package, Lunar, SDK and seasonal loops in .github/workflows/verify-release.yml. Point RF_QA_ROOT and RF_QA_WEB_ROOT at the unpacked candidate and its Web directory. With the unpacked Web tree served on a loopback URL, run the following. Repeat the V3 acceptance command using local file URLs for Full and Lite. Use the batch argument on Chromium Web only.
+
+~~~sh
+RHYTHM_FORGE_URL="$url" npm run browser:test
+node scripts/browser-v3-acceptance.cjs chromium "$url" "$temp/controls/Signal-Shift.wav" batch
+node scripts/browser-v3-wave.cjs
+RF_V3_COMPACT=1 node scripts/profile-v3.cjs "$url" "$temp/controls/Signal-Shift.wav" public/winter/volatile-reaction.mp3
+RF_V3_SESSION=1 node scripts/profile-v3.cjs "$url" "$temp/controls/Signal-Shift.wav"
+for browser in chromium firefox webkit; do
+  node scripts/browser-v3-decoding.cjs "$browser" "$url" "$audio" volatile
+  node scripts/browser-v3-decoding.cjs "$browser" "$url" "$audio" standard
+  node scripts/browser-v3-recovery.cjs "$browser" "file://$temp/Play.html" "$audio/rc-playtest/galaxy.wav" desktop "$galaxy"
+  python3 scripts/measure-v3-media.py "$browser" public/winter/volatile-reaction.mp3 0 20 40 80
+done
+node scripts/browser-v3-decoding.cjs chromium "$url" "$audio" throttled
+python3 scripts/measure-v3-media.py webkit "$galaxy" 0 200 216 330
+node scripts/profile-standalone-startup.cjs "$temp/rc/$name-Full.html"
+~~~
+
+For compact review use mobile in place of desktop. The monitor creates a dedicated virtual sink. An optional --pcm-control adds a diagnostic using a 22,050 Hz WAV. Keep original failures and rerun the identical command in isolation before assigning causes. Do not use the virtual sink to pick a default player offset. Device emulation and scripted keypresses cannot establish comfort, listening preference or real input latency.
+
+For the extra offline hold check and the review through the first results screen, run the following. The latter keeps playing after a miss to test end-of-song UI and the next selection. It is not a human play or timing measurement.
+
+~~~sh
+for edition in Full Lite; do
+  node scripts/browser-v040-playback.cjs "$temp/rc/$name-$edition.html" regression chromium firefox webkit
+done
+RF_REVIEW_COMPLETE=1 node scripts/browser-v3-recovery.cjs chromium "file://$temp/Play.html" "$audio/rc-playtest/galaxy.wav" mobile "$galaxy"
+~~~

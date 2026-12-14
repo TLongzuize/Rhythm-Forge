@@ -1,0 +1,123 @@
+{
+  "complete-chromium": {
+    "clipAlignment": [
+      {
+        "second": 1,
+        "lag": 0,
+        "best": 0.9989366314900248
+      },
+      {
+        "second": 11,
+        "lag": 0,
+        "best": 0.9988662083353806
+      },
+      {
+        "second": 20,
+        "lag": 0,
+        "best": 0.9991090703292052
+      }
+    ],
+    "recordedMs": [
+      34074,
+      7962,
+      6560,
+      6510,
+      6426,
+      7151,
+      7998,
+      8023
+    ],
+    "firstIncludesEndOfSong": true
+  },
+  "keep-firefox": {
+    "clipAlignment": [
+      {
+        "second": 1,
+        "lag": 0,
+        "best": 0.9989577732928873
+      },
+      {
+        "second": 11,
+        "lag": 0,
+        "best": 0.9989100320275144
+      },
+      {
+        "second": 20,
+        "lag": 0,
+        "best": 0.9991564340950092
+      }
+    ],
+    "recordedMs": [
+      8575,
+      6117,
+      4946,
+      5353,
+      4889,
+      5146,
+      5880,
+      5854
+    ],
+    "firstIncludesEndOfSong": false
+  },
+  "keep-webkit": {
+    "clipAlignment": [
+      {
+        "second": 1,
+        "lag": 0,
+        "best": 0.9907509434194447
+      },
+      {
+        "second": 11,
+        "lag": 0,
+        "best": 0.9812940133324988
+      },
+      {
+        "second": 20,
+        "lag": 0,
+        "best": 0.9880463819552178
+      }
+    ],
+    "recordedMs": [
+      7346,
+      5598,
+      3795,
+      3947,
+      3531,
+      3754,
+      4650,
+      4925
+    ],
+    "firstIncludesEndOfSong": false
+  },
+  "repeat-webkit": {
+    "clipAlignment": [
+      {
+        "second": 1,
+        "lag": 0,
+        "best": 0.9907509434194447
+      },
+      {
+        "second": 11,
+        "lag": 0,
+        "best": 0.9812940133324988
+      },
+      {
+        "second": 20,
+        "lag": 0,
+        "best": 0.9880463819552178
+      }
+    ],
+    "recordedMs": [
+      6859,
+      5712,
+      4051,
+      3680,
+      3654,
+      4199,
+      4632,
+      4688
+    ],
+    "firstIncludesEndOfSong": false
+  },
+  "sha256": "78cbacf6f86ac14d1aa8acbe391c9e1ea1c1f5fb6311bd65a77bc874c563b727"
+}

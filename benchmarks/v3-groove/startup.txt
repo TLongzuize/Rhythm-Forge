@@ -1,0 +1,10 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+{"i":0,"variant":"full","wall":6708,"responseMs":6591,"interactiveMs":6591}
+{"i":0,"variant":"parse","wall":6509,"responseMs":6470,"interactiveMs":6470}
+{"i":0,"variant":"bare","wall":3765,"responseMs":3726,"interactiveMs":3726}
+{"i":1,"variant":"parse","wall":6401,"responseMs":6354,"interactiveMs":6354}
+{"i":1,"variant":"bare","wall":2753,"responseMs":2712,"interactiveMs":2712}
+{"i":1,"variant":"full","wall":7102,"responseMs":6753,"interactiveMs":6753}
+{"i":2,"variant":"bare","wall":2601,"responseMs":2556,"interactiveMs":2556}
+{"i":2,"variant":"full","wall":6179,"responseMs":6070,"interactiveMs":6070}
+{"i":2,"variant":"parse","wall":5967,"responseMs":5958,"interactiveMs":5958}
