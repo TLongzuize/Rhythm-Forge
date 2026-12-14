@@ -1,0 +1,89 @@
+# Generator V3 • groove-1
+
+**NO-GO for Stable.** This is a local v0.6 development candidate. Keep V3 Experimental, ID rf-v3, V2 default. No changes to V1/V2 to improve these comparisons. The public product manifest still says v0.5.0. Do not use this archive to identify the published v0.5.0 build.
+
+## Checkpoints and scope
+
+- Original main reference 1896537a1a63a50dcc47a70aebeee40d07ebe2ae, prior owner-audio checkpoint 81ec015. Earlier [pulse](../v3-pulse/REPORT.md) and [intonation](../v3-intonation/REPORT.md) reports cover the previous generators and the MP3 duration repair.
+- Runtime baseline 36da37f9e6cede1bcb1998ad7e7bae6cd57aa0ac. [Protocol](PROTOCOL.md) frozen at d5f6a318b3c71e2e1292987d7d77bf3deb34bbcf. Implementation 239600fa06099120052c741998049a11d25e179b, chart freeze 1eaa2410c2831611fe09665b12a504a9692f1fce.
+- Independent offline scoring 149e11c, local review ac00225, separate rejected Hard transition experiment 152ffc8 and 2e97fc1. MP3 seek correction f07fe252fb577717739e82102c91d9c027658099 and URL recovery 375b32f91dc8f5f75d1dfa59dbecf6922356ed63. The [final package](build.json) comes from the latter. Runtime changes after the chart freeze concern imported V3 MP3 playback and loader cleanup.
+
+## Engine design and failed experiments
+
+The owner reported missing attacks and both early and late notes in Volatile Reaction and Galaxy Collapse. These are aggregate observations on previous builds. There are no human timestamps establishing which instrument should lead or validating this build.
+
+1. The 16 ms spectral comparison for stable sustains can locate the rise of an entire chord. In mixed music a second attack may occur inside it. In src/v3/sustain.js, reuse the rolling short FFTs to compute the positive change of log magnitude between successive 8 ms frames. src/v3/groove.js searches for prominent local maxima relative to the median of up to 65 frames, requiring an active background. A parabola refines each peak around the midpoint of the frame pair. No additional FFT bank or stored spectrogram.
+2. In src/v3/composer.js, run after guidePulse and guideLines and before the phrase optimizer. Only the nearest existing candidate is eligible. Require a measured pulse cue within 240 ms. Keep 8 ms proximity untouched. Never move more than 44 ms. Reject rests, reliable waveform edges, sustain evidence and poorly supported fast or offbeat shifts. Attribute each shift in the diagnostic trace. This pass can change which path wins, so chart size can change even though no empty subdivision is filled directly.
+3. The new policy applies to Hard and Expert in balanced and technical modes at the standard confidence setting. An explicit intonation-1 request bypasses it. Easy and Normal are controls. Audio analysis, chart generation and the playback clock are distinct stages. Preserve the explicit version chain when adding a new policy. Do not adjust the saved offset or reinterpret old note times in response to a decoder issue.
+
+A periodic-only guide improved Volatile Hard by three strict matches, below the five required. Removing local pulse constraints reduced Galaxy Hard from 155 to 153 strict flux matches and from 141 to 136 standard network matches. The first guarded proposal kept 43/43 noisy plucks but moved three early by 8–9 ms. Its p95 increased from 1 to 8 ms. Protecting confident waveform edges restored the level checks. The later [Hard transition experiment](experiment/PLAN.md) recovered three additional Galaxy hits in the selected clip. It failed on whole recordings and is absent from the runtime. These results argue for independent attack evidence before allowing denser runs.
+
+## How to read the scores
+
+Balanced, seed 1337, density 1.00×, minimum confidence 0.1. V2 uses its own analyzer. All primary reference runs use 22,050 Hz mono FFmpeg PCM, identical between generators for a given task. Match unique attack times in chronological order, maximizing the one-to-one count then minimizing absolute error. Recompute separately at 10 ms (strict) and 25 ms (standard). Median and p95 are absolute ms among standard matches only. Unmatched heads can be intentional fills. Machine peaks can be ordinary changes of timbre. These are not labels of mandatory musical events.
+
+[Comparison CSV](comparison.csv) has 688 rows with misses, other heads, signed median, p95, early/late counts and, for full-song windows, pattern counts. [Original times](timing.json), [whole Volatile](volatile.json), [transfer](transfer.json), [network estimates](networks.json), [recording scores](recording-scores.csv), [pattern summary](patterns.csv) and [generated controls](acceptance.json) preserve different views of the evidence.
+
+### Original review
+
+Old → new compares intonation-1 with groove-1. Volatile uses a standalone 24 s clip with phase override zero. Galaxy uses whole-song generation before cropping. An excerpt and a whole song can yield different charts.
+
+| Sound and difficulty | Reference | Strict | Standard | Missed | Other heads | Median | p95 |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Volatile 0:20–0:44 H | flux 78 | 48→54 | 57→61 | 21→17 | 50→47 | 4.25→3.61 | 21.58→13.81 |
+| Volatile 0:20–0:44 E | flux 78 | 51→57 | 61→64 | 17→14 | 69→65 | 4.72→3.76 | 17.71→13.81 |
+| Galaxy 3:20–3:40 H | flux 170 | 155→156 | 158→158 | 12→12 | 17→17 | 3.07→3.03 | 7.34→7.16 |
+| Galaxy 3:20–3:40 E | flux 170 | 158→159 | 161→161 | 9→9 | 25→25 | 3.02→3.02 | 7.16→7.03 |
+| Galaxy 3:20–3:40 H | network 149 | 125→125 | 141→141 | 8→8 | 34→34 | 6→6 | 12→12 |
+| Galaxy 3:20–3:40 E | network 149 | 127→127 | 144→144 | 5→5 | 42→42 | 6→6 | 12→12 |
+| Volatile 1:20–1:44 H | flux 88 | 58→62 | 67→69 | 21→19 | 52→51 | 5.21→4.20 | 19.29→20.69 |
+| Volatile 1:20–1:44 E | flux 88 | 58→62 | 69→70 | 19→18 | 69→67 | 5.21→4.05 | 19.29→20.69 |
+| Galaxy 5:00–5:20 H | flux 103 | 89→89 | 97→97 | 6→6 | 34→34 | 2→2 | 11.55→11.55 |
+| Galaxy 5:00–5:20 E | flux 103 | 90→90 | 98→98 | 5→5 | 42→42 | 2→2 | 11.55→11.55 |
+
+Against the primary Galaxy network reference, 16 Hard and 17 Expert matches are over 10 ms early. None are over 10 ms late. Against flux the signed medians are approximately +3 ms, versus −6 ms for the networks. A single offset cannot explain all observations. Hard skips candidates near 200.569 and 216.772 s during phrase selection. Near 217.498 s the minimum spacing policy intervenes. A missed reference need not mean the detector was silent.
+
+Generating from the entire Volatile recording changes the scale of the gain. At 0:20–0:44, Hard strict counts for V2 / prior V3 / new V3 are 11 / 44 / 49 and standard counts 32 / 56 / 57. Expert strict counts are 10 / 46 / 50 and standard 30 / 58 / 58. Both new p95 values are 15.90 ms versus 20.23 previously. The independent network diagnostic improves Hard from 50 to 51 of 64. Some timing tails at 1:20–1:44 get worse. This is a local improvement with residual misses.
+
+### Locked six-song transfer and adversarial cross-checks
+
+The [initial protocol](PROTOCOL.md) fixed two 24 s windows per track at 32 and 64 s. The tracks were withheld from this refinement, although some were used in older project tests. No optimization used these results. All Easy/Normal heads are identical across the V3 revisions. Counts below are V2 / prior V3 / new V3.
+
+| Diagnostic | Hard strict | Hard standard | Expert strict | Expert standard |
+|---|---:|---:|---:|---:|
+| Original flux, 1626 | 85 / 855 / 886 | 685 / 990 / 994 | 93 / 869 / 905 | 701 / 1016 / 1024 |
+| RNN and CNN, 978 | 301 / 824 / 828 | 608 / 909 / 911 | 307 / 838 / 844 | 618 / 929 / 931 |
+| Both clocks, 810 | 69 / 721 / 730 | 543 / 775 / 777 | 74 / 725 / 736 | 550 / 782 / 785 |
+| Other-five offset, 1626 | 572 / 867 / 885 | 705 / 990 / 996 | 578 / 883 / 907 | 718 / 1017 / 1026 |
+
+- Mean standard flux F1 rises only 0.24 percentage points Hard and 0.36 Expert. No individual window loses F1 on this diagnostic. Mountain Emperor accounts for 26 of 31 and 31 of 36 additional strict hits. In its first window the network strict count actually falls from 86 to 84 on Hard. The original flux method shares log spectral differences with the implementation. The network result is stronger evidence against a large generalized gain.
+- Reawakening accounts for 385 flux peaks but only 10 peaks agreed on by both models. Hard matches 16 of 385 and 8 of 10. Neither clock establishes which events a person would want. The intersection selects easier events by design.
+- The last row is a diagnostic after seeing unexpectedly late V2 scores. Use the median signed standard error on the other five recordings to correct the tested song. This greatly reduces the apparent V2 deficit. It changes no in-game behavior or original scores.
+- Across these windows Hard short same-lane repeats change from 2 to 1, chords 400 to 404, peak keys per second 14 to 15. Expert changes from 75 to 73, 456 to 459 and 16 to 16. Jacks here count adjacent groups sharing a lane within 200 ms. Stream counters use overlapping four-head windows. The measurements omit holds begun before a cut. See scripts/v3-geometry.mjs for definitions.
+- Galaxy at 3:20 has 175/186 heads and 186/209 keys on H/E. Chords rise from 11 to 23, alternating single-key hand switches fall from 148 to 124, and the peak rises from 13 to 15. There are no holds or handstreams in this cut. More simultaneous presses can raise load even when the timings agree. This clip cannot validate LN quality.
+
+### Regression evidence
+
+The established generated acceptance fixture gives 388/388 required hits with zero outside for V3 and 239/388 with 93 outside for V2. NEON CIRCUIT has 96 heads at each level, 0/24/35/48 chords and 95/45/11/0 hand switches from Easy through Expert. It demonstrates distinct patterns, not a human difficulty rating. All 432 sensitivity rows, pitch motion, bends, recovery controls, two contour splits and level checks passed. The 96 stress settings span two resource classes and four levels each. Three shorter signals use five modes, and the 600 s loop uses balanced.
+
+Private replay covered 29 recordings with 232 charts, 23 scored inputs and 184 rows. The V2 cache used verified source hashes. Tracing did not change the chart. The historical four human-annotated clips give Expert 153/169 detected and 153/166 annotated, or 90.53% precision and 92.17% recall. They were already known. The eight development clips give 249/354 and 249/302. Pop1 loses one hit on each upper level, the largest paired F1 drop being 2.94 points on Hard. Abnormal also loses one per upper level. Rock1 gains two per upper level and Techno2 trades a Hard loss for an Expert gain. Existing per-window and grouped regression bounds pass. The aggregate 90% gate is not evidence of equivalent precision on new songs.
+
+## Playback defects and scope
+
+An accurate decoded duration did not guarantee an accurate seek. On Playwright Linux WebKit, original Volatile MP3 playback after seeking to 20 s sometimes showed a −187 to −190 ms difference between the media clock and the waveform identified in a virtual PulseAudio sink. The same recording rendered as 22,050 Hz PCM showed +16 to +20 ms. At 80 s the corresponding comparison was about −60 ms versus +18 to +19 ms. Firefox on Linux also had variable offsets with both media types. Converting every platform would incur extra memory and loading cost without a demonstrated general benefit.
+
+- For V3 local MP3 imports only, use the existing temporary WAV conversion on Linux WebKit even when duration agrees. Detect this backend through the reported Linux platform and Apple vendor. Its UA alone mimics Safari on macOS. Vendor and platform can be spoofed or reduced, so this is a limited workaround. Native Safari on Apple hardware was not measured. Other platforms keep the existing fallback for missing or inconsistent duration.
+- src/v3/client.js serializes native decoding. src/v3/playback.js bounds decoded audio at 80 or 160 MiB by resource class and limits input to 32 MiB for repair. Longer songs may use 22,050 Hz. Memory also includes the source and temporary WAV. On this session's WebKit the two temporary files are 29,173,292 and 35,907,884 bytes. A failed conversion retains the original and shows a warning. Stored MP3s, IDs, chart times and saved replay data are unaffected.
+- Separate defect during preload. On the first correction build, Volatile at 40 s and Galaxy at 330 s each failed once before reporting metadata. A longer Volatile repeat succeeded. Diagnostic trials on identical valid PCM showed network state 3 and MEDIA_ERR_SRC_NOT_SUPPORTED. Linux GStreamer logged a RIFF header mismatch. Both the block-based Blob and a flattened single Blob had 4 failures in 18 stress opens. That rules out flattening as a reliable fix. The reason that the backend sometimes reads a different header remains uncertain.
+- The final loader reuses the same WAV bytes with a fresh object URL only after an explicit decode or unsupported-source error on this backend. The limit is four attempts in total. The caller releases the preceding temporary URL. A changed source or aborted loader stops retries. Failure returns to the original file with a warning. The paired wave probe uses the same decoded PCM for direct and guarded opens and checks metadata, not gameplay.
+- Never subtract 553 samples in chart code. That is the measured 22,050 Hz WebKit decoder origin relative to FFmpeg on these two MP3s. Compare raw and decoded-clock diagnostics separately. The clock monitor checks a virtual Linux sink, not speaker, Bluetooth, display or input latency. Repeated musical patterns can produce false correlation matches. Low-correlation results stay unscored.
+
+## Human review package
+
+Open Play.html locally. Pairs 1 and 4 contain two licensed Kevin MacLeod excerpts with credits and licenses in the file. Pair 1 is Volatile Hard and pair 4 is Sugar Plum Expert. Pairs 2 and 3 are Galaxy Hard and Expert, using the owner's original MP3 or matching 22.2 s WAV. No private recording is embedded. The checksummed MP3 stays local. Three low-resolution energy envelopes locate the decoder origin. They must agree within 11 samples. The excerpt has 1.2 s lead-in before 3:20 and the playable window ends at 3:40. The WAV fallback works if the MP3 decoder does not align.
+
+Play A then B on pairs 1 and 3, B then A on pairs 2 and 4. Keep 1× speed and the same device, offset and output route. Press M or the marker button for missed sounds or confusing timing. A marker records the time of the press, not the exact sound that caused it. Select A, B or a tie. Add device, browser and comments on timing, emphasis, fingers and holds. Collect the text before closing. Nothing is submitted. Reveal the key only after voting. The order is random per generated file. Earlier letter choices do not identify these takes. The diagnostic Timing.html contains no music and should be used after the blind review.
+
+Do not require the owner to test each checkpoint. The remaining human question is whether the changes improve real perception, especially the first and last rapid groups of Galaxy and the competing percussion in Volatile. No human performance of this review, physical Redmi Note 14 or physical Intel MacBook Pro result was recorded here.
+
+On the final build the [Volatile probe](media/media-webkit.jsonl) identified all 12 corrected windows within +15.71 to +21.14 ms. The [Galaxy probe](media/galaxy-webkit.jsonl) identified all 12 within +18.33 to +20.05 ms at seeks 0, 200, 216 and 330 s. Volatile at 0 and Galaxy at 330 required two source attempts. These are three related waveform comparisons per seek, not 24 independent starts. The [earlier WebKit](media/control-webkit.jsonl) and [Firefox](media/control-firefox.jsonl) controls include all observations with repair disabled and with an extra decoded WAV, including failures. The nominal 100 ms monitor bound detects gross seek failures. It is too loose to be a musical timing target.
