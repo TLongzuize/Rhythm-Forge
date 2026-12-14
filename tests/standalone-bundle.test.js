@@ -67,13 +67,17 @@ test('standalone bundle binds every core dependency and can build a tempo map', 
       if (!map?.segments?.length) throw new Error('Tempo map did not contain any segments');
       globalThis.__rfStandaloneSmoke = map.segments[0].bpm;
     `;
-    const context = { console, performance, setTimeout, clearTimeout, Date, Math, Map, Set, Uint8Array, Float32Array, ArrayBuffer, DataView, Blob, URL, TextEncoder, TextDecoder };
+    // Like the standalone browser, use the realm's own Math and typed arrays.
+    // Proxying every global lookup through the host is costly in tempo search.
+    // Only inject browser APIs that the isolated realm does not provide.
+    const context = vm.createContext(vm.constants?.DONT_CONTEXTIFY ?? {});
+    Object.assign(context, { console, performance, setTimeout, clearTimeout, Blob, URL, TextEncoder, TextDecoder });
     const data = [...html.matchAll(/<script type="application\/json" class="rf-chart-data">([^<]+)<\/script>/g)];
     context.document = { querySelectorAll(selector) {
       assert.equal(selector, 'script.rf-chart-data');
       return data.map(([, textContent]) => ({ textContent, remove() {} }));
     }};
-    vm.runInNewContext(`${modulePreamble}
+    vm.runInContext(`${modulePreamble}
 globalThis.chartData = JSON.stringify(WINTER_CHARTS);\n${smoke}`, context, { timeout: 20000 });
     assert.deepEqual(JSON.parse(context.chartData), WINTER_CHARTS);
     assert.ok(Math.abs(context.__rfStandaloneSmoke - 120) < 3, `expected 120 BPM, received ${context.__rfStandaloneSmoke}`);
