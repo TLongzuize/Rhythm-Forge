@@ -11,11 +11,12 @@ import { generateAllRfV2 } from '../src/rfgen-v2.js';
 import { analyzeSamples, validateChart } from '../src/core.js';
 
 const [audio, lite, destination, option] = process.argv.slice(2);
-const accent = option === '--accent';
+const strike = option === '--strike';
+const accent = strike || option === '--accent';
 const groove = accent || option === '--groove';
 const compareDefault = groove || option === '--intonation';
 assert(!option || option === '--pulse' || compareDefault);
-const versions = compareDefault ? ['v2',accent ? 'accent-1' : groove ? 'groove-1' : 'intonation-1'] : option ? ['recovery-1','pulse-1'] : ['contour-1','recovery-1'];
+const versions = compareDefault ? ['v2',strike ? 'strike-1' : accent ? 'accent-1' : groove ? 'groove-1' : 'intonation-1'] : option ? ['recovery-1','pulse-1'] : ['contour-1','recovery-1'];
 // With the AB / BA / AB instructions each Galaxy side should get one
 // first exposure. Keep the assignment hidden until after the player votes.
 const galaxyFirst = randomInt(2);
@@ -67,6 +68,24 @@ function sourceInfo(pcm) {
     start: Math.round(excerpt.fromMs * 22.05), frames: Math.round(excerpt.durationMs * 22.05),
   };
 }
+// The immutable V2 control can be reused across review builds. Require
+// the audited source, PCM and exact notes for all four difficulties.
+function galaxyControl(folder) {
+  const baseline = read('benchmarks/v3-accents/outputs/galaxy.json');
+  const entry = read(join(folder, ref.sourceSha256 + '.json'));
+  assert.equal(entry.hash, ref.sourceSha256);
+  assert.equal(entry.pcmHash, ref.pcmSha256);
+  const { charts } = entry.engines.v2;
+  assert.equal(charts.length,4);
+  return charts.map((chart,i)=>{
+    const frozen = baseline.charts[i];
+    assert.equal(frozen.revision,'v2');
+    assert.equal(chart.metadata.difficulty,frozen.difficulty);
+    assert.equal(hash(JSON.stringify(chart.notes)),frozen.notesHash);
+    assert(validateChart(chart).valid);
+    return {chart};
+  });
+}
 const pairs = [];
 for (const track of compareDefault ? ['volatile','galaxy','fairy'] : ['volatile','galaxy']) {
   const galaxy = track === 'galaxy';
@@ -79,7 +98,9 @@ for (const track of compareDefault ? ['volatile','galaxy','fairy'] : ['volatile'
   if (galaxy && groove) original = sourceInfo(pcm);
   const a = analyzeV3(pcm, 22050);
   const title = galaxy ? 'Galaxy Collapse' : track === 'fairy' ? 'Dance of the Sugar Plum Fairy' : 'Volatile Reaction';
+  const cache = galaxy && strike && process.env.RF_REVIEW_V2_CACHE;
   const sets = versions.map((compositionRevision) =>
+    compositionRevision === 'v2' && cache ? galaxyControl(cache) :
     compositionRevision === 'v2' ? generateAllRfV2(analyzeSamples(pcm,22050),title,1337,
       { seed:1337, mode:'balanced',densityScale:1,minConfidence:.1, ...(!galaxy ? {offsetOverrideMs:0} : {}) }) :
     generateV3Set(a, title, {
@@ -106,7 +127,7 @@ for (const track of compareDefault ? ['volatile','galaxy','fairy'] : ['volatile'
         }));
       const chart = {
         schemaVersion: 1,
-        chartId: (accent ? 'accent-review-' : groove ? 'groove-review-' : compareDefault ? 'intonation-review-' : option ? 'pulse-review-' : 'review-') + pairs.length + '-' + i,
+        chartId: (strike ? 'strike-review-' : accent ? 'accent-review-' : groove ? 'groove-review-' : compareDefault ? 'intonation-review-' : option ? 'pulse-review-' : 'review-') + pairs.length + '-' + i,
         metadata: {
           difficulty: source.metadata.difficulty,
           title: title + ' · ' + 'AB'[i],

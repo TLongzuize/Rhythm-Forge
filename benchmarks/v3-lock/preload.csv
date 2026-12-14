@@ -1,0 +1,10 @@
+trial,exit,seconds
+trial-1-base,0,49
+trial-1-order,0,45
+trial-1-defer,0,48
+trial-2-order,1,51
+trial-2-defer,1,54
+trial-2-base,0,58
+trial-3-defer,1,38
+trial-3-base,1,44
+trial-3-order,1,36

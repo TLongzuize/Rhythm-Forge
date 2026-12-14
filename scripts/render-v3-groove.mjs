@@ -9,9 +9,10 @@ const read = file => JSON.parse(readFileSync('benchmarks/' + file + '.json'));
 const keys = readFileSync(input, 'utf8').split('\n').find(s => s.startsWith('const data='));
 const payload = JSON.parse(keys.slice('const data='.length, -1));
 const { candidate, pairs } = payload;
-assert(['accent-1', 'groove-1'].includes(candidate));
-const accent = candidate === 'accent-1';
-const raw = read(accent ? 'v3-accents/timing' : 'v3-groove/timing');
+assert(['strike-1','accent-1', 'groove-1'].includes(candidate));
+const strike = candidate === 'strike-1';
+const accent = strike || candidate === 'accent-1';
+const raw = read(strike ? 'v3-lock/timing' : accent ? 'v3-accents/timing' : 'v3-groove/timing');
 const targets = read('v3-pulse/targets');
 function score(heads, ref) {
   const pairs = matchAttacks(heads, ref, 25);
@@ -38,7 +39,7 @@ const cuts = pairs.slice(0, 3).map(({ title, first, charts }, i) => {
     title, difficulty, start, duration: i ? 20 : 24,
     measurements: sources.map(ref => ({
       ref,
-      scores: [heads('v2'), previous(accent ? 'groove-1' : 'intonation-1').heads, heads(candidate)].map(h => score(h, ref))
+      scores: [heads('v2'), previous(strike ? 'accent-1' : accent ? 'groove-1' : 'intonation-1').heads, heads(candidate)].map(h => score(h, ref))
     }))
   };
 });
@@ -46,10 +47,10 @@ let template = readFileSync('benchmarks/v3-groove/timeline.html', 'utf8');
 if (process.argv.includes('--listen')) {
   assert(accent && payload.original && payload.wav);
   // Compare the same sound generated from an excerpt or with full context.
-  const full = read('v3-accents/outputs/volatile-reaction');
+  const full = read((strike?'v3-lock':'v3-accents')+'/outputs/volatile-reaction');
   cuts[0].title += ' (đoạn cắt)';
   for(const difficulty of ['hard','expert']){
-    const sets = ['v2','groove-1',candidate].map(revision=>
+    const sets = ['v2',strike?'accent-1':'groove-1',candidate].map(revision=>
       full.charts.find(r=>r.revision===revision && r.difficulty===difficulty).heads
         .filter(t=>t>=20000 && t<44000).map(t=>t-20000));
     cuts.push({title:'Volatile Reaction (cả bài)',difficulty,start:20,duration:24,
@@ -63,7 +64,7 @@ if (process.argv.includes('--listen')) {
     .replace('/*AUDIO_ALIGNMENT*/', () => readFileSync('benchmarks/v3-recovery/audio-alignment.js','utf8'))
     .replace('/*SOURCES*/null', () => JSON.stringify(audio).replaceAll('<','\\u003c'));
   template = template.replace('<!--LISTEN-->','')
-    .replace('Ba cặp đã đo trong bài chơi thử.', 'So V2 mặc định với V3 groove-1 và accent-1 trên cùng đoạn nhạc.')
+    .replace('Ba cặp đã đo trong bài chơi thử.', 'So V2 mặc định với V3 '+(strike?'accent-1 và strike-1':'groove-1 và accent-1')+' trên cùng đoạn nhạc.')
     .replace('Volatile Reaction dùng chart tạo từ đoạn cắt, Galaxy Collapse dùng chart tạo từ cả bài.', 'Galaxy dùng chart tạo từ cả bài. Volatile có thêm lựa chọn chart tạo từ đoạn cắt để đối chiếu.')
     .replace('<button id="prev">', () => markup+'<button id="prev">')
     .replace('<!--LISTEN_SCRIPT-->', () => '<script>'+script+'</script>')

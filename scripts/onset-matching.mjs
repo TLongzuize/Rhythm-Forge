@@ -1,4 +1,15 @@
+function validateOrder(values) {
+  for (let i = 0; i < values.length; i++) {
+    if (!Number.isFinite(values[i]) || (i && values[i] < values[i - 1]))
+      throw new RangeError('Expected finite attack times in chronological order');
+  }
+}
+
 export function matchAttacks(times, reference, tolerance) {
+  // The order-preserving alignment assumes both sequences are sorted.
+  // Sorting here would invalidate indices used to attribute lost events.
+  validateOrder(times);
+  validateOrder(reference);
   // Maximize one-to-one matches, then minimize summed absolute error.
   const width = reference.length + 1;
   const matches = new Int16Array((times.length + 1) * width);

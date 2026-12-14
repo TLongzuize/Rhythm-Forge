@@ -100,3 +100,10 @@ test('a measured dyad may retain a second key at a reliable hold start', async (
   assert.equal(chord.find(n=>n.type==='hold').endTimeMs,1130);
   assert.equal(new Set(chord.map(n=>n.lane)).size,2);
 });
+
+test('attack matching rejects unordered labels and invalid chart times before scoring', () => {
+  assert.throws(() => matchAttacks([40, 80], [80, 40], 25), /chronological/);
+  assert.throws(() => matchAttacks([100, 50], [50], 25), /chronological/);
+  assert.throws(() => matchAttacks([NaN], [0], 25), /finite/);
+  assert.deepEqual(matchAttacks([0, 20], [0, 20], 0), [[0, 0], [1, 1]]);
+});
