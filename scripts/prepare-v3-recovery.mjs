@@ -16,7 +16,7 @@ const accent = strike || option === '--accent';
 const groove = accent || option === '--groove';
 const compareDefault = groove || option === '--intonation';
 assert(!option || option === '--pulse' || compareDefault);
-const versions = compareDefault ? ['v2',strike ? 'strike-1' : accent ? 'accent-1' : groove ? 'groove-1' : 'intonation-1'] : option ? ['recovery-1','pulse-1'] : ['contour-1','recovery-1'];
+const versions = compareDefault ? ['v2',strike ? 'strike-2' : accent ? 'accent-1' : groove ? 'groove-1' : 'intonation-1'] : option ? ['recovery-1','pulse-1'] : ['contour-1','recovery-1'];
 // With the AB / BA / AB instructions each Galaxy side should get one
 // first exposure. Keep the assignment hidden until after the player votes.
 const galaxyFirst = randomInt(2);

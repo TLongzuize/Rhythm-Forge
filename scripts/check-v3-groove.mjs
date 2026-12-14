@@ -8,7 +8,7 @@ import { compareAttacks, matchAttacks } from './onset-matching.mjs';
 const strike = process.argv[2] === '--strike';
 const accent = strike || process.argv[2] === '--accent';
 const dir = accent
-  ? process.argv[3] || (strike ? 'benchmarks/v3-lock' : 'benchmarks/v3-accents')
+  ? process.argv[3] || (strike ? 'benchmarks/v3-bound' : 'benchmarks/v3-accents')
   : process.argv[2] || 'benchmarks/v3-groove';
 const baselineDir = strike
   ? 'benchmarks/v3-accents'
@@ -18,7 +18,7 @@ const baselineDir = strike
 const json = (p) => JSON.parse(readFileSync(p));
 const read = (name) => json(join(dir, name + '.json'));
 const [old, current] = strike
-  ? ['accent-1', 'strike-1']
+  ? ['accent-1', 'strike-2']
   : accent
     ? ['groove-1', 'accent-1']
     : ['intonation-1', 'groove-1'];

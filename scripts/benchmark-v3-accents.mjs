@@ -12,7 +12,7 @@ import { generateAllRfV2 } from '../src/rfgen-v2.js';
 import { measure } from './v3-geometry.mjs';
 
 const strike = process.argv.includes('--strike');
-const [old, current] = strike ? ['accent-1', 'strike-1'] : ['groove-1', 'accent-1'];
+const [old, current] = strike ? ['accent-1', 'strike-2'] : ['groove-1', 'accent-1'];
 const [out, audio, cache] = process.argv.slice(2).filter((s) => s !== '--strike');
 assert(out, 'Supply output directory, optional private audio folder and optional V2 replay cache');
 const read = (p) => JSON.parse(readFileSync(p));
@@ -27,15 +27,17 @@ const files = [pub, ...(audio ? [audio] : [])].flatMap((root) =>
 );
 const paths = new Map(files.map((f) => [hash(readFileSync(f)), f]));
 const reserve = 'benchmarks/v3-lock/references';
-const songs = [...readdirSync(src), ...(strike ? readdirSync(reserve) : [])]
+const challenge = 'benchmarks/v3-bound/references';
+const songs = [...readdirSync(src), ...(strike ? [...readdirSync(reserve), ...readdirSync(challenge)] : [])]
   .filter((s) => s.endsWith('.flux.json'))
   .map((s) => s.split('.')[0])
   .sort();
 mkdirSync(out, { recursive: true });
 for (const song of songs) {
-  const saved = join('benchmarks/v3-accents/outputs', song + '.json');
+  const saved = join('benchmarks/v3-lock/outputs', song + '.json');
   const known = strike && existsSync(saved) ? read(saved) : null;
-  const ref = read(join(!strike || known ? src : reserve, song + '.flux.json'));
+  const folder = [src, reserve, challenge].find(d=>existsSync(join(d,song+'.flux.json')));
+  const ref = read(join(folder, song + '.flux.json'));
   if (!paths.has(ref.source) && !audio) continue;
   const file = paths.get(ref.source);
   assert(file, song + ' mismatch');
@@ -100,7 +102,7 @@ for (const song of songs) {
         if (strike) {
           assert.equal(base.length, notes.length);
           for (const [j, n] of notes.entries()) {
-            assert(Math.abs(n.timeMs - base[j].timeMs) <= 42);
+            assert(Math.abs(n.timeMs - base[j].timeMs) <= 12);
             assert.deepEqual({ ...n, timeMs: base[j].timeMs }, base[j]);
             if (j) assert.equal(n.timeMs === notes[j - 1].timeMs, base[j].timeMs === base[j - 1].timeMs);
           }
@@ -117,7 +119,7 @@ for (const song of songs) {
       });
     }
   }
-  if (known) assert.deepEqual(result.charts.slice(4, 8), known.charts.slice(8));
+  if (known) assert.deepEqual(result.charts.slice(4, 8), known.charts.slice(4, 8));
   assert.equal(hash(buf), ref.pcm);
   writeFileSync(join(out, song + '.json'), JSON.stringify(result) + '\n');
   console.log(song, 'OK');

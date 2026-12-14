@@ -24,7 +24,15 @@ const rate = 22050,
   rows = [];
 const hash = (bytes) => createHash('sha256').update(bytes).digest('hex');
 const first = process.argv.includes('--volatile');
-const revisions = process.argv.includes('--strike') ? ['v2','accent-1','strike-1'] : process.argv.includes('--accent') ? ['v2','groove-1','accent-1'] : ['v2','intonation-1','groove-1'];
+const revisions = process.argv.includes('--strike') ? ['v2','accent-1','strike-2'] : process.argv.includes('--accent') ? ['v2','groove-1','accent-1'] : ['v2','intonation-1','groove-1'];
+// Optional fast rerun. Reuse only the V2 reference after checking the exact
+// decoded PCM, labels, windows, rate and settings. Regenerate both V3 variants.
+const cache = process.argv.includes('--reuse-v2') &&
+  JSON.parse(readFileSync('benchmarks/v3-accents/' + (first ? 'volatile' : 'transfer') + '.json'));
+if (cache) {
+  assert.deepEqual(cache.settings, settings);
+  assert.equal(cache.rate, rate);
+}
 for (const song of first ? ['volatile-reaction'] : songs) {
   const raw = execFileSync(
     'ffmpeg',
@@ -46,6 +54,8 @@ for (const song of first ? ['volatile-reaction'] : songs) {
   const pcm = new Float32Array(raw.buffer, raw.byteOffset, raw.length / 4);
   const pcmHash = hash(raw);
   const labels = JSON.parse(readFileSync('benchmarks/v3-pulse/targets.json'));
+  const stored = cache && cache.rows.filter(r => r.song === song);
+  if (stored) assert(stored.length === 2 && stored.every(r => r.pcmHash === pcmHash));
   const cuts = first
     ? [
         { start: 20, samples: 24 * rate, targets: labels.volatile },
@@ -53,7 +63,7 @@ for (const song of first ? ['volatile-reaction'] : songs) {
       ]
     : JSON.parse(execFileSync('python3', ['scripts/reference-v3-pulse.py', '--transfer'], { input: raw }));
   const analysis = analyzeV3(pcm, rate);
-  const sets = revisions.map((revision) => {
+  const sets = revisions.slice(cache ? 1 : 0).map((revision) => {
     const charts =
       revision === 'v2'
         ? generateAllRfV2(analyzeSamples(pcm, rate), song, settings.seed, settings)
@@ -71,6 +81,12 @@ for (const song of first ? ['volatile-reaction'] : songs) {
   });
   for (const { start, samples, targets } of cuts) {
     const results = [];
+    if (stored) {
+      const window = stored.find(r => r.start === start && r.samples === samples);
+      assert.deepEqual(window.targets, targets);
+      results.push(...window.results.filter(r => r.revision === 'v2'));
+      assert.deepEqual(results.map(r => r.difficulty), ['easy','normal','hard','expert']);
+    }
     for (const { revision, charts } of sets) {
       for (const { chart } of charts) {
         const notes = chart.notes.filter(

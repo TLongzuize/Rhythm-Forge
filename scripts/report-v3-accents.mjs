@@ -7,7 +7,7 @@ import { compareAttacks, matchAttacks } from './onset-matching.mjs';
 const strike = process.argv.includes('--strike');
 const args = process.argv.slice(2).filter((s) => s !== '--strike');
 const priorRoot = 'benchmarks/v3-accents';
-const root = strike ? 'benchmarks/v3-lock' : priorRoot;
+const root = strike ? 'benchmarks/v3-bound' : priorRoot;
 const folder = args[0] || join(root, 'outputs');
 const load = (p) => JSON.parse(readFileSync(p));
 const groups = {
@@ -31,7 +31,8 @@ if (strike)
     'the-ice-giants',
     'village-consort',
   ];
-const versions = strike ? ['v2', 'accent-1', 'strike-1'] : ['v2', 'groove-1', 'accent-1'];
+if (strike) groups.challenge = ['jingle-calm','little-town','silent-night','the-machine-thinks','we-wish-you'];
+const versions = strike ? ['v2', 'accent-1', 'strike-2'] : ['v2', 'groove-1', 'accent-1'];
 const rows = [],
   overview = [],
   changes = [],
@@ -52,16 +53,16 @@ for (const [group, songs] of Object.entries(groups))
     assert.deepEqual(raw.settings, { seed: 1337, densityScale: 1, mode: 'balanced', minConfidence: 0.1 });
     assert.equal(raw.charts.length, 12);
     const references = ['flux', 'network'].map((kind) =>
-      load(join(group === 'reserve' ? root : priorRoot, 'references', song + '.' + kind + '.json')),
+      load(join(group === 'challenge' ? root : group === 'reserve' ? 'benchmarks/v3-lock' : priorRoot, 'references', song + '.' + kind + '.json')),
     );
     assert.equal(references[0].pcm, raw.pcm);
     assert.equal(references[0].cuts.length, references[1].cuts.length);
     for (const ref of references) assert.equal(ref.source, raw.source);
-    if (strike && group !== 'reserve') {
-      const base = load(join(priorRoot, 'outputs', song + '.json'));
+    if (strike && group !== 'challenge') {
+      const base = load(join('benchmarks/v3-lock', 'outputs', song + '.json'));
       assert.deepEqual(
         raw.charts.slice(0, 8),
-        base.charts.filter((c) => c.revision !== 'groove-1'),
+        base.charts.slice(0, 8),
       );
     }
     let delta = 0;
@@ -94,7 +95,7 @@ for (const [group, songs] of Object.entries(groups))
       if (strike) {
         for (const k of ['heads', 'keys', 'holds', 'chords']) assert.equal(x[k], y[k], id + ' ' + k);
         assert(
-          now.heads.every((t, i) => Math.abs(t - prior.heads[i]) <= 42),
+          now.heads.every((t, i) => Math.abs(t - prior.heads[i]) <= 12),
           id,
         );
       }
@@ -192,13 +193,13 @@ for (const group of [...Object.keys(groups), 'transfer']) {
     ].map((k) => [k, sum(k)]),
   );
   console.error(group, JSON.stringify(totals));
-  if (strike && ['development', 'transfer', 'reserve'].includes(group)) {
-    requireGate(sum('fluxStrictGain') >= (group === 'reserve' ? 10 : 1), group + ' strict gain');
+  if (strike && ['development', 'transfer', 'reserve', 'challenge'].includes(group)) {
+    requireGate(sum('fluxStrictGain') >= (['reserve','challenge'].includes(group) ? 10 : 1), group + ' strict gain');
     requireGate(sum('fluxGain') >= 0 && sum('networkGain') >= 0, group + ' standard matches');
-    if (group === 'reserve')
+    if (['reserve','challenge'].includes(group))
       requireGate(
         new Set(sample.filter((r) => r.fluxStrictGain > 0).map((r) => r.song)).size >= 2,
-        'reserve breadth',
+        group+' breadth',
       );
   }
   if (!strike && (group === 'development' || group === 'transfer')) {

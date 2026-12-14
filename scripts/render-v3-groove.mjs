@@ -9,10 +9,10 @@ const read = file => JSON.parse(readFileSync('benchmarks/' + file + '.json'));
 const keys = readFileSync(input, 'utf8').split('\n').find(s => s.startsWith('const data='));
 const payload = JSON.parse(keys.slice('const data='.length, -1));
 const { candidate, pairs } = payload;
-assert(['strike-1','accent-1', 'groove-1'].includes(candidate));
-const strike = candidate === 'strike-1';
+assert(['strike-2','accent-1', 'groove-1'].includes(candidate));
+const strike = candidate === 'strike-2';
 const accent = strike || candidate === 'accent-1';
-const raw = read(strike ? 'v3-lock/timing' : accent ? 'v3-accents/timing' : 'v3-groove/timing');
+const raw = read(strike ? 'v3-bound/timing' : accent ? 'v3-accents/timing' : 'v3-groove/timing');
 const targets = read('v3-pulse/targets');
 function score(heads, ref) {
   const pairs = matchAttacks(heads, ref, 25);
@@ -47,7 +47,7 @@ let template = readFileSync('benchmarks/v3-groove/timeline.html', 'utf8');
 if (process.argv.includes('--listen')) {
   assert(accent && payload.original && payload.wav);
   // Compare the same sound generated from an excerpt or with full context.
-  const full = read((strike?'v3-lock':'v3-accents')+'/outputs/volatile-reaction');
+  const full = read((strike?'v3-bound':'v3-accents')+'/outputs/volatile-reaction');
   cuts[0].title += ' (đoạn cắt)';
   for(const difficulty of ['hard','expert']){
     const sets = ['v2',strike?'accent-1':'groove-1',candidate].map(revision=>
@@ -64,7 +64,7 @@ if (process.argv.includes('--listen')) {
     .replace('/*AUDIO_ALIGNMENT*/', () => readFileSync('benchmarks/v3-recovery/audio-alignment.js','utf8'))
     .replace('/*SOURCES*/null', () => JSON.stringify(audio).replaceAll('<','\\u003c'));
   template = template.replace('<!--LISTEN-->','')
-    .replace('Ba cặp đã đo trong bài chơi thử.', 'So V2 mặc định với V3 '+(strike?'accent-1 và strike-1':'groove-1 và accent-1')+' trên cùng đoạn nhạc.')
+    .replace('Ba cặp đã đo trong bài chơi thử.', 'So V2 mặc định với V3 '+(strike?'accent-1 và strike-2':'groove-1 và accent-1')+' trên cùng đoạn nhạc.')
     .replace('Volatile Reaction dùng chart tạo từ đoạn cắt, Galaxy Collapse dùng chart tạo từ cả bài.', 'Galaxy dùng chart tạo từ cả bài. Volatile có thêm lựa chọn chart tạo từ đoạn cắt để đối chiếu.')
     .replace('<button id="prev">', () => markup+'<button id="prev">')
     .replace('<!--LISTEN_SCRIPT-->', () => '<script>'+script+'</script>')

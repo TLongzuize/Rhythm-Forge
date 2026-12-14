@@ -7,11 +7,11 @@ const { chromium } = require('playwright-core');
 const [file, source] = process.argv.slice(2);
 async function run() {
   const strike = process.argv.includes('--strike');
-  const hard = JSON.parse(readFileSync(strike ? 'benchmarks/v3-lock/timing.json' : 'benchmarks/v3-accents/timing.json')).filter(
+  const hard = JSON.parse(readFileSync(strike ? 'benchmarks/v3-bound/timing.json' : 'benchmarks/v3-accents/timing.json')).filter(
     (r) => r.id === 'galaxy' && r.difficulty === 'hard' && r.kind === 'flux'
   );
   const extra = hard[1].heads.filter((t) => !hard[0].heads.includes(t));
-  assert.equal(hard[1].revision, strike ? 'strike-1' : 'accent-1');
+  assert.equal(hard[1].revision, strike ? 'strike-2' : 'accent-1');
   assert(extra.length >= 2);
   const browser = await chromium.launch();
   try {

@@ -5,23 +5,24 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { matchAttacks } from './onset-matching.mjs';
 
-const dir = 'benchmarks/v3-lock';
+const dir = 'benchmarks/v3-bound';
 const json = (...path) => JSON.parse(readFileSync(join(...path)));
-const versions = ['accent-1', 'strike-1'];
+const versions = ['accent-1', 'strike-2'];
 const summary = [];
 const quantile = (xs, q) => (xs.length ? +xs[Math.ceil(xs.length * q) - 1].toFixed(3) : null);
 for (const name of readdirSync(join(dir, 'outputs'))
   .filter((n) => n.endsWith('.json'))
   .sort()) {
   const { song, charts, source } = json(dir, 'outputs', name);
-  const reserve = readdirSync(join(dir, 'references')).includes(song + '.flux.json');
-  const group = reserve
+  const challenge = readdirSync(join(dir, 'references')).includes(song + '.flux.json');
+  const reserve = readdirSync('benchmarks/v3-lock/references').includes(song + '.flux.json');
+  const group = challenge ? 'challenge' : reserve
     ? 'reserve'
     : ['galaxy', 'volatile-reaction'].includes(song)
       ? 'development'
       : 'transfer';
   for (const kind of ['flux', 'network']) {
-    const labels = json(reserve ? dir : 'benchmarks/v3-accents', 'references', song + '.' + kind + '.json');
+    const labels = json(challenge ? dir : reserve ? 'benchmarks/v3-lock' : 'benchmarks/v3-accents', 'references', song + '.' + kind + '.json');
     assert.equal(source, labels.source);
     for (const difficulty of ['hard', 'expert']) {
       const heads = versions.map(
@@ -99,7 +100,7 @@ for (const name of readdirSync(join(dir, 'outputs'))
     }
   }
 }
-assert.equal(summary.length, 80);
+assert.equal(summary.length, 100);
 const columns = Object.keys(summary[0]);
 const csv =
   [columns, ...summary.map((r) => columns.map((c) => r[c]))].map((r) => r.join(',')).join('\n') + '\n';

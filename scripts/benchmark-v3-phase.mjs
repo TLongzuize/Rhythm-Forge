@@ -30,7 +30,7 @@ for (const [song, begin, duration] of [
     ['-v', 'error', '-i', file, '-ac', '1', '-ar', '22050', '-f', 'f32le', '-'],
     { maxBuffer: 128e6 }
   );
-  const base = read((strike ? 'v3-lock/outputs/' : 'v3-accents/outputs/') + song);
+  const base = read((strike ? 'v3-bound/outputs/' : 'v3-accents/outputs/') + song);
   assert.equal(createHash('sha256').update(bytes).digest('hex'), base.pcm);
   const pcm = new Float32Array(bytes.buffer, bytes.byteOffset, bytes.length / 4);
   const joint = read(galaxy ? 'v3-event-validation/networks' : 'v3-groove/networks').rows.find(
@@ -46,7 +46,7 @@ for (const [song, begin, duration] of [
     const x = new Float32Array(pcm.length + padding);
     x.set(pcm, padding);
     const analysis = analyzeV3(x, 22050);
-    for (const revision of strike ? ['accent-1','strike-1'] : ['groove-1', 'accent-1']) {
+    for (const revision of strike ? ['accent-1','strike-2'] : ['groove-1', 'accent-1']) {
       for (const { chart } of generateV3Set(analysis, song, {
         ...base.settings,
         compositionRevision: revision,
