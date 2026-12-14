@@ -9,7 +9,8 @@ import { generateV3Set } from '../src/v3/engine.js';
 import { validateChart } from '../src/core.js';
 import { measure } from './v3-geometry.mjs';
 
-const root = process.argv[2];
+const revision = process.argv.includes('--strike') ? 'strike-1' : 'accent-1';
+const root = process.argv.slice(2).find(s=>s!=='--strike');
 const hash = (data) => createHash('sha256').update(data).digest('hex');
 const rows = [];
 for (const song of ['volatile-reaction', ...(root ? ['galaxy'] : [])]) {
@@ -25,14 +26,14 @@ for (const song of ['volatile-reaction', ...(root ? ['galaxy'] : [])]) {
       for (const seed of [1337, 8211]) {
         let core;
         for (const densityScale of [0.55, 1, 1.45]) {
-          const settings = { mode, resourceClass, seed, densityScale };
+          const settings = { mode, resourceClass, seed, densityScale, compositionRevision:revision };
           const set = generateV3Set(analysis, song, settings);
           const traced = generateV3Set(analysis, song, { ...settings, traceEvents: true });
           assert.equal(set.length, 4);
           for (const [i, {chart, diagnostics}] of set.entries()) {
             const {difficulty} = chart.metadata;
             const {notes} = chart;
-            assert.equal(chart.generator.compositionRevision, 'accent-1');
+            assert.equal(chart.generator.compositionRevision, revision);
             assert.deepEqual(traced[i].chart, chart);
             assert(notes.length && validateChart(chart).valid);
             assert.equal(new Set(notes.map(n => n.id)).size, notes.length);
@@ -44,7 +45,7 @@ for (const song of ['volatile-reaction', ...(root ? ['galaxy'] : [])]) {
               const active = new Set(notes.map(n => n.timeMs * 4 + n.lane));
               assert(core[i].chart.notes.every(n => active.has(n.timeMs * 4 + n.lane)));
             }
-            rows.push({ song, ...settings, difficulty, edits, ...geom, digest: hash(JSON.stringify(notes)) });
+            rows.push({ song, mode, resourceClass, seed, densityScale, difficulty, edits, ...geom, digest: hash(JSON.stringify(notes)) });
           }
           if (densityScale === 1) core = set;
         }

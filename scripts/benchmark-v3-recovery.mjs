@@ -7,7 +7,7 @@ import { compareAttacks } from './onset-matching.mjs';
 
 const split = process.argv[2];
 assert(['development', 'holdout'].includes(split));
-const [prior, candidate] = process.argv.includes('--accent') ? ['groove-1', 'accent-1'] : process.argv.includes('--groove')
+const [prior, candidate] = process.argv.includes('--strike') ? ['accent-1','strike-1'] : process.argv.includes('--accent') ? ['groove-1', 'accent-1'] : process.argv.includes('--groove')
   ? ['intonation-1', 'groove-1'] : process.argv.includes('--intonation')
   ? ['pulse-1', 'intonation-1'] : process.argv.includes('--pulse')
   ? ['recovery-1', 'pulse-1'] : ['contour-1', 'recovery-1'];

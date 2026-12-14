@@ -5,12 +5,23 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { compareAttacks, matchAttacks } from './onset-matching.mjs';
 
-const accent = process.argv[2] === '--accent';
-const dir = accent ? process.argv[3] || 'benchmarks/v3-accents' : process.argv[2] || 'benchmarks/v3-groove';
-const baselineDir = accent ? 'benchmarks/v3-groove' : 'benchmarks/v3-intonation';
+const strike = process.argv[2] === '--strike';
+const accent = strike || process.argv[2] === '--accent';
+const dir = accent
+  ? process.argv[3] || (strike ? 'benchmarks/v3-lock' : 'benchmarks/v3-accents')
+  : process.argv[2] || 'benchmarks/v3-groove';
+const baselineDir = strike
+  ? 'benchmarks/v3-accents'
+  : accent
+    ? 'benchmarks/v3-groove'
+    : 'benchmarks/v3-intonation';
 const json = (p) => JSON.parse(readFileSync(p));
 const read = (name) => json(join(dir, name + '.json'));
-const [old, current] = accent ? ['groove-1', 'accent-1'] : ['intonation-1', 'groove-1'];
+const [old, current] = strike
+  ? ['accent-1', 'strike-1']
+  : accent
+    ? ['groove-1', 'accent-1']
+    : ['intonation-1', 'groove-1'];
 const pulse = 'benchmarks/v3-pulse/';
 const reference = json(pulse + 'targets.json');
 const network = json('benchmarks/v3-event-validation/networks.json')
@@ -26,7 +37,7 @@ const unique = (rows, match) => {
 function rescore(r, targets) {
   assert.deepEqual(
     r.heads,
-    [...new Set(r.heads)].sort((a, b) => a - b)
+    [...new Set(r.heads)].sort((a, b) => a - b),
   );
   for (const [k, v] of Object.entries(compareAttacks(r.heads, targets, 25))) assert.equal(r[k], v, k);
   const pairs = matchAttacks(r.heads, targets, 25);
@@ -37,7 +48,7 @@ function rescore(r, targets) {
   assert.equal(r.lateOver10, delta.filter((t) => t > 10).length);
   assert.deepEqual(
     r.misses,
-    targets.filter((_, j) => !used.has(j))
+    targets.filter((_, j) => !used.has(j)),
   );
 }
 
@@ -53,15 +64,15 @@ for (const id of ['volatile', 'galaxy', 'volatileReserve', 'galaxyReserve']) {
       if (accent || id !== 'volatile' || difficulty !== 'expert')
         assert.deepEqual(
           a,
-          unique(previous, (r) => same(r) && r.revision === old)
+          unique(previous, (r) => same(r) && r.revision === old),
         );
       if (id.endsWith('Reserve')) continue;
       const extra = !accent && id === 'volatile' && difficulty === 'hard' ? 5 : 0;
       assert(
         b.strictMatches >= a.strictMatches + extra &&
-          b.matched >= a.matched + (accent && id === 'galaxy' && difficulty === 'hard' ? 2 : 0) &&
+          b.matched >= a.matched + (!strike && accent && id === 'galaxy' && difficulty === 'hard' ? 2 : 0) &&
           b.unmatchedHeads <= a.unmatchedHeads,
-        id
+        id,
       );
     }
   }
@@ -94,7 +105,7 @@ for (const [i, b] of csv.entries()) {
   else paired(a, b, b.kind + '/' + b.difficulty);
 }
 const expert = csv.filter(
-  (x) => x.kind === 'human-holdout' && x.engine === 'v3' && x.difficulty === 'expert'
+  (x) => x.kind === 'human-holdout' && x.engine === 'v3' && x.difficulty === 'expert',
 );
 const total = (k) => expert.reduce((n, r) => n + Number(r[k]), 0);
 assert.equal(total('annotated'), 166);
@@ -107,7 +118,7 @@ for (const b of effects.rows.filter((r) => r.revision === current)) {
   const a = unique(
     effects.rows,
     (r) =>
-      r.revision === old && r.track === b.track && r.variant === b.variant && r.difficulty === b.difficulty
+      r.revision === old && r.track === b.track && r.variant === b.variant && r.difficulty === b.difficulty,
   );
   assert.equal(a.pcmHash, b.pcmHash);
   paired(a, b, [b.variant, b.split, b.difficulty].join('/'));
@@ -120,7 +131,7 @@ for (const split of ['development', 'reserve']) {
   for (const { kind, results, targets } of motion)
     for (const difficulty of levels) {
       const [a, b] = [old, current].map((v) =>
-        unique(results, (r) => r.compositionRevision === v && r.difficulty === difficulty)
+        unique(results, (r) => r.compositionRevision === v && r.difficulty === difficulty),
       );
       for (const [k, v] of Object.entries(compareAttacks(b.heads, targets, 25))) assert.equal(b[k], v);
       if (kind === 'vibrato') assert(b.detected <= 1);
@@ -132,7 +143,7 @@ for (const split of ['development', 'reserve']) {
   for (const b of tests.filter((r) => r.compositionRevision === current)) {
     const a = unique(
       tests,
-      (r) => r.compositionRevision === old && r.kind === b.kind && r.difficulty === b.difficulty
+      (r) => r.compositionRevision === old && r.kind === b.kind && r.difficulty === b.difficulty,
     );
     if (b.annotated) paired(a, b, 'synth/' + split + '/' + b.difficulty);
     else assert(b.detected <= a.detected);
@@ -145,11 +156,11 @@ const locked = [
   'march-of-the-spoons',
   'mountain-emperor',
   'reawakening',
-  'jingle-bells'
+  'jingle-bells',
 ];
 for (const [file, names, starts] of [
   ['transfer', locked, [32, 64]],
-  ['volatile', ['volatile-reaction'], [20, 80]]
+  ['volatile', ['volatile-reaction'], [20, 80]],
 ]) {
   const { rate, settings, rows } = read(file);
   assert.equal(rate, 22050);
@@ -163,7 +174,7 @@ for (const [file, names, starts] of [
       assert.equal(results.length, 12);
       for (const difficulty of levels) {
         const [v2, a, b] = ['v2', old, current].map((v) =>
-          unique(results, (r) => r.revision === v && r.difficulty === difficulty)
+          unique(results, (r) => r.revision === v && r.difficulty === difficulty),
         );
         for (const r of [v2, a, b]) {
           rescore(r, targets);
@@ -184,11 +195,18 @@ console.log('PASS paired recording and transfer limits, full Volatile diagnostic
 // Reuse the very same reference for the paired cross-check.
 const args = ['scripts/report-v3-groove.mjs', dir];
 if (accent) args.push('benchmarks/v3-groove/networks.json');
-assert(execFileSync(process.execPath, args).equals(readFileSync(join(dir, 'comparison.csv'))), 'Recompute comparison.csv');
+assert(
+  execFileSync(process.execPath, args).equals(readFileSync(join(dir, 'comparison.csv'))),
+  'Recompute comparison.csv',
+);
 const events = table(join(dir, 'comparison.csv'));
 assert.equal(events.length, 14 * 12 * 3 + 12 * 12 + 4 * (3 * 3 + 1));
 if (accent) {
-  execFileSync(process.execPath, ['scripts/report-v3-accents.mjs', join(dir, 'outputs'), '--verify', dir], { stdio: 'inherit' });
+  execFileSync(
+    process.execPath,
+    ['scripts/report-v3-accents.mjs', join(dir, 'outputs'), '--verify', dir, ...(strike ? ['--strike'] : [])],
+    { stdio: 'inherit' },
+  );
   const density = table(join(dir, 'density.csv'));
   assert.equal(density.length, 192);
   for (const song of ['galaxy', 'volatile-reaction']) {
@@ -196,15 +214,24 @@ if (accent) {
       for (const resource of ['compact', 'standard']) {
         for (const mode of ['balanced', 'technical']) {
           for (const difficulty of levels) {
-            const family = density.filter(r => r.song === song && r.seed === seed && r.resourceClass === resource &&
-              r.mode === mode && r.difficulty === difficulty);
-            assert.deepEqual(family.map(r => +r.densityScale), [0.55, 1, 1.45]);
+            const family = density.filter(
+              (r) =>
+                r.song === song &&
+                r.seed === seed &&
+                r.resourceClass === resource &&
+                r.mode === mode &&
+                r.difficulty === difficulty,
+            );
+            assert.deepEqual(
+              family.map((r) => +r.densityScale),
+              [0.55, 1, 1.45],
+            );
             assert.equal(+family[0].edits, 0);
-            assert(family.every(r => +r.keys >= +r.heads && +r.heads > 0));
+            assert(family.every((r) => +r.keys >= +r.heads && +r.heads > 0));
             if (levels.indexOf(difficulty) >= 2) {
               assert(+family[2].heads >= +family[1].heads);
               assert.equal(family[2].edits, family[1].edits);
-            } else assert(family.every(r => +r.edits === 0));
+            } else assert(family.every((r) => +r.edits === 0));
           }
         }
       }
@@ -214,9 +241,11 @@ if (accent) {
 } else {
   const patterns = table(join(dir, 'patterns.csv'));
   assert.equal(patterns.length, 720);
-  for (const b of patterns.filter(r => r.revision === current)) {
-    const a = unique(patterns, r => r.id === b.id && r.section === b.section &&
-      r.difficulty === b.difficulty && r.revision === old);
+  for (const b of patterns.filter((r) => r.revision === current)) {
+    const a = unique(
+      patterns,
+      (r) => r.id === b.id && r.section === b.section && r.difficulty === b.difficulty && r.revision === old,
+    );
     if (levels.indexOf(b.difficulty) < 2) assert.deepEqual({ ...a, revision: current }, b);
     assert(+b.keys >= +b.heads && +b.keys >= +b.holds);
   }

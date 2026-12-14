@@ -24,7 +24,7 @@ const rate = 22050,
   rows = [];
 const hash = (bytes) => createHash('sha256').update(bytes).digest('hex');
 const first = process.argv.includes('--volatile');
-const revisions = process.argv.includes('--accent') ? ['v2','groove-1','accent-1'] : ['v2','intonation-1','groove-1'];
+const revisions = process.argv.includes('--strike') ? ['v2','accent-1','strike-1'] : process.argv.includes('--accent') ? ['v2','groove-1','accent-1'] : ['v2','intonation-1','groove-1'];
 for (const song of first ? ['volatile-reaction'] : songs) {
   const raw = execFileSync(
     'ffmpeg',
