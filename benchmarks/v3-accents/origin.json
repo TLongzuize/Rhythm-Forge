@@ -1,0 +1,1882 @@
+[
+  {
+    "song": "volatile-reaction",
+    "shift": 324,
+    "offsets": [
+      {
+        "padding": 0,
+        "name": "clean",
+        "errorSamples": 0
+      },
+      {
+        "padding": 0,
+        "name": "quiet",
+        "errorSamples": 11
+      },
+      {
+        "padding": 0,
+        "name": "background",
+        "errorSamples": 0
+      },
+      {
+        "padding": 44,
+        "name": "clean",
+        "errorSamples": 0
+      },
+      {
+        "padding": 44,
+        "name": "quiet",
+        "errorSamples": 11
+      },
+      {
+        "padding": 44,
+        "name": "background",
+        "errorSamples": 0
+      },
+      {
+        "padding": 88,
+        "name": "clean",
+        "errorSamples": 0
+      },
+      {
+        "padding": 88,
+        "name": "quiet",
+        "errorSamples": 11
+      },
+      {
+        "padding": 88,
+        "name": "background",
+        "errorSamples": 0
+      },
+      {
+        "padding": 132,
+        "name": "clean",
+        "errorSamples": 0
+      },
+      {
+        "padding": 132,
+        "name": "quiet",
+        "errorSamples": 11
+      },
+      {
+        "padding": 132,
+        "name": "background",
+        "errorSamples": 0
+      },
+      {
+        "padding": 553,
+        "name": "clean",
+        "errorSamples": 0
+      },
+      {
+        "padding": 553,
+        "name": "quiet",
+        "errorSamples": 11
+      },
+      {
+        "padding": 553,
+        "name": "background",
+        "errorSamples": 0
+      }
+    ],
+    "scores": [
+      {
+        "difficulty": "hard",
+        "reference": "flux",
+        "tolerance": 10,
+        "stats": [
+          {
+            "detected": 754,
+            "matched": 477,
+            "annotated": 726,
+            "f1": 0.6445945945945946
+          },
+          {
+            "detected": 761,
+            "matched": 500,
+            "annotated": 726,
+            "f1": 0.6724949562878278
+          }
+        ]
+      },
+      {
+        "difficulty": "hard",
+        "reference": "flux",
+        "tolerance": 25,
+        "stats": [
+          {
+            "detected": 754,
+            "matched": 535,
+            "annotated": 726,
+            "f1": 0.722972972972973
+          },
+          {
+            "detected": 761,
+            "matched": 557,
+            "annotated": 726,
+            "f1": 0.7491593813046402
+          }
+        ]
+      },
+      {
+        "difficulty": "hard",
+        "reference": "network",
+        "tolerance": 10,
+        "stats": [
+          {
+            "detected": 754,
+            "matched": 394,
+            "annotated": 553,
+            "f1": 0.6029074215761285
+          },
+          {
+            "detected": 761,
+            "matched": 379,
+            "annotated": 553,
+            "f1": 0.5768645357686454
+          }
+        ]
+      },
+      {
+        "difficulty": "hard",
+        "reference": "network",
+        "tolerance": 25,
+        "stats": [
+          {
+            "detected": 754,
+            "matched": 477,
+            "annotated": 553,
+            "f1": 0.7299158377964805
+          },
+          {
+            "detected": 761,
+            "matched": 483,
+            "annotated": 553,
+            "f1": 0.7351598173515982
+          }
+        ]
+      },
+      {
+        "difficulty": "expert",
+        "reference": "flux",
+        "tolerance": 10,
+        "stats": [
+          {
+            "detected": 876,
+            "matched": 485,
+            "annotated": 726,
+            "f1": 0.6054931335830213
+          },
+          {
+            "detected": 878,
+            "matched": 503,
+            "annotated": 726,
+            "f1": 0.6271820448877805
+          }
+        ]
+      },
+      {
+        "difficulty": "expert",
+        "reference": "flux",
+        "tolerance": 25,
+        "stats": [
+          {
+            "detected": 876,
+            "matched": 549,
+            "annotated": 726,
+            "f1": 0.6853932584269663
+          },
+          {
+            "detected": 878,
+            "matched": 571,
+            "annotated": 726,
+            "f1": 0.7119700748129676
+          }
+        ]
+      },
+      {
+        "difficulty": "expert",
+        "reference": "network",
+        "tolerance": 10,
+        "stats": [
+          {
+            "detected": 876,
+            "matched": 398,
+            "annotated": 553,
+            "f1": 0.5570328901329601
+          },
+          {
+            "detected": 878,
+            "matched": 382,
+            "annotated": 553,
+            "f1": 0.5338923829489868
+          }
+        ]
+      },
+      {
+        "difficulty": "expert",
+        "reference": "network",
+        "tolerance": 25,
+        "stats": [
+          {
+            "detected": 876,
+            "matched": 486,
+            "annotated": 553,
+            "f1": 0.6801959412176347
+          },
+          {
+            "detected": 878,
+            "matched": 489,
+            "annotated": 553,
+            "f1": 0.6834381551362684
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "song": "deck-the-halls",
+    "shift": 236,
+    "offsets": [
+      {
+        "padding": 0,
+        "name": "clean",
+        "errorSamples": 0
+      },
+      {
+        "padding": 0,
+        "name": "quiet",
+        "errorSamples": 4
+      },
+      {
+        "padding": 0,
+        "name": "background",
+        "errorSamples": 0
+      },
+      {
+        "padding": 44,
+        "name": "clean",
+        "errorSamples": 0
+      },
+      {
+        "padding": 44,
+        "name": "quiet",
+        "errorSamples": 4
+      },
+      {
+        "padding": 44,
+        "name": "background",
+        "errorSamples": 0
+      },
+      {
+        "padding": 88,
+        "name": "clean",
+        "errorSamples": 0
+      },
+      {
+        "padding": 88,
+        "name": "quiet",
+        "errorSamples": 4
+      },
+      {
+        "padding": 88,
+        "name": "background",
+        "errorSamples": 0
+      },
+      {
+        "padding": 132,
+        "name": "clean",
+        "errorSamples": 0
+      },
+      {
+        "padding": 132,
+        "name": "quiet",
+        "errorSamples": 4
+      },
+      {
+        "padding": 132,
+        "name": "background",
+        "errorSamples": 0
+      },
+      {
+        "padding": 553,
+        "name": "clean",
+        "errorSamples": 0
+      },
+      {
+        "padding": 553,
+        "name": "quiet",
+        "errorSamples": 4
+      },
+      {
+        "padding": 553,
+        "name": "background",
+        "errorSamples": 0
+      }
+    ],
+    "scores": [
+      {
+        "difficulty": "hard",
+        "reference": "flux",
+        "tolerance": 10,
+        "stats": [
+          {
+            "detected": 1062,
+            "matched": 829,
+            "annotated": 1183,
+            "f1": 0.7385300668151448
+          },
+          {
+            "detected": 1057,
+            "matched": 790,
+            "annotated": 1183,
+            "f1": 0.7053571428571429
+          }
+        ]
+      },
+      {
+        "difficulty": "hard",
+        "reference": "flux",
+        "tolerance": 25,
+        "stats": [
+          {
+            "detected": 1062,
+            "matched": 934,
+            "annotated": 1183,
+            "f1": 0.8320712694877506
+          },
+          {
+            "detected": 1057,
+            "matched": 919,
+            "annotated": 1183,
+            "f1": 0.8205357142857143
+          }
+        ]
+      },
+      {
+        "difficulty": "hard",
+        "reference": "network",
+        "tolerance": 10,
+        "stats": [
+          {
+            "detected": 1062,
+            "matched": 798,
+            "annotated": 968,
+            "f1": 0.7862068965517242
+          },
+          {
+            "detected": 1057,
+            "matched": 777,
+            "annotated": 968,
+            "f1": 0.7674074074074074
+          }
+        ]
+      },
+      {
+        "difficulty": "hard",
+        "reference": "network",
+        "tolerance": 25,
+        "stats": [
+          {
+            "detected": 1062,
+            "matched": 905,
+            "annotated": 968,
+            "f1": 0.8916256157635468
+          },
+          {
+            "detected": 1057,
+            "matched": 896,
+            "annotated": 968,
+            "f1": 0.8849382716049383
+          }
+        ]
+      },
+      {
+        "difficulty": "expert",
+        "reference": "flux",
+        "tolerance": 10,
+        "stats": [
+          {
+            "detected": 1169,
+            "matched": 846,
+            "annotated": 1183,
+            "f1": 0.7193877551020408
+          },
+          {
+            "detected": 1170,
+            "matched": 806,
+            "annotated": 1183,
+            "f1": 0.6850828729281768
+          }
+        ]
+      },
+      {
+        "difficulty": "expert",
+        "reference": "flux",
+        "tolerance": 25,
+        "stats": [
+          {
+            "detected": 1169,
+            "matched": 968,
+            "annotated": 1183,
+            "f1": 0.8231292517006803
+          },
+          {
+            "detected": 1170,
+            "matched": 948,
+            "annotated": 1183,
+            "f1": 0.8057798555036124
+          }
+        ]
+      },
+      {
+        "difficulty": "expert",
+        "reference": "network",
+        "tolerance": 10,
+        "stats": [
+          {
+            "detected": 1169,
+            "matched": 800,
+            "annotated": 968,
+            "f1": 0.7487131492746841
+          },
+          {
+            "detected": 1170,
+            "matched": 781,
+            "annotated": 968,
+            "f1": 0.7305893358278766
+          }
+        ]
+      },
+      {
+        "difficulty": "expert",
+        "reference": "network",
+        "tolerance": 25,
+        "stats": [
+          {
+            "detected": 1169,
+            "matched": 907,
+            "annotated": 968,
+            "f1": 0.8488535329901732
+          },
+          {
+            "detected": 1170,
+            "matched": 901,
+            "annotated": 968,
+            "f1": 0.842843779232928
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "song": "hall-of-the-mountain-king",
+    "shift": 3921,
+    "offsets": [
+      {
+        "padding": 0,
+        "name": "clean",
+        "errorSamples": 0
+      },
+      {
+        "padding": 0,
+        "name": "quiet",
+        "errorSamples": 11
+      },
+      {
+        "padding": 0,
+        "name": "background",
+        "errorSamples": -2
+      },
+      {
+        "padding": 44,
+        "name": "clean",
+        "errorSamples": 0
+      },
+      {
+        "padding": 44,
+        "name": "quiet",
+        "errorSamples": 11
+      },
+      {
+        "padding": 44,
+        "name": "background",
+        "errorSamples": -2
+      },
+      {
+        "padding": 88,
+        "name": "clean",
+        "errorSamples": 0
+      },
+      {
+        "padding": 88,
+        "name": "quiet",
+        "errorSamples": 11
+      },
+      {
+        "padding": 88,
+        "name": "background",
+        "errorSamples": -1
+      },
+      {
+        "padding": 132,
+        "name": "clean",
+        "errorSamples": 0
+      },
+      {
+        "padding": 132,
+        "name": "quiet",
+        "errorSamples": 11
+      },
+      {
+        "padding": 132,
+        "name": "background",
+        "errorSamples": -1
+      },
+      {
+        "padding": 553,
+        "name": "clean",
+        "errorSamples": 0
+      },
+      {
+        "padding": 553,
+        "name": "quiet",
+        "errorSamples": 11
+      },
+      {
+        "padding": 553,
+        "name": "background",
+        "errorSamples": 0
+      }
+    ],
+    "scores": [
+      {
+        "difficulty": "hard",
+        "reference": "flux",
+        "tolerance": 10,
+        "stats": [
+          {
+            "detected": 512,
+            "matched": 249,
+            "annotated": 682,
+            "f1": 0.41708542713567837
+          },
+          {
+            "detected": 521,
+            "matched": 249,
+            "annotated": 682,
+            "f1": 0.4139650872817955
+          }
+        ]
+      },
+      {
+        "difficulty": "hard",
+        "reference": "flux",
+        "tolerance": 25,
+        "stats": [
+          {
+            "detected": 512,
+            "matched": 326,
+            "annotated": 682,
+            "f1": 0.5460636515912898
+          },
+          {
+            "detected": 521,
+            "matched": 334,
+            "annotated": 682,
+            "f1": 0.5552784704904405
+          }
+        ]
+      },
+      {
+        "difficulty": "hard",
+        "reference": "network",
+        "tolerance": 10,
+        "stats": [
+          {
+            "detected": 512,
+            "matched": 210,
+            "annotated": 350,
+            "f1": 0.4872389791183295
+          },
+          {
+            "detected": 521,
+            "matched": 203,
+            "annotated": 350,
+            "f1": 0.4661308840413318
+          }
+        ]
+      },
+      {
+        "difficulty": "hard",
+        "reference": "network",
+        "tolerance": 25,
+        "stats": [
+          {
+            "detected": 512,
+            "matched": 288,
+            "annotated": 350,
+            "f1": 0.6682134570765661
+          },
+          {
+            "detected": 521,
+            "matched": 289,
+            "annotated": 350,
+            "f1": 0.6636050516647531
+          }
+        ]
+      },
+      {
+        "difficulty": "expert",
+        "reference": "flux",
+        "tolerance": 10,
+        "stats": [
+          {
+            "detected": 591,
+            "matched": 261,
+            "annotated": 682,
+            "f1": 0.4100549882168107
+          },
+          {
+            "detected": 598,
+            "matched": 259,
+            "annotated": 682,
+            "f1": 0.4046875
+          }
+        ]
+      },
+      {
+        "difficulty": "expert",
+        "reference": "flux",
+        "tolerance": 25,
+        "stats": [
+          {
+            "detected": 591,
+            "matched": 347,
+            "annotated": 682,
+            "f1": 0.5451688923802043
+          },
+          {
+            "detected": 598,
+            "matched": 348,
+            "annotated": 682,
+            "f1": 0.54375
+          }
+        ]
+      },
+      {
+        "difficulty": "expert",
+        "reference": "network",
+        "tolerance": 10,
+        "stats": [
+          {
+            "detected": 591,
+            "matched": 222,
+            "annotated": 350,
+            "f1": 0.4718384697130712
+          },
+          {
+            "detected": 598,
+            "matched": 212,
+            "annotated": 350,
+            "f1": 0.4472573839662447
+          }
+        ]
+      },
+      {
+        "difficulty": "expert",
+        "reference": "network",
+        "tolerance": 25,
+        "stats": [
+          {
+            "detected": 591,
+            "matched": 303,
+            "annotated": 350,
+            "f1": 0.6439957492029755
+          },
+          {
+            "detected": 598,
+            "matched": 302,
+            "annotated": 350,
+            "f1": 0.6371308016877637
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "song": "holiday-weasel",
+    "shift": 297,
+    "offsets": [
+      {
+        "padding": 0,
+        "name": "clean",
+        "errorSamples": 0
+      },
+      {
+        "padding": 0,
+        "name": "quiet",
+        "errorSamples": 38
+      },
+      {
+        "padding": 0,
+        "name": "background",
+        "errorSamples": -2
+      },
+      {
+        "padding": 44,
+        "name": "clean",
+        "errorSamples": 0
+      },
+      {
+        "padding": 44,
+        "name": "quiet",
+        "errorSamples": 38
+      },
+      {
+        "padding": 44,
+        "name": "background",
+        "errorSamples": -1
+      },
+      {
+        "padding": 88,
+        "name": "clean",
+        "errorSamples": 0
+      },
+      {
+        "padding": 88,
+        "name": "quiet",
+        "errorSamples": 38
+      },
+      {
+        "padding": 88,
+        "name": "background",
+        "errorSamples": -1
+      },
+      {
+        "padding": 132,
+        "name": "clean",
+        "errorSamples": 0
+      },
+      {
+        "padding": 132,
+        "name": "quiet",
+        "errorSamples": 38
+      },
+      {
+        "padding": 132,
+        "name": "background",
+        "errorSamples": 1
+      },
+      {
+        "padding": 553,
+        "name": "clean",
+        "errorSamples": 0
+      },
+      {
+        "padding": 553,
+        "name": "quiet",
+        "errorSamples": 38
+      },
+      {
+        "padding": 553,
+        "name": "background",
+        "errorSamples": 0
+      }
+    ],
+    "scores": [
+      {
+        "difficulty": "hard",
+        "reference": "flux",
+        "tolerance": 10,
+        "stats": [
+          {
+            "detected": 228,
+            "matched": 152,
+            "annotated": 308,
+            "f1": 0.5671641791044776
+          },
+          {
+            "detected": 232,
+            "matched": 154,
+            "annotated": 308,
+            "f1": 0.5703703703703704
+          }
+        ]
+      },
+      {
+        "difficulty": "hard",
+        "reference": "flux",
+        "tolerance": 25,
+        "stats": [
+          {
+            "detected": 228,
+            "matched": 185,
+            "annotated": 308,
+            "f1": 0.6902985074626866
+          },
+          {
+            "detected": 232,
+            "matched": 191,
+            "annotated": 308,
+            "f1": 0.7074074074074074
+          }
+        ]
+      },
+      {
+        "difficulty": "hard",
+        "reference": "network",
+        "tolerance": 10,
+        "stats": [
+          {
+            "detected": 228,
+            "matched": 141,
+            "annotated": 181,
+            "f1": 0.6894865525672371
+          },
+          {
+            "detected": 232,
+            "matched": 137,
+            "annotated": 181,
+            "f1": 0.6634382566585957
+          }
+        ]
+      },
+      {
+        "difficulty": "hard",
+        "reference": "network",
+        "tolerance": 25,
+        "stats": [
+          {
+            "detected": 228,
+            "matched": 163,
+            "annotated": 181,
+            "f1": 0.7970660146699267
+          },
+          {
+            "detected": 232,
+            "matched": 163,
+            "annotated": 181,
+            "f1": 0.7893462469733656
+          }
+        ]
+      },
+      {
+        "difficulty": "expert",
+        "reference": "flux",
+        "tolerance": 10,
+        "stats": [
+          {
+            "detected": 252,
+            "matched": 157,
+            "annotated": 308,
+            "f1": 0.5607142857142857
+          },
+          {
+            "detected": 259,
+            "matched": 158,
+            "annotated": 308,
+            "f1": 0.5573192239858906
+          }
+        ]
+      },
+      {
+        "difficulty": "expert",
+        "reference": "flux",
+        "tolerance": 25,
+        "stats": [
+          {
+            "detected": 252,
+            "matched": 192,
+            "annotated": 308,
+            "f1": 0.6857142857142857
+          },
+          {
+            "detected": 259,
+            "matched": 196,
+            "annotated": 308,
+            "f1": 0.691358024691358
+          }
+        ]
+      },
+      {
+        "difficulty": "expert",
+        "reference": "network",
+        "tolerance": 10,
+        "stats": [
+          {
+            "detected": 252,
+            "matched": 142,
+            "annotated": 181,
+            "f1": 0.6558891454965358
+          },
+          {
+            "detected": 259,
+            "matched": 142,
+            "annotated": 181,
+            "f1": 0.6454545454545455
+          }
+        ]
+      },
+      {
+        "difficulty": "expert",
+        "reference": "network",
+        "tolerance": 25,
+        "stats": [
+          {
+            "detected": 252,
+            "matched": 166,
+            "annotated": 181,
+            "f1": 0.766743648960739
+          },
+          {
+            "detected": 259,
+            "matched": 170,
+            "annotated": 181,
+            "f1": 0.7727272727272727
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "song": "mary-christmas",
+    "shift": 4295,
+    "offsets": [
+      {
+        "padding": 0,
+        "name": "clean",
+        "errorSamples": 0
+      },
+      {
+        "padding": 0,
+        "name": "quiet",
+        "errorSamples": 3279
+      },
+      {
+        "padding": 0,
+        "name": "background",
+        "errorSamples": 0
+      },
+      {
+        "padding": 44,
+        "name": "clean",
+        "errorSamples": 0
+      },
+      {
+        "padding": 44,
+        "name": "quiet",
+        "errorSamples": 3279
+      },
+      {
+        "padding": 44,
+        "name": "background",
+        "errorSamples": 1
+      },
+      {
+        "padding": 88,
+        "name": "clean",
+        "errorSamples": 0
+      },
+      {
+        "padding": 88,
+        "name": "quiet",
+        "errorSamples": 3279
+      },
+      {
+        "padding": 88,
+        "name": "background",
+        "errorSamples": -2
+      },
+      {
+        "padding": 132,
+        "name": "clean",
+        "errorSamples": 0
+      },
+      {
+        "padding": 132,
+        "name": "quiet",
+        "errorSamples": 3279
+      },
+      {
+        "padding": 132,
+        "name": "background",
+        "errorSamples": 0
+      },
+      {
+        "padding": 553,
+        "name": "clean",
+        "errorSamples": 0
+      },
+      {
+        "padding": 553,
+        "name": "quiet",
+        "errorSamples": 3279
+      },
+      {
+        "padding": 553,
+        "name": "background",
+        "errorSamples": 0
+      }
+    ],
+    "scores": [
+      {
+        "difficulty": "hard",
+        "reference": "flux",
+        "tolerance": 10,
+        "stats": [
+          {
+            "detected": 872,
+            "matched": 601,
+            "annotated": 894,
+            "f1": 0.6806342015855039
+          },
+          {
+            "detected": 883,
+            "matched": 599,
+            "annotated": 894,
+            "f1": 0.6741699493528419
+          }
+        ]
+      },
+      {
+        "difficulty": "hard",
+        "reference": "flux",
+        "tolerance": 25,
+        "stats": [
+          {
+            "detected": 872,
+            "matched": 713,
+            "annotated": 894,
+            "f1": 0.8074745186862967
+          },
+          {
+            "detected": 883,
+            "matched": 723,
+            "annotated": 894,
+            "f1": 0.8137310073157006
+          }
+        ]
+      },
+      {
+        "difficulty": "hard",
+        "reference": "network",
+        "tolerance": 10,
+        "stats": [
+          {
+            "detected": 872,
+            "matched": 565,
+            "annotated": 812,
+            "f1": 0.671021377672209
+          },
+          {
+            "detected": 883,
+            "matched": 554,
+            "annotated": 812,
+            "f1": 0.6536873156342183
+          }
+        ]
+      },
+      {
+        "difficulty": "hard",
+        "reference": "network",
+        "tolerance": 25,
+        "stats": [
+          {
+            "detected": 872,
+            "matched": 680,
+            "annotated": 812,
+            "f1": 0.8076009501187649
+          },
+          {
+            "detected": 883,
+            "matched": 675,
+            "annotated": 812,
+            "f1": 0.7964601769911505
+          }
+        ]
+      },
+      {
+        "difficulty": "expert",
+        "reference": "flux",
+        "tolerance": 10,
+        "stats": [
+          {
+            "detected": 1021,
+            "matched": 622,
+            "annotated": 894,
+            "f1": 0.6496083550913838
+          },
+          {
+            "detected": 1013,
+            "matched": 612,
+            "annotated": 894,
+            "f1": 0.6418458311484007
+          }
+        ]
+      },
+      {
+        "difficulty": "expert",
+        "reference": "flux",
+        "tolerance": 25,
+        "stats": [
+          {
+            "detected": 1021,
+            "matched": 739,
+            "annotated": 894,
+            "f1": 0.7718015665796345
+          },
+          {
+            "detected": 1013,
+            "matched": 746,
+            "annotated": 894,
+            "f1": 0.7823807026743577
+          }
+        ]
+      },
+      {
+        "difficulty": "expert",
+        "reference": "network",
+        "tolerance": 10,
+        "stats": [
+          {
+            "detected": 1021,
+            "matched": 596,
+            "annotated": 812,
+            "f1": 0.6503000545553737
+          },
+          {
+            "detected": 1013,
+            "matched": 581,
+            "annotated": 812,
+            "f1": 0.6367123287671232
+          }
+        ]
+      },
+      {
+        "difficulty": "expert",
+        "reference": "network",
+        "tolerance": 25,
+        "stats": [
+          {
+            "detected": 1021,
+            "matched": 714,
+            "annotated": 812,
+            "f1": 0.779050736497545
+          },
+          {
+            "detected": 1013,
+            "matched": 708,
+            "annotated": 812,
+            "f1": 0.7758904109589041
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "song": "the-snow-queen",
+    "shift": 266,
+    "offsets": [
+      {
+        "padding": 0,
+        "name": "clean",
+        "errorSamples": 0
+      },
+      {
+        "padding": 0,
+        "name": "quiet",
+        "errorSamples": 4
+      },
+      {
+        "padding": 0,
+        "name": "background",
+        "errorSamples": 0
+      },
+      {
+        "padding": 44,
+        "name": "clean",
+        "errorSamples": 0
+      },
+      {
+        "padding": 44,
+        "name": "quiet",
+        "errorSamples": 4
+      },
+      {
+        "padding": 44,
+        "name": "background",
+        "errorSamples": 0
+      },
+      {
+        "padding": 88,
+        "name": "clean",
+        "errorSamples": 0
+      },
+      {
+        "padding": 88,
+        "name": "quiet",
+        "errorSamples": 4
+      },
+      {
+        "padding": 88,
+        "name": "background",
+        "errorSamples": 0
+      },
+      {
+        "padding": 132,
+        "name": "clean",
+        "errorSamples": 0
+      },
+      {
+        "padding": 132,
+        "name": "quiet",
+        "errorSamples": 4
+      },
+      {
+        "padding": 132,
+        "name": "background",
+        "errorSamples": 0
+      },
+      {
+        "padding": 553,
+        "name": "clean",
+        "errorSamples": 0
+      },
+      {
+        "padding": 553,
+        "name": "quiet",
+        "errorSamples": 4
+      },
+      {
+        "padding": 553,
+        "name": "background",
+        "errorSamples": 1
+      }
+    ],
+    "scores": [
+      {
+        "difficulty": "hard",
+        "reference": "flux",
+        "tolerance": 10,
+        "stats": [
+          {
+            "detected": 722,
+            "matched": 247,
+            "annotated": 796,
+            "f1": 0.3254281949934124
+          },
+          {
+            "detected": 736,
+            "matched": 256,
+            "annotated": 796,
+            "f1": 0.3342036553524804
+          }
+        ]
+      },
+      {
+        "difficulty": "hard",
+        "reference": "flux",
+        "tolerance": 25,
+        "stats": [
+          {
+            "detected": 722,
+            "matched": 362,
+            "annotated": 796,
+            "f1": 0.4769433465085639
+          },
+          {
+            "detected": 736,
+            "matched": 368,
+            "annotated": 796,
+            "f1": 0.4804177545691906
+          }
+        ]
+      },
+      {
+        "difficulty": "hard",
+        "reference": "network",
+        "tolerance": 10,
+        "stats": [
+          {
+            "detected": 722,
+            "matched": 198,
+            "annotated": 488,
+            "f1": 0.32727272727272727
+          },
+          {
+            "detected": 736,
+            "matched": 230,
+            "annotated": 488,
+            "f1": 0.3758169934640523
+          }
+        ]
+      },
+      {
+        "difficulty": "hard",
+        "reference": "network",
+        "tolerance": 25,
+        "stats": [
+          {
+            "detected": 722,
+            "matched": 336,
+            "annotated": 488,
+            "f1": 0.5553719008264463
+          },
+          {
+            "detected": 736,
+            "matched": 342,
+            "annotated": 488,
+            "f1": 0.5588235294117647
+          }
+        ]
+      },
+      {
+        "difficulty": "expert",
+        "reference": "flux",
+        "tolerance": 10,
+        "stats": [
+          {
+            "detected": 842,
+            "matched": 268,
+            "annotated": 796,
+            "f1": 0.32722832722832723
+          },
+          {
+            "detected": 853,
+            "matched": 275,
+            "annotated": 796,
+            "f1": 0.3335354760460885
+          }
+        ]
+      },
+      {
+        "difficulty": "expert",
+        "reference": "flux",
+        "tolerance": 25,
+        "stats": [
+          {
+            "detected": 842,
+            "matched": 399,
+            "annotated": 796,
+            "f1": 0.48717948717948717
+          },
+          {
+            "detected": 853,
+            "matched": 399,
+            "annotated": 796,
+            "f1": 0.4839296543359612
+          }
+        ]
+      },
+      {
+        "difficulty": "expert",
+        "reference": "network",
+        "tolerance": 10,
+        "stats": [
+          {
+            "detected": 842,
+            "matched": 218,
+            "annotated": 488,
+            "f1": 0.32781954887218046
+          },
+          {
+            "detected": 853,
+            "matched": 244,
+            "annotated": 488,
+            "f1": 0.3639075316927666
+          }
+        ]
+      },
+      {
+        "difficulty": "expert",
+        "reference": "network",
+        "tolerance": 25,
+        "stats": [
+          {
+            "detected": 842,
+            "matched": 364,
+            "annotated": 488,
+            "f1": 0.5473684210526316
+          },
+          {
+            "detected": 853,
+            "matched": 364,
+            "annotated": 488,
+            "f1": 0.5428784489187174
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "song": "up-on-a-housetop",
+    "shift": 2017,
+    "offsets": [
+      {
+        "padding": 0,
+        "name": "clean",
+        "errorSamples": 0
+      },
+      {
+        "padding": 0,
+        "name": "quiet",
+        "errorSamples": 1
+      },
+      {
+        "padding": 0,
+        "name": "background",
+        "errorSamples": 0
+      },
+      {
+        "padding": 44,
+        "name": "clean",
+        "errorSamples": 0
+      },
+      {
+        "padding": 44,
+        "name": "quiet",
+        "errorSamples": 1
+      },
+      {
+        "padding": 44,
+        "name": "background",
+        "errorSamples": 0
+      },
+      {
+        "padding": 88,
+        "name": "clean",
+        "errorSamples": 0
+      },
+      {
+        "padding": 88,
+        "name": "quiet",
+        "errorSamples": 1
+      },
+      {
+        "padding": 88,
+        "name": "background",
+        "errorSamples": 0
+      },
+      {
+        "padding": 132,
+        "name": "clean",
+        "errorSamples": 0
+      },
+      {
+        "padding": 132,
+        "name": "quiet",
+        "errorSamples": 1
+      },
+      {
+        "padding": 132,
+        "name": "background",
+        "errorSamples": 0
+      },
+      {
+        "padding": 553,
+        "name": "clean",
+        "errorSamples": 0
+      },
+      {
+        "padding": 553,
+        "name": "quiet",
+        "errorSamples": 1
+      },
+      {
+        "padding": 553,
+        "name": "background",
+        "errorSamples": 0
+      }
+    ],
+    "scores": [
+      {
+        "difficulty": "hard",
+        "reference": "flux",
+        "tolerance": 10,
+        "stats": [
+          {
+            "detected": 235,
+            "matched": 181,
+            "annotated": 292,
+            "f1": 0.6869070208728653
+          },
+          {
+            "detected": 230,
+            "matched": 173,
+            "annotated": 292,
+            "f1": 0.6628352490421456
+          }
+        ]
+      },
+      {
+        "difficulty": "hard",
+        "reference": "flux",
+        "tolerance": 25,
+        "stats": [
+          {
+            "detected": 235,
+            "matched": 215,
+            "annotated": 292,
+            "f1": 0.8159392789373814
+          },
+          {
+            "detected": 230,
+            "matched": 210,
+            "annotated": 292,
+            "f1": 0.8045977011494253
+          }
+        ]
+      },
+      {
+        "difficulty": "hard",
+        "reference": "network",
+        "tolerance": 10,
+        "stats": [
+          {
+            "detected": 235,
+            "matched": 192,
+            "annotated": 213,
+            "f1": 0.8571428571428571
+          },
+          {
+            "detected": 230,
+            "matched": 182,
+            "annotated": 213,
+            "f1": 0.8216704288939052
+          }
+        ]
+      },
+      {
+        "difficulty": "hard",
+        "reference": "network",
+        "tolerance": 25,
+        "stats": [
+          {
+            "detected": 235,
+            "matched": 205,
+            "annotated": 213,
+            "f1": 0.9151785714285714
+          },
+          {
+            "detected": 230,
+            "matched": 204,
+            "annotated": 213,
+            "f1": 0.9209932279909706
+          }
+        ]
+      },
+      {
+        "difficulty": "expert",
+        "reference": "flux",
+        "tolerance": 10,
+        "stats": [
+          {
+            "detected": 255,
+            "matched": 184,
+            "annotated": 292,
+            "f1": 0.6727605118829981
+          },
+          {
+            "detected": 252,
+            "matched": 174,
+            "annotated": 292,
+            "f1": 0.6397058823529411
+          }
+        ]
+      },
+      {
+        "difficulty": "expert",
+        "reference": "flux",
+        "tolerance": 25,
+        "stats": [
+          {
+            "detected": 255,
+            "matched": 222,
+            "annotated": 292,
+            "f1": 0.8117001828153565
+          },
+          {
+            "detected": 252,
+            "matched": 215,
+            "annotated": 292,
+            "f1": 0.7904411764705882
+          }
+        ]
+      },
+      {
+        "difficulty": "expert",
+        "reference": "network",
+        "tolerance": 10,
+        "stats": [
+          {
+            "detected": 255,
+            "matched": 193,
+            "annotated": 213,
+            "f1": 0.8247863247863247
+          },
+          {
+            "detected": 252,
+            "matched": 182,
+            "annotated": 213,
+            "f1": 0.7827956989247312
+          }
+        ]
+      },
+      {
+        "difficulty": "expert",
+        "reference": "network",
+        "tolerance": 25,
+        "stats": [
+          {
+            "detected": 255,
+            "matched": 209,
+            "annotated": 213,
+            "f1": 0.8931623931623932
+          },
+          {
+            "detected": 252,
+            "matched": 204,
+            "annotated": 213,
+            "f1": 0.8774193548387097
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "song": "galaxy",
+    "shift": 2384,
+    "offsets": [
+      {
+        "padding": 0,
+        "name": "clean",
+        "errorSamples": 0
+      },
+      {
+        "padding": 0,
+        "name": "quiet",
+        "errorSamples": 1
+      },
+      {
+        "padding": 0,
+        "name": "background",
+        "errorSamples": 0
+      },
+      {
+        "padding": 44,
+        "name": "clean",
+        "errorSamples": 0
+      },
+      {
+        "padding": 44,
+        "name": "quiet",
+        "errorSamples": 1
+      },
+      {
+        "padding": 44,
+        "name": "background",
+        "errorSamples": 0
+      },
+      {
+        "padding": 88,
+        "name": "clean",
+        "errorSamples": 0
+      },
+      {
+        "padding": 88,
+        "name": "quiet",
+        "errorSamples": 1
+      },
+      {
+        "padding": 88,
+        "name": "background",
+        "errorSamples": 0
+      },
+      {
+        "padding": 132,
+        "name": "clean",
+        "errorSamples": 0
+      },
+      {
+        "padding": 132,
+        "name": "quiet",
+        "errorSamples": 1
+      },
+      {
+        "padding": 132,
+        "name": "background",
+        "errorSamples": 0
+      },
+      {
+        "padding": 553,
+        "name": "clean",
+        "errorSamples": 0
+      },
+      {
+        "padding": 553,
+        "name": "quiet",
+        "errorSamples": 1
+      },
+      {
+        "padding": 553,
+        "name": "background",
+        "errorSamples": 0
+      }
+    ],
+    "scores": [
+      {
+        "difficulty": "hard",
+        "reference": "flux",
+        "tolerance": 10,
+        "stats": [
+          {
+            "detected": 2745,
+            "matched": 1693,
+            "annotated": 1974,
+            "f1": 0.7175248993430812
+          },
+          {
+            "detected": 2754,
+            "matched": 1719,
+            "annotated": 1974,
+            "f1": 0.7271573604060914
+          }
+        ]
+      },
+      {
+        "difficulty": "hard",
+        "reference": "flux",
+        "tolerance": 25,
+        "stats": [
+          {
+            "detected": 2745,
+            "matched": 1823,
+            "annotated": 1974,
+            "f1": 0.7726213180758635
+          },
+          {
+            "detected": 2754,
+            "matched": 1837,
+            "annotated": 1974,
+            "f1": 0.7770727580372251
+          }
+        ]
+      },
+      {
+        "difficulty": "hard",
+        "reference": "network",
+        "tolerance": 10,
+        "stats": [
+          {
+            "detected": 2745,
+            "matched": 1729,
+            "annotated": 2117,
+            "f1": 0.7112299465240641
+          },
+          {
+            "detected": 2754,
+            "matched": 1738,
+            "annotated": 2117,
+            "f1": 0.7136111681379593
+          }
+        ]
+      },
+      {
+        "difficulty": "hard",
+        "reference": "network",
+        "tolerance": 25,
+        "stats": [
+          {
+            "detected": 2745,
+            "matched": 1947,
+            "annotated": 2117,
+            "f1": 0.8009049773755657
+          },
+          {
+            "detected": 2754,
+            "matched": 1970,
+            "annotated": 2117,
+            "f1": 0.8088688154383084
+          }
+        ]
+      },
+      {
+        "difficulty": "expert",
+        "reference": "flux",
+        "tolerance": 10,
+        "stats": [
+          {
+            "detected": 3059,
+            "matched": 1704,
+            "annotated": 1974,
+            "f1": 0.6771309358235644
+          },
+          {
+            "detected": 3032,
+            "matched": 1728,
+            "annotated": 1974,
+            "f1": 0.6903715541350379
+          }
+        ]
+      },
+      {
+        "difficulty": "expert",
+        "reference": "flux",
+        "tolerance": 25,
+        "stats": [
+          {
+            "detected": 3059,
+            "matched": 1852,
+            "annotated": 1974,
+            "f1": 0.7359427776673952
+          },
+          {
+            "detected": 3032,
+            "matched": 1857,
+            "annotated": 1974,
+            "f1": 0.74190970834998
+          }
+        ]
+      },
+      {
+        "difficulty": "expert",
+        "reference": "network",
+        "tolerance": 10,
+        "stats": [
+          {
+            "detected": 3059,
+            "matched": 1766,
+            "annotated": 2117,
+            "f1": 0.6823802163833076
+          },
+          {
+            "detected": 3032,
+            "matched": 1775,
+            "annotated": 2117,
+            "f1": 0.6894542629636823
+          }
+        ]
+      },
+      {
+        "difficulty": "expert",
+        "reference": "network",
+        "tolerance": 25,
+        "stats": [
+          {
+            "detected": 3059,
+            "matched": 2005,
+            "annotated": 2117,
+            "f1": 0.7747295208655333
+          },
+          {
+            "detected": 3032,
+            "matched": 2017,
+            "annotated": 2117,
+            "f1": 0.7834530976888716
+          }
+        ]
+      }
+    ]
+  }
+]
