@@ -47,6 +47,32 @@ with sync_playwright() as p:
         page.locator('#game-canvas').wait_for(timeout=5000)
 
     demo()
+    # Schedule the native press as soon as the canvas appears. The layout
+    # checks require multiple round trips with software rendering. Keep all
+    # of them in this same live session after the first judgement.
+    # Hit the known first demo note (lane 4 at 1 second).
+    page.evaluate("""() => {
+      window.demoDelay = () => Math.min(.25,
+        (window.__rfOutput?.outputLatency || 0) + (window.__rfOutput?.baseLatency || 0));
+      window.demoInput = {armedAt: document.getElementById('global-audio').currentTime};
+      document.addEventListener('keydown', event => {
+        const mediaTime = document.getElementById('global-audio').currentTime;
+        Object.assign(window.demoInput, {code: event.code, trusted: event.isTrusted,
+          mediaTime, outputDelay: demoDelay(), fromTargetMs: (mediaTime - demoDelay() - 1) * 1000});
+      }, {once: true, capture: true});
+    }""")
+    page.wait_for_function("""() => {
+      const at = document.getElementById('global-audio').currentTime;
+      if (at < 1 + demoDelay()) return false;
+      window.demoInput.pollAt = at;
+      return true;
+    }""", polling=4, timeout=10000)
+    page.keyboard.press('k')
+    first_input = page.evaluate("window.demoInput")
+    print('First demo input and scheduling', first_input, flush=True)
+    assert first_input.get('trusted') and first_input.get('code') == 'KeyK', 'missing native K input'
+    page.wait_for_function("document.querySelector('#last-judgement').textContent === 'MARVELOUS'", timeout=1000)
+    assert page.locator('#last-judgement').inner_text().lower() == 'marvelous', 'input did not trigger expected hit judgement'
     assert page.locator('#rhythm-game').count() == 1, 'play session did not render in isolated full-screen shell'
     assert page.locator('.lz-top:visible, .rf-mobile-menu:visible, .app-footer, .game-song, #hud-combo, #judge-counts, [data-action="open-editor"]').count() == 0, 'studio chrome or unrelated HUD item leaked into gameplay'
     assert page.locator('#hud-score').count() == 1 and page.locator('#hud-accuracy').count() == 1 and page.locator('#last-judgement').count() == 1, 'score, accuracy, or live judgement missing'
@@ -58,22 +84,6 @@ with sync_playwright() as p:
     box = page.locator('#rhythm-game').bounding_box()
     assert box and abs(box['width'] - 1440) < 3 and abs(box['height'] - 1000) < 3, f'play shell did not fill the viewport: {box}'
     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 2 && document.documentElement.scrollHeight <= window.innerHeight + 2"), 'play screen scrolls beyond viewport'
-    # Hit the known first demo note (lane 4 at 1 second) to verify real judgement feedback.
-    # The output clock trails currentTime by the device latency. Scheduling
-    # from media time alone can land outside the 45 ms window before sound
-    # reaches the output. Use the native context's reported delay.
-    page.evaluate("""() => {
-      window.demoDelay = () => Math.min(.25,
-        (window.__rfOutput?.outputLatency || 0) + (window.__rfOutput?.baseLatency || 0));
-      document.addEventListener('keydown', event => {
-        window.firstKey = [event.code, document.getElementById('global-audio').currentTime, demoDelay()];
-      }, {once: true, capture: true});
-    }""")
-    page.wait_for_function("document.getElementById('global-audio').currentTime >= 1 + demoDelay()", polling=4, timeout=10000)
-    page.keyboard.press('k')
-    print('First demo input, media time and output delay', page.evaluate("window.firstKey"))
-    page.wait_for_function("document.querySelector('#last-judgement').textContent === 'MARVELOUS'", timeout=1000)
-    assert page.locator('#last-judgement').inner_text().lower() == 'marvelous', 'input did not trigger expected hit judgement'
     page.locator('[data-action="pause-game"]').click()
     assert page.get_by_role('heading', name='Paused').count() == 1, 'pause overlay failed'
     page.locator('.pause-overlay [data-action="resume-game"]').click()
