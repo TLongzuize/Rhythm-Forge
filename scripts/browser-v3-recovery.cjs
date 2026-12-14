@@ -68,6 +68,23 @@ async function run() {
       [2, 1],
       ...(extra ? [[3,1],[3,0]] : []),
     ]) {
+      // The product auto-launches after ten seconds. Observe the real
+      // loader from its parent before starting each take, including the
+      // first srcdoc navigation and any start during a round trip.
+      await page.evaluate(() => {
+        window.reviewLoader = null;
+        window.inspectLoader = () => {
+          const doc = document.querySelector('iframe')?.contentDocument;
+          const value = doc?.querySelectorAll('.ol-center dd');
+          if (!value?.length || window.reviewLoader) return;
+          window.reviewLoader = {
+            count: Number(value[value.length - 1].textContent.split('·').at(-1)),
+            shown: performance.now(),
+          };
+          clearInterval(window.reviewPoll);
+        };
+        window.reviewPoll = setInterval(window.inspectLoader, 50);
+      });
       const started = Date.now();
       await page
         .locator('section button')
@@ -80,16 +97,33 @@ async function run() {
         console.error('Review startup', i + 1, side, errors);
         throw error;
       }
-      if (await f.locator('[data-action=loader-start]').isVisible()) {
-        const count = await page.evaluate(([pair, take]) => data.pairs[pair].charts[take].notes.length, [i, side]);
-        const value = await f.locator('.ol-center dd').last().textContent();
-        assert.equal(Number(value.split('·').at(-1)), count, 'stale chart in loader');
-        await f.locator('[data-action=loader-start]').click();
+      const frame = page.frames()[1];
+      // Use this specific button. A locator would retry a click on a
+      // replacement even if the original loader had launched the game.
+      await page.evaluate(() => window.inspectLoader());
+      const button = await frame.$('[data-action=loader-start]');
+      if (button) {
+        try {
+          await button.click();
+        } catch (error) {
+          if (!/not attached|detached from the DOM/i.test(error.message) ||
+              !(await f.locator('#game-canvas').isVisible())) throw error;
+          console.log('Loader disappeared during native click', i + 1, side);
+        } finally {
+          await button.dispose();
+        }
       }
       await f.locator('#game-canvas').waitFor();
+      const loader = await page.evaluate(() => {
+        const record = window.reviewLoader;
+        window.reviewLoader = null;
+        return record && { count: record.count, elapsed: Math.round(performance.now() - record.shown) };
+      });
+      const count = await page.evaluate(([pair, take]) => data.pairs[pair].charts[take].notes.length, [i, side]);
+      assert.equal(loader?.count, count, 'stale chart in loader');
+      console.log('Validated loader', loader.count, loader.elapsed, 'ms');
       if (await f.locator('[data-action=resume-audio]').isVisible())
         await f.locator('[data-action=resume-audio]').click();
-      const frame = page.frames()[1];
       await frame.waitForFunction(() => document.querySelector('#global-audio')?.currentTime > 0.5);
       const duration = await frame.locator('#global-audio').evaluate((el) => el.duration);
       assert(Math.abs(duration - (i===1 || i===2 ? 22.2 : 24)) < 0.01);
