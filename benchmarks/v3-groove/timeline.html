@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rhythm Forge · So thời điểm nốt</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.55 system-ui;background:#0e1322;color:#f1f3fa}
+main{max-width:1050px;margin:auto;padding:4vh 4vw}h1{font-size:clamp(26px,5vw,42px);margin:6px 0}p{color:#bdc9dd}
+small{color:#77e2c5;letter-spacing:.11em}label{display:inline-block;margin:0 10px 10px 0}
+select,button{border:1px solid #485578;background:#1c2840;color:inherit;font:inherit;padding:9px;border-radius:7px;max-width:100%}
+button{cursor:pointer}input{accent-color:#77e2c5}button:disabled{opacity:.45}svg{width:100%;min-width:670px;font:14px system-ui}
+section{background:#192238;padding:14px;border-radius:12px;margin:16px 0;overflow-x:auto}
+table{border-collapse:collapse;width:100%;white-space:nowrap;font-variant-numeric:tabular-nums}
+td,th{padding:8px;text-align:right;border-bottom:1px solid #394462}th:first-child,td:first-child{text-align:left}
+th{font-weight:500;color:#bfcfe6}tr:last-child{color:#77e2c5}#errors{display:flex;gap:6px;flex-wrap:wrap}
+</style>
+<main>
+<small>RHYTHM FORGE / EXPERIMENTAL</small>
+<h1>So thời điểm nốt</h1>
+<p>Ba cặp đã đo trong bài chơi thử. Mỗi hợp âm tính một lần. Mốc do máy ước lượng, có thể thiếu tiếng hoặc đánh dấu cả âm nền. Đổi bộ đo để xem hai cách phân tích có nhất trí không.</p>
+<label>Đoạn nhạc<br><select id="song"></select></label>
+<label>Bộ đo<br><select id="kind"><option>Biến đổi phổ</option><option>Hai mô hình cùng nhận ra</option></select></label>
+<section><table><thead><tr><th>Phiên bản</th><th>±10 ms</th><th>±25 ms</th><th>Bỏ mốc</th><th>Nốt khác</th><th>Trung vị</th><th>p95</th></tr></thead><tbody></tbody></table></section>
+<p>Mỗi mốc chỉ ghép với một lần đánh. Hai ngưỡng được tính riêng. Sai số tuyệt đối trung vị và p95 chỉ tính trên các cặp ghép được trong ±25 ms. Nốt khác có thể là nốt phụ hợp lý.</p>
+<button id="prev">‹ Trước</button> <b id="stamp"></b> <button id="next">Sau ›</button>
+<section><svg viewBox="0 0 880 234" role="img" aria-label="Thời điểm nốt so với mốc âm thanh trong hai giây"></svg></section>
+<p><span style="color:#77e2c5">●</span> Khớp trong 10 ms　<span style="color:#ffc473">●</span> Lệch 10–25 ms　<span style="color:#ff8795">×</span> Chưa ghép được　<span style="color:#afb7ca">◇</span> Nốt khác. Số âm là sớm, số dương là muộn, đơn vị ms.</p>
+<h3>Mốc chưa ghép được của V3 mới</h3>
+<div id="errors"></div>
+<p>Chọn mốc để xem hai giây xung quanh. Thời gian theo bài gốc. Volatile Reaction dùng chart tạo từ đoạn cắt, Galaxy Collapse dùng chart tạo từ cả bài. Trang không chứa âm thanh.</p>
+</main>
+<script>
+const cuts=/*DATA*/;
+const el=id=>document.getElementById(id);
+const labels=['V2 mặc định','V3 trước','V3 mới'];
+const fmt=t=>Math.floor(t/60)+':'+(t%60).toFixed(2).padStart(5,'0');
+for(const cut of cuts)el('song').add(new Option(cut.title+' · '+cut.difficulty));
+let from=0;
+function draw(){
+ const cut=cuts[el('song').selectedIndex],data=cut.measurements[el('kind').selectedIndex];
+ const {ref,scores}=data;
+ document.querySelector('tbody').innerHTML=scores.map((s,i)=>'<tr>'+[labels[i],s.strict+'/'+ref.length,s.matched+'/'+ref.length,s.missedReferences,s.unmatchedHeads,s.medianErrorMs.toFixed(1)+' ms',s.p95ErrorMs.toFixed(1)+' ms'].map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('');
+ from=Math.max(0,Math.min(from,1000*cut.duration-2000));
+ const pos=ms=>147+(ms-from)*.35;
+ const inside=ms=>ms>=from&&ms<from+2000;
+ el('prev').disabled=from===0;el('next').disabled=from===cut.duration*1000-2000;
+ el('stamp').textContent=fmt(cut.start+from/1000)+' – '+fmt(cut.start+from/1000+2);
+ let svg='';
+ function text(x,y,value,fill='#d1ddf2',anchor='middle'){
+   svg+='<text x="'+x+'" y="'+y+'" fill="'+fill+'" text-anchor="'+anchor+'">'+value+'</text>';
+ }
+ for(let i=0;i<5;i++)text(pos(from+i*500),18,fmt(cut.start+from/1000+i*.5));
+ ['Mốc',...labels].forEach((label,i)=>text(4,46+i*53,label,'#c9d5ed','start'));
+ for(const [j,t] of ref.entries()){
+   if(!inside(t))continue;
+   const x=pos(t);
+   svg+='<path stroke="#485578" d="M'+x+' 42v163"/><circle fill="#dbe4f5" cx="'+x+'" cy="42" r="4"/>';
+ }
+ scores.forEach(({times,others},i)=>{
+   const y=95+i*53;
+   times.forEach((t,j)=>{
+     if(t===null){if(inside(ref[j]))text(pos(ref[j]),y+5,'×','#ff8795');return;}
+     if(!inside(t))return;
+     const delta=t-ref[j],color=Math.abs(delta)<=10?'#77e2c5':'#ffc473';
+     svg+='<circle fill="'+color+'" cx="'+pos(t)+'" cy="'+y+'" r="5"/>';
+     text(pos(t),y+21,(Math.round(delta)>0?'+':'')+Math.round(delta),color);
+   });
+   for(const t of others)if(inside(t))text(pos(t),y+5,'◇','#afb7ca');
+ });
+ document.querySelector('svg').innerHTML=svg;
+ el('errors').replaceChildren();
+ scores[2].times.forEach((t,j)=>{
+   if(t!==null)return;
+   const b=document.createElement('button');
+   b.textContent=fmt(cut.start+ref[j]/1000);b.onclick=()=>{from=Math.round(ref[j])-1000;draw();};
+   el('errors').append(b);
+ });
+}
+el('song').onchange=()=>{from=0;draw();};el('kind').onchange=draw;
+el('prev').onclick=()=>{from-=2000;draw();};el('next').onclick=()=>{from+=2000;draw();};
+draw();
+</script></html>

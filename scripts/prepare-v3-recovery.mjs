@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createHash, randomInt } from 'node:crypto';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { analyzeV3 } from '../src/v3/timeline.js';
 import { generateV3Set } from '../src/v3/engine.js';
@@ -47,6 +47,25 @@ const snippet = name => run([
 ]);
 const wav = snippet('volatile-reaction');
 const fairy = compareDefault ? snippet('sugar-plum') : null;
+// Compare coarse energy, never embed private audio in the review file.
+// Decoders can disagree by an MP3 encoder delay even on identical bytes.
+let original;
+function sourceInfo(pcm) {
+  const block = 88;
+  const probes = [200, 210, 219].map((sec) => {
+    const at = sec * 22050;
+    const energy = Array.from({ length: 128 }, (_, i) => {
+      let sum = 0;
+      for (let j = 0; j < block; j++) sum += pcm[at + i * block + j] ** 2;
+      return Math.round(255 * Math.sqrt(sum / block));
+    });
+    return { at, energy };
+  });
+  return {
+    sha256: ref.sourceSha256, bytes: statSync(full).size, block, probes,
+    start: Math.round(excerpt.fromMs * 22.05), frames: Math.round(excerpt.durationMs * 22.05),
+  };
+}
 const pairs = [];
 for (const track of compareDefault ? ['volatile','galaxy','fairy'] : ['volatile','galaxy']) {
   const galaxy = track === 'galaxy';
@@ -56,6 +75,7 @@ for (const track of compareDefault ? ['volatile','galaxy','fairy'] : ['volatile'
   );
   if (galaxy) assert.equal(hash(bytes), ref.pcmSha256);
   const pcm = new Float32Array(bytes.buffer, bytes.byteOffset, bytes.length / 4);
+  if (galaxy && groove) original = sourceInfo(pcm);
   const a = analyzeV3(pcm, 22050);
   const title = galaxy ? 'Galaxy Collapse' : track === 'fairy' ? 'Dance of the Sugar Plum Fairy' : 'Volatile Reaction';
   const sets = versions.map((compositionRevision) =>
@@ -105,6 +125,7 @@ for (const track of compareDefault ? ['volatile','galaxy','fairy'] : ['volatile'
 }
 const data = {
   candidate: versions[1],
+  original,
   ...(fairy ? { fairy:fairy.toString('base64') } : {}),
   galaxyStart: excerpt.fromMs / 1000,
   pairs,

@@ -13,6 +13,8 @@ header{display:flex;align-items:center;gap:4px;font-size:14px}
 header button{padding:6px 10px}#mark{margin-left:auto}
 @media(max-width:400px){header{font-size:12px}header button{padding:6px}}
 #marks{color:#83eedb;white-space:pre-wrap}summary{cursor:pointer}#error{color:#ffaea5}code{overflow-wrap:anywhere}
+select,textarea{color:inherit;background:#121c31;font:inherit;border:1px solid #637396;border-radius:6px;padding:6px}
+#votes label{display:inline-block;margin:4px 12px 4px 0}textarea{width:100%;box-sizing:border-box}
 </style>
 <main>
 <small>RHYTHM FORGE · V3 / EXPERIMENTAL</small>
@@ -26,6 +28,15 @@ header button{padding:6px 10px}#mark{margin-left:auto}
 <p id="marks"></p>
 <p id="error" role="alert"></p>
 <p>Ghi lại cảm giác bám nhịp, tiếng bị bỏ qua, độ tự nhiên khi đổi tay và LN. Ghi mốc giây nếu thấy lệch. Bạn có thể chọn hòa. Trang không gửi điểm đi.</p>
+<div id="feedback" hidden>
+<h2>Phiếu nghe thử</h2>
+<p>Chọn bản bám nhạc và dễ chơi hơn ở các cặp bạn đã thử. Ghi chú thêm về tiếng bị thiếu, nốt sớm hoặc muộn, đổi tay và nốt giữ. Phiếu và mốc chỉ tồn tại đến khi đóng trang.</p>
+<div id="votes"></div>
+<label for="notes">Thiết bị, trình duyệt và nhận xét</label>
+<textarea id="notes" rows="2" placeholder="Ví dụ, cặp 1 B thiếu tiếng trống"></textarea>
+<button id="collect">Gom nhận xét và mốc</button>
+<textarea aria-label="Kết quả để sao chép" id="summary" rows="6" readonly hidden></textarea>
+</div>
 <details><summary>Hiện đáp án sau khi chấm</summary><div id="answers"></div></details>
 <p><small>Nhạc cặp 1 • <a href="https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1400039">Volatile Reaction</a> của Kevin MacLeod. <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Cắt giây 20–44 và đổi sang WAV mono.</small></p>
 </main>
@@ -34,7 +45,7 @@ header button{padding:6px 10px}#mark{margin-left:auto}
 const data=/*LOCAL_DATA*/;
 const el=id=>document.getElementById(id);
 const menu=document.querySelector('main');
-const decode=s=>Uint8Array.from(atob(s),x=>x.charCodeAt(0));
+const decode=s=>Uint8Array.fromBase64?Uint8Array.fromBase64(s):Uint8Array.from(atob(s),x=>x.charCodeAt(0));
 const bonus=data.fairy && new File([decode(data.fairy)],'Sugar-Plum.wav',{type:'audio/wav'});
 if(bonus){
  el('title').textContent='V2 và V3 · Bốn cặp chart';
@@ -44,20 +55,83 @@ if(bonus){
  menu.append(credit);
 }
 const local=new File([decode(data.wav)],'Volatile.wav',{type:'audio/wav'});
-let galaxy, frame, playerURL, generation=0;
+let galaxy, frame, playerURL, playerSource, generation=0;
+if(data.original){
+ el('audio').accept='.wav,.mp3';
+ document.querySelector('label[for=audio]').textContent='Cặp 2 và 3 · Chọn MP3 Galaxy Collapse gốc đã gửi hoặc galaxy.wav trong rc-playtest. Trang tự cắt đoạn 3:20–3:40, có 1,2 giây dẫn vào.';
+}
+// Fit the decoder origin to three independent energy envelopes. Use a
+// constant shift only if all three agree within half a millisecond.
+function decoderShift(samples,{probes,block}){
+ const shifts=probes.map(({at,energy})=>{
+   const radius=2205;
+   const power=new Float64Array(2*radius+block*energy.length+1);
+   for(let i=1;i<power.length;i++)power[i]=power[i-1]+samples[at-radius+i-1]**2;
+   const mean=energy.reduce((a,b)=>a+b)/energy.length;
+   const variance=energy.reduce((a,b)=>a+(b-mean)**2,0);
+   let best=-1,lag;
+   for(let i=0;i<=2*radius;i++){
+     let sum=0,squares=0,cross=0;
+     for(let j=0;j<energy.length;j++){
+       const k=i+j*block;
+       const rms=Math.sqrt((power[k+block]-power[k])/block);
+       sum+=rms;squares+=rms*rms;cross+=rms*(energy[j]-mean);
+     }
+     const score=cross/Math.sqrt(variance*(squares-sum*sum/energy.length));
+     if(score>best){best=score;lag=i-radius;}
+   }
+   if(best<.95)throw new Error('Weak alignment');
+   return lag;
+ }).sort((a,b)=>a-b);
+ if(shifts[2]-shifts[0]>11)throw new Error('Inconsistent MP3 timing');
+ return shifts[1];
+}
+async function localExcerpt(bytes,info){
+ const rate=22050;
+ const audio=await new OfflineAudioContext(1,1,rate).decodeAudioData(bytes);
+ const left=audio.getChannelData(0);
+ if(audio.numberOfChannels===2){
+   const right=audio.getChannelData(1);
+   for(let i=0;i<left.length;i++)left[i]=(left[i]+right[i])/2;
+ }
+ const start=info.start+decoderShift(left,info);
+ if(start<0||start+info.frames>left.length)throw new Error('Short recording');
+ const wav=new DataView(new ArrayBuffer(44+info.frames*2));
+ const tag=(at,s)=>{for(let i=0;i<s.length;i++)wav.setUint8(at+i,s.charCodeAt(i));};
+ tag(0,'RIFF');wav.setUint32(4,wav.byteLength-8,true);tag(8,'WAVEfmt ');
+ wav.setUint32(16,16,true);wav.setUint16(20,1,true);wav.setUint16(22,1,true);
+ wav.setUint32(24,rate,true);wav.setUint32(28,rate*2,true);
+ wav.setUint16(32,2,true);wav.setUint16(34,16,true);tag(36,'data');
+ wav.setUint32(40,info.frames*2,true);
+ for(let i=0;i<info.frames;i++)
+   wav.setInt16(44+i*2,Math.max(-32768,Math.min(32767,Math.round(left[start+i]*32768))),true);
+ return new File([wav.buffer],'galaxy.wav',{type:'audio/wav'});
+}
 el('audio').onchange=async e=>{
  const seq=++generation;
  galaxy=null;
  el('others').querySelectorAll('button').forEach(b=>b.disabled=true);
  const file=e.target.files[0];
+ const state=el('state');
+ state.textContent=file?'Đang kiểm tra trên máy bạn…':'File chỉ được đọc trên máy bạn.';
  if(!file)return;
- const bytes=file.size<2000000?await file.arrayBuffer():null;
- const hash=bytes&&Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),x=>x.toString(16).padStart(2,'0')).join('');
- if(seq!==generation)return;
- if(hash!==data.hash){el('state').textContent='File không khớp. Hãy chọn bản WAV 22,2 giây trong rc-playtest.';return;}
- galaxy=file;
- el('state').textContent='Đã xác nhận đúng bản WAV.';
- el('others').querySelectorAll('button').forEach(b=>b.disabled=false);
+ try{
+   const bytes=file.size<2000000||file.size===data.original?.bytes?await file.arrayBuffer():null;
+   const hash=bytes&&Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),x=>x.toString(16).padStart(2,'0')).join('');
+   if(seq!==generation)return;
+   const mp3=data.original&&hash===data.original.sha256;
+   if(!mp3&&hash!==data.hash){
+     state.textContent='File không khớp. Hãy chọn '+(data.original?'MP3 gốc đã gửi hoặc ':'')+'bản WAV 22,2 giây trong rc-playtest.';
+     return;
+   }
+   const result=mp3?await localExcerpt(bytes,data.original):file;
+   if(seq!==generation)return;
+   galaxy=result;
+   state.textContent=mp3?'Đã xác nhận MP3 và căn đoạn Galaxy.':'Đã xác nhận đúng bản WAV.';
+   el('others').querySelectorAll('button').forEach(b=>b.disabled=false);
+ }catch{
+   if(seq===generation)state.textContent='Không thể đọc hoặc căn thời gian. Hãy dùng galaxy.wav trong rc-playtest trên trình duyệt khác.';
+ }
 };
 function back(){
  el('mark').onclick=null;el('mark').disabled=true;frame?.remove();frame=null;menu.hidden=false;el('game').hidden=true;
@@ -73,7 +147,11 @@ async function play(pair,num,i){
  f.allow="autoplay; fullscreen 'none'";f.title='Rhythm Forge Lite';
  // Chromium assigns a fresh opaque origin to blob:null from a local file.
  // srcdoc inherits the parent context, allowing the normal import controls.
- if(location.protocol==='file:')f.srcdoc=new TextDecoder().decode(decode(data.player));
+ if(location.protocol==='file:'){
+   // Keep a fresh game context per take, but decode the same Lite file once.
+   playerSource??=new TextDecoder().decode(decode(data.player));
+   f.srcdoc=playerSource;
+ }
  else {
    playerURL??=URL.createObjectURL(new Blob([decode(data.player)],{type:'text/html;charset=utf-8'}));
    f.src=playerURL;
@@ -117,7 +195,23 @@ async function play(pair,num,i){
    f.focus();
  } catch(e){if(f===frame){back();el('error').textContent=e.message;}}
 }
+if(data.original){
+ el('feedback').hidden=false;
+ el('collect').onclick=()=>{
+   const votes=Array.from(el('votes').querySelectorAll('select'),(v,i)=>v.value?'Cặp '+(i+1)+' · '+v.value:'');
+   const summary=el('summary');
+   summary.value=['Rhythm Forge · '+data.candidate,...votes,el('notes').value.trim(),el('marks').textContent.trim()].filter(Boolean).join('\n');
+   summary.hidden=false;summary.focus();summary.select();
+ };
+}
 data.pairs.forEach((pair,n)=>{
+ if(data.original){
+   const label=document.createElement('label'),select=document.createElement('select');
+   label.textContent='Cặp '+(n+1)+' ';
+   select.add(new Option('Chưa thử',''));
+   for(const vote of ['A','B','Hòa'])select.add(new Option(vote,vote));
+   label.append(select);el('votes').append(label);
+ }
  const box=document.createElement('section');
  box.textContent=(n+1)+' · '+pair.title+' / '+pair.charts[0].metadata.difficulty.toUpperCase()+' ';
  for(const i of [0,1]){

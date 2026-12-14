@@ -10,5 +10,7 @@
 
 ## V3 candidate
 
-- See `benchmarks/v3-contour/PROTOCOL.md` and `REPORT.md` in the source tree. Retain `rf-v3`, V2 default and the Experimental badge pending player and device review. Treat shipped research fixtures as regression tests once inspected.
+- Start with `benchmarks/v3-groove/REPORT.md` and `PROTOCOL.md` in the source tree. See `benchmarks/v3-intonation/REPORT.md` for sustained lines and playback recovery. Retain `rf-v3`, V2 default and the Experimental badge pending player and device review. Treat shipped research fixtures as regression tests once inspected.
+- Run `node scripts/check-v3-groove.mjs` to verify the stored evidence. Regenerate the public recording windows with `node scripts/benchmark-v3-transfer.mjs` and the Volatile windows with `--volatile`. Freeze new evaluation data before tuning. The external onset models are optional research tools and must never enter the runtime, SDK or release.
+- Keep V3 composition changes versioned. Preserve the previous explicit revision and its exact charts when adding a new default V3 revision. Exercise traced and untraced generation, all four levels, density boundaries and the standalone worker.
 - Run `node scripts/benchmark-v3-acceptance.mjs /tmp/rf-audio` before the V3 UI test. Serve the built Web directory and run `node scripts/browser-v3-acceptance.cjs chromium http://127.0.0.1:4173 /tmp/rf-audio/Signal-Shift.wav batch` with playwright-core 1.57.0 available. Keep research recordings out of distributions.

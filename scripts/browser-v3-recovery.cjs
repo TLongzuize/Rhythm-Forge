@@ -1,7 +1,7 @@
 // Point this at a locally generated Review.html and the owner's matching WAV.
 const playwright = require('playwright-core');
 const assert = require('node:assert/strict');
-const [engine, url, wav, mode] = process.argv.slice(2);
+const [engine, url, wav, mode, mp3] = process.argv.slice(2);
 async function run() {
   const browser = await playwright[engine].launch();
   const phone = mode === 'mobile';
@@ -25,6 +25,31 @@ async function run() {
     assert.equal(await page.locator('section button:disabled').count(), 4);
     await input.setInputFiles(wav);
     await page.locator('#state').filter({ hasText: 'Đã xác nhận' }).waitFor();
+    if (mp3) {
+      await input.setInputFiles(mp3);
+      await page.locator('#state').filter({ hasText: 'Đã xác nhận MP3' }).waitFor();
+      const probes = await page.evaluate(async (base64) => {
+        const read = async bytes => (await new OfflineAudioContext(1,1,22050).decodeAudioData(bytes)).getChannelData(0);
+        const reference = await read(Uint8Array.from(atob(base64), c => c.charCodeAt(0)).buffer);
+        const actual = await read(await galaxy.arrayBuffer());
+        if (actual.length !== reference.length) throw new Error('Clip length');
+        return [1, 11, 20].map(second => {
+          let best = -1, lag;
+          for (let d = -1200; d <= 1200; d++) {
+            let aa = 0, ab = 0, bb = 0;
+            for (let i = second*22050; i < second*22050 + 4096; i += 4) {
+              const a = reference[i], b = actual[i+d];
+              aa += a*a; ab += a*b; bb += b*b;
+            }
+            const score = ab / Math.sqrt(aa*bb);
+            if (score > best) { lag = d; best = score; }
+          }
+          return { second, lag, best };
+        });
+      }, require('node:fs').readFileSync(wav).toString('base64'));
+      console.log('MP3 vs WAV', engine, JSON.stringify(probes));
+      assert(probes.every(p => Math.abs(p.lag) <= 11 && p.best > 0.9));
+    }
     const extra = await page.locator('section button').count() === 8;
     for (const [i, side] of [
       [0, 0],
@@ -35,12 +60,18 @@ async function run() {
       [2, 1],
       ...(extra ? [[3,1],[3,0]] : []),
     ]) {
+      const started = Date.now();
       await page
         .locator('section button')
         .nth(i * 2 + side)
         .click();
       const f = page.frameLocator('iframe');
-      await f.locator('[data-action=loader-start], #game-canvas').first().waitFor();
+      try {
+        await f.locator('[data-action=loader-start], #game-canvas').first().waitFor();
+      } catch (error) {
+        console.error('Review startup', i + 1, side, await page.locator('#error').textContent(), errors);
+        throw error;
+      }
       if (await f.locator('[data-action=loader-start]').isVisible())
         await f.locator('[data-action=loader-start]').click();
       await f.locator('#game-canvas').waitFor();
@@ -60,9 +91,19 @@ async function run() {
         assert(mark.startsWith('Cặp ' + (i + 1) + ' · ' + 'AB'[side] + ' · ' + (i===1 || i===2 ? '3:' : '0:')), mark);
         assert.match(mark, /[0-5]\d\.\d{2}\n$/);
       }
-      console.log('PASS', engine, i + 1, 'AB'[side], duration);
+      console.log('PASS', engine, i + 1, 'AB'[side], duration, Date.now() - started, 'ms');
       await page.locator('#back').click();
       await page.locator('iframe').waitFor({ state: 'detached' });
+    }
+    if (mp3 && await page.locator('#feedback').isVisible()) {
+      await page.locator('#votes select').nth(1).selectOption('Hòa');
+      await page.locator('#notes').fill('Local comment');
+      await page.locator('#collect').click();
+      const result = await page.locator('#summary').inputValue();
+      assert.match(result, /Cặp 2 · Hòa/);
+      assert.match(result, /Local comment/);
+      assert.equal(result.split('\n').filter(line => / · [AB] · /.test(line)).length, 8);
+      assert.equal(await page.locator('#answers').isVisible(), false);
     }
     assert.deepEqual(errors, []);
     assert.deepEqual(external, []);
