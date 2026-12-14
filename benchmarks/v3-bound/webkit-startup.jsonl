@@ -1,0 +1,7 @@
+{"count":48,"full":"0c3fef6a99bd80393b8c67ebb1714c3a806e4d89750f9098aca0fac9dcd75929","alt":"164a40afb667bda4c062a44f5035a8e2ebe90f2c3bb6802097abfe7e6b014237"}
+{"i":0,"variant":"full","ms":25292,"response":22402,"interactive":25181,"assets":48,"steal":46,"errors":[]}
+{"i":1,"variant":"raw","ms":29575,"response":28712,"interactive":28712,"assets":48,"steal":38,"errors":[]}
+{"i":2,"variant":"raw","ms":30008,"steal":33,"timeout":true}
+{"i":3,"variant":"full","ms":30554,"steal":66,"timeout":true}
+{"i":4,"variant":"full","ms":30102,"steal":53,"timeout":true}
+{"i":5,"variant":"raw","ms":30015,"steal":49,"timeout":true}

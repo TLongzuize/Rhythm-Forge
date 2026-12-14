@@ -1,5 +1,7 @@
 # Generator V3 • accent-1
 
+See [strike-2](../v3-bound/REPORT.md) for the current candidate, the rejected full correction and the latest validation results.
+
 **NO-GO for Stable.** Local candidate for v0.6.0, still Experimental under ID `rf-v3`. V2 remains the default. The owner heard missing, early and late notes on MacBook in earlier versions. No human has evaluated this new build here. The changes recover specific hits on both reported tracks. The overall gain on other recordings is small, ambiguous omissions remain and changing decoder padding still changes the selected pattern.
 
 ## Scope and decision
