@@ -1,6 +1,6 @@
 // Counterfactual upper-level timing only. Never write these provisional
 // insertions to a chart. They have no fingering or burst clearance.
-// Usage: node scripts/project-v3-gaps.mjs [--audio /path/to/owner/folder]
+// Usage: node scripts/project-v3-gaps.mjs [--timbre | --audio /path/to/owner/folder]
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -13,7 +13,9 @@ import { sharedAttacks } from './shared-attacks.mjs';
 const root = 'benchmarks/v3-bound';
 const read = (path) => JSON.parse(readFileSync(path));
 const hash = (buf) => createHash('sha256').update(buf).digest('hex');
-const [mode, folder] = process.argv.slice(2);
+const timbre = process.argv[2] === '--timbre';
+const [mode, folder] = timbre ? [] : process.argv.slice(2);
+assert(!mode || (mode === '--audio' && folder), 'Use --audio FOLDER to regenerate proposals');
 const sources = new Map();
 if (mode === '--audio')
   for (const dir of ['public/winter', folder]) {
@@ -23,13 +25,7 @@ if (mode === '--audio')
     }
   }
 
-function features({ source, pcm, song }) {
-  if (mode === '--features') {
-    const a = read(join(folder, song + '.json'));
-    assert.equal(a.source, source);
-    assert.equal(a.pcm, pcm);
-    return a;
-  }
+function features({ source, pcm }) {
   assert.equal(mode, '--audio');
   const raw = execFileSync(
     'ffmpeg',
@@ -107,7 +103,7 @@ function evaluate(heads, proposed, f, n) {
   return { pulses, result };
 }
 
-const proposals = mode ? {} : read(root + '/proposals.json');
+const proposals = mode ? {} : read(root + (timbre ? '/timbre.json' : '/proposals.json'));
 const report = [
   'song,arm,difficulty,added,fluxGain,fluxDeltaPP,networkGain,networkDeltaPP,recoveredPulses,both',
 ];
@@ -137,7 +133,7 @@ for (const file of readdirSync(root + '/outputs')
   assert.equal(pcm, proposals[song].pcm);
   assert.equal(pcm, f.pcm);
   assert.equal(f.cuts.length, n.cuts.length);
-  for (const arm of ['midpoint', 'transient', 'supported']) {
+  for (const arm of timbre ? ['either', 'bilateral'] : ['midpoint', 'transient', 'supported']) {
     const scores = rows.map(({ heads }, i) => evaluate(heads, arms[i][arm], f.cuts, n.cuts));
     const both = [...scores[0].pulses].filter((t) => scores[1].pulses.has(t)).length;
     scores.forEach(({ result, pulses }, i) =>
