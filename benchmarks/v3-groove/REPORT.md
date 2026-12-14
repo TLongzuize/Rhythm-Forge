@@ -1,5 +1,7 @@
 # Generator V3 • groove-1
 
+See [accent-1](../v3-accents/REPORT.md) for the next revision, additional whole-song checks, player diagnostics and the current certification decision.
+
 **NO-GO for Stable.** This is a local v0.6 development candidate. Keep V3 Experimental, ID rf-v3, V2 default. No changes to V1/V2 to improve these comparisons. The public product manifest still says v0.5.0. Do not use this archive to identify the published v0.5.0 build.
 
 ## Checkpoints and scope

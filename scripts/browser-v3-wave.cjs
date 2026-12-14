@@ -3,6 +3,26 @@ const assert = require('node:assert/strict');
 const { readFileSync } = require('node:fs');
 const { webkit } = require('playwright-core');
 
+// page.evaluate has no default deadline. A native media stall can prevent
+// all renderer timers from firing, including the polling loop below.
+// Bound each take from Node and name the failing arm before closing it.
+async function take(page, variant, index) {
+  let timer;
+  try {
+    return await Promise.race([
+      page.evaluate(([v,n]) => window.openTake(v,n), [variant, index]),
+      new Promise((_, reject) => {
+        // 4 metadata waits of 1.8 s, 6 s polling and time to open the source.
+        timer = setTimeout(() => reject(new Error(
+          'WebKit media evaluation stalled for 20 s at ' + variant + ' take ' + index
+        )), 20000);
+      }),
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function run() {
   const browser = await webkit.launch();
   try {
@@ -59,7 +79,7 @@ async function run() {
     const rows = [];
     for (let i = 0; i < 24; i++) {
       for (const variant of i % 2 ? ['direct', 'fixed'] : ['fixed', 'direct']) {
-        const row = await page.evaluate(([v,n]) => window.openTake(v,n), [variant, i]);
+        const row = await take(page, variant, i);
         console.log(JSON.stringify(row));
         rows.push(row);
       }
