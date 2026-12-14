@@ -30,7 +30,7 @@ test('a moving harmonic series with tremolo stays one sound at every density', (
     for (const densityScale of [0.55, 1, 1.45]) {
       const set = generateV3Set(analysis, 'Bend', { densityScale });
       for (const { chart } of set) {
-        assert.equal(chart.generator.compositionRevision, 'accent-1');
+        assert.equal(chart.generator.compositionRevision, 'strike-1');
         assert(
           !chart.notes.some((n) => n.timeMs > 100 && n.timeMs < 5900),
           rate + ' ' + chart.metadata.difficulty

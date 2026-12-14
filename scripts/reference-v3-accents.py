@@ -22,13 +22,16 @@ def settings():
     args.add_argument('kind', choices=['flux', 'network'])
     args.add_argument('destination', type=Path)
     args.add_argument('--audio', type=Path)
+    args.add_argument('--timing-reserve', action='store_true')
     return args.parse_args()
 
 
 def main():
     args = settings()
     args.destination.mkdir(exist_ok=True, parents=True)
-    paths = {name: Path('public/winter', name + '.mp3') for name in songs}
+    titles = ['carol-of-the-bells', 'frozen-star', 'krampus-workshop', 'march-of-the-spoons',
+              'the-ice-giants', 'village-consort'] if args.timing_reserve else songs
+    paths = {name: Path('public/winter', name + '.mp3') for name in titles}
     if args.audio:
         for name, pattern in private.items():
             file, = args.audio.glob(pattern + '.mp3')
