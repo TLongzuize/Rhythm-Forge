@@ -1,0 +1,20 @@
+--- a/src/v3/composer.js
++++ b/src/v3/composer.js
+@@ -213,6 +213,17 @@
+           regions[j + k] === regions[j] && close(interval, times[j + k] - times[j]))
+         return true;
+     }
++    const x = events[i], y = events[j];
++    if (difficulty === 'hard' && interval >= minimum && interval < gap &&
++        Math.min(x.rank, y.rank) >= .22 && x.e.band === y.e.band &&
++        Math.max(x.arrival, y.arrival) >= .16 && Math.max(x.rhythm, y.rhythm) >= .35) {
++      for (let k = Math.max(0, i - 22); k < Math.min(j + 22, times.length); k++) {
++        if ((k >= i && k <= j) || regions[k] !== regions[i] || events[k].rank < .22) continue;
++        const dt = k < i ? times[i] - times[k] : times[k] - times[j];
++        const n = Math.round(dt / interval);
++        if (n >= 1 && n <= 4 && Math.abs(dt - n * interval) <= 12) return true;
++      }
++    }
+     const { e, rhythm, arrival } = events[j];
+     const ratio = e.period / interval;
+     return arrival >= 0.16 && events[i].arrival >= 0.16 ||
