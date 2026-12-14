@@ -260,6 +260,8 @@ async function run() {
     );
     playback.startMs = Math.round(performance.now() - startPlay);
     assert(Math.abs(playback.duration - alignment.duration) < 0.15, JSON.stringify(playback));
+    if (engine === 'webkit' && process.platform === 'linux')
+      assert.equal(playback.mediaType, 'audio/wav', 'V3 MP3 seek-safe playback');
     if (playback.mediaType !== 'audio/wav') assert.equal(playback.bytes, playback.originalSize);
     assert.deepEqual(errors, []);
     console.log(

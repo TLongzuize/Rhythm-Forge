@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { playbackWave, playbackCorrection } from '../src/v3/playback.js';
+import { playbackWave, playbackCorrection, unreliableMp3Seeks } from '../src/v3/playback.js';
 import { prepareV3Playback } from '../src/v3/client.js';
 
 function metadata(duration) {
@@ -95,4 +95,25 @@ test('late duration, failed media and a mismatched file stay bounded by the Web 
   await assert.rejects(prepareV3Playback(metadata(45), { size: 33554433 }, 1000, signal), /budget/);
   assert.equal(decodes, 3);
   assert.equal(await original.text(), 'untouched');
+});
+
+test('only Linux WebKit takes the MP3 seek fallback even with accurate metadata', async (t) => {
+  const vendor = 'Apple Computer, Inc.';
+  const linux = { vendor, platform: 'Linux x86_64' };
+  assert.equal(unreliableMp3Seeks(linux), true);
+  assert.equal(unreliableMp3Seeks({ vendor, platform: 'MacIntel' }), false);
+  assert.equal(unreliableMp3Seeks({ ...linux, vendor: 'Google Inc.' }), false);
+  assert.equal(unreliableMp3Seeks({ ...linux, vendor: '' }), false);
+  assert.equal(unreliableMp3Seeks(null), false);
+  const saved = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+  t.after(() => {
+    if (saved) Object.defineProperty(globalThis, 'navigator', saved);
+    else delete globalThis.navigator;
+  });
+  Object.defineProperty(globalThis, 'navigator', { configurable: true, value: linux });
+  const signal = new AbortController().signal;
+  let queued = false;
+  await playbackCorrection(metadata(165), new Blob(), 165000, signal, () => { queued = true; });
+  assert.equal(queued, true);
+  await assert.rejects(prepareV3Playback(metadata(165), { size: 33554433 }, 165000, signal), /budget/);
 });

@@ -76,9 +76,17 @@ export async function playbackWave(audio, signal) {
   return new Blob(parts, { type: 'audio/wav' });
 }
 
+// Linux WebKit's media backend can report the exact decoded duration but
+// resume MP3 playback several frames away after a seek. There is no media
+// API for comparing a seek with the waveform. Limit this fallback to the
+// affected backend. A Safari-looking UA alone also matches Blink and macOS.
+export function unreliableMp3Seeks(platform = globalThis.navigator) {
+  return /^Linux\b/.test(platform?.platform ?? '') && platform?.vendor === 'Apple Computer, Inc.';
+}
+
 export async function playbackCorrection(media, file, durationMs, signal, enqueue) {
   signal.throwIfAborted();
-  const observed = await mediaDuration(media, signal);
+  const observed = unreliableMp3Seeks() ? null : await mediaDuration(media, signal);
   signal.throwIfAborted();
   // Ordinary encoder padding is much smaller. Do not infer an offset from
   // the duration, and never rewrite a chart on the basis of a file header.
