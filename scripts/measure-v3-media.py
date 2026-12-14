@@ -121,7 +121,7 @@ def measure(ref, samples, chunks, log):
     return results
 
 
-def run(path, engine, points):
+def run(path, engine, points, pcm_control=False):
     source = Path('src/v3/playback.js').read_text()
     data = subprocess.check_output(['ffmpeg', '-v', 'error', '-i', str(path),
                                     '-ar', str(RATE), '-ac', '1', '-f', 'f32le', '-'])
@@ -131,14 +131,16 @@ def run(path, engine, points):
         browser = getattr(pw, engine).launch(env=env, ignore_default_args=['--mute-audio'])
         try:
             for seek in points:
-                for enabled in (False, True):
+                # Isolate seek behavior from the live MP3 demuxer. This extra
+                # diagnostic does not replace either production condition.
+                for enabled in ((False, True, 'pcm-control') if pcm_control else (False, True)):
                     page = browser.new_page()
                     page.set_content('<input type="file">')
                     page.locator('input').set_input_files(path)
                     try:
                         result = page.evaluate("""async ({enabled,seek,source})=>{
                         const url=URL.createObjectURL(new Blob([source],{type:'text/javascript'}));
-                        const {playbackCorrection}=await import(url);
+                        const {playbackCorrection,playbackWave}=await import(url);
                         const input=document.querySelector('input').files[0];
                         const file=new Blob([await input.arrayBuffer()],{type:'audio/mpeg'});
                         const audio=await new OfflineAudioContext(1,1,22050).decodeAudioData(await file.arrayBuffer());
@@ -146,8 +148,11 @@ def run(path, engine, points):
                         a.preload='auto';
                         a.src=URL.createObjectURL(file);
                         const start=performance.now();
-                        const wave=enabled && await playbackCorrection(a,file,Math.round(audio.duration*1000),
-                            new AbortController().signal, fn=>fn());
+                        const signal=new AbortController().signal;
+                        const wave=enabled==='pcm-control'
+                            ? await playbackWave(audio,signal)
+                            : enabled && await playbackCorrection(a,file,Math.round(audio.duration*1000),
+                                signal, fn=>fn());
                         if(wave) a.src=URL.createObjectURL(wave);
                         const ready=async()=>{
                             for(let i=0;i<240;i++){
@@ -184,8 +189,10 @@ if __name__ == '__main__':
     parser.add_argument('engine', choices=('chromium', 'firefox', 'webkit'))
     parser.add_argument('file', type=Path)
     parser.add_argument('seconds', type=int, nargs='*', default=[0, 200, 216, 330])
+    parser.add_argument('--pcm-control', action='store_true',
+                        help='Also play the decoded 22050 Hz PCM as WAV for comparison')
     args = parser.parse_args()
-    rows = run(args.file, args.engine, args.seconds)
+    rows = run(args.file, args.engine, args.seconds, args.pcm_control)
     if any(row['enabled'] and ('error' in row or abs(row['duration']-row['decoded']) > .15 or
            any(s['clockMinusSignalMs'] is None or abs(s['clockMinusSignalMs']) > 100 for s in row['samples']))
            for row in rows):
