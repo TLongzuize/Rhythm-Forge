@@ -1,0 +1,168 @@
+// Recompute every score from chart heads and two fixed reference clocks.
+// No songs, FFmpeg or network model files are required for this audit.
+import assert from 'node:assert/strict';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { compareAttacks, matchAttacks } from './onset-matching.mjs';
+const root = 'benchmarks/v3-accents';
+const folder = process.argv[2] || join(root, 'outputs');
+const load = (p) => JSON.parse(readFileSync(p));
+const groups = {
+  development: ['galaxy', 'volatile-reaction'],
+  winter: [
+    'deck-the-halls',
+    'hall-of-the-mountain-king',
+    'holiday-weasel',
+    'mary-christmas',
+    'the-snow-queen',
+    'up-on-a-housetop',
+  ],
+  owner: ['unity', 'mutilator', 'sigma', 'phut', 'homage', 'malvado'],
+};
+const versions = ['v2', 'groove-1', 'accent-1'];
+const rows = [],
+  overview = [],
+  errors = [];
+function requireGate(ok, name) {
+  if (!ok) errors.push(name);
+}
+function measurement(times, ref) {
+  const pairs = matchAttacks(times, ref, 25);
+  const early = pairs.filter(([i, j]) => times[i] < ref[j] - 10).length;
+  const late = pairs.filter(([i, j]) => times[i] > ref[j] + 10).length;
+  return { ...compareAttacks(times, ref, 25), strict: matchAttacks(times, ref, 10).length, early, late };
+}
+for (const [group, songs] of Object.entries(groups))
+  for (const song of songs) {
+    const raw = load(join(folder, song + '.json'));
+    assert.equal(raw.song, song);
+    assert.deepEqual(raw.settings, { seed: 1337, densityScale: 1, mode: 'balanced', minConfidence: 0.1 });
+    assert.equal(raw.charts.length, 12);
+    const references = ['flux', 'network'].map((kind) =>
+      load(join(root, 'references', song + '.' + kind + '.json'))
+    );
+    assert.equal(references[0].pcm, raw.pcm);
+    assert.equal(references[0].cuts.length, references[1].cuts.length);
+    for (const ref of references) assert.equal(ref.source, raw.source);
+    let delta = 0;
+    for (const difficulty of ['easy', 'normal', 'hard', 'expert']) {
+      const charts = raw.charts.filter((c) => c.difficulty === difficulty);
+      assert.deepEqual(
+        charts.map((r) => r.revision),
+        versions
+      );
+      const [, prior, now] = charts;
+      for (const c of charts) {
+        assert.equal(c.geometry.heads, c.heads.length);
+        assert.deepEqual(
+          c.heads,
+          [...new Set(c.heads)].sort((a, b) => a - b)
+        );
+      }
+      const x = prior.geometry,
+        y = now.geometry;
+      if (['easy', 'normal'].includes(difficulty)) assert.equal(prior.notesHash, now.notesHash);
+      const id = song + '/' + difficulty;
+      requireGate(
+        x.holds === y.holds && y.jacks <= x.jacks && y.peakKeys <= x.peakKeys + 1 && y.peakKeys <= 18,
+        id + ' hand load'
+      );
+      const priorHeads = new Set(prior.heads),
+        nowHeads = new Set(now.heads);
+      const added = now.heads.filter((t) => !priorHeads.has(t)),
+        removed = prior.heads.filter((t) => !nowHeads.has(t));
+      const summary = {
+        group,
+        song,
+        difficulty,
+        added: added.length,
+        removed: removed.length,
+        peakBefore: x.peakKeys,
+        peak: y.peakKeys,
+        jacksBefore: x.jacks,
+        jacks: y.jacks,
+      };
+      for (const [index, { cuts }] of references.entries()) {
+        const kind = index ? 'network' : 'flux';
+        const key = (field) => kind + field;
+        let matched = 0,
+          strict = 0,
+          supported = 0;
+        for (const [k, ref] of cuts.entries()) {
+          const offset = k * 24000;
+          const heads = charts.map((c) =>
+            c.heads.filter((t) => t >= offset && t < offset + 24000).map((t) => t - offset)
+          );
+          const measurements = heads.map((h) => measurement(h, ref));
+          for (const [i, score] of measurements.entries())
+            rows.push({ group, song, difficulty, start: k * 24, kind, revision: versions[i], ...score });
+          matched += measurements[2].matched - measurements[1].matched;
+          strict += measurements[2].strict - measurements[1].strict;
+          supported += matchAttacks(heads[2], ref, 25).filter(
+            ([i]) => !priorHeads.has(heads[2][i] + offset)
+          ).length;
+        }
+        Object.assign(summary, {
+          [key('Support')]: supported,
+          [key('Gain')]: matched,
+          [key('StrictGain')]: strict,
+        });
+      }
+      overview.push(summary);
+      delta += summary.fluxGain;
+      if (added.length || removed.length)
+        console.error(
+          id,
+          '+' + added.length,
+          '-' + removed.length,
+          summary.fluxSupport,
+          summary.fluxGain,
+          summary.networkGain
+        );
+    }
+    requireGate(delta >= 0, song + ' net loss');
+  }
+const transfer = overview.filter((r) => r.group !== 'development');
+for (const group of ['development', 'winter', 'owner', 'transfer']) {
+  const sample = group === 'transfer' ? transfer : overview.filter((r) => r.group === group);
+  const sum = (k) => sample.reduce((n, r) => n + r[k], 0);
+  const totals = Object.fromEntries(
+    [
+      'added',
+      'removed',
+      'fluxSupport',
+      'fluxGain',
+      'fluxStrictGain',
+      'networkSupport',
+      'networkGain',
+      'networkStrictGain',
+    ].map((k) => [k, sum(k)])
+  );
+  console.error(group, JSON.stringify(totals));
+  if (group === 'development' || group === 'transfer') {
+    requireGate(sum('fluxSupport') >= 0.7 * sum('added') && sum('added') > 0, group + ' addition support');
+    requireGate(sum('networkGain') >= 0, group + ' independent clock');
+  }
+}
+requireGate(transfer.reduce((s, r) => s + r.fluxSupport, 0) >= 10, 'ten supported new times on transfer');
+requireGate(
+  new Set(transfer.filter((r) => r.fluxGain > 0).map((r) => r.song)).size >= 2,
+  'multiple positive songs'
+);
+function csv(data) {
+  const header = Object.keys(data[0]);
+  return [header.join(','), ...data.map((r) => header.map((k) => r[k]).join(','))].join('\n') + '\n';
+}
+for (const [file, data] of [
+  ['windows', rows],
+  ['overview', overview],
+]) {
+  const path = join(process.argv[3] || root, file + '.csv');
+  if (process.argv[3]) writeFileSync(path, csv(data));
+  else assert.equal(readFileSync(path, 'utf8'), csv(data));
+}
+console.error(rows.length, 'rows from', overview.length / 4, 'whole recordings');
+if (errors.length) {
+  console.error('FAIL', errors);
+  process.exitCode = 1;
+} else console.error('PASS whole-song checks');
