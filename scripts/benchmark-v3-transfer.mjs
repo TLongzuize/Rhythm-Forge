@@ -1,0 +1,93 @@
+// Locked repository-audio checks. Compare the two V3 revisions and V2
+// on full songs. Score only the intervals in v3-groove/PROTOCOL.md.
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
+import { analyzeV3 } from '../src/v3/timeline.js';
+import { generateV3Set } from '../src/v3/engine.js';
+import { analyzeSamples, validateChart } from '../src/core.js';
+import { generateAllRfV2 } from '../src/rfgen-v2.js';
+import { measure } from './v3-geometry.mjs';
+import { compareAttacks, matchAttacks } from './onset-matching.mjs';
+
+const songs = [
+  'mega-hyper-ultrastorm',
+  'krampus-workshop',
+  'march-of-the-spoons',
+  'mountain-emperor',
+  'reawakening',
+  'jingle-bells'
+];
+const settings = { seed: 1337, mode: 'balanced', densityScale: 1, minConfidence: 0.1 };
+const rate = 22050,
+  rows = [];
+const hash = (bytes) => createHash('sha256').update(bytes).digest('hex');
+for (const song of songs) {
+  const raw = execFileSync(
+    'ffmpeg',
+    [
+      '-v',
+      'error',
+      '-i',
+      'public/winter/' + song + '.mp3',
+      '-ar',
+      String(rate),
+      '-ac',
+      '1',
+      '-f',
+      'f32le',
+      '-'
+    ],
+    { maxBuffer: 128e6 }
+  );
+  const pcm = new Float32Array(raw.buffer, raw.byteOffset, raw.length / 4);
+  const pcmHash = hash(raw);
+  const cuts = JSON.parse(
+    execFileSync('python3', ['scripts/reference-v3-pulse.py', '--transfer'], { input: raw })
+  );
+  const analysis = analyzeV3(pcm, rate);
+  const sets = ['v2', 'intonation-1', 'groove-1'].map((revision) => {
+    const charts =
+      revision === 'v2'
+        ? generateAllRfV2(analyzeSamples(pcm, rate), song, settings.seed, settings)
+        : generateV3Set(analysis, song, { ...settings, compositionRevision: revision });
+    assert.equal(hash(raw), pcmHash);
+    assert.equal(charts.length, 4);
+    for (const { chart, diagnostics } of charts) {
+      assert(validateChart(chart).valid && chart.notes.length);
+      if (revision !== 'v2') {
+        assert.equal(chart.generator.compositionRevision, revision);
+        assert(!diagnostics.report.counts.collisions && !diagnostics.report.counts.releaseConflicts);
+      }
+    }
+    return { revision, charts };
+  });
+  for (const { start, samples, targets } of cuts) {
+    const results = [];
+    for (const { revision, charts } of sets) {
+      for (const { chart } of charts) {
+        const notes = chart.notes.filter(
+          (n) => n.timeMs >= start * 1000 && n.timeMs < (start + samples / rate) * 1000
+        );
+        const heads = [...new Set(notes.map((n) => n.timeMs - start * 1000))];
+        const pairs = matchAttacks(heads, targets, 25);
+        const errors = pairs.map(([i, j]) => heads[i] - targets[j]);
+        const used = new Set(pairs.map(([, j]) => j));
+        results.push({
+          revision,
+          difficulty: chart.metadata.difficulty,
+          ...compareAttacks(heads, targets, 25),
+          strictMatches: matchAttacks(heads, targets, 10).length,
+          earlyOver10: errors.filter((e) => e < -10).length,
+          lateOver10: errors.filter((e) => e > 10).length,
+          misses: targets.filter((_, i) => !used.has(i)),
+          patterns: measure(notes),
+          heads
+        });
+      }
+    }
+    rows.push({ song, pcmHash, start, samples, targets, results });
+  }
+  console.error(song, pcm.length / rate, cuts.length);
+}
+console.log(JSON.stringify({ settings, rate, rows }, null, 2));

@@ -51,6 +51,18 @@ def transients(audio):
 
 
 def main():
+    if sys.argv[1] == '--transfer':
+        # Extract cues from each window, without chart data. The chart
+        # generator and this reference use the same full-song PCM bytes.
+        pcm = np.frombuffer(sys.stdin.buffer.read(), dtype='<f4')
+        cuts = []
+        for start in (32, 64):
+            audio = pcm[start * RATE:(start + 24) * RATE]
+            if len(audio) < RATE:
+                continue
+            cuts.append(dict(start=start, samples=len(audio), targets=transients(audio)))
+        print(json.dumps(cuts))
+        return
     root = Path(sys.argv[1])
     page = Path(sys.argv[2]).read_text()
     review = json.JSONDecoder().raw_decode(page[page.index('{"pairs":'):])[0]

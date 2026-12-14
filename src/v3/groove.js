@@ -64,6 +64,9 @@ export function guideTransients(groups, peaks, pulseCues, quiet, trace) {
       delta <= 8 ||
       delta > 44 ||
       e.timeMs !== time ||
+      // With a clear waveform edge, a short FFT can hear the start of a
+      // pluck almost a hop too early because the window straddles it.
+      (e.waveformEdge && e.confidence >= 0.6) ||
       e.trackedSustain ||
       e.tonalHoldEvidence ||
       e.holdEvidence

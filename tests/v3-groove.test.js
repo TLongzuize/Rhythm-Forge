@@ -40,6 +40,8 @@ test('retime a single mixed attack once, protecting rests, local pulse and holds
     return row.e.timeMs;
   };
   assert.equal(tryMove(), 1000);
+  assert.equal(tryMove({ waveformEdge: true, confidence: 0.97 }), 980);
+  assert.equal(tryMove({ waveformEdge: true, confidence: 0.3 }), 1000);
   assert.equal(tryMove(null, []), 980);
   assert.equal(tryMove(null, [980]), 980);
   assert.equal(tryMove(null, [1000], [{ startMs: 995, endMs: 1020 }]), 980);
