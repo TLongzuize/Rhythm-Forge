@@ -51,7 +51,7 @@ async function run() {
             document
               .querySelector('#listenstate')
               .textContent.includes(document.querySelector('#mix').options[i].textContent),
-          index
+          index,
         );
         const [expected, actual] = await page.evaluate((i) => {
           const data =
@@ -72,7 +72,7 @@ async function run() {
       }
       await pick('speed', 2);
       await page.waitForFunction(
-        () => window.lastPlayer.playbackRate.value === 0.5 && window.lastPlayer.loop
+        () => window.lastPlayer.playbackRate.value === 0.5 && window.lastPlayer.loop,
       );
       await page.locator('#next').click();
       assert(await page.locator('#stop').isDisabled());
@@ -81,7 +81,7 @@ async function run() {
         'PASS',
         engine,
         await page.locator('#song option:checked').textContent(),
-        'four overlay clocks at sample resolution'
+        'four overlay clocks at sample resolution',
       );
     }
     // Exercise the first wide gap and verify the global timestamp is
@@ -94,11 +94,11 @@ async function run() {
       if (!total) return;
       await gaps.first().click();
       const clock = await page.evaluate(() => {
-        const cut=cuts[document.querySelector('#song').selectedIndex];
-        return [from, Math.max(0, Math.min(cut.duration*1000-2000, Math.round(cut.gaps[0].t)-1000))];
+        const cut = cuts[document.querySelector('#song').selectedIndex];
+        return [from, Math.max(0, Math.min(cut.duration * 1000 - 2000, Math.round(cut.gaps[0].t) - 1000))];
       });
-      assert.equal(clock[0],clock[1]);
-      console.log('PASS omission review',total,clock[0]);
+      assert.equal(clock[0], clock[1]);
+      console.log('PASS omission review', total, clock[0]);
     }
     await seekGap(4);
     await listen();

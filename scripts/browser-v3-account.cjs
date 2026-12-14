@@ -8,8 +8,8 @@ async function run(url, mode) {
   try {
     const page = await browser.newPage({ reducedMotion: 'reduce' });
     const errors = [];
-    page.on('pageerror', e => errors.push(e.message));
-    page.on('console', msg => {
+    page.on('pageerror', (e) => errors.push(e.message));
+    page.on('console', (msg) => {
       if (msg.type() === 'error') console.log(msg.text());
     });
     if (mode === 'failure') {
@@ -60,7 +60,9 @@ async function run(url, mode) {
       await retry.click();
       await page.locator('.inline-error').filter({ hasText: 'Test account store unavailable' }).waitFor();
       assert.equal(await button.count(), 0);
-      await page.evaluate(() => { window.storageBlocked = false; });
+      await page.evaluate(() => {
+        window.storageBlocked = false;
+      });
       await retry.click();
     }
     await button.waitFor();
@@ -78,4 +80,7 @@ async function run(url, mode) {
     assert(['failure', 'pending'].includes(mode));
     await run(process.argv[2], mode);
   }
-})().catch(e => { console.error(e); process.exitCode = 1; });
+})().catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});

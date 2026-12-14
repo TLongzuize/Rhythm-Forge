@@ -36,7 +36,7 @@ mkdirSync(out, { recursive: true });
 for (const song of songs) {
   const saved = join('benchmarks/v3-lock/outputs', song + '.json');
   const known = strike && existsSync(saved) ? read(saved) : null;
-  const folder = [src, reserve, challenge].find(d=>existsSync(join(d,song+'.flux.json')));
+  const folder = [src, reserve, challenge].find((d) => existsSync(join(d, song + '.flux.json')));
   const ref = read(join(folder, song + '.flux.json'));
   if (!paths.has(ref.source) && !audio) continue;
   const file = paths.get(ref.source);

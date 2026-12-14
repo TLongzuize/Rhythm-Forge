@@ -16,13 +16,19 @@ for (const name of readdirSync(join(dir, 'outputs'))
   const { song, charts, source } = json(dir, 'outputs', name);
   const challenge = readdirSync(join(dir, 'references')).includes(song + '.flux.json');
   const reserve = readdirSync('benchmarks/v3-lock/references').includes(song + '.flux.json');
-  const group = challenge ? 'challenge' : reserve
-    ? 'reserve'
-    : ['galaxy', 'volatile-reaction'].includes(song)
-      ? 'development'
-      : 'transfer';
+  const group = challenge
+    ? 'challenge'
+    : reserve
+      ? 'reserve'
+      : ['galaxy', 'volatile-reaction'].includes(song)
+        ? 'development'
+        : 'transfer';
   for (const kind of ['flux', 'network']) {
-    const labels = json(challenge ? dir : reserve ? 'benchmarks/v3-lock' : 'benchmarks/v3-accents', 'references', song + '.' + kind + '.json');
+    const labels = json(
+      challenge ? dir : reserve ? 'benchmarks/v3-lock' : 'benchmarks/v3-accents',
+      'references',
+      song + '.' + kind + '.json',
+    );
     assert.equal(source, labels.source);
     for (const difficulty of ['hard', 'expert']) {
       const heads = versions.map(

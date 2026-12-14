@@ -31,7 +31,8 @@ if (strike)
     'the-ice-giants',
     'village-consort',
   ];
-if (strike) groups.challenge = ['jingle-calm','little-town','silent-night','the-machine-thinks','we-wish-you'];
+if (strike)
+  groups.challenge = ['jingle-calm', 'little-town', 'silent-night', 'the-machine-thinks', 'we-wish-you'];
 const versions = strike ? ['v2', 'accent-1', 'strike-2'] : ['v2', 'groove-1', 'accent-1'];
 const rows = [],
   overview = [],
@@ -53,17 +54,20 @@ for (const [group, songs] of Object.entries(groups))
     assert.deepEqual(raw.settings, { seed: 1337, densityScale: 1, mode: 'balanced', minConfidence: 0.1 });
     assert.equal(raw.charts.length, 12);
     const references = ['flux', 'network'].map((kind) =>
-      load(join(group === 'challenge' ? root : group === 'reserve' ? 'benchmarks/v3-lock' : priorRoot, 'references', song + '.' + kind + '.json')),
+      load(
+        join(
+          group === 'challenge' ? root : group === 'reserve' ? 'benchmarks/v3-lock' : priorRoot,
+          'references',
+          song + '.' + kind + '.json',
+        ),
+      ),
     );
     assert.equal(references[0].pcm, raw.pcm);
     assert.equal(references[0].cuts.length, references[1].cuts.length);
     for (const ref of references) assert.equal(ref.source, raw.source);
     if (strike && group !== 'challenge') {
       const base = load(join('benchmarks/v3-lock', 'outputs', song + '.json'));
-      assert.deepEqual(
-        raw.charts.slice(0, 8),
-        base.charts.slice(0, 8),
-      );
+      assert.deepEqual(raw.charts.slice(0, 8), base.charts.slice(0, 8));
     }
     let delta = 0;
     for (const difficulty of ['easy', 'normal', 'hard', 'expert']) {
@@ -194,12 +198,15 @@ for (const group of [...Object.keys(groups), 'transfer']) {
   );
   console.error(group, JSON.stringify(totals));
   if (strike && ['development', 'transfer', 'reserve', 'challenge'].includes(group)) {
-    requireGate(sum('fluxStrictGain') >= (['reserve','challenge'].includes(group) ? 10 : 1), group + ' strict gain');
+    requireGate(
+      sum('fluxStrictGain') >= (['reserve', 'challenge'].includes(group) ? 10 : 1),
+      group + ' strict gain',
+    );
     requireGate(sum('fluxGain') >= 0 && sum('networkGain') >= 0, group + ' standard matches');
-    if (['reserve','challenge'].includes(group))
+    if (['reserve', 'challenge'].includes(group))
       requireGate(
         new Set(sample.filter((r) => r.fluxStrictGain > 0).map((r) => r.song)).size >= 2,
-        group+' breadth',
+        group + ' breadth',
       );
   }
   if (!strike && (group === 'development' || group === 'transfer')) {
