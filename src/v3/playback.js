@@ -3,7 +3,7 @@
 // Keep the original bytes for persistence, hashing and future analysis.
 const MiB = 1024 * 1024;
 
-function mediaDuration(media, signal) {
+function mediaDuration(media, signal, expectedSrc = media.src) {
   return new Promise((resolve) => {
     const events = ['durationchange', 'loadedmetadata', 'canplay', 'error'];
     const finish = (value) => {
@@ -15,7 +15,8 @@ function mediaDuration(media, signal) {
     };
     const cancel = () => finish(null);
     const inspect = () => {
-      if (media.currentSrc !== media.src) return;
+      if (media.src !== expectedSrc) return cancel();
+      if (media.currentSrc !== expectedSrc) return;
       if (media.error) return cancel();
       if (media.readyState >= 1 && media.duration > 0 && Number.isFinite(media.duration))
         finish(media.duration * 1000);
@@ -112,4 +113,20 @@ export async function playbackCorrection(media, file, durationMs, signal, enqueu
       throw Error('Recording duration differs from chart');
     return playbackWave(audio, signal);
   });
+}
+
+// Linux WebKit sometimes rejects a valid local WAV during demuxing, even
+// for a single contiguous Blob. Reopen the same bytes via a fresh URL on
+// an explicit decode/source error only. The caller owns the URL lifetime.
+export async function installPlaybackWave(media, wave, signal, install, platform = globalThis.navigator) {
+  for (let attempt = 0; attempt < 4; attempt++) {
+    signal.throwIfAborted();
+    const url = install(wave);
+    if (!url || !unreliableMp3Seeks(platform)) return;
+    const duration = await mediaDuration(media, signal);
+    signal.throwIfAborted();
+    if (media.src !== url || media.currentSrc !== url || duration || ![3, 4].includes(media.error?.code))
+      return;
+    if (attempt === 3) throw Error('Unable to open temporary playback WAV');
+  }
 }

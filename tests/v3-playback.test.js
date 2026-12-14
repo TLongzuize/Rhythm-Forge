@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { playbackWave, playbackCorrection, unreliableMp3Seeks } from '../src/v3/playback.js';
+import { playbackWave, playbackCorrection, unreliableMp3Seeks, installPlaybackWave } from '../src/v3/playback.js';
 import { prepareV3Playback } from '../src/v3/client.js';
 
 function metadata(duration) {
@@ -116,4 +116,37 @@ test('only Linux WebKit takes the MP3 seek fallback even with accurate metadata'
   await playbackCorrection(metadata(165), new Blob(), 165000, signal, () => { queued = true; });
   assert.equal(queued, true);
   await assert.rejects(prepareV3Playback(metadata(165), { size: 33554433 }, 165000, signal), /budget/);
+});
+
+test('recover an explicit WebKit WAV error with the same bytes, bounded by loader ownership', async () => {
+  const platform = { vendor: 'Apple Computer, Inc.', platform: 'Linux x86_64' };
+  const wave = new Blob(['unchanged']);
+  async function trial(action, expected) {
+    const media = metadata(0);
+    const controller = new AbortController();
+    let tries = 0;
+    const result = installPlaybackWave(media, wave, controller.signal, blob => {
+      assert.equal(blob, wave);
+      const url = media.currentSrc = media.src = 'blob:take-' + ++tries;
+      media.error = { code: 4 };
+      if (action === 'success' && tries === 2) {
+        media.error = null;
+        media.duration = 1;
+      } else if (action === 'switch') {
+        queueMicrotask(() => { media.src = 'blob:new-song'; });
+      } else if (action === 'abort') {
+        queueMicrotask(() => controller.abort());
+      } else if (action === 'network') media.error.code = 2;
+      return url;
+    }, platform);
+    if (action === 'abort') await assert.rejects(result, { name: 'AbortError' });
+    else if (action === 'persistent') await assert.rejects(result, /temporary playback/);
+    else await result;
+    assert.equal(tries, expected);
+  }
+  await trial('success', 2);
+  await trial('abort', 1);
+  await trial('switch', 1);
+  await trial('network', 1);
+  await trial('persistent', 4);
 });

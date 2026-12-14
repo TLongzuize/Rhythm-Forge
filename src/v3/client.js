@@ -1,4 +1,4 @@
-import { playbackCorrection } from './playback.js';
+import { playbackCorrection, installPlaybackWave } from './playback.js';
 
 let cachedSource = null,
   cachedAnalysis = null,
@@ -12,8 +12,10 @@ function enqueueDecode(decode) {
   return task;
 }
 
-export function prepareV3Playback(media, file, durationMs, signal) {
-  return playbackCorrection(media, file, durationMs, signal, enqueueDecode);
+export async function prepareV3Playback(media, file, durationMs, signal, install) {
+  const wave = await playbackCorrection(media, file, durationMs, signal, enqueueDecode);
+  if (wave && install) await installPlaybackWave(media, wave, signal, install);
+  return wave;
 }
 
 function makeV3Worker() {

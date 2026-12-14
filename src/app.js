@@ -1804,14 +1804,25 @@ function startGame(chart=state.chart,reset=true,autoplay=null,extras={}){
   const loader=state.loader;
   const controller=loader.preparing=new AbortController();
   const active=()=>state.loader===loader&&state.screen==='loader'&&!controller.signal.aborted;
-  void prepareV3Playback(audio,file,chart.metadata.audioDurationMs,controller.signal).then(wave=>{
-    if(!active()||!wave)return;
+  const originalSource=source;
+  controller.signal.addEventListener('abort',()=>{
+    if(source!==originalSource&&source===correctedV3Url)releaseV3Playback();
+  },{once:true});
+  void prepareV3Playback(audio,file,chart.metadata.audioDurationMs,controller.signal,wave=>{
+    if(!active())return;
     const url=URL.createObjectURL(wave);
     releaseV3Playback();
     source=correctedV3Url=url;
     prepareGameAudio(source);
+    return url;
   }).catch(()=>{
-    if(active())showToast('Playback duration may be inaccurate. Try importing a WAV copy.');
+    if(!active())return;
+    if(source!==originalSource&&source===correctedV3Url){
+      releaseV3Playback();
+      source=originalSource;
+      prepareGameAudio(source);
+    }
+    showToast('Playback timing may be inaccurate. Try importing a WAV copy.');
   }).finally(()=>{
     if(!active())return;
     loader.preparing=null;

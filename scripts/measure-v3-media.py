@@ -140,12 +140,16 @@ def run(path, engine, points, pcm_control=False):
                     try:
                         result = page.evaluate("""async ({enabled,seek,source})=>{
                         const url=URL.createObjectURL(new Blob([source],{type:'text/javascript'}));
-                        const {playbackCorrection,playbackWave}=await import(url);
+                        const {playbackCorrection,playbackWave,installPlaybackWave}=await import(url);
                         const input=document.querySelector('input').files[0];
                         const file=new Blob([await input.arrayBuffer()],{type:'audio/mpeg'});
                         const audio=await new OfflineAudioContext(1,1,22050).decodeAudioData(await file.arrayBuffer());
                         const a=window.a=document.body.appendChild(document.createElement('audio'));
                         a.preload='auto';
+                        const events=[];
+                        for(const name of ['loadstart','loadedmetadata','durationchange','canplay','error','stalled','suspend','abort']){
+                            a.addEventListener(name,()=>events.push([name,a.duration,a.readyState,a.error?.code]));
+                        }
                         a.src=URL.createObjectURL(file);
                         const start=performance.now();
                         const signal=new AbortController().signal;
@@ -153,13 +157,24 @@ def run(path, engine, points, pcm_control=False):
                             ? await playbackWave(audio,signal)
                             : enabled && await playbackCorrection(a,file,Math.round(audio.duration*1000),
                                 signal, fn=>fn());
-                        if(wave) a.src=URL.createObjectURL(wave);
+                        let attempts=0;
+                        if(wave) await installPlaybackWave(a,wave,signal,blob=>{
+                            const previous=a.src;
+                            a.src=URL.createObjectURL(blob);
+                            URL.revokeObjectURL(previous);
+                            attempts++;
+                            return a.src;
+                        });
                         const ready=async()=>{
                             for(let i=0;i<240;i++){
                                 if(a.currentSrc===a.src && a.readyState>=1 && a.duration>0)return;
                                 await new Promise(r=>setTimeout(r,25));
                             }
-                            throw Error('Missing media metadata');
+                            throw Error('Missing media metadata '+JSON.stringify({
+                                events, current:a.currentSrc===a.src, duration:a.duration,
+                                ready:a.readyState, network:a.networkState, error:a.error?.message,
+                                wave:wave?.size || 0
+                            }));
                         };
                         await ready();
                         const elapsedMs=Math.round(performance.now()-start);
@@ -170,7 +185,7 @@ def run(path, engine, points, pcm_control=False):
                             setTimeout(()=>reject(Error('seek')),7000);
                         });
                         if(Math.abs(seek-a.currentTime)>.25) throw Error('seek to wrong time');
-                        return {enabled,seek,elapsedMs,waveBytes:wave?.size||0,duration:a.duration,
+                        return {enabled,seek,elapsedMs,attempts,waveBytes:wave?.size||0,duration:a.duration,
                             decoded:audio.duration};
                         }""", dict(enabled=enabled, seek=seek, source=source))
                         result['samples'] = measure(ref, *record(page, env))
