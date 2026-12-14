@@ -25,6 +25,7 @@ th{font-weight:500;color:#bfcfe6}tr:last-child{color:#77e2c5}#errors{display:fle
 <p><span style="color:#77e2c5">●</span> Khớp trong 10 ms　<span style="color:#ffc473">●</span> Lệch 10–25 ms　<span style="color:#ff8795">×</span> Chưa ghép được　<span style="color:#afb7ca">◇</span> Nốt khác. Số âm là sớm, số dương là muộn, đơn vị ms.</p>
 <h3>Mốc chưa ghép được của V3 mới</h3>
 <div id="errors"></div>
+<!--LISTEN-->
 <p>Chọn mốc để xem hai giây xung quanh. Thời gian theo bài gốc. Volatile Reaction dùng chart tạo từ đoạn cắt, Galaxy Collapse dùng chart tạo từ cả bài. Trang không chứa âm thanh.</p>
 </main>
 <script>
@@ -35,6 +36,7 @@ const fmt=t=>Math.floor(t/60)+':'+(t%60).toFixed(2).padStart(5,'0');
 for(const cut of cuts)el('song').add(new Option(cut.title+' · '+cut.difficulty));
 let from=0;
 function draw(){
+ document.dispatchEvent(new Event('timingchange'));
  const cut=cuts[el('song').selectedIndex],data=cut.measurements[el('kind').selectedIndex];
  const {ref,scores}=data;
  document.querySelector('tbody').innerHTML=scores.map((s,i)=>'<tr>'+[labels[i],s.strict+'/'+ref.length,s.matched+'/'+ref.length,s.missedReferences,s.unmatchedHeads,s.medianErrorMs.toFixed(1)+' ms',s.p95ErrorMs.toFixed(1)+' ms'].map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('');
@@ -77,4 +79,6 @@ function draw(){
 el('song').onchange=()=>{from=0;draw();};el('kind').onchange=draw;
 el('prev').onclick=()=>{from-=2000;draw();};el('next').onclick=()=>{from+=2000;draw();};
 draw();
-</script></html>
+</script>
+<!--LISTEN_SCRIPT-->
+</html>

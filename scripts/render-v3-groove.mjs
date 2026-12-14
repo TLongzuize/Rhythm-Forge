@@ -1,5 +1,5 @@
-// Generate a small audio-free local timeline from exactly the three scored
-// review pairs. Never include the source recording or the blind letter key.
+// Generate the local timing review. Audio is opt-in and limited to the
+// licensed Volatile excerpt. Never include the owner's MP3 or the blind key.
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { matchAttacks, compareAttacks } from './onset-matching.mjs';
@@ -7,9 +7,11 @@ const [input, output] = process.argv.slice(2);
 assert(output, 'Use the local groove review HTML and a new HTML destination');
 const read = file => JSON.parse(readFileSync('benchmarks/' + file + '.json'));
 const keys = readFileSync(input, 'utf8').split('\n').find(s => s.startsWith('const data='));
-const { candidate, pairs } = JSON.parse(keys.slice('const data='.length, -1));
-assert.equal(candidate, 'groove-1');
-const raw = read('v3-groove/timing');
+const payload = JSON.parse(keys.slice('const data='.length, -1));
+const { candidate, pairs } = payload;
+assert(['accent-1', 'groove-1'].includes(candidate));
+const accent = candidate === 'accent-1';
+const raw = read(accent ? 'v3-accents/timing' : 'v3-groove/timing');
 const targets = read('v3-pulse/targets');
 function score(heads, ref) {
   const pairs = matchAttacks(heads, ref, 25);
@@ -36,9 +38,35 @@ const cuts = pairs.slice(0, 3).map(({ title, first, charts }, i) => {
     title, difficulty, start, duration: i ? 20 : 24,
     measurements: sources.map(ref => ({
       ref,
-      scores: [heads('v2'), previous('intonation-1').heads, heads(candidate)].map(h => score(h, ref))
+      scores: [heads('v2'), previous(accent ? 'groove-1' : 'intonation-1').heads, heads(candidate)].map(h => score(h, ref))
     }))
   };
 });
-const template = readFileSync('benchmarks/v3-groove/timeline.html', 'utf8');
+let template = readFileSync('benchmarks/v3-groove/timeline.html', 'utf8');
+if (process.argv.includes('--listen')) {
+  assert(accent && payload.original && payload.wav);
+  // Compare the same sound generated from an excerpt or with full context.
+  const full = read('v3-accents/outputs/volatile-reaction');
+  cuts[0].title += ' (đoạn cắt)';
+  for(const difficulty of ['hard','expert']){
+    const sets = ['v2','groove-1',candidate].map(revision=>
+      full.charts.find(r=>r.revision===revision && r.difficulty===difficulty).heads
+        .filter(t=>t>=20000 && t<44000).map(t=>t-20000));
+    cuts.push({title:'Volatile Reaction (cả bài)',difficulty,start:20,duration:24,
+      measurements: cuts[0].measurements.map(({ref})=>({ref,scores:sets.map(h=>score(h,ref))}))});
+  }
+  // Only the licensed Volatile WAV and the Galaxy identity/alignment metadata.
+  const {sha256,bytes,block,probes,start,frames} = payload.original;
+  const audio = { original:{sha256,bytes,block,probes,start,frames}, hash:payload.hash, wav:payload.wav };
+  const markup = readFileSync('benchmarks/v3-accents/listen.html','utf8');
+  const script = readFileSync('benchmarks/v3-accents/listen.js','utf8')
+    .replace('/*AUDIO_ALIGNMENT*/', () => readFileSync('benchmarks/v3-recovery/audio-alignment.js','utf8'))
+    .replace('/*SOURCES*/null', () => JSON.stringify(audio).replaceAll('<','\\u003c'));
+  template = template.replace('<!--LISTEN-->','')
+    .replace('Ba cặp đã đo trong bài chơi thử.', 'So V2 mặc định với V3 groove-1 và accent-1 trên cùng đoạn nhạc.')
+    .replace('Volatile Reaction dùng chart tạo từ đoạn cắt, Galaxy Collapse dùng chart tạo từ cả bài.', 'Galaxy dùng chart tạo từ cả bài. Volatile có thêm lựa chọn chart tạo từ đoạn cắt để đối chiếu.')
+    .replace('<button id="prev">', () => markup+'<button id="prev">')
+    .replace('<!--LISTEN_SCRIPT-->', () => '<script>'+script+'</script>')
+    .replace(' Trang không chứa âm thanh.', '');
+}
 writeFileSync(output, template.replace('/*DATA*/', () => JSON.stringify(cuts).replaceAll('<', '\\u003c')), {flag:'wx'});

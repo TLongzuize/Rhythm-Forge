@@ -11,10 +11,11 @@ import { generateAllRfV2 } from '../src/rfgen-v2.js';
 import { analyzeSamples, validateChart } from '../src/core.js';
 
 const [audio, lite, destination, option] = process.argv.slice(2);
-const groove = option === '--groove';
+const accent = option === '--accent';
+const groove = accent || option === '--groove';
 const compareDefault = groove || option === '--intonation';
 assert(!option || option === '--pulse' || compareDefault);
-const versions = compareDefault ? ['v2',groove ? 'groove-1' : 'intonation-1'] : option ? ['recovery-1','pulse-1'] : ['contour-1','recovery-1'];
+const versions = compareDefault ? ['v2',accent ? 'accent-1' : groove ? 'groove-1' : 'intonation-1'] : option ? ['recovery-1','pulse-1'] : ['contour-1','recovery-1'];
 // With the AB / BA / AB instructions each Galaxy side should get one
 // first exposure. Keep the assignment hidden until after the player votes.
 const galaxyFirst = randomInt(2);
@@ -105,7 +106,7 @@ for (const track of compareDefault ? ['volatile','galaxy','fairy'] : ['volatile'
         }));
       const chart = {
         schemaVersion: 1,
-        chartId: (groove ? 'groove-review-' : compareDefault ? 'intonation-review-' : option ? 'pulse-review-' : 'review-') + pairs.length + '-' + i,
+        chartId: (accent ? 'accent-review-' : groove ? 'groove-review-' : compareDefault ? 'intonation-review-' : option ? 'pulse-review-' : 'review-') + pairs.length + '-' + i,
         metadata: {
           difficulty: source.metadata.difficulty,
           title: title + ' · ' + 'AB'[i],
@@ -133,7 +134,8 @@ const data = {
   wav: wav.toString('base64'),
   player: readFileSync(lite).toString('base64'),
 };
-const template = readFileSync('benchmarks/v3-recovery/player.html', 'utf8');
+const template = readFileSync('benchmarks/v3-recovery/player.html', 'utf8')
+  .replace('/*AUDIO_ALIGNMENT*/', () => readFileSync('benchmarks/v3-recovery/audio-alignment.js', 'utf8').trimEnd());
 writeFileSync(
   destination,
   template.replace('/*LOCAL_DATA*/', () => JSON.stringify(data)),
