@@ -1,3 +1,4 @@
+import { recoverAccents } from './groove.js';
 import { interpretTimeline } from './timeline.js';
 import { composeV3, addV3DensityDetail, prepareV3Composition, technicalRhythm,
   V3_COMPOSITION_REVISION, V3_PHRASE_REVISION, V3_SPECTRAL_REVISION, V3_CONTOUR_REVISION, V3_RECOVERY_REVISION, V3_PULSE_REVISION, V3_LINE_REVISION, V3_GROOVE_REVISION, V3_PROFILES } from './composer.js';
@@ -5,7 +6,8 @@ import { assessV3, layoutUtility, measureV3Workload, phraseLayoutUtility, rateV3
 import { effortBudget, V3_POLICY_REVISION } from './effort.js';
 import { arrangeV3Technical } from './arrangement.js';
 
-export const V3_ENGINE_REVISION = V3_GROOVE_REVISION;
+const V3_ACCENT_REVISION = 'accent-1';
+export const V3_ENGINE_REVISION = V3_ACCENT_REVISION;
 
 export function generateV3(timeline, title, opts = {}) {
   const {
@@ -18,9 +20,10 @@ export function generateV3(timeline, title, opts = {}) {
   const compositionRevision = opts.compositionRevision ??
     (effort === undefined ? V3_ENGINE_REVISION : 'event-1');
   if (!['event-1', 'articulation-1', 'articulation-2', 'articulation-3',
-    V3_COMPOSITION_REVISION, 'context-1', V3_PHRASE_REVISION, V3_SPECTRAL_REVISION, V3_CONTOUR_REVISION, V3_RECOVERY_REVISION, V3_PULSE_REVISION, V3_LINE_REVISION, V3_ENGINE_REVISION].includes(compositionRevision))
+    V3_COMPOSITION_REVISION, 'context-1', V3_PHRASE_REVISION, V3_SPECTRAL_REVISION, V3_CONTOUR_REVISION, V3_RECOVERY_REVISION, V3_PULSE_REVISION, V3_LINE_REVISION, V3_GROOVE_REVISION, V3_ACCENT_REVISION].includes(compositionRevision))
     throw Error('Unknown V3 composition revision.');
-  const lines = compositionRevision === V3_LINE_REVISION || compositionRevision === V3_GROOVE_REVISION;
+  const accent = compositionRevision === V3_ACCENT_REVISION;
+  const lines = accent || compositionRevision === V3_LINE_REVISION || compositionRevision === V3_GROOVE_REVISION;
   const pulsePlan = lines || compositionRevision === V3_PULSE_REVISION;
   const recovery = pulsePlan || compositionRevision === V3_RECOVERY_REVISION;
   const sourceEvents = opts.traceEvents ? [
@@ -49,7 +52,7 @@ export function generateV3(timeline, title, opts = {}) {
       lines:{ ...timeline.lines, cues:outsideBends(timeline.lines.cues) } };
   }
   const coreRevision = contextual || phraseRevision && !phrasePlan
-    ? V3_COMPOSITION_REVISION : compositionRevision;
+    ? V3_COMPOSITION_REVISION : accent ? V3_GROOVE_REVISION : compositionRevision;
   const densityScale = Math.max(0.55, Math.min(1.45, opts.densityScale ?? 1));
   const addDetail = effort === undefined && densityScale > 1 && (difficulty === 'hard' || difficulty === 'expert');
   const coreOptions = { ...opts, difficulty, mode, compositionRevision: coreRevision, densityScale: addDetail ? 1 : densityScale };
@@ -86,8 +89,12 @@ export function generateV3(timeline, title, opts = {}) {
   const core = searchOptions === coreOptions ? best.notes :
     composeV3(timeline, coreOptions, best.variation, rhythmEvidence);
   const arranged = contextual ? arrangeV3Technical(core, timeline, coreOptions, profile) : { notes: core };
+  // Accent decisions are local to the winning layout. Density above 1×
+  // extends that same chart and cannot remove a recovered entrance.
+  const edits = accent && sourceEvents ? [] : undefined;
+  const base = accent ? recoverAccents(timeline, arranged.notes, coreOptions, edits) : arranged.notes;
   const notes = addDetail
-    ? addV3DensityDetail(timeline, arranged.notes, {...opts, difficulty, mode, densityScale}, rhythmEvidence) : arranged.notes;
+    ? addV3DensityDetail(timeline, base, {...opts, difficulty, mode, densityScale}, rhythmEvidence) : base;
   const report = notes === best.notes ? best.report : assessV3(notes, timeline, profile);
   const workload = notes === best.notes ? best.workload : phrasePlan ? measureV3Workload(notes, profile) : undefined;
   // Identify the actual layout as well as its difficulty.
@@ -114,8 +121,18 @@ export function generateV3(timeline, title, opts = {}) {
       if (!byTime.has(note.timeMs)) byTime.set(note.timeMs, []);
       byTime.get(note.timeMs).push(note);
     }
+    const displaced = new Set();
+    for (const { note, drop } of edits ?? []) {
+      for (const prior of drop) displaced.add(prior.timeMs);
+      eventTrace.set(note, {
+        id: 'accent-' + note.timeMs, sourceMs:note.timeMs, refinedMs:note.timeMs,
+        decision: 'selected', replacedTimes: drop.map(n => n.timeMs), plannedWidth: 1
+      });
+    }
     lineage = [...new Set(eventTrace.values())].map(row => {
       const final = byTime.get(Math.round(row.refinedMs)) ?? [];
+      if (!final.length && displaced.has(Math.round(row.refinedMs)) && row.decision === 'selected')
+        row.decision = 'replaced-by-accent';
       if (final.length && row.decision !== 'selected') row.decision = 'optional-detail-or-arrangement';
       if (final.length && row.plannedWidth > final.length) row.chordDecision = 'displaced-for-hold';
       return { ...row, finalMs:final[0]?.timeMs ?? null, timingAdjustmentMs:final.length ?
