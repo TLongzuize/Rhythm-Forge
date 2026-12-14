@@ -1,5 +1,6 @@
 // Generate the local timing review. Audio is opt-in and limited to the
 // licensed Volatile excerpt. Never include the owner's MP3 or the blind key.
+import { sharedAttacks } from './shared-attacks.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { matchAttacks, compareAttacks } from './onset-matching.mjs';
@@ -55,6 +56,16 @@ if (process.argv.includes('--listen')) {
         .filter(t=>t>=20000 && t<44000).map(t=>t-20000));
     cuts.push({title:'Volatile Reaction (cả bài)',difficulty,start:20,duration:24,
       measurements: cuts[0].measurements.map(({ref})=>({ref,scores:sets.map(h=>score(h,ref))}))});
+  }
+  // Identify the same shared omissions as the offline audit. For the
+  // isolated clip use its own chart, never the whole-file selection.
+  for (const cut of cuts) {
+    const [flux, network] = cut.measurements;
+    const row = flux.scores[2];
+    const heads = [...row.times.filter(t => t !== null), ...row.others].sort((a,b) => a-b);
+    cut.gaps = sharedAttacks(heads, flux.ref, network.ref).events.filter(
+      e => ['early','late','gap'].includes(e.kind)
+    );
   }
   // Only the licensed Volatile WAV and the Galaxy identity/alignment metadata.
   const {sha256,bytes,block,probes,start,frames} = payload.original;

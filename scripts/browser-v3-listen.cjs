@@ -84,6 +84,23 @@ async function run() {
         'four overlay clocks at sample resolution'
       );
     }
+    // Exercise the first wide gap and verify the global timestamp is
+    // converted to the correct two-second window of the current file.
+    const bounded = await page.locator('p').filter({ hasText: 'strike-2' }).count();
+    async function seekGap(expected) {
+      const gaps = page.locator('#gaps button');
+      const total = await gaps.count();
+      if (bounded) assert.equal(total, expected);
+      if (!total) return;
+      await gaps.first().click();
+      const clock = await page.evaluate(() => {
+        const cut=cuts[document.querySelector('#song').selectedIndex];
+        return [from, Math.max(0, Math.min(cut.duration*1000-2000, Math.round(cut.gaps[0].t)-1000))];
+      });
+      assert.equal(clock[0],clock[1]);
+      console.log('PASS omission review',total,clock[0]);
+    }
+    await seekGap(4);
     await listen();
     await pick('song', 1);
     assert(await page.locator('#listen').isDisabled());
@@ -94,8 +111,10 @@ async function run() {
     if (mp3) {
       await input.setInputFiles(mp3);
       await page.locator('#listenstate').filter({ hasText: 'Đã căn' }).waitFor();
+      await seekGap(1);
       await listen();
       await pick('song', 2);
+      await seekGap(0);
       if (wav) await input.setInputFiles(wav);
       await page.locator('#listenstate').filter({ hasText: 'Đã căn' }).waitFor();
       await pick('kind', 1);
@@ -103,6 +122,7 @@ async function run() {
     }
     for (const i of [3, 4]) {
       await pick('song', i);
+      await seekGap(i === 3 ? 7 : 6);
       await listen();
     }
     await page.locator('#loop').uncheck();

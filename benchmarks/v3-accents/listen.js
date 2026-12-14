@@ -24,6 +24,17 @@
     stop();
     el('galaxysource').hidden=!isGalaxy();
     el('listen').disabled=isGalaxy()&&!localSong;
+    const cut=cuts[el('song').selectedIndex];
+    const gaps=el('gaps');
+    gaps.replaceChildren();
+    const label={gap:'Trống',early:'Nốt gần nhất sớm',late:'Nốt gần nhất muộn'};
+    for(const {t,kind} of cut.gaps){
+      const b=document.createElement('button');
+      b.textContent=fmt(cut.start+t/1000)+' · '+label[kind];
+      b.onclick=()=>{from=Math.round(t)-1000;draw();};
+      gaps.append(b);
+    }
+    if(!cut.gaps.length)gaps.textContent='Không có mốc nào thỏa cả hai điều kiện.';
     const {scores}=current();
     const past=new Set(heads(scores[1]));
     const changes=heads(scores[2]).filter(t=>!past.has(t));

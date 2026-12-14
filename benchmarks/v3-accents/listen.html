@@ -4,7 +4,7 @@
 #audition p{margin:.55rem 0}#audition a{color:#77e2c5}
 #audition button{margin:4px 4px 4px 0}#audition input[type=file]{display:block;max-width:100%}
 #listen{background:#77e2c5;color:#0d1727;font-weight:650}#listenstate{color:#a3e1df}
-#changes{display:flex;flex-wrap:wrap}#audition small{letter-spacing:0;color:#c0ccdf}
+#changes,#gaps{display:flex;flex-wrap:wrap}#audition small{letter-spacing:0;color:#c0ccdf}
 </style>
 <h2>Nghe cùng đoạn, đổi bản nốt</h2>
 <p>Mỗi lần đánh có một tiếng gõ, kể cả hợp âm. Chọn nhạc gốc để nghe riêng tiếng nhạc. Mỗi lượt dùng hai giây đang xem bên dưới.</p>
@@ -15,6 +15,9 @@
 <label><input type="checkbox" id="loop"> Lặp đoạn</label>
 <div><button id="listen">Nghe đoạn</button><button id="stop" disabled>Dừng</button></div>
 <p role="status" id="listenstate"></p>
+<b>Mốc cần nghe lại</b>
+<p>Hai cách đo cùng thấy tiếng nhạc nhưng V3 mới không có nốt trong vòng 25 ms quanh mỗi mốc. “Trống” nghĩa là không có nốt nào cách trung điểm 60 ms trở xuống. Hãy nghe nhạc gốc trước khi quyết định tiếng này có đáng chơi không.</p>
+<div id="gaps"></div>
 <b>Chỗ V3 thay đổi</b><div id="changes"></div>
 <small>Chậm lại sẽ hạ cao độ. File Galaxy chỉ được xử lý tại máy. Bản ghi <a href="https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1400039">Volatile Reaction</a> của Kevin MacLeod theo <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Đã trích giây 20–44, chuyển sang WAV mono và thêm tùy chọn tiếng gõ.</small>
 </section>
