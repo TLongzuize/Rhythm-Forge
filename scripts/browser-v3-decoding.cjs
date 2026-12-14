@@ -15,9 +15,16 @@ const { filename } = read('benchmarks/v3-player-acceptance/exports/results.json'
 const ref = read('benchmarks/v3-event-validation/networks.json').rows.find(
   (r) => r.start === 200 && r.agreement.length === 149
 );
-const flux = read('benchmarks/v3-pulse/targets.json').galaxy.map((t) => t + 200000);
-const file = join(root, filename);
-assert.equal(sha(readFileSync(file)), ref.sourceSha256);
+const first = mode === 'volatile';
+const startMs = first ? 20000 : 200000;
+const endMs = first ? 44000 : 220000;
+const labels = read('benchmarks/v3-pulse/targets.json');
+const flux = (first ? labels.volatile : labels.galaxy).map((t) => t + startMs);
+const file = first ? 'public/winter/volatile-reaction.mp3' : join(root, filename);
+assert.equal(
+  sha(readFileSync(file)),
+  first ? '8d372ccf129bc82c8b9a67a0e65f63af28a781e9bf98cd2c9a87326017b95b50' : ref.sourceSha256
+);
 const pcm = execFileSync(
   'ffmpeg',
   ['-v', 'error', '-i', file, '-ar', '22050', '-ac', '1', '-f', 'f32le', '-'],
@@ -103,11 +110,8 @@ async function run() {
     const results = [];
     for (const chart of charts.slice(2)) {
       assert.equal(chart.generator.compositionRevision, 'groove-1');
-      const heads = [...new Set(chart.notes.map((n) => n.timeMs).filter((t) => t >= 200000 && t < 220000))];
-      for (const [source, targets] of [
-        ['network', ref.agreement],
-        ['flux', flux]
-      ]) {
+      const heads = [...new Set(chart.notes.map((n) => n.timeMs).filter((t) => t >= startMs && t < endMs))];
+      for (const [source, targets] of [...(first ? [] : [['network', ref.agreement]]), ['flux', flux]]) {
         results.push({
           difficulty: chart.metadata.difficulty,
           resourceClass: chart.generator.resourceClass,
@@ -119,7 +123,7 @@ async function run() {
       }
     }
     // Compare two channels downmixed by the same Web Audio graph as the client.
-    const reference = [40, 200, 216, 300].map((t) => ({
+    const reference = (first ? [20, 32, 44, 80] : [40, 200, 216, 300]).map((t) => ({
       t,
       ref: Array.from(mix.subarray(t * 22050, t * 22050 + 4096))
     }));
@@ -168,7 +172,7 @@ async function run() {
     for (const row of results) {
       const chart = charts.find((c) => c.metadata.difficulty === row.difficulty);
       const heads = [
-        ...new Set(chart.notes.map((n) => n.timeMs - lagMs).filter((t) => t >= 200000 && t < 220000))
+        ...new Set(chart.notes.map((n) => n.timeMs - lagMs).filter((t) => t >= startMs && t < endMs))
       ];
       const targets = row.source === 'flux' ? flux : ref.agreement;
       row.inDecodedClock = {
@@ -197,7 +201,10 @@ async function run() {
         );
       }
     });
-    const track = page.locator('.lz-card').filter({ hasText: 'Galaxy_Collapse' }).first();
+    const track = page
+      .locator('.lz-card')
+      .filter({ hasText: first ? 'volatile-reaction' : 'Galaxy_Collapse' })
+      .first();
     const select = async () => {
       await track.click();
       await page.getByRole('button', { name: 'Play', exact: true }).first().click();

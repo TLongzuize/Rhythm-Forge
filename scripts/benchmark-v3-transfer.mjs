@@ -1,5 +1,6 @@
 // Locked repository-audio checks. Compare the two V3 revisions and V2
 // on full songs. Score only the intervals in v3-groove/PROTOCOL.md.
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
@@ -22,7 +23,8 @@ const settings = { seed: 1337, mode: 'balanced', densityScale: 1, minConfidence:
 const rate = 22050,
   rows = [];
 const hash = (bytes) => createHash('sha256').update(bytes).digest('hex');
-for (const song of songs) {
+const first = process.argv.includes('--volatile');
+for (const song of first ? ['volatile-reaction'] : songs) {
   const raw = execFileSync(
     'ffmpeg',
     [
@@ -42,9 +44,13 @@ for (const song of songs) {
   );
   const pcm = new Float32Array(raw.buffer, raw.byteOffset, raw.length / 4);
   const pcmHash = hash(raw);
-  const cuts = JSON.parse(
-    execFileSync('python3', ['scripts/reference-v3-pulse.py', '--transfer'], { input: raw })
-  );
+  const labels = JSON.parse(readFileSync('benchmarks/v3-pulse/targets.json'));
+  const cuts = first
+    ? [
+        { start: 20, samples: 24 * rate, targets: labels.volatile },
+        { start: 80, samples: 24 * rate, targets: labels.volatileReserve }
+      ]
+    : JSON.parse(execFileSync('python3', ['scripts/reference-v3-pulse.py', '--transfer'], { input: raw }));
   const analysis = analyzeV3(pcm, rate);
   const sets = ['v2', 'intonation-1', 'groove-1'].map((revision) => {
     const charts =
