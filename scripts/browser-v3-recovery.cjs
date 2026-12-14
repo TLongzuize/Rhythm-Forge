@@ -14,10 +14,18 @@ async function run() {
     const errors = [],
       external = [];
     page.on('pageerror', (err) => errors.push(err.message));
+    page.on('crash', () => console.error('Review page crashed'));
+    page.on('console', msg => {
+      if (msg.type() === 'error') console.error('Review console', msg.text().slice(0, 160));
+    });
     page.on('request', (r) => {
       if (/^https?:/.test(r.url()) && r.url() !== url) external.push(r.url().slice(0, 120));
     });
     page.setDefaultTimeout(20000);
+    const complete = process.env.RF_REVIEW_COMPLETE === '1';
+    if (complete) await page.addInitScript(() => {
+      localStorage.setItem('rf-settings', JSON.stringify({ noFail: true, rate: 1 }));
+    });
     await page.goto(url);
     const input = page.locator('#audio');
     await input.setInputFiles({ name: 'wrong.wav', mimeType: 'audio/wav', buffer: Buffer.from('invalid') });
@@ -69,11 +77,15 @@ async function run() {
       try {
         await f.locator('[data-action=loader-start], #game-canvas').first().waitFor();
       } catch (error) {
-        console.error('Review startup', i + 1, side, await page.locator('#error').textContent(), errors);
+        console.error('Review startup', i + 1, side, errors);
         throw error;
       }
-      if (await f.locator('[data-action=loader-start]').isVisible())
+      if (await f.locator('[data-action=loader-start]').isVisible()) {
+        const count = await page.evaluate(([pair, take]) => data.pairs[pair].charts[take].notes.length, [i, side]);
+        const value = await f.locator('.ol-center dd').last().textContent();
+        assert.equal(Number(value.split('·').at(-1)), count, 'stale chart in loader');
         await f.locator('[data-action=loader-start]').click();
+      }
       await f.locator('#game-canvas').waitFor();
       if (await f.locator('[data-action=resume-audio]').isVisible())
         await f.locator('[data-action=resume-audio]').click();
@@ -91,9 +103,18 @@ async function run() {
         assert(mark.startsWith('Cặp ' + (i + 1) + ' · ' + 'AB'[side] + ' · ' + (i===1 || i===2 ? '3:' : '0:')), mark);
         assert.match(mark, /[0-5]\d\.\d{2}\n$/);
       }
+      if (complete && i === 0 && side === 0) {
+        await frame.waitForFunction(() => document.querySelector('#global-audio')?.currentTime > 12);
+        await f.locator('.osu-results').waitFor();
+        assert(await frame.locator('#global-audio').evaluate(el => el.ended));
+        console.log('Finished first take through the results screen');
+      }
       console.log('PASS', engine, i + 1, 'AB'[side], duration, Date.now() - started, 'ms');
       await page.locator('#back').click();
-      await page.locator('iframe').waitFor({ state: 'detached' });
+      await page.locator('iframe').waitFor({ state: 'hidden' });
+      assert.equal(await page.locator('iframe').count(), 1, 'preserve the warm player');
+      assert.equal(await f.locator('#game-canvas').count(), 0, 'old game still active');
+      assert(await f.locator('audio,video').evaluateAll(nodes => nodes.every(m => m.paused)), 'hidden audio');
     }
     if (mp3 && await page.locator('#feedback').isVisible()) {
       await page.locator('#votes select').nth(1).selectOption('Hòa');

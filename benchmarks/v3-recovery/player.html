@@ -133,8 +133,31 @@ el('audio').onchange=async e=>{
    if(seq===generation)state.textContent='Không thể đọc hoặc căn thời gian. Hãy dùng galaxy.wav trong rc-playtest trên trình duyệt khác.';
  }
 };
+// Keep a single Lite instance between completed takes. Repeatedly
+// discarding a playing frame can stall native media on Linux WebKit.
+const generatorLink='.lz-top [data-screen="generator"], .rf-mobile-menu [data-screen="generator"]';
+let parked,activeKeys,loadedSong,take=0;
 function back(){
- el('mark').onclick=null;el('mark').disabled=true;frame?.remove();frame=null;menu.hidden=false;el('game').hidden=true;
+ take++;
+ const old=frame;
+ frame=null;
+ el('mark').onclick=null;el('mark').disabled=true;
+ // An in-flight chart import can still render after the menu is shown.
+ // Only reuse an instance that has already reached the preview.
+ const ready=!!activeKeys;
+ activeKeys?.abort();activeKeys=null;
+ const doc=old?.contentDocument;
+ if(doc){
+   doc.querySelector('[data-action="exit-game"],[data-action="loader-back"]')?.click();
+   doc.querySelector(generatorLink)?.click();
+   for(const media of doc.querySelectorAll('audio,video'))media.pause();
+ }
+ if(ready && doc?.querySelector('[data-action="choose-audio"]')){
+   parked=old;
+ }else{
+   old?.remove();loadedSong=null;
+ }
+ menu.hidden=false;el('game').hidden=true;
 }
 el('back').onclick=back;
 async function play(pair,num,i){
@@ -142,28 +165,33 @@ async function play(pair,num,i){
  const chart=pair.charts[i];
  el('error').textContent='';
  menu.hidden=true;el('game').hidden=false;el('now').textContent='Cặp '+(num+1)+' · '+'AB'[i];
- const f=frame=document.createElement('iframe');
- f.setAttribute('data-inline-playback','');
- f.allow="autoplay; fullscreen 'none'";f.title='Rhythm Forge Lite';
- // Chromium assigns a fresh opaque origin to blob:null from a local file.
- // srcdoc inherits the parent context, allowing the normal import controls.
- if(location.protocol==='file:'){
-   // Keep a fresh game context per take, but decode the same Lite file once.
-   playerSource??=new TextDecoder().decode(decode(data.player));
-   f.srcdoc=playerSource;
+ const token=++take;
+ const fresh=!parked;
+ const f=frame=parked??document.createElement('iframe');
+ parked=null;
+ if(fresh){
+   f.setAttribute('data-inline-playback','');
+   f.allow="autoplay; fullscreen 'none'";f.title='Rhythm Forge Lite';
+   // Chromium assigns a fresh opaque origin to blob:null from a local file.
+   // srcdoc inherits the parent context, allowing the normal import controls.
+   if(location.protocol==='file:'){
+     // Decode the same Lite file only once, even after an interrupted startup.
+     playerSource??=new TextDecoder().decode(decode(data.player));
+     f.srcdoc=playerSource;
+   }
+   else {
+     playerURL??=URL.createObjectURL(new Blob([decode(data.player)],{type:'text/html;charset=utf-8'}));
+     f.src=playerURL;
+   }
+   el('game').append(f);
  }
- else {
-   playerURL??=URL.createObjectURL(new Blob([decode(data.player)],{type:'text/html;charset=utf-8'}));
-   f.src=playerURL;
- }
- el('game').append(f);
  function setFile(input,file){
    const transfer=new DataTransfer();transfer.items.add(file);
    input.files=transfer.files;input.dispatchEvent(new Event('change',{bubbles:true}));
  }
  async function wait(fn){
    const until=performance.now()+20000;
-   while(frame===f && performance.now()<until){
+   while(token===take && performance.now()<until){
      const element=f.contentDocument && fn(f.contentDocument);
      if(element)return element;
      await new Promise(r=>setTimeout(r,80));
@@ -171,12 +199,25 @@ async function play(pair,num,i){
    throw Error('Không mở được game. Hãy kiểm tra quyền lưu dữ liệu của trình duyệt.');
  }
  try {
-   (await wait(d=>d.querySelector('[aria-label="Skip intro"]')||Array.from(d.querySelectorAll('button')).find(b=>b.textContent.trim()==='Skip intro'))).click();
-   (await wait(d=>!d.querySelector('#rf-splash') && d.querySelector('.lz-top [data-screen="generator"], .rf-mobile-menu [data-screen="generator"]'))).click();
-   setFile(await wait(d=>d.querySelector('[data-action="choose-audio"] input')),audio);
+   if(fresh){
+     (await wait(d=>d.querySelector('[aria-label="Skip intro"]')||Array.from(d.querySelectorAll('button')).find(b=>b.textContent.trim()==='Skip intro'))).click();
+     (await wait(d=>!d.querySelector('#rf-splash') && d.querySelector(generatorLink))).click();
+     f.contentDocument.addEventListener('play',e=>{
+       if(frame!==f && e.target.matches?.('audio,video'))e.target.pause();
+     },true);
+   }
+   const chooser=await wait(d=>d.querySelector('[data-action="choose-audio"] input'));
+   if(loadedSong!==audio || !f.contentDocument.querySelector('.source-details')?.textContent.includes(audio.name)){
+     setFile(chooser,audio);
+     loadedSong=audio;
+   }
    const input=await wait(d=>d.querySelector('.source-details')?.textContent.includes(audio.name) && d.querySelector('[data-field="import-chart"]'));
    setFile(input,new File([JSON.stringify(chart)],'review.json',{type:'application/json'}));
-   (await wait(d=>d.querySelector('[data-action="preview-chart"]'))).click();
+   const preview=await wait(d=>d.querySelector('[data-action="preview-chart"]'));
+   const heading=f.contentDocument.querySelector('.editor-page h2');
+   if(heading?.textContent!==chart.metadata.title || !heading.nextElementSibling?.textContent.startsWith(chart.notes.length+' notes ·'))
+     throw Error('Chart không khớp với lượt đã chọn.');
+   preview.click();
    const mark=()=>{
      const track=f.contentDocument?.querySelector('#global-audio');
      if(frame!==f || !track || track.paused || !f.contentDocument.querySelector('#game-canvas'))return;
@@ -189,11 +230,12 @@ async function play(pair,num,i){
    el('mark').disabled=false;
    el('mark').onmousedown=e=>e.preventDefault();
    el('mark').onclick=()=>{mark();f.focus();};
+   activeKeys=new AbortController();
    f.contentDocument.addEventListener('keydown',e=>{
      if(e.code==='KeyM' && !e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey)mark();
-   });
+   },{signal:activeKeys.signal});
    f.focus();
- } catch(e){if(f===frame){back();el('error').textContent=e.message;}}
+ } catch(e){if(token===take){back();el('error').textContent=e.message;}}
 }
 if(data.original){
  el('feedback').hidden=false;
