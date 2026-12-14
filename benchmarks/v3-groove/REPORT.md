@@ -87,3 +87,27 @@ Play A then B on pairs 1 and 3, B then A on pairs 2 and 4. Keep 1× speed and th
 Do not require the owner to test each checkpoint. The remaining human question is whether the changes improve real perception, especially the first and last rapid groups of Galaxy and the competing percussion in Volatile. No human performance of this review, physical Redmi Note 14 or physical Intel MacBook Pro result was recorded here.
 
 On the final build the [Volatile probe](media/media-webkit.jsonl) identified all 12 corrected windows within +15.71 to +21.14 ms. The [Galaxy probe](media/galaxy-webkit.jsonl) identified all 12 within +18.33 to +20.05 ms at seeks 0, 200, 216 and 330 s. Volatile at 0 and Galaxy at 330 required two source attempts. These are three related waveform comparisons per seek, not 24 independent starts. The [earlier WebKit](media/control-webkit.jsonl) and [Firefox](media/control-firefox.jsonl) controls include all observations with repair disabled and with an extra decoded WAV, including failures. The nominal 100 ms monitor bound detects gross seek failures. It is too loose to be a musical timing target.
+
+A separate [paired startup test](media/wave-starts.jsonl) on 375b32f gave 21/24 direct starts and 24/24 guarded starts, three of which took a second URL. A failed direct attempt does not measure a player hit. The finite sample cannot establish zero failure risk.
+
+### Live UI, full MP3s
+
+These are single runs during concurrent Linux Cloud tests, with the saved chart opened in the game after canceling the loader once. The start column includes UI work and countdown, and measures the time to advancing media. Standard and compact are the game's resource classes. The compact Chromium run uses simulated 3× CPU throttling and four reported cores. Numbers alone cannot separate differences in native decoding, resource class and contention. See [all clocks and per-difficulty rows](media).
+
+| Recording and browser | Class | Generation ms | Start ms | Raw flux H/E | In decoded clock H/E |
+|---|---|---:|---:|---:|---:|
+| Volatile Chromium | standard | 4793 | 4958 | 57/57 | 57/57 |
+| Volatile Firefox | standard | 4642 | 4715 | 57/57 | 57/57 |
+| Volatile WebKit | compact | 11116 | 8248 | 23/23 | 57/58 |
+| Galaxy Chromium | standard | 7285 | 4369 | 163/163 | 163/163 |
+| Galaxy Firefox | standard | 10710 | 4807 | 157/162 | 157/162 |
+| Galaxy WebKit | compact | 26730 | 12646 | 15/15 | 160/161 |
+| Galaxy Chromium throttled | compact | 11026 | 4839 | 163/163 | 163/163 |
+
+Flux denominators are 78 and 170 for each difficulty respectively. Decoded clock subtracts the separately measured delay of the browser PCM relative to FFmpeg. There is no fitted offset or timing change to chart files. The large WebKit gap in the raw columns illustrates why testing the waveform actually played matters.
+
+### Runtime, loading and retention
+
+Chromium Web generated the four difficulties in 1642 ms on Signal Shift. The warm ×10 and ×100 batches took 3965 and 38145 ms respectively during concurrent QA. Cancellation at 78% preserved saved content. The standard UI suite checks intermediate progress, corrupt and silent inputs, density and restoration, quiet source change, load after reload, keyboard gameplay and replay in the first rest. These runs are limited in duration. They do not guarantee identical full-song results at every hold release.
+
+The chart-freeze build, before the Linux MP3 loader changes, ran a separate 101-generation Chromium session with one decode and 100 cache hits. All 101 workers terminated. Warm median was 338 ms, p95 746 ms. Forced-GC renderer JS heap went from 14,713,896 to 14,952,556 bytes, documents stayed at one and listeners at 60. The measured renderer heap excludes peak worker and decoder memory. On a 390×844 emulation at 4× CPU throttling, the first generation took 2399 ms for Signal Shift and 7383 ms for full Volatile. Maximum observed event-loop delays reached 446 and 495 ms respectively. This is a responsiveness concern under shared load. It cannot predict the Redmi or Intel MacBook.
