@@ -11,9 +11,10 @@ import { generateAllRfV2 } from '../src/rfgen-v2.js';
 import { analyzeSamples, validateChart } from '../src/core.js';
 
 const [audio, lite, destination, option] = process.argv.slice(2);
-const compareDefault = option === '--intonation';
+const groove = option === '--groove';
+const compareDefault = groove || option === '--intonation';
 assert(!option || option === '--pulse' || compareDefault);
-const versions = compareDefault ? ['v2','intonation-1'] : option ? ['recovery-1','pulse-1'] : ['contour-1','recovery-1'];
+const versions = compareDefault ? ['v2',groove ? 'groove-1' : 'intonation-1'] : option ? ['recovery-1','pulse-1'] : ['contour-1','recovery-1'];
 // With the AB / BA / AB instructions each Galaxy side should get one
 // first exposure. Keep the assignment hidden until after the player votes.
 const galaxyFirst = randomInt(2);
@@ -84,7 +85,7 @@ for (const track of compareDefault ? ['volatile','galaxy','fairy'] : ['volatile'
         }));
       const chart = {
         schemaVersion: 1,
-        chartId: (compareDefault ? 'intonation-review-' : option ? 'pulse-review-' : 'review-') + pairs.length + '-' + i,
+        chartId: (groove ? 'groove-review-' : compareDefault ? 'intonation-review-' : option ? 'pulse-review-' : 'review-') + pairs.length + '-' + i,
         metadata: {
           difficulty: source.metadata.difficulty,
           title: title + ' · ' + 'AB'[i],

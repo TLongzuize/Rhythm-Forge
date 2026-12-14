@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { analyzeV3 } from '../src/v3/timeline.js';
 import { generateV3Set } from '../src/v3/engine.js';
+const revisions = process.argv.includes('--groove') ? ['intonation-1', 'groove-1'] : ['pulse-1', 'intonation-1'];
 const sr = 22050,
   tau = Math.PI * 2;
 let state = 703;
@@ -19,7 +20,7 @@ for (const depth of [0, 0.008, 0.025, 0.05])
         return sum * 0.05 * (1 + 0.16 * Math.sin(4 * tau * t)) + 0.0002 * (random() - 0.5);
       });
       const a = analyzeV3(pcm, sr);
-      for (const compositionRevision of ['pulse-1', 'intonation-1']) {
+      for (const compositionRevision of revisions) {
         const set = generateV3Set(a, 'Bend', { compositionRevision });
         for (const { chart, diagnostics } of set) {
           const extra = chart.notes.filter((n) => n.timeMs > 250);
@@ -37,4 +38,4 @@ for (const depth of [0, 0.008, 0.025, 0.05])
       }
     }
 console.log(JSON.stringify(rows, null, 2));
-if (rows.some((r) => r.compositionRevision === 'intonation-1' && r.extraHeads > 1)) process.exitCode = 1;
+if (rows.some((r) => r.compositionRevision === revisions[1] && r.extraHeads > 1)) process.exitCode = 1;

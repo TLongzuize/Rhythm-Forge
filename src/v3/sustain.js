@@ -1,3 +1,4 @@
+import { transientRise, transientPeaks } from './groove.js';
 import { pulseEvidence } from './pulse.js';
 import { tonalChanges, maskedAttacks, pulseDetails, simultaneousPitches } from './recovery.js';
 import { spectralEnvelopeTracker, attributeLayers, collectEnvelopeAttacks, recurringEnvelopes } from './attack-spectrum.js';
@@ -218,6 +219,7 @@ function percussiveImpact(t, brief) {
 function findSpectralAttacks(brief, tonal, durationMs, events, waveform, progress) {
   const hop = 8;
   const frames = Math.ceil(durationMs / hop);
+  const rise = new Float32Array(frames);
   const novelty = Array.from({ length: 3 }, () => new Float32Array(frames));
   const envelopes = spectralEnvelopeTracker(brief.binHz, brief.bins, frames, waveform.analysisGain);
   const bandEnds = [350, 1700, 7600].map(hz => Math.ceil(hz / brief.binHz));
@@ -226,6 +228,7 @@ function findSpectralAttacks(brief, tonal, durationMs, events, waveform, progres
     const time = i * hop;
     const after = brief.at(time), prior = brief.at(time - 2 * hop);
     envelopes.observe(i, after);
+    rise[i] = transientRise(after, brief.at(time - hop));
     while ((events[eventIndex]?.timeMs ?? Infinity) + 40 <= time) {
       const event = events[eventIndex++];
       if (event.strength < 0.115 || event.timeMs < 45 || event.timeMs + 65 > durationMs) continue;
@@ -359,7 +362,7 @@ function findSpectralAttacks(brief, tonal, durationMs, events, waveform, progres
           && simultaneousPitches(tonal,event.timeMs)) event.persistentPair = true;
     }
   }
-  return { additional, envelopes:extra, recoveries, lines:envelopes.lines(hop), pulseCues:pulseEvidence(peaksByTime, novelty, hop, waveform) };
+  return { additional, transients:transientPeaks(rise, hop), envelopes:extra, recoveries, lines:envelopes.lines(hop), pulseCues:pulseEvidence(peaksByTime, novelty, hop, waveform) };
 }
 
 // A weak broadband rise can be a new pitched note over steady accompaniment.

@@ -102,7 +102,7 @@ async function run() {
     assert(progress.some((n) => n > 0 && n < 100));
     const results = [];
     for (const chart of charts.slice(2)) {
-      assert.equal(chart.generator.compositionRevision, 'intonation-1');
+      assert.equal(chart.generator.compositionRevision, 'groove-1');
       const heads = [...new Set(chart.notes.map((n) => n.timeMs).filter((t) => t >= 200000 && t < 220000))];
       for (const [source, targets] of [
         ['network', ref.agreement],

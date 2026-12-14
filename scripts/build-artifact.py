@@ -65,7 +65,7 @@ def flatten_v3(path):
 # Use the same core chart validator in the offline worker as the module worker.
 # Scope the core privately so its helpers cannot collide with V3 modules.
 worker_core = "const validateChart=(()=>{\n" + core + "\nreturn validateChart;})();\n"
-worker_source = worker_core + '\n'.join(flatten_v3(m) for m in ['timing','effort','intonation','attack-spectrum','pulse','recovery','sustain','timeline','composer','quality','arrangement','engine','worker'])
+worker_source = worker_core + '\n'.join(flatten_v3(m) for m in ['timing','effort','groove','intonation','attack-spectrum','pulse','recovery','sustain','timeline','composer','quality','arrangement','engine','worker'])
 client_source = flatten_v3('playback') + '\n' + flatten_v3('client')
 worker_factory = "return new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });"
 assert worker_factory in client_source

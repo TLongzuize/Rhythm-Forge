@@ -27,6 +27,9 @@ const network = read('benchmarks/v3-event-validation/networks.json').rows.find(
 const digest = data => createHash('sha256').update(data).digest('hex');
 const input = join(root, filename);
 assert.equal(digest(readFileSync(input)), network.sourceSha256);
+const groove = process.argv.includes('--groove');
+const revisions = groove ? ['intonation-1','groove-1'] :
+  process.argv.includes('--intonation') ? ['pulse-1','intonation-1'] : ['recovery-1','pulse-1'];
 const results = [];
 for (const id of ['volatile','galaxy','volatileReserve','galaxyReserve']) {
   if (!refs[id]) continue;
@@ -42,7 +45,7 @@ for (const id of ['volatile','galaxy','volatileReserve','galaxyReserve']) {
       input:Buffer.from(wav, 'base64'), maxBuffer:4*1024*1024
     });
   const analysis = analyzeV3(new Float32Array(pcm.buffer,pcm.byteOffset,pcm.length/4),22050);
-  for (const revision of process.argv.includes('--intonation') ? ['pulse-1','intonation-1'] : ['recovery-1','pulse-1']) {
+  for (const revision of revisions) {
     const run = traceEvents => generateV3Set(analysis, id, {
       compositionRevision:revision, traceEvents, seed:1337, mode:'balanced', densityScale:1,
       ...(!galaxy ? { offsetOverrideMs:0 } : {})
@@ -50,10 +53,10 @@ for (const id of ['volatile','galaxy','volatileReserve','galaxyReserve']) {
     const set = run(false);
     assert.deepEqual(run(true).map(r => r.chart), set.map(r => r.chart));
     for (const [i,{ chart, diagnostics }] of set.entries()) {
-      if (i < 2 || id === 'volatile' && i === 3) continue;
+      if (i < 2 || !groove && id === 'volatile' && i === 3) continue;
       assert(validateChart(chart).valid && !diagnostics.report.counts.collisions && !diagnostics.report.counts.releaseConflicts);
       const notes = chart.notes.filter(n => n.timeMs >= start && n.timeMs < end);
-      if (!reserve && revision === (process.argv.includes('--intonation') ? 'pulse-1' : 'recovery-1')) {
+      if (!reserve && revision === revisions[0] && (galaxy || i === 2)) {
         const pair = pairs[galaxy ? i-1 : 0];
         const original = pair.charts[Number(pair.first !== revision)].notes;
         const geometry = (n, offset) => [n.timeMs-offset,n.lane,n.type,n.endTimeMs ? n.endTimeMs-offset : null];

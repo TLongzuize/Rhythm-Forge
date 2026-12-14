@@ -8,6 +8,7 @@ import { generateV3Set } from '../src/v3/engine.js';
 import { validateChart } from '../src/core.js';
 import { compareAttacks, matchAttacks } from './onset-matching.mjs';
 
+const revisions = process.argv.includes('--groove') ? ['intonation-1', 'groove-1'] : ['pulse-1', 'intonation-1'];
 const split = process.argv[2];
 assert(['development', 'reserve'].includes(split));
 const seeds = split === 'development' ? [701, 703, 709] : [941, 947, 953];
@@ -111,7 +112,7 @@ for (const seed of seeds)
     const digest = createHash('sha256').update(pcm).digest('hex');
     const analysis = analyzeV3(pcm, rate);
     const results = [];
-    for (const compositionRevision of ['pulse-1', 'intonation-1']) {
+    for (const compositionRevision of revisions) {
       const opts = { seed: 1337, mode: 'balanced', densityScale: 1, compositionRevision };
       const generate = (traceEvents) => generateV3Set(analysis, kind, { ...opts, traceEvents });
       const set = generate(false);

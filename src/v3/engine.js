@@ -1,11 +1,11 @@
 import { interpretTimeline } from './timeline.js';
 import { composeV3, addV3DensityDetail, prepareV3Composition, technicalRhythm,
-  V3_COMPOSITION_REVISION, V3_PHRASE_REVISION, V3_SPECTRAL_REVISION, V3_CONTOUR_REVISION, V3_RECOVERY_REVISION, V3_PULSE_REVISION, V3_LINE_REVISION, V3_PROFILES } from './composer.js';
+  V3_COMPOSITION_REVISION, V3_PHRASE_REVISION, V3_SPECTRAL_REVISION, V3_CONTOUR_REVISION, V3_RECOVERY_REVISION, V3_PULSE_REVISION, V3_LINE_REVISION, V3_GROOVE_REVISION, V3_PROFILES } from './composer.js';
 import { assessV3, layoutUtility, measureV3Workload, phraseLayoutUtility, rateV3Difficulty } from './quality.js';
 import { effortBudget, V3_POLICY_REVISION } from './effort.js';
 import { arrangeV3Technical } from './arrangement.js';
 
-export const V3_ENGINE_REVISION = V3_LINE_REVISION;
+export const V3_ENGINE_REVISION = V3_GROOVE_REVISION;
 
 export function generateV3(timeline, title, opts = {}) {
   const {
@@ -18,9 +18,9 @@ export function generateV3(timeline, title, opts = {}) {
   const compositionRevision = opts.compositionRevision ??
     (effort === undefined ? V3_ENGINE_REVISION : 'event-1');
   if (!['event-1', 'articulation-1', 'articulation-2', 'articulation-3',
-    V3_COMPOSITION_REVISION, 'context-1', V3_PHRASE_REVISION, V3_SPECTRAL_REVISION, V3_CONTOUR_REVISION, V3_RECOVERY_REVISION, V3_PULSE_REVISION, V3_ENGINE_REVISION].includes(compositionRevision))
+    V3_COMPOSITION_REVISION, 'context-1', V3_PHRASE_REVISION, V3_SPECTRAL_REVISION, V3_CONTOUR_REVISION, V3_RECOVERY_REVISION, V3_PULSE_REVISION, V3_LINE_REVISION, V3_ENGINE_REVISION].includes(compositionRevision))
     throw Error('Unknown V3 composition revision.');
-  const lines = compositionRevision === V3_LINE_REVISION;
+  const lines = compositionRevision === V3_LINE_REVISION || compositionRevision === V3_GROOVE_REVISION;
   const pulsePlan = lines || compositionRevision === V3_PULSE_REVISION;
   const recovery = pulsePlan || compositionRevision === V3_RECOVERY_REVISION;
   const sourceEvents = opts.traceEvents ? [
@@ -45,7 +45,7 @@ export function generateV3(timeline, title, opts = {}) {
       });
     };
     timeline = { ...timeline, events:outsideBends(timeline.events),
-      recoveries:outsideBends(timeline.recoveries), pulseCues:outsideBends(timeline.pulseCues),
+      transients:outsideBends(timeline.transients), recoveries:outsideBends(timeline.recoveries), pulseCues:outsideBends(timeline.pulseCues),
       lines:{ ...timeline.lines, cues:outsideBends(timeline.lines.cues) } };
   }
   const coreRevision = contextual || phraseRevision && !phrasePlan
