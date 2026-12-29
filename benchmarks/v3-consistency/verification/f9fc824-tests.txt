@@ -1,0 +1,1986 @@
+
+> rhythm-forge@0.5.0 test
+> node --test --test-concurrency=2 tests/*.test.js
+
+TAP version 13
+# Subtest: Autoplay scores heads and in-range hold tails at exact timing
+ok 1 - Autoplay scores heads and in-range hold tails at exact timing
+  ---
+  duration_ms: 2.295903
+  type: 'test'
+  ...
+# Subtest: Human autoplay approximates weighted score accuracy, including hold misses
+ok 2 - Human autoplay approximates weighted score accuracy, including hold misses
+  ---
+  duration_ms: 6.187571
+  type: 'test'
+  ...
+# Subtest: Replay preserves recorded order, timed inputs, and missed hold tails
+ok 3 - Replay preserves recorded order, timed inputs, and missed hold tails
+  ---
+  duration_ms: 1.59898
+  type: 'test'
+  ...
+# tempoMapAlignment 100% of notes within ±30 ms of tempo-map grid (target ≥85%). | overall 76
+# Subtest: beat grid: số ô, accent, đo nhịp và khoảng cách đúng
+ok 4 - beat grid: số ô, accent, đo nhịp và khoảng cách đúng
+  ---
+  duration_ms: 1.39597
+  type: 'test'
+  ...
+# Subtest: quantize thích ứng: snap khi gần, giữ nguyên khi syncopation lệch xa
+ok 5 - quantize thích ứng: snap khi gần, giữ nguyên khi syncopation lệch xa
+  ---
+  duration_ms: 1.199046
+  type: 'test'
+  ...
+# Subtest: lưới liên tục qua điểm đổi tempo (không reset phase)
+ok 6 - lưới liên tục qua điểm đổi tempo (không reset phase)
+  ---
+  duration_ms: 2217.675866
+  type: 'test'
+  ...
+# Subtest: generateSmart trên bài đổi tempo: có metric tempoMapAlignment và chart hợp lệ
+ok 7 - generateSmart trên bài đổi tempo: có metric tempoMapAlignment và chart hợp lệ
+  ---
+  duration_ms: 2456.154912
+  type: 'test'
+  ...
+# Subtest: mọi pattern có descriptor đầy đủ và sinh lane hợp lệ, không lặp lane liền nhau (trừ jack)
+ok 8 - mọi pattern có descriptor đầy đủ và sinh lane hợp lệ, không lặp lane liền nhau (trừ jack)
+  ---
+  duration_ms: 7.184967
+  type: 'test'
+  ...
+# Subtest: chấm điểm pattern: loại theo độ khó/khoảng cách, phạt lặp
+ok 9 - chấm điểm pattern: loại theo độ khó/khoảng cách, phạt lặp
+  ---
+  duration_ms: 0.443504
+  type: 'test'
+  ...
+# Subtest: mô hình độ khó tăng đơn điệu easy<normal<hard<expert trên nhiều chiều, không chỉ số note
+ok 10 - mô hình độ khó tăng đơn điệu easy<normal<hard<expert trên nhiều chiều, không chỉ số note
+  ---
+  duration_ms: 229.200572
+  type: 'test'
+  ...
+# Subtest: composition dùng engine compose-2, có pattern + chuyển tiếp, theo section (note ít hơn ở đoạn năng lượng thấp)
+ok 11 - composition dùng engine compose-2, có pattern + chuyển tiếp, theo section (note ít hơn ở đoạn năng lượng thấp)
+  ---
+  duration_ms: 5.377682
+  type: 'test'
+  ...
+# Subtest: 6 mode × 4 độ khó: hợp lệ, deterministic, mode ảnh hưởng thật
+ok 12 - 6 mode × 4 độ khó: hợp lệ, deterministic, mode ảnh hưởng thật
+  ---
+  duration_ms: 234.013886
+  type: 'test'
+  ...
+# Subtest: ràng buộc chơi được: khoảng cách tối thiểu theo độ khó, không chồng hold, jack trong giới hạn
+ok 13 - ràng buộc chơi được: khoảng cách tối thiểu theo độ khó, không chồng hold, jack trong giới hạn
+  ---
+  duration_ms: 12.286921
+  type: 'test'
+  ...
+# Subtest: engine legacy vẫn dùng được làm fallback
+ok 14 - engine legacy vẫn dùng được làm fallback
+  ---
+  duration_ms: 2.469047
+  type: 'test'
+  ...
+# Subtest: long-note planner tạo hold ở mật độ cao bằng khoảng trống cùng lane, không đòi khoảng trống toàn chart
+ok 15 - long-note planner tạo hold ở mật độ cao bằng khoảng trống cùng lane, không đòi khoảng trống toàn chart
+  ---
+  duration_ms: 36.165573
+  type: 'test'
+  ...
+# Subtest: generation modes expose independent long-note preferences
+ok 16 - generation modes expose independent long-note preferences
+  ---
+  duration_ms: 7.712253
+  type: 'test'
+  ...
+# Subtest: feature extraction returns timed frames and bounded onset strengths
+ok 17 - feature extraction returns timed frames and bounded onset strengths
+  ---
+  duration_ms: 25.638764
+  type: 'test'
+  ...
+# Subtest: tempo inference finds a steady 120 BPM pulse near the expected rate
+ok 18 - tempo inference finds a steady 120 BPM pulse near the expected rate
+  ---
+  duration_ms: 175.056987
+  type: 'test'
+  ...
+# Subtest: audio sample analysis produces candidate events and valid metadata
+ok 19 - audio sample analysis produces candidate events and valid metadata
+  ---
+  duration_ms: 178.514227
+  type: 'test'
+  ...
+# Subtest: demo charts have four independent difficulty maps and pass structural validation
+ok 20 - demo charts have four independent difficulty maps and pass structural validation
+  ---
+  duration_ms: 4.216662
+  type: 'test'
+  ...
+# Subtest: same seed and analysis produce deterministic charts
+ok 21 - same seed and analysis produce deterministic charts
+  ---
+  duration_ms: 7.458219
+  type: 'test'
+  ...
+# Subtest: tempo inference exposes half-time/double-time alternatives instead of hiding ambiguity
+ok 22 - tempo inference exposes half-time/double-time alternatives instead of hiding ambiguity
+  ---
+  duration_ms: 231.436887
+  type: 'test'
+  ...
+# Subtest: difficulty generation returns all profiles with distinct chart IDs
+ok 23 - difficulty generation returns all profiles with distinct chart IDs
+  ---
+  duration_ms: 13.831168
+  type: 'test'
+  ...
+# Subtest: validator separates fatal structure errors from quality warnings
+ok 24 - validator separates fatal structure errors from quality warnings
+  ---
+  duration_ms: 4.501704
+  type: 'test'
+  ...
+# Subtest: JSON export/import round trip preserves chart data
+ok 25 - JSON export/import round trip preserves chart data
+  ---
+  duration_ms: 5.771425
+  type: 'test'
+  ...
+# Subtest: expanded judgement tiers, weighted accuracy and rank calculation are consistent
+ok 26 - expanded judgement tiers, weighted accuracy and rank calculation are consistent
+  ---
+  duration_ms: 1.000082
+  type: 'test'
+  ...
+# Subtest: generated charts include multiple lane motifs and valid long notes
+ok 27 - generated charts include multiple lane motifs and valid long notes
+  ---
+  duration_ms: 7.619212
+  type: 'test'
+  ...
+# Subtest: generator mixes short, medium and long holds and caps overlapping holds
+ok 28 - generator mixes short, medium and long holds and caps overlapping holds
+  ---
+  duration_ms: 58.825733
+  type: 'test'
+  ...
+# Subtest: tempo tăng dần 100→140: BPM đơn điệu, đánh dấu gradual, lỗi beat có giới hạn
+ok 29 - tempo tăng dần 100→140: BPM đơn điệu, đánh dấu gradual, lỗi beat có giới hạn
+  ---
+  duration_ms: 2622.747085
+  type: 'test'
+  ...
+# Subtest: tempo giảm dần 140→100: BPM đơn điệu, đánh dấu gradual, lỗi beat có giới hạn
+ok 30 - tempo giảm dần 140→100: BPM đơn điệu, đánh dấu gradual, lỗi beat có giới hạn
+  ---
+  duration_ms: 3201.21021
+  type: 'test'
+  ...
+# Subtest: tempo đột ngột 100→160: đúng 2 đoạn, không gắn gradual, ranh giới chính xác
+ok 31 - tempo đột ngột 100→160: đúng 2 đoạn, không gắn gradual, ranh giới chính xác
+  ---
+  duration_ms: 2323.37328
+  type: 'test'
+  ...
+# Subtest: fingerprint: ổn định, đổi khi nội dung/độ dài đổi; cache key phụ thuộc cấu hình
+ok 32 - fingerprint: ổn định, đổi khi nội dung/độ dài đổi; cache key phụ thuộc cấu hình
+  ---
+  duration_ms: 3.921547
+  type: 'test'
+  ...
+# Subtest: cache: lưu/đọc, từ chối analysis hỏng, xóa mục lỗi thời, LRU
+ok 33 - cache: lưu/đọc, từ chối analysis hỏng, xóa mục lỗi thời, LRU
+  ---
+  duration_ms: 11.174583
+  type: 'test'
+  ...
+# Subtest: cache: store lỗi → fallback bộ nhớ, lỗi được ghi nhận (không nuốt im lặng)
+ok 34 - cache: store lỗi → fallback bộ nhớ, lỗi được ghi nhận (không nuốt im lặng)
+  ---
+  duration_ms: 0.656085
+  type: 'test'
+  ...
+# Subtest: section: khóa/tách/ghép/đổi tên có kiểm tra, không đột biến input
+ok 35 - section: khóa/tách/ghép/đổi tên có kiểm tra, không đột biến input
+  ---
+  duration_ms: 1.696107
+  type: 'test'
+  ...
+# Subtest: section đã sửa/khóa không bị phân tích mới ghi đè
+ok 36 - section đã sửa/khóa không bị phân tích mới ghi đè
+  ---
+  duration_ms: 0.577598
+  type: 'test'
+  ...
+# Subtest: baseChart + section khóa: note trong vùng khóa giữ nguyên tuyệt đối khi tạo lại với seed khác
+ok 37 - baseChart + section khóa: note trong vùng khóa giữ nguyên tuyệt đối khi tạo lại với seed khác
+  ---
+  duration_ms: 242.903592
+  type: 'test'
+  ...
+# Subtest: section có startBeat/endBeat/measure và regenerateSection tôn trọng khóa
+ok 38 - section có startBeat/endBeat/measure và regenerateSection tôn trọng khóa
+  ---
+  duration_ms: 18.250163
+  type: 'test'
+  ...
+# Subtest: metric mới (accent/transition/sectionIntensity) có công thức thật: đổi theo chart
+ok 39 - metric mới (accent/transition/sectionIntensity) có công thức thật: đổi theo chart
+  ---
+  duration_ms: 11.807229
+  type: 'test'
+  ...
+# Subtest: autofix: đề xuất → preview (không đổi chart) → áp dụng → undo khôi phục chính xác; không chạm note manual/vùng khóa
+ok 40 - autofix: đề xuất → preview (không đổi chart) → áp dụng → undo khôi phục chính xác; không chạm note manual/vùng khóa
+  ---
+  duration_ms: 5.979813
+  type: 'test'
+  ...
+# Subtest: triplet: click theo triplet 120 BPM → Hard tạo note trên ô triplet (có bằng chứng onset), Easy/Normal thì không
+ok 41 - triplet: click theo triplet 120 BPM → Hard tạo note trên ô triplet (có bằng chứng onset), Easy/Normal thì không
+  ---
+  duration_ms: 2388.579277
+  type: 'test'
+  ...
+# Subtest: genclient: fallback luồng chính cho kết quả giống hệt bản đồng bộ
+ok 42 - genclient: fallback luồng chính cho kết quả giống hệt bản đồng bộ
+  ---
+  duration_ms: 61.257755
+  type: 'test'
+  ...
+# Subtest: dense electronic 140 BPM (16th hi-hat + kick/snare): tempo map đúng, chart hợp lệ, đủ note
+ok 43 - dense electronic 140 BPM (16th hi-hat + kick/snare): tempo map đúng, chart hợp lệ, đủ note
+  ---
+  duration_ms: 2362.86567
+  type: 'test'
+  ...
+# Subtest: ambient không có percussion: confidence bị hạ ≤0.1, không bịa note, có cảnh báo
+ok 44 - ambient không có percussion: confidence bị hạ ≤0.1, không bịa note, có cảnh báo
+  ---
+  duration_ms: 2841.456079
+  type: 'test'
+  ...
+# Subtest: im lặng tuyệt đối và gần im lặng (nhiễu −62 dB): không crash, không note, confidence thấp
+ok 45 - im lặng tuyệt đối và gần im lặng (nhiễu −62 dB): không crash, không note, confidence thấp
+  ---
+  duration_ms: 1287.619614
+  type: 'test'
+  ...
+# Subtest: click rất nhỏ (biên độ 2%) vẫn có bằng chứng nhịp và có note (onset chuẩn hóa)
+ok 46 - click rất nhỏ (biên độ 2%) vẫn có bằng chứng nhịp và có note (onset chuẩn hóa)
+  ---
+  duration_ms: 1495.491952
+  type: 'test'
+  ...
+# Subtest: analysis.bpm và metadata.bpm thống nhất ở 160 BPM; bpmOverride của người dùng được tôn trọng
+ok 47 - analysis.bpm và metadata.bpm thống nhất ở 160 BPM; bpmOverride của người dùng được tôn trọng
+  ---
+  duration_ms: 2857.126369
+  type: 'test'
+  ...
+# Subtest: syncopated 3-3-3-3-2-2 ở nền 120 BPM: tempo map không khóa nhầm vào triplet alias
+ok 48 - syncopated 3-3-3-3-2-2 ở nền 120 BPM: tempo map không khóa nhầm vào triplet alias
+  ---
+  duration_ms: 1695.628663
+  type: 'test'
+  ...
+# Subtest: jobs use captured, account-scoped options and serialize computation
+ok 49 - jobs use captured, account-scoped options and serialize computation
+  ---
+  duration_ms: 10.017388
+  type: 'test'
+  ...
+# Subtest: cancelled late results cannot commit and retry preserves the original destination
+ok 50 - cancelled late results cannot commit and retry preserves the original destination
+  ---
+  duration_ms: 1.919412
+  type: 'test'
+  ...
+# Subtest: deleted, revised or wrong-owner destinations fail their save guard
+ok 51 - deleted, revised or wrong-owner destinations fail their save guard
+  ---
+  duration_ms: 1.286614
+  type: 'test'
+  ...
+# Subtest: incremental analysis: khớp full analysis, cache hit và chỉ tính lại chunk bị thay đổi
+ok 52 - incremental analysis: khớp full analysis, cache hit và chỉ tính lại chunk bị thay đổi
+  ---
+  duration_ms: 3227.211952
+  type: 'test'
+  ...
+# Subtest: Lunar inventory has the specified progression, scene and reward counts
+ok 53 - Lunar inventory has the specified progression, scene and reward counts
+  ---
+  duration_ms: 20.139854
+  type: 'test'
+  ...
+# Subtest: campaign is sequential and keeps practice, ordinary pack plays and bot results from progressing
+ok 54 - campaign is sequential and keeps practice, ordinary pack plays and bot results from progressing
+  ---
+  duration_ms: 2.210297
+  type: 'test'
+  ...
+# Subtest: all 12 seals, 18 achievements and six cosmetics can be earned without duplicate rewards
+ok 55 - all 12 seals, 18 achievements and six cosmetics can be earned without duplicate rewards
+  ---
+  duration_ms: 6.067792
+  type: 'test'
+  ...
+# Subtest: Lunar passport merge retains independent difficulty records and rejects forged IDs
+ok 56 - Lunar passport merge retains independent difficulty records and rejects forged IDs
+  ---
+  duration_ms: 1.430333
+  type: 'test'
+  ...
+# Subtest: boss phase windows are reproducible and offensive hits stop at zero HP
+ok 57 - boss phase windows are reproducible and offensive hits stop at zero HP
+  ---
+  duration_ms: 3.777322
+  type: 'test'
+  ...
+# Subtest: the official event checks its complete pinned asset set and cannot trust a reused pack ID
+ok 58 - the official event checks its complete pinned asset set and cannot trust a reused pack ID
+  ---
+  duration_ms: 4.640375
+  type: 'test'
+  ...
+# Subtest: Lunar chapter transitions derive from saved clears and leave the Winter passport intact
+ok 59 - Lunar chapter transitions derive from saved clears and leave the Winter passport intact
+  ---
+  duration_ms: 3.447114
+  type: 'test'
+  ...
+# Subtest: perfect play reports 100% accuracy, no timing bias and bounded values
+ok 60 - perfect play reports 100% accuracy, no timing bias and bounded values
+  ---
+  duration_ms: 17.443896
+  type: 'test'
+  ...
+# Subtest: consistent early timing is distinguished from random variance
+ok 61 - consistent early timing is distinguished from random variance
+  ---
+  duration_ms: 1.417406
+  type: 'test'
+  ...
+# Subtest: consistent late timing and early/late percentages are calculated from signed error
+ok 62 - consistent late timing and early/late percentages are calculated from signed error
+  ---
+  duration_ms: 1.69078
+  type: 'test'
+  ...
+# Subtest: timing histogram conserves all timed samples
+ok 63 - timing histogram conserves all timed samples
+  ---
+  duration_ms: 0.670797
+  type: 'test'
+  ...
+# Subtest: weak lane detection uses lane-normalised performance, not note count alone
+ok 64 - weak lane detection uses lane-normalised performance, not note count alone
+  ---
+  duration_ms: 2.480998
+  type: 'test'
+  ...
+# Subtest: equal lane performance does not invent a weak lane
+ok 65 - equal lane performance does not invent a weak lane
+  ---
+  duration_ms: 0.729405
+  type: 'test'
+  ...
+# Subtest: stream analysis requires continuous observable sequences
+ok 66 - stream analysis requires continuous observable sequences
+  ---
+  duration_ms: 0.408789
+  type: 'test'
+  ...
+# Subtest: jack analysis detects repeated-lane sequences
+ok 67 - jack analysis detects repeated-lane sequences
+  ---
+  duration_ms: 0.581685
+  type: 'test'
+  ...
+# Subtest: chord analysis detects simultaneous multi-lane groups
+ok 68 - chord analysis detects simultaneous multi-lane groups
+  ---
+  duration_ms: 0.871612
+  type: 'test'
+  ...
+# Subtest: burst analysis detects short high-density sequences
+ok 69 - burst analysis detects short high-density sequences
+  ---
+  duration_ms: 0.787788
+  type: 'test'
+  ...
+# Subtest: hold skill needs independently observed head and tail judgements
+ok 70 - hold skill needs independently observed head and tail judgements
+  ---
+  duration_ms: 0.520121
+  type: 'test'
+  ...
+# Subtest: section analysis partitions events by expected chart time
+ok 71 - section analysis partitions events by expected chart time
+  ---
+  duration_ms: 0.639898
+  type: 'test'
+  ...
+# Subtest: pattern analysis attributes skill only when chart metadata is present
+ok 72 - pattern analysis attributes skill only when chart metadata is present
+  ---
+  duration_ms: 1.846681
+  type: 'test'
+  ...
+# Subtest: gradual timing deterioration is observable in rolling windows
+ok 73 - gradual timing deterioration is observable in rolling windows
+  ---
+  duration_ms: 2.299804
+  type: 'test'
+  ...
+# Subtest: sudden accuracy drop appears in progression windows
+ok 74 - sudden accuracy drop appears in progression windows
+  ---
+  duration_ms: 4.326595
+  type: 'test'
+  ...
+# Subtest: miss clusters are counted and recovery is measured from later recorded hits
+ok 75 - miss clusters are counted and recovery is measured from later recorded hits
+  ---
+  duration_ms: 1.609871
+  type: 'test'
+  ...
+# Subtest: short incomplete plays do not produce confident ratings
+ok 76 - short incomplete plays do not produce confident ratings
+  ---
+  duration_ms: 0.714141
+  type: 'test'
+  ...
+# Subtest: failed plays remain analyzable without inventing successful combo
+ok 77 - failed plays remain analyzable without inventing successful combo
+  ---
+  duration_ms: 1.550846
+  type: 'test'
+  ...
+# Subtest: legacy chart without pattern metadata keeps pattern analysis empty
+ok 78 - legacy chart without pattern metadata keeps pattern analysis empty
+  ---
+  duration_ms: 1.537806
+  type: 'test'
+  ...
+# Subtest: legacy results without recorded events preserve summary and expose no invented timing
+ok 79 - legacy results without recorded events preserve summary and expose no invented timing
+  ---
+  duration_ms: 0.357977
+  type: 'test'
+  ...
+# Subtest: history filter sorts newest first and preserves original records
+ok 80 - history filter sorts newest first and preserves original records
+  ---
+  duration_ms: 0.714733
+  type: 'test'
+  ...
+# Subtest: invalid timestamps and malformed events are safely ignored
+ok 81 - invalid timestamps and malformed events are safely ignored
+  ---
+  duration_ms: 0.169766
+  type: 'test'
+  ...
+# Subtest: duplicate IDs remain observable instead of silently deleting chart objects
+ok 82 - duplicate IDs remain observable instead of silently deleting chart objects
+  ---
+  duration_ms: 0.133474
+  type: 'test'
+  ...
+# Subtest: rating is deterministic, bounded and confidence-aware when timing is missing
+ok 83 - rating is deterministic, bounded and confidence-aware when timing is missing
+  ---
+  duration_ms: 0.543779
+  type: 'test'
+  ...
+# Subtest: practice recommendations require adequate evidence
+ok 84 - practice recommendations require adequate evidence
+  ---
+  duration_ms: 3.921412
+  type: 'test'
+  ...
+# Subtest: skill profile aggregates measured skills but leaves unsupported skills absent
+ok 85 - skill profile aggregates measured skills but leaves unsupported skills absent
+  ---
+  duration_ms: 1.683202
+  type: 'test'
+  ...
+# Subtest: normalises signed hit error as actual minus expected
+ok 86 - normalises signed hit error as actual minus expected
+  ---
+  duration_ms: 2.006278
+  type: 'test'
+  ...
+# Subtest: analyses accuracy, timing, lane splits and evidence confidence without fake samples
+ok 87 - analyses accuracy, timing, lane splits and evidence confidence without fake samples
+  ---
+  duration_ms: 30.013234
+  type: 'test'
+  ...
+# Subtest: insufficient evidence does not produce a performance rating or recommendations
+ok 88 - insufficient evidence does not produce a performance rating or recommendations
+  ---
+  duration_ms: 0.939256
+  type: 'test'
+  ...
+# Subtest: profile updates preserve input and aggregate measured skills only
+ok 89 - profile updates preserve input and aggregate measured skills only
+  ---
+  duration_ms: 8.070239
+  type: 'test'
+  ...
+# Subtest: performance comparison returns measurable deltas
+ok 90 - performance comparison returns measurable deltas
+  ---
+  duration_ms: 6.526868
+  type: 'test'
+  ...
+# Subtest: pause holds chart time until the matching audio start succeeds
+ok 91 - pause holds chart time until the matching audio start succeeds
+  ---
+  duration_ms: 2.707807
+  type: 'test'
+  ...
+# Subtest: another pause invalidates an in-flight audio start
+ok 92 - another pause invalidates an in-flight audio start
+  ---
+  duration_ms: 0.170831
+  type: 'test'
+  ...
+# Subtest: native playback pauses immediately when no seek is active
+ok 93 - native playback pauses immediately when no seek is active
+  ---
+  duration_ms: 0.440776
+  type: 'test'
+  ...
+# Subtest: native pause waits for the latest seek even if a prior seeked event is delivered
+ok 94 - native pause waits for the latest seek even if a prior seeked event is delivered
+  ---
+  duration_ms: 2.604357
+  type: 'test'
+  ...
+# Subtest: an abandoned pause cannot stop a replacement recording
+ok 95 - an abandoned pause cannot stop a replacement recording
+  ---
+  duration_ms: 1.334646
+  type: 'test'
+  ...
+# Subtest: setlist lists only chart difficulties and exact lookup declines nonexistent entries
+ok 96 - setlist lists only chart difficulties and exact lookup declines nonexistent entries
+  ---
+  duration_ms: 3.429109
+  type: 'test'
+  ...
+# Subtest: catalog comparison binds the archive to identity, version, asset ranges, hashes and chart inventory
+ok 97 - catalog comparison binds the archive to identity, version, asset ranges, hashes and chart inventory
+  ---
+  duration_ms: 35.240658
+  type: 'test'
+  ...
+# Subtest: saved content resolves missing, disabled, matching revisions across versions and archived charts
+ok 98 - saved content resolves missing, disabled, matching revisions across versions and archived charts
+  ---
+  duration_ms: 1.870221
+  type: 'test'
+  ...
+# Subtest: MP3 validation reads to the final frame and checks recording duration
+ok 99 - MP3 validation reads to the final frame and checks recording duration
+  ---
+  duration_ms: 50.552926
+  type: 'test'
+  ...
+# Subtest: release verifier binds external HTML, Web tree, sample and approved ZIP checksum
+ok 100 - release verifier binds external HTML, Web tree, sample and approved ZIP checksum
+  ---
+  duration_ms: 98.430648
+  type: 'test'
+  ...
+# Subtest: WAV and artwork checks accept bundled media and reject damage beyond the signature
+ok 101 - WAV and artwork checks accept bundled media and reject damage beyond the signature
+  ---
+  duration_ms: 257.811792
+  type: 'test'
+  ...
+# Subtest: validates the pack, lazily restores chart bytes, and fingerprints chart and recording together
+ok 102 - validates the pack, lazily restores chart bytes, and fingerprints chart and recording together
+  ---
+  duration_ms: 45.437797
+  type: 'test'
+  ...
+# Subtest: rejects damaged, oversized, unsupported and malformed containers
+ok 103 - rejects damaged, oversized, unsupported and malformed containers
+  ---
+  duration_ms: 15.456279
+  type: 'test'
+  ...
+# Subtest: rejects reserved namespaces, unsafe paths, executable entries, duplicate IDs and false media types
+ok 104 - rejects reserved namespaces, unsafe paths, executable entries, duplicate IDs and false media types
+  ---
+  duration_ms: 85.248197
+  type: 'test'
+  ...
+# Subtest: rejects an absent asset, hold beyond duration, overlap and nonfinite chart metadata
+ok 105 - rejects an absent asset, hold beyond duration, overlap and nonfinite chart metadata
+  ---
+  duration_ms: 67.337992
+  type: 'test'
+  ...
+# Subtest: cancellation during validation leaves no validated output
+ok 106 - cancellation during validation leaves no validated output
+  ---
+  duration_ms: 12.150672
+  type: 'test'
+  ...
+# Subtest: official providers preserve the measured Winter inventory and Lite keeps its core demo
+ok 107 - official providers preserve the measured Winter inventory and Lite keeps its core demo
+  ---
+  duration_ms: 0.974889
+  type: 'test'
+  ...
+# Subtest: community charts cannot receive RP or Forge awards even with ranked-looking play evidence
+ok 108 - community charts cannot receive RP or Forge awards even with ranked-looking play evidence
+  ---
+  duration_ms: 11.003011
+  type: 'test'
+  ...
+# Subtest: optional pack references survive encrypted v1 save round-trip and merging without changing legacy Winter data
+ok 109 - optional pack references survive encrypted v1 save round-trip and merging without changing legacy Winter data
+  ---
+  duration_ms: 544.942613
+  type: 'test'
+  ...
+# Subtest: all trainer patterns produce playable 4K charts and retain a local timing source
+ok 110 - all trainer patterns produce playable 4K charts and retain a local timing source
+  ---
+  duration_ms: 35.066946
+  type: 'test'
+  ...
+# Subtest: weakest section weighs misses and hold-tail breaks and adaptation stays bounded
+ok 111 - weakest section weighs misses and hold-tail breaks and adaptation stays bounded
+  ---
+  duration_ms: 0.897415
+  type: 'test'
+  ...
+# Subtest: unified chart difficulty is monotone across the four existing demo arrangements
+ok 112 - unified chart difficulty is monotone across the four existing demo arrangements
+  ---
+  duration_ms: 4.706103
+  type: 'test'
+  ...
+# Subtest: RP responds to accuracy, quality and chart workload and agrees with its full projection
+ok 113 - RP responds to accuracy, quality and chart workload and agrees with its full projection
+  ---
+  duration_ms: 1.053818
+  type: 'test'
+  ...
+# Subtest: duplicate song groups share one ranked slot and best play weighting is deterministic
+ok 114 - duplicate song groups share one ranked slot and best play weighting is deterministic
+  ---
+  duration_ms: 0.748005
+  type: 'test'
+  ...
+# Subtest: XP is transactional, manual-play scoped and levels can be reconstructed
+ok 115 - XP is transactional, manual-play scoped and levels can be reconstructed
+  ---
+  duration_ms: 4.617315
+  type: 'test'
+  ...
+# Subtest: rank shelf derives one ranked grade per recording independently of attempts and order
+ok 116 - rank shelf derives one ranked grade per recording independently of attempts and order
+  ---
+  duration_ms: 1.448344
+  type: 'test'
+  ...
+# Subtest: seasonal achievements unlock once and the profile derives the award state
+ok 117 - seasonal achievements unlock once and the profile derives the award state
+  ---
+  duration_ms: 1.949663
+  type: 'test'
+  ...
+# Subtest: historical grade variants remain readable without rewriting saved scores
+ok 118 - historical grade variants remain readable without rewriting saved scores
+  ---
+  duration_ms: 54.010491
+  type: 'test'
+  ...
+# Subtest: Winter journal merges rescuers, clues, archive scores and a verified Gauntlet
+ok 119 - Winter journal merges rescuers, clues, archive scores and a verified Gauntlet
+  ---
+  duration_ms: 187.111142
+  type: 'test'
+  ...
+# Subtest: full save recomputes forged aggregate RP, XP and level and retains compatible unknown modules
+ok 120 - full save recomputes forged aggregate RP, XP and level and retains compatible unknown modules
+  ---
+  duration_ms: 72.457902
+  type: 'test'
+  ...
+# Subtest: recomputed integrity still rejects invalid score data, ownership and forged XP grants
+ok 121 - recomputed integrity still rejects invalid score data, ownership and forged XP grants
+  ---
+  duration_ms: 33.922355
+  type: 'test'
+  ...
+# Subtest: merging branches keeps original charts after an account save and is idempotent
+ok 122 - merging branches keeps original charts after an account save and is idempotent
+  ---
+  duration_ms: 10.864022
+  type: 'test'
+  ...
+# Subtest: merge detects conflicting play payloads and preserves deletion tombstones
+ok 123 - merge detects conflicting play payloads and preserves deletion tombstones
+  ---
+  duration_ms: 2.195177
+  type: 'test'
+  ...
+# Subtest: reset epochs preserve new personal bests and keep old general progress deleted in either merge order
+ok 124 - reset epochs preserve new personal bests and keep old general progress deleted in either merge order
+  ---
+  duration_ms: 4.824124
+  type: 'test'
+  ...
+# Subtest: offline Gift Forge branches deduplicate the same purchase and flag distinct purchases that overspend
+ok 125 - offline Gift Forge branches deduplicate the same purchase and flag distinct purchases that overspend
+  ---
+  duration_ms: 82.2549
+  type: 'test'
+  ...
+# Subtest: full backups bind media bytes to both the asset digest and song identity
+ok 126 - full backups bind media bytes to both the asset digest and song identity
+  ---
+  duration_ms: 156.839921
+  type: 'test'
+  ...
+# Subtest: standalone menu music round-trips and merges with legacy Blob storage
+ok 127 - standalone menu music round-trips and merges with legacy Blob storage
+  ---
+  duration_ms: 128.578956
+  type: 'test'
+  ...
+# Subtest: canonical JSON is order independent and refuses invalid changes
+ok 128 - canonical JSON is order independent and refuses invalid changes
+  ---
+  duration_ms: 3.306851
+  type: 'test'
+  ...
+# Subtest: binary round-trip uses the content header and preserves compatible future modules
+ok 129 - binary round-trip uses the content header and preserves compatible future modules
+  ---
+  duration_ms: 65.47072
+  type: 'test'
+  ...
+# Subtest: binary header rejects oversized, modified, truncated and unsupported files
+ok 130 - binary header rejects oversized, modified, truncated and unsupported files
+  ---
+  duration_ms: 4.963743
+  type: 'test'
+  ...
+# Subtest: AES-GCM password protection authenticates the complete header and payload
+ok 131 - AES-GCM password protection authenticates the complete header and payload
+  ---
+  duration_ms: 879.43185
+  type: 'test'
+  ...
+# Subtest: local PIN is account-navigation data and independent from an RF save password
+ok 132 - local PIN is account-navigation data and independent from an RF save password
+  ---
+  duration_ms: 192.558961
+  type: 'test'
+  ...
+# Subtest: boss interference only runs during attacks and honors intensity and accessibility
+ok 133 - boss interference only runs during attacks and honors intensity and accessibility
+  ---
+  duration_ms: 1.310965
+  type: 'test'
+  ...
+# Subtest: Warden attacks scale across all four difficulties and leave the judgement zone clear
+ok 134 - Warden attacks scale across all four difficulties and leave the judgement zone clear
+  ---
+  duration_ms: 39.591319
+  type: 'test'
+  ...
+# Subtest: active winter recordings and all legacy or current charts pass manifest and structural checks
+ok 135 - active winter recordings and all legacy or current charts pass manifest and structural checks
+  ---
+  duration_ms: 160.56763
+  type: 'test'
+  ...
+# Subtest: the new Whiteout and Workshop recordings have separate charts at all four difficulties
+ok 136 - the new Whiteout and Workshop recordings have separate charts at all four difficulties
+  ---
+  duration_ms: 16.590116
+  type: 'test'
+  ...
+# Subtest: rescue, secret recording and returning archive weeks keep their individual progression
+ok 137 - rescue, secret recording and returning archive weeks keep their individual progression
+  ---
+  duration_ms: 3.772542
+  type: 'test'
+  ...
+# Subtest: Gauntlet requires one ordered run and exact recovery from the previous surviving round
+ok 138 - Gauntlet requires one ordered run and exact recovery from the previous surviving round
+  ---
+  duration_ms: 0.575591
+  type: 'test'
+  ...
+# Subtest: short lyric cues clear during instrumental breaks and resume in both arrangements
+ok 139 - short lyric cues clear during instrumental breaks and resume in both arrangements
+  ---
+  duration_ms: 0.225442
+  type: 'test'
+  ...
+# Subtest: boss chord, rest, hold tail and chorus resolve consistently across real charts
+ok 140 - boss chord, rest, hold tail and chorus resolve consistently across real charts
+  ---
+  duration_ms: 1.883002
+  type: 'test'
+  ...
+# Subtest: all Gift Forge items and all 30 Winter Journey levels are reachable through unique stage mastery
+ok 141 - all Gift Forge items and all 30 Winter Journey levels are reachable through unique stage mastery
+  ---
+  duration_ms: 28.385629
+  type: 'test'
+  ...
+# Subtest: a beginner can unlock the four fragments and concert, with repeatable and distinct rewards
+ok 142 - a beginner can unlock the four fragments and concert, with repeatable and distinct rewards
+  ---
+  duration_ms: 2.433395
+  type: 'test'
+  ...
+# Subtest: legacy campaign fragments survive the longer route without promoting a new partial clear
+ok 143 - legacy campaign fragments survive the longer route without promoting a new partial clear
+  ---
+  duration_ms: 0.533324
+  type: 'test'
+  ...
+# Subtest: Frost Warden warns ahead of attacks, absorbs damage and drains the player’s health
+ok 144 - Frost Warden warns ahead of attacks, absorbs damage and drains the player’s health
+  ---
+  duration_ms: 0.517021
+  type: 'test'
+  ...
+# Subtest: Hard and Expert can recover from a miss and lose only when HP runs out
+ok 145 - Hard and Expert can recover from a miss and lose only when HP runs out
+  ---
+  duration_ms: 17.380631
+  type: 'test'
+  ...
+# Subtest: the final boss round can regain armor after a weak hit
+ok 146 - the final boss round can regain armor after a weak hit
+  ---
+  duration_ms: 0.296221
+  type: 'test'
+  ...
+# Subtest: Warden control windows preserve holds, warn before remapping, and are one-way after defeat
+ok 147 - Warden control windows preserve holds, warn before remapping, and are one-way after defeat
+  ---
+  duration_ms: 7.955658
+  type: 'test'
+  ...
+# Subtest: V2 produces valid charts for every mode x difficulty
+ok 148 - V2 produces valid charts for every mode x difficulty
+  ---
+  duration_ms: 3627.161692
+  type: 'test'
+  ...
+# Subtest: V2 difficulty NPS increases with difficulty
+ok 149 - V2 difficulty NPS increases with difficulty
+  ---
+  duration_ms: 3935.543497
+  type: 'test'
+  ...
+# Subtest: V2 relax is sparser than technical at the same difficulty
+ok 150 - V2 relax is sparser than technical at the same difficulty
+  ---
+  duration_ms: 399.991563
+  type: 'test'
+  ...
+# Subtest: V2 is deterministic for the same seed and differs across seeds
+ok 151 - V2 is deterministic for the same seed and differs across seeds
+  ---
+  duration_ms: 494.70888
+  type: 'test'
+  ...
+# Subtest: V2 variations are deterministic and distinct
+ok 152 - V2 variations are deterministic and distinct
+  ---
+  duration_ms: 692.215351
+  type: 'test'
+  ...
+# Subtest: V2 honors bpmOverride
+ok 153 - V2 honors bpmOverride
+  ---
+  duration_ms: 151.302781
+  type: 'test'
+  ...
+# Subtest: V2 silence / no rhythm emits zero notes and stays valid
+ok 154 - V2 silence / no rhythm emits zero notes and stays valid
+  ---
+  duration_ms: 141.515706
+  type: 'test'
+  ...
+# Subtest: V2 genuine silence section gets no notes while the rest keeps rhythm
+ok 155 - V2 genuine silence section gets no notes while the rest keeps rhythm
+  ---
+  duration_ms: 755.239211
+  type: 'test'
+  ...
+# Subtest: V2 BPM detection matches a steady click and keeps notes on the grid
+ok 156 - V2 BPM detection matches a steady click and keeps notes on the grid
+  ---
+  duration_ms: 1212.456628
+  type: 'test'
+  ...
+# Subtest: V1 legacy chart is attributed to RF Generator V1
+ok 157 - V1 legacy chart is attributed to RF Generator V1
+  ---
+  duration_ms: 10.46187
+  type: 'test'
+  ...
+# Subtest: V2 ramp tempo keeps sync and valid chart
+ok 158 - V2 ramp tempo keeps sync and valid chart
+  ---
+  duration_ms: 941.649437
+  type: 'test'
+  ...
+# Subtest: V2 quiet but audible sections still generate appropriate notes
+ok 159 - V2 quiet but audible sections still generate appropriate notes
+  ---
+  duration_ms: 626.710724
+  type: 'test'
+  ...
+# Subtest: V2 genuine silence sections generate no notes while rhythm continues around them
+ok 160 - V2 genuine silence sections generate no notes while rhythm continues around them
+  ---
+  duration_ms: 732.218146
+  type: 'test'
+  ...
+# Subtest: V2 accent-based chord generation works on strong downbeats
+ok 161 - V2 accent-based chord generation works on strong downbeats
+  ---
+  duration_ms: 923.934739
+  type: 'test'
+  ...
+# Subtest: V2 musical intensity changes affect chart generation
+ok 162 - V2 musical intensity changes affect chart generation
+  ---
+  duration_ms: 1249.286232
+  type: 'test'
+  ...
+# Subtest: V2 pattern metadata is correctly recorded
+ok 163 - V2 pattern metadata is correctly recorded
+  ---
+  duration_ms: 517.927928
+  type: 'test'
+  ...
+# Subtest: V2 all five game modes produce meaningful differences
+ok 164 - V2 all five game modes produce meaningful differences
+  ---
+  duration_ms: 1621.53602
+  type: 'test'
+  ...
+# Subtest: V2 note density responds to difficulty and musical activity
+ok 165 - V2 note density responds to difficulty and musical activity
+  ---
+  duration_ms: 1245.754016
+  type: 'test'
+  ...
+# Subtest: V2 generated notes remain synchronized with the music grid
+ok 166 - V2 generated notes remain synchronized with the music grid
+  ---
+  duration_ms: 1019.938144
+  type: 'test'
+  ...
+# Subtest: V2 sustained tone produces holds (not just taps)
+ok 167 - V2 sustained tone produces holds (not just taps)
+  ---
+  duration_ms: 609.468797
+  type: 'test'
+  ...
+# Subtest: V2 sustained bass produces holds
+ok 168 - V2 sustained bass produces holds
+  ---
+  duration_ms: 813.070152
+  type: 'test'
+  ...
+# Subtest: V2 isolated kick pulses do NOT produce holds
+ok 169 - V2 isolated kick pulses do NOT produce holds
+  ---
+  duration_ms: 630.669083
+  type: 'test'
+  ...
+# Subtest: V2 isolated snare pulses do NOT produce holds
+ok 170 - V2 isolated snare pulses do NOT produce holds
+  ---
+  duration_ms: 560.440915
+  type: 'test'
+  ...
+# Subtest: V2 transient with reverb tail does NOT produce holds from reverb alone
+ok 171 - V2 transient with reverb tail does NOT produce holds from reverb alone
+  ---
+  duration_ms: 597.230551
+  type: 'test'
+  ...
+# Subtest: V2 quiet but sustained audio can produce holds
+ok 172 - V2 quiet but sustained audio can produce holds
+  ---
+  duration_ms: 794.598178
+  type: 'test'
+  ...
+# Subtest: V2 holds end before next same-lane note (no overlap)
+ok 173 - V2 holds end before next same-lane note (no overlap)
+  ---
+  duration_ms: 684.711036
+  type: 'test'
+  ...
+# Subtest: V2 HOLD_LIMITS.maxActive is enforced
+ok 174 - V2 HOLD_LIMITS.maxActive is enforced
+  ---
+  duration_ms: 1163.588038
+  type: 'test'
+  ...
+# Subtest: V2 HOLD_LIMITS.maxBeats is enforced
+ok 175 - V2 HOLD_LIMITS.maxBeats is enforced
+  ---
+  duration_ms: 1186.323049
+  type: 'test'
+  ...
+# Subtest: V2 HOLD_LIMITS.minBeats is enforced (no very short holds)
+ok 176 - V2 HOLD_LIMITS.minBeats is enforced (no very short holds)
+  ---
+  duration_ms: 1089.666997
+  type: 'test'
+  ...
+# Subtest: V2 alternating sustained/percussive: holds only in sustained sections
+ok 177 - V2 alternating sustained/percussive: holds only in sustained sections
+  ---
+  duration_ms: 806.638437
+  type: 'test'
+  ...
+# Subtest: V2 melodic mode has higher hold propensity than technical
+ok 178 - V2 melodic mode has higher hold propensity than technical
+  ---
+  duration_ms: 765.885726
+  type: 'test'
+  ...
+# Subtest: V2 holds are not started on chords
+ok 179 - V2 holds are not started on chords
+  ---
+  duration_ms: 572.460785
+  type: 'test'
+  ...
+# Subtest: V2 evidence-ranked planner caps hold ratio even on continuous sustain
+ok 180 - V2 evidence-ranked planner caps hold ratio even on continuous sustain
+  ---
+  duration_ms: 1635.675838
+  type: 'test'
+  ...
+# Subtest: V2 custom hold multiplier cannot create a four-lane hold wall
+ok 181 - V2 custom hold multiplier cannot create a four-lane hold wall
+  ---
+  duration_ms: 841.411464
+  type: 'test'
+  ...
+# Subtest: V2 hold tails stay on the tempo-map sixteenth grid
+ok 182 - V2 hold tails stay on the tempo-map sixteenth grid
+  ---
+  duration_ms: 932.613692
+  type: 'test'
+  ...
+# Subtest: ScoreV2 perfect play reaches the standardised one-million cap
+ok 183 - ScoreV2 perfect play reaches the standardised one-million cap
+  ---
+  duration_ms: 1.908812
+  type: 'test'
+  ...
+# Subtest: ScoreV2 is deterministic, bounded and penalises broken combo and lower judgements
+ok 184 - ScoreV2 is deterministic, bounded and penalises broken combo and lower judgements
+  ---
+  duration_ms: 2.321759
+  type: 'test'
+  ...
+# Subtest: ScoreV2 accounts for hold heads and tails as independent judged objects
+ok 185 - ScoreV2 accounts for hold heads and tails as independent judged objects
+  ---
+  duration_ms: 0.174125
+  type: 'test'
+  ...
+# Subtest: ScoreV2 separates current accuracy from map completion progress
+ok 186 - ScoreV2 separates current accuracy from map completion progress
+  ---
+  duration_ms: 0.228963
+  type: 'test'
+  ...
+# Subtest: SS grade begins at 99 percent, including plays containing a miss
+ok 187 - SS grade begins at 99 percent, including plays containing a miss
+  ---
+  duration_ms: 0.181446
+  type: 'test'
+  ...
+# Subtest: session accumulator matches batch ScoreV2 through every hit and after seeking
+ok 188 - session accumulator matches batch ScoreV2 through every hit and after seeking
+  ---
+  duration_ms: 1.154568
+  type: 'test'
+  ...
+# Subtest: seed xác định: cùng seed+mode cho cùng chart, khác seed thì khác
+ok 189 - seed xác định: cùng seed+mode cho cùng chart, khác seed thì khác
+  ---
+  duration_ms: 266.762612
+  type: 'test'
+  ...
+# Subtest: mọi mode × độ khó cho chart hợp lệ, không chồng hold
+ok 190 - mọi mode × độ khó cho chart hợp lệ, không chồng hold
+  ---
+  duration_ms: 119.816092
+  type: 'test'
+  ...
+# Subtest: bốn độ khó khác biệt về NPS tăng dần
+ok 191 - bốn độ khó khác biệt về NPS tăng dần
+  ---
+  duration_ms: 24.298172
+  type: 'test'
+  ...
+# Subtest: relax thưa hơn technical
+ok 192 - relax thưa hơn technical
+  ---
+  duration_ms: 10.165002
+  type: 'test'
+  ...
+# Subtest: regenerateRange giữ nguyên ngoài khoảng, vùng khóa và note manual
+ok 193 - regenerateRange giữ nguyên ngoài khoảng, vùng khóa và note manual
+  ---
+  duration_ms: 9.674555
+  type: 'test'
+  ...
+# Subtest: analyzeStructure & tempoInterpretations trả dữ liệu thật
+ok 194 - analyzeStructure & tempoInterpretations trả dữ liệu thật
+  ---
+  duration_ms: 0.747585
+  type: 'test'
+  ...
+# Subtest: evaluator bắt lỗi: lane lặp, hold chồng, timestamp sai
+ok 195 - evaluator bắt lỗi: lane lặp, hold chồng, timestamp sai
+  ---
+  duration_ms: 7.573818
+  type: 'test'
+  ...
+# Subtest: chart cũ (không có generator.*) vẫn đánh giá được; sanitize loại trùng
+ok 196 - chart cũ (không có generator.*) vẫn đánh giá được; sanitize loại trùng
+  ---
+  duration_ms: 2.204113
+  type: 'test'
+  ...
+# Subtest: edition capabilities keep the campaign enabled only in Web and Full
+ok 197 - edition capabilities keep the campaign enabled only in Web and Full
+  ---
+  duration_ms: 0.779078
+  type: 'test'
+  ...
+# Subtest: standalone bundle binds every core dependency and can build a tempo map
+ok 198 - standalone bundle binds every core dependency and can build a tempo map
+  ---
+  duration_ms: 5884.448521
+  type: 'test'
+  ...
+# 70 BPM → 70.00 | bias 0.3ms jitter mean 0.2 max 0.5 | conf 0.71
+# 100 BPM → 100.00 | bias 0.4ms jitter mean 0.1 max 0.2 | conf 0.73
+# 120 BPM → 120.00 | bias 0.3ms jitter mean 0.1 max 0.3 | conf 0.74
+# 140 BPM → 140.00 | bias 0.3ms jitter mean 0.1 max 0.3 | conf 0.71
+# 160 BPM → 160.00 | bias 0.3ms jitter mean 0.0 max 0.1 | conf 0.71
+# 180 BPM → 180.00 | bias 0.4ms jitter mean 0.0 max 0.0 | conf 0.70
+# 120→140 → 120.0@0.0s 140.0@40.0s | mean 4.3 max 10.0
+# 120 {"gain":0.02} → 120.00 mean 0.0
+# 120 {"gain":1,"noise":0.15} → 120.00 mean 0.1
+# Subtest: click 70 BPM: tempo, phase, lỗi beat
+ok 199 - click 70 BPM: tempo, phase, lỗi beat
+  ---
+  duration_ms: 1339.146724
+  type: 'test'
+  ...
+# Subtest: click 100 BPM: tempo, phase, lỗi beat
+ok 200 - click 100 BPM: tempo, phase, lỗi beat
+  ---
+  duration_ms: 1302.305028
+  type: 'test'
+  ...
+# Subtest: click 120 BPM: tempo, phase, lỗi beat
+ok 201 - click 120 BPM: tempo, phase, lỗi beat
+  ---
+  duration_ms: 1271.614827
+  type: 'test'
+  ...
+# Subtest: click 140 BPM: tempo, phase, lỗi beat
+ok 202 - click 140 BPM: tempo, phase, lỗi beat
+  ---
+  duration_ms: 1393.134828
+  type: 'test'
+  ...
+# Subtest: click 160 BPM: tempo, phase, lỗi beat
+ok 203 - click 160 BPM: tempo, phase, lỗi beat
+  ---
+  duration_ms: 1408.878407
+  type: 'test'
+  ...
+# Subtest: click 180 BPM: tempo, phase, lỗi beat
+ok 204 - click 180 BPM: tempo, phase, lỗi beat
+  ---
+  duration_ms: 1677.217624
+  type: 'test'
+  ...
+# Subtest: mở đầu im lặng 5s rồi 140 BPM: phase vẫn đúng
+ok 205 - mở đầu im lặng 5s rồi 140 BPM: phase vẫn đúng
+  ---
+  duration_ms: 1485.934567
+  type: 'test'
+  ...
+# Subtest: 120→140: 2 đoạn, beat position liên tục, ranh giới gần đúng
+ok 206 - 120→140: 2 đoạn, beat position liên tục, ranh giới gần đúng
+  ---
+  duration_ms: 3060.386218
+  type: 'test'
+  ...
+# Subtest: click rất nhỏ (gain 0.02) và nhiễu vẫn ra 120 BPM
+ok 207 - click rất nhỏ (gain 0.02) và nhiễu vẫn ra 120 BPM
+  ---
+  duration_ms: 3115.344266
+  type: 'test'
+  ...
+# Subtest: mơ hồ half/double-time: chấp nhận 120 hoặc 240 và confidence không quá cao khi nhiễu
+ok 208 - mơ hồ half/double-time: chấp nhận 120 hoặc 240 và confidence không quá cao khi nhiễu
+  ---
+  duration_ms: 1575.767045
+  type: 'test'
+  ...
+# Subtest: weak percussion: tempo map giữ được nhịp 120 BPM ở gain thấp và nhiễu nền nhẹ
+ok 209 - weak percussion: tempo map giữ được nhịp 120 BPM ở gain thấp và nhiễu nền nhẹ
+  ---
+  duration_ms: 2067.719243
+  type: 'test'
+  ...
+# Subtest: chỉnh tay giữ liên tục beat
+ok 210 - chỉnh tay giữ liên tục beat
+  ---
+  duration_ms: 1390.458898
+  type: 'test'
+  ...
+# Subtest: require two aligned acoustic measurements, preserve sparse modes and intentional rests
+ok 211 - require two aligned acoustic measurements, preserve sparse modes and intentional rests
+  ---
+  duration_ms: 4.611513
+  type: 'test'
+  ...
+# Subtest: protect finger recovery, held lanes, chord membership and strong competing attacks
+ok 212 - protect finger recovery, held lanes, chord membership and strong competing attacks
+  ---
+  duration_ms: 0.671555
+  type: 'test'
+  ...
+# Subtest: the strongest supported intervention wins, respecting closed and rolling load limits
+ok 213 - the strongest supported intervention wins, respecting closed and rolling load limits
+  ---
+  duration_ms: 0.300817
+  type: 'test'
+  ...
+# Subtest: groove-1 stays explicit, accent-1 keeps earlier low levels and preserves higher-density detail
+ok 214 - groove-1 stays explicit, accent-1 keeps earlier low levels and preserves higher-density detail
+  ---
+  duration_ms: 301.755629
+  type: 'test'
+  ...
+# Subtest: coincident rises can accent a measured head and never replace a sealed hold
+ok 215 - coincident rises can accent a measured head and never replace a sealed hold
+  ---
+  duration_ms: 3.777434
+  type: 'test'
+  ...
+# Subtest: a weak subdivision needs matching confident neighbors on both sides
+ok 216 - a weak subdivision needs matching confident neighbors on both sides
+  ---
+  duration_ms: 0.828386
+  type: 'test'
+  ...
+# Subtest: a short gap after a hold is reported separately from a lane overlap
+ok 217 - a short gap after a hold is reported separately from a lane overlap
+  ---
+  duration_ms: 1.821004
+  type: 'test'
+  ...
+# Subtest: Easy can complete a supported even figure without bridging a quiet region
+ok 218 - Easy can complete a supported even figure without bridging a quiet region
+  ---
+  duration_ms: 0.650122
+  type: 'test'
+  ...
+# Subtest: density, hands, spacing, chord and occupancy constraints across difficulties
+ok 219 - density, hands, spacing, chord and occupancy constraints across difficulties
+  ---
+  duration_ms: 28.251099
+  type: 'test'
+  ...
+# Subtest: sustain evidence admits an actual hold and silence emits no notes
+ok 220 - sustain evidence admits an actual hold and silence emits no notes
+  ---
+  duration_ms: 94.725412
+  type: 'test'
+  ...
+# Subtest: all five personalities generate all four difficulties with bounded active holds
+ok 221 - all five personalities generate all four difficulties with bounded active holds
+  ---
+  duration_ms: 32.096714
+  type: 'test'
+  ...
+# Subtest: prominent broadband accents can form chords off the estimated beat in technical charts
+ok 222 - prominent broadband accents can form chords off the estimated beat in technical charts
+  ---
+  duration_ms: 2.019129
+  type: 'test'
+  ...
+# Subtest: a measured 80 ms Hard fill can keep secondary attacks without continuing into a pause
+ok 223 - a measured 80 ms Hard fill can keep secondary attacks without continuing into a pause
+  ---
+  duration_ms: 1.133107
+  type: 'test'
+  ...
+# Subtest: Expert lane phrasing responds to register changes at identical attack times
+ok 224 - Expert lane phrasing responds to register changes at identical attack times
+  ---
+  duration_ms: 1.036821
+  type: 'test'
+  ...
+# Subtest: low-pulse repeated attacks recover across phrases while sparse attacks retain the rank gate
+ok 225 - low-pulse repeated attacks recover across phrases while sparse attacks retain the rank gate
+  ---
+  duration_ms: 1.459161
+  type: 'test'
+  ...
+# Subtest: fast Expert transitions alternate hands when an opposite lane is free
+ok 226 - fast Expert transitions alternate hands when an opposite lane is free
+  ---
+  duration_ms: 0.755116
+  type: 'test'
+  ...
+# Subtest: production timing selection compares competing accents across a phrase seam
+ok 227 - production timing selection compares competing accents across a phrase seam
+  ---
+  duration_ms: 12.402966
+  type: 'test'
+  ...
+# Subtest: production holds require attack-relative evidence and preserve future presses
+ok 228 - production holds require attack-relative evidence and preserve future presses
+  ---
+  duration_ms: 98.685356
+  type: 'test'
+  ...
+# Subtest: a locally distinct broadband attack can form a technical chord without a trusted pulse
+ok 229 - a locally distinct broadband attack can form a technical chord without a trusted pulse
+  ---
+  duration_ms: 3.435783
+  type: 'test'
+  ...
+# Subtest: a supported hold may use the other finger of the same hand without moving later attacks
+ok 230 - a supported hold may use the other finger of the same hand without moving later attacks
+  ---
+  duration_ms: 1.494391
+  type: 'test'
+  ...
+# Subtest: Easy and Normal calibrate active low-contrast phrases while respecting the confidence floor
+ok 231 - Easy and Normal calibrate active low-contrast phrases while respecting the confidence floor
+  ---
+  duration_ms: 1.673539
+  type: 'test'
+  ...
+# Subtest: Normal can play an evidenced jack pair without weakening recovery for other presses
+ok 232 - Normal can play an evidenced jack pair without weakening recovery for other presses
+  ---
+  duration_ms: 0.324376
+  type: 'test'
+  ...
+# Subtest: an even rising figure can produce a roll without inserting extra attacks
+ok 233 - an even rising figure can produce a roll without inserting extra attacks
+  ---
+  duration_ms: 0.425259
+  type: 'test'
+  ...
+# Subtest: a reliable tonal release can keep a hold at an onset eligible for a chord
+ok 234 - a reliable tonal release can keep a hold at an onset eligible for a chord
+  ---
+  duration_ms: 1.044141
+  type: 'test'
+  ...
+# Subtest: upper density adds anchored rhythmic taps in evidence order with stable core placements
+ok 235 - upper density adds anchored rhythmic taps in evidence order with stable core placements
+  ---
+  duration_ms: 3.00412
+  type: 'test'
+  ...
+# Subtest: weak or silent attacks and isolated long sounds do not fill the slider budget
+ok 236 - weak or silent attacks and isolated long sounds do not fill the slider budget
+  ---
+  duration_ms: 0.751433
+  type: 'test'
+  ...
+# Subtest: broad accents add at most one free opposite-hand key and respect held lanes and release guards
+ok 237 - broad accents add at most one free opposite-hand key and respect held lanes and release guards
+  ---
+  duration_ms: 0.668209
+  type: 'test'
+  ...
+# Subtest: automatic generation clamps density, preserves historical replay and keeps Easy single-note only
+ok 238 - automatic generation clamps density, preserves historical replay and keeps Easy single-note only
+  ---
+  duration_ms: 328.601367
+  type: 'test'
+  ...
+# Subtest: density details use free IDs after a chord key was replaced by a hold
+ok 239 - density details use free IDs after a chord key was replaced by a hold
+  ---
+  duration_ms: 0.535783
+  type: 'test'
+  ...
+# Subtest: effort explores distinct layouts under fixed difficulty and retains its incumbent
+ok 240 - effort explores distinct layouts under fixed difficulty and retains its incumbent
+  ---
+  duration_ms: 84.950666
+  type: 'test'
+  ...
+# Subtest: automatic keeps Medium timing and layout with reproducible generation metadata
+ok 241 - automatic keeps Medium timing and layout with reproducible generation metadata
+  ---
+  duration_ms: 610.522158
+  type: 'test'
+  ...
+# Subtest: a pitch-only stationary recording has no recurring percussive sequence
+ok 242 - a pitch-only stationary recording has no recurring percussive sequence
+  ---
+  duration_ms: 142.716515
+  type: 'test'
+  ...
+# Subtest: rhythmic corroboration can recover an observed timbre change, and creates no missing timestamp
+ok 243 - rhythmic corroboration can recover an observed timbre change, and creates no missing timestamp
+  ---
+  duration_ms: 2.635204
+  type: 'test'
+  ...
+# Subtest: event tracing exposes rejected evidence and reproduces the winning chart exactly
+ok 244 - event tracing exposes rejected evidence and reproduces the winning chart exactly
+  ---
+  duration_ms: 152.971967
+  type: 'test'
+  ...
+# Subtest: annotated attack matching is one-to-one and minimizes error at equal cardinality
+ok 245 - annotated attack matching is one-to-one and minimizes error at equal cardinality
+  ---
+  duration_ms: 2.529255
+  type: 'test'
+  ...
+# Subtest: a stereo pair with inverted polarity retains its audible attacks in the Worker PCM
+ok 246 - a stereo pair with inverted polarity retains its audible attacks in the Worker PCM
+  ---
+  duration_ms: 3.148115
+  type: 'test'
+  ...
+# Subtest: physical rating distinguishes finger repeats and concentrated passages at equal whole-song NPS
+ok 247 - physical rating distinguishes finger repeats and concentrated passages at equal whole-song NPS
+  ---
+  duration_ms: 0.660204
+  type: 'test'
+  ...
+# Subtest: a measured dyad may retain a second key at a reliable hold start
+ok 248 - a measured dyad may retain a second key at a reliable hold start
+  ---
+  duration_ms: 2.688078
+  type: 'test'
+  ...
+# Subtest: attack matching rejects unordered labels and invalid chart times before scoring
+ok 249 - attack matching rejects unordered labels and invalid chart times before scoring
+  ---
+  duration_ms: 2.398981
+  type: 'test'
+  ...
+# Subtest: focus favors the clearer attack before lane planning and explains the winning path
+ok 250 - focus favors the clearer attack before lane planning and explains the winning path
+  ---
+  duration_ms: 61.912244
+  type: 'test'
+  ...
+# Subtest: a shoulder belongs to one transient and cannot displace a pitched entrance
+ok 251 - a shoulder belongs to one transient and cannot displace a pitched entrance
+  ---
+  duration_ms: 21.607366
+  type: 'test'
+  ...
+# Subtest: a clear attack may move a chord together but preserves holds, waveform edges, rests and repeated fingers
+ok 252 - a clear attack may move a chord together but preserves holds, waveform edges, rests and repeated fingers
+  ---
+  duration_ms: 0.493626
+  type: 'test'
+  ...
+# Subtest: a three-hop correction cannot bring a nineteenth key into a closed second
+ok 253 - a three-hop correction cannot bring a nineteenth key into a closed second
+  ---
+  duration_ms: 0.325929
+  type: 'test'
+  ...
+# Subtest: short-window detector ignores DC, falling energy, silence and plateaus
+ok 254 - short-window detector ignores DC, falling energy, silence and plateaus
+  ---
+  duration_ms: 2.108962
+  type: 'test'
+  ...
+# Subtest: retime a single mixed attack once, protecting rests, local pulse and holds
+ok 255 - retime a single mixed attack once, protecting rests, local pulse and holds
+  ---
+  duration_ms: 2.125299
+  type: 'test'
+  ...
+# Subtest: previous composition remains replayable and no new time is invented from an empty subdivision
+ok 256 - previous composition remains replayable and no new time is invented from an empty subdivision
+  ---
+  duration_ms: 249.131317
+  type: 'test'
+  ...
+# Subtest: a moving harmonic series with tremolo stays one sound at every density
+ok 257 - a moving harmonic series with tremolo stays one sound at every density
+  ---
+  duration_ms: 669.072578
+  type: 'test'
+  ...
+# Subtest: separate attacks interrupt the bend mask and survive on the real chart
+ok 258 - separate attacks interrupt the bend mask and survive on the real chart
+  ---
+  duration_ms: 164.432369
+  type: 'test'
+  ...
+# Subtest: one cue confirms one onset, respects silence and keeps an accurate hold start
+ok 259 - one cue confirms one onset, respects silence and keeps an accurate hold start
+  ---
+  duration_ms: 0.650584
+  type: 'test'
+  ...
+# Subtest: only a complete Layer III stream with consistent clocks can enable gapless import
+ok 260 - only a complete Layer III stream with consistent clocks can enable gapless import
+  ---
+  duration_ms: 10.068036
+  type: 'test'
+  ...
+# Subtest: native decoder clocks can be gapless, padded or partially trimmed, never inferred from silence
+ok 261 - native decoder clocks can be gapless, padded or partially trimmed, never inferred from silence
+  ---
+  duration_ms: 1.627583
+  type: 'test'
+  ...
+# Subtest: centered resampling preserves rests and timing at both rates and rejects aliasing
+ok 262 - centered resampling preserves rests and timing at both rates and rejects aliasing
+  ---
+  duration_ms: 82.291664
+  type: 'test'
+  ...
+# Subtest: only a clocked V3 chart can request verified stereo trimming of ordinary encoder padding
+ok 263 - only a clocked V3 chart can request verified stereo trimming of ordinary encoder padding
+  ---
+  duration_ms: 47.342812
+  type: 'test'
+  ...
+# Subtest: native import, cache, explicit older revision, decoder fallback and cancellation stay isolated
+ok 264 - native import, cache, explicit older revision, decoder fallback and cancellation stay isolated
+  ---
+  duration_ms: 540.314512
+  type: 'test'
+  ...
+# Subtest: long imports can use indexed MPEG blocks without increasing the old PCM or playback budgets
+ok 265 - long imports can use indexed MPEG blocks without increasing the old PCM or playback budgets
+  ---
+  duration_ms: 0.615137
+  type: 'test'
+  ...
+# Subtest: chunked import verifies frame offsets, joins and decoder lengths before trusting any PCM
+ok 266 - chunked import verifies frame offsets, joins and decoder lengths before trusting any PCM
+  ---
+  duration_ms: 329.856204
+  type: 'test'
+  ...
+# Subtest: masked pitched entries have measured heads without charting steady vibrato
+ok 267 - masked pitched entries have measured heads without charting steady vibrato
+  ---
+  duration_ms: 446.757394
+  type: 'test'
+  ...
+# Subtest: Expert can voice a compound accent as three keys while a uniform single arrival stays single
+ok 268 - Expert can voice a compound accent as three keys while a uniform single arrival stays single
+  ---
+  duration_ms: 3.461753
+  type: 'test'
+  ...
+# Subtest: measured uneven groups can map to a gallop while preserving all head timestamps
+ok 269 - measured uneven groups can map to a gallop while preserving all head timestamps
+  ---
+  duration_ms: 1.081042
+  type: 'test'
+  ...
+# Subtest: repeated compound accents can share a recovering finger across chords
+ok 270 - repeated compound accents can share a recovering finger across chords
+  ---
+  duration_ms: 1.702989
+  type: 'test'
+  ...
+# Subtest: sustained 51 ms attack runs respect the chart key limit and keep heavy accents
+ok 271 - sustained 51 ms attack runs respect the chart key limit and keep heavy accents
+  ---
+  duration_ms: 92.57584
+  type: 'test'
+  ...
+# Subtest: Expert handstream alternates compound and single attacks without lane overlap
+ok 272 - Expert handstream alternates compound and single attacks without lane overlap
+  ---
+  duration_ms: 3.218047
+  type: 'test'
+  ...
+# Subtest: a stronger entrance can displace a weak pickup across a phrase boundary
+ok 273 - a stronger entrance can displace a weak pickup across a phrase boundary
+  ---
+  duration_ms: 0.784191
+  type: 'test'
+  ...
+# Subtest: corroborated pulses survive thinning on Hard without inventing or moving attacks
+ok 274 - corroborated pulses survive thinning on Hard without inventing or moving attacks
+  ---
+  duration_ms: 2.272207
+  type: 'test'
+  ...
+# Subtest: Hard breaks repeated jumps with a single while preserving independent voices and Expert gestures
+ok 275 - Hard breaks repeated jumps with a single while preserving independent voices and Expert gestures
+  ---
+  duration_ms: 3.455835
+  type: 'test'
+  ...
+# Subtest: a lifted isolated voice does not get a jump just because it crosses two filter bands
+ok 276 - a lifted isolated voice does not get a jump just because it crosses two filter bands
+  ---
+  duration_ms: 2.568757
+  type: 'test'
+  ...
+# Subtest: two quiet ringing tones supply independent peak evidence while a single tone stays unpaired
+ok 277 - two quiet ringing tones supply independent peak evidence while a single tone stays unpaired
+  ---
+  duration_ms: 257.708767
+  type: 'test'
+  ...
+# Subtest: temporary PCM playback preserves stereo, frame positions and segment boundaries
+ok 278 - temporary PCM playback preserves stereo, frame positions and segment boundaries
+  ---
+  duration_ms: 21.702337
+  type: 'test'
+  ...
+# Subtest: an ordinary MP3 delay leaves the original media alone, even across a source switch
+ok 279 - an ordinary MP3 delay leaves the original media alone, even across a source switch
+  ---
+  duration_ms: 2.579357
+  type: 'test'
+  ...
+# Subtest: a stale loader cannot decode a song or attach the wrong one
+ok 280 - a stale loader cannot decode a song or attach the wrong one
+  ---
+  duration_ms: 1.783182
+  type: 'test'
+  ...
+# Subtest: late duration, failed media and a mismatched file stay bounded by the Web Audio recording
+ok 281 - late duration, failed media and a mismatched file stay bounded by the Web Audio recording
+  ---
+  duration_ms: 103.461476
+  type: 'test'
+  ...
+# Subtest: only Linux WebKit takes the MP3 seek fallback even with accurate metadata
+ok 282 - only Linux WebKit takes the MP3 seek fallback even with accurate metadata
+  ---
+  duration_ms: 0.946744
+  type: 'test'
+  ...
+# Subtest: recover an explicit WebKit WAV error with the same bytes, bounded by loader ownership
+ok 283 - recover an explicit WebKit WAV error with the same bytes, bounded by loader ownership
+  ---
+  duration_ms: 2.764451
+  type: 'test'
+  ...
+# Subtest: local subdivision needs real spectral evidence, background and neighboring beats
+ok 284 - local subdivision needs real spectral evidence, background and neighboring beats
+  ---
+  duration_ms: 10.736492
+  type: 'test'
+  ...
+# Subtest: guide retimes weak detections only and leaves analysis, holds and rests intact
+ok 285 - guide retimes weak detections only and leaves analysis, holds and rests intact
+  ---
+  duration_ms: 1.13899
+  type: 'test'
+  ...
+# Subtest: repeated mixed attacks preserve older V3, rests and Easy/Normal with or without tracing
+ok 286 - repeated mixed attacks preserve older V3, rests and Easy/Normal with or without tracing
+  ---
+  duration_ms: 755.253289
+  type: 'test'
+  ...
+# Subtest: evaluator distinguishes missing attack support, quiet heads, hold overrun and a lane collision
+ok 287 - evaluator distinguishes missing attack support, quiet heads, hold overrun and a lane collision
+  ---
+  duration_ms: 2.328517
+  type: 'test'
+  ...
+# Subtest: recovery needs a measured attack and adjacent beats on a locally supported subdivision
+ok 288 - recovery needs a measured attack and adjacent beats on a locally supported subdivision
+  ---
+  duration_ms: 10.596052
+  type: 'test'
+  ...
+# Subtest: sparse pulse recovery uses measured time and requires both pulse parities
+ok 289 - sparse pulse recovery uses measured time and requires both pulse parities
+  ---
+  duration_ms: 1.297143
+  type: 'test'
+  ...
+# Subtest: a new dyad must persist and must not be a single harmonic series
+ok 290 - a new dyad must persist and must not be a single harmonic series
+  ---
+  duration_ms: 1.697315
+  type: 'test'
+  ...
+# Subtest: a sustained or quiet event cannot be displaced by a pitch recovery
+ok 291 - a sustained or quiet event cannot be displaced by a pitch recovery
+  ---
+  duration_ms: 0.95145
+  type: 'test'
+  ...
+# Subtest: quiet alternating pitches on sustained accompaniment survive cloning and preserve contour playback
+ok 292 - quiet alternating pitches on sustained accompaniment survive cloning and preserve contour playback
+  ---
+  duration_ms: 504.925956
+  type: 'test'
+  ...
+# Subtest: reprise uses separated leading shoulders in quiet mixes without changing the strike clock
+ok 293 - reprise uses separated leading shoulders in quiet mixes without changing the strike clock
+  ---
+  duration_ms: 4.415828
+  type: 'test'
+  ...
+# Subtest: a measured strike can complete a roll with both opposite fingers unavailable
+ok 294 - a measured strike can complete a roll with both opposite fingers unavailable
+  ---
+  duration_ms: 0.95353
+  type: 'test'
+  ...
+# Subtest: do not infer silent beats or interrupt bends, rests and player density choices
+ok 295 - do not infer silent beats or interrupt bends, rests and player density choices
+  ---
+  duration_ms: 0.491098
+  type: 'test'
+  ...
+# Subtest: respects a closed second and leaves recovery decisions independent
+ok 296 - respects a closed second and leaves recovery decisions independent
+  ---
+  duration_ms: 0.480538
+  type: 'test'
+  ...
+# Subtest: lock a tap chord as one gesture and attribute the exact old keys
+ok 297 - lock a tap chord as one gesture and attribute the exact old keys
+  ---
+  duration_ms: 4.030187
+  type: 'test'
+  ...
+# Subtest: do not move across rests, trusted attacks, finger conflicts, bends or LN releases
+ok 298 - do not move across rests, trusted attacks, finger conflicts, bends or LN releases
+  ---
+  duration_ms: 0.625583
+  type: 'test'
+  ...
+# Subtest: protect lower levels, lighter modes and custom confidence
+ok 299 - protect lower levels, lighter modes and custom confidence
+  ---
+  duration_ms: 0.214914
+  type: 'test'
+  ...
+# Subtest: prior default stays available, diagnostics and recovery order are reproducible
+ok 300 - prior default stays available, diagnostics and recovery order are reproducible
+  ---
+  duration_ms: 274.291974
+  type: 'test'
+  ...
+# Subtest: the bounded pass keeps both sides of a chord within twelve ms and checks the new gap
+ok 301 - the bounded pass keeps both sides of a chord within twelve ms and checks the new gap
+  ---
+  duration_ms: 1.017632
+  type: 'test'
+  ...
+# Subtest: an isolated weak attack can corroborate a new tone over accompaniment
+ok 302 - an isolated weak attack can corroborate a new tone over accompaniment
+  ---
+  duration_ms: 35.960364
+  type: 'test'
+  ...
+# Subtest: an observed release on either side of the old limit can produce a playable hold
+ok 303 - an observed release on either side of the old limit can produce a playable hold
+  ---
+  duration_ms: 510.399287
+  type: 'test'
+  ...
+# Subtest: a planning limit or audio cut does not create an exact release
+ok 304 - a planning limit or audio cut does not create an exact release
+  ---
+  duration_ms: 133.276022
+  type: 'test'
+  ...
+# Subtest: a bounded ridge follows vibrato and gradual glides without cutting the hold early
+ok 305 - a bounded ridge follows vibrato and gradual glides without cutting the hold early
+  ---
+  duration_ms: 393.281612
+  type: 'test'
+  ...
+# Subtest: a confirmed reattack or separate nearby pitch does not extend the original gesture
+ok 306 - a confirmed reattack or separate nearby pitch does not extend the original gesture
+  ---
+  duration_ms: 119.514793
+  type: 'test'
+  ...
+# Subtest: a short transient, near-silence, and reverberant decay do not acquire tracked holds
+ok 307 - a short transient, near-silence, and reverberant decay do not acquire tracked holds
+  ---
+  duration_ms: 121.6021
+  type: 'test'
+  ...
+# Subtest: an existing bed cannot be claimed by a transient and an arriving harmonic does not reset a real release
+ok 308 - an existing bed cannot be claimed by a transient and an arriving harmonic does not reset a real release
+  ---
+  duration_ms: 161.50648
+  type: 'test'
+  ...
+# Subtest: a stronger conflicting legacy endpoint cannot override a corroborated release
+ok 309 - a stronger conflicting legacy endpoint cannot override a corroborated release
+  ---
+  duration_ms: 43.559449
+  type: 'test'
+  ...
+# Subtest: repeated phrases share a motif and phase overrides preserve measured swing
+ok 310 - repeated phrases share a motif and phase overrides preserve measured swing
+  ---
+  duration_ms: 442.117258
+  type: 'test'
+  ...
+# Subtest: a sustained tone releases near its actual tail and leaves silence empty
+ok 311 - a sustained tone releases near its actual tail and leaves silence empty
+  ---
+  duration_ms: 184.793661
+  type: 'test'
+  ...
+# Subtest: sub-bass carrier cycles do not retrigger sustained attacks
+ok 312 - sub-bass carrier cycles do not retrigger sustained attacks
+  ---
+  duration_ms: 89.46713
+  type: 'test'
+  ...
+# Subtest: a new tone under same-band hits gets one supported release and the hits remain separate
+ok 313 - a new tone under same-band hits gets one supported release and the hits remain separate
+  ---
+  duration_ms: 65.710453
+  type: 'test'
+  ...
+# Subtest: separate plucks on the same pitch do not turn into a continuous hold
+ok 314 - separate plucks on the same pitch do not turn into a continuous hold
+  ---
+  duration_ms: 56.293831
+  type: 'test'
+  ...
+# Subtest: bounded gain recovers quiet plucks without changing the source or amplifying stationary noise
+ok 315 - bounded gain recovers quiet plucks without changing the source or amplifying stationary noise
+  ---
+  duration_ms: 419.171575
+  type: 'test'
+  ...
+# Subtest: V3 PCM timing and drift • steady
+ok 316 - V3 PCM timing and drift • steady
+  ---
+  duration_ms: 79.531026
+  type: 'test'
+  ...
+# Subtest: V3 PCM timing and drift • fractional
+ok 317 - V3 PCM timing and drift • fractional
+  ---
+  duration_ms: 73.338182
+  type: 'test'
+  ...
+# Subtest: V3 PCM timing and drift • transition
+ok 318 - V3 PCM timing and drift • transition
+  ---
+  duration_ms: 61.365917
+  type: 'test'
+  ...
+# Subtest: V3 PCM timing and drift • slow
+ok 319 - V3 PCM timing and drift • slow
+  ---
+  duration_ms: 11.022183
+  type: 'test'
+  ...
+# Subtest: V3 PCM timing and drift • long
+ok 320 - V3 PCM timing and drift • long
+  ---
+  duration_ms: 87.603997
+  type: 'test'
+  ...
+# Subtest: V3 silence and short trailing frame
+ok 321 - V3 silence and short trailing frame
+  ---
+  duration_ms: 2.372499
+  type: 'test'
+  ...
+# Subtest: accent ambiguity retains alternate pulse hypotheses and confidence
+ok 322 - accent ambiguity retains alternate pulse hypotheses and confidence
+  ---
+  duration_ms: 12.451965
+  type: 'test'
+  ...
+# Subtest: syncopated low-energy attacks survive long gaps and a dense 80 ms fill
+ok 323 - syncopated low-energy attacks survive long gaps and a dense 80 ms fill
+  ---
+  duration_ms: 139.945928
+  type: 'test'
+  ...
+# Subtest: invalid PCM cannot silently poison subsequent attack detection
+ok 324 - invalid PCM cannot silently poison subsequent attack detection
+  ---
+  duration_ms: 3.471357
+  type: 'test'
+  ...
+# Subtest: cancellation terminates the worker and a queued stale reply cannot overwrite cached features
+ok 325 - cancellation terminates the worker and a queued stale reply cannot overwrite cached features
+  ---
+  duration_ms: 11.627946
+  type: 'test'
+  ...
+# Subtest: missing worker capability is an actionable error before decoding
+ok 326 - missing worker capability is an actionable error before decoding
+  ---
+  duration_ms: 0.557926
+  type: 'test'
+  ...
+# Subtest: worker ignores obsolete effort options while reusing analysis and reporting progress
+ok 327 - worker ignores obsolete effort options while reusing analysis and reporting progress
+  ---
+  duration_ms: 267.941362
+  type: 'test'
+  ...
+1..327
+# tests 327
+# suites 0
+# pass 327
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 58744.450991
