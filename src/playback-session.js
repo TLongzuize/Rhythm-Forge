@@ -77,14 +77,24 @@ export function advanceV3Clock(clock, media, position, now) {
 
   // play() can resolve before the first tick. Never start judging from
   // elapsed wall time alone, even when readyState still claims enough data.
+  const rate = media.playbackRate;
   if (position !== clock.ct) {
+    // Some media clocks update every ~40 ms. Require two successive
+    // steps with intervening reads at the same position. A slow render
+    // loop alone is not evidence of a coarse media clock.
+    const step = (position - clock.ct) / rate;
+    const coarse = clock.moving && clock.last - clock.pn >= 5 &&
+      step >= 30 && step <= 55 && Math.abs(now - clock.pn - step) <= 20;
+    clock.coarseTicks = coarse ? Math.min(2, (clock.coarseTicks || 0) + 1) : 0;
     clock.moving = position > clock.ct;
     clock.ct = position;
     clock.pn = now;
   }
+  clock.last = now;
   if (media.readyState < 3) clock.moving = false; // HAVE_FUTURE_DATA
-  // Allow a single 60 Hz frame between coarse ticks. If a stalled player
-  // resumes behind that prediction, hold until it catches up, never rewind.
-  const coast = clock.moving ? Math.min(1000 / 60, now - clock.pn) * media.playbackRate : 0;
+  // One 60 Hz frame normally, at most two for confirmed coarse clocks.
+  // Bound the prediction in chart time too, even at fast practice rates.
+  const limit = clock.coarseTicks === 2 ? 1000 / 30 : 1000 / 60;
+  const coast = clock.moving ? Math.min(1000 / 30, Math.min(limit, now - clock.pn) * rate) : 0;
   clock.est = Math.max(clock.est, position + coast);
 }

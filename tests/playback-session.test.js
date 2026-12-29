@@ -125,3 +125,23 @@ test('V3 bounds silent stalls even with readyState 4, then recovers without rewi
     assert.equal(read(2000, tick + 1230 * rate), tick + 1230 * rate);
   }
 });
+
+test('V3 interpolates repeated 40 ms media ticks but never extrapolates a whole delayed tick', () => {
+  const read = simulateV3();
+  for (let t = 0; t <= 120; t += 10) read(t, 20000 + Math.floor(t / 40) * 40);
+  assert.equal(read(150, 20120), 20150);
+  assert.equal(read(900, 20120), 20120 + 1000 / 30);
+  assert.equal(read(910, 20160), 20160);
+  assert.equal(read(940, 20160), 20160 + 1000 / 60);
+  assert.equal(read(950, 0, { seeking: true }), 0);
+  assert.equal(read(960, 0), 0);
+});
+
+test('V3 does not learn a coarse clock from slow render frames or repeated reads in one frame', () => {
+  const read = simulateV3();
+  for (let t = 0; t <= 200; t += 40) {
+    read(t, 20000 + t);
+    read(t + 1, 20000 + t);
+  }
+  assert.equal(read(240, 20200), 20200 + 1000 / 60);
+});
