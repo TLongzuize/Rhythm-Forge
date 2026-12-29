@@ -9,8 +9,8 @@ import { generateV3Set } from '../src/v3/engine.js';
 import { validateChart } from '../src/core.js';
 import { measure } from './v3-geometry.mjs';
 
-const revision = process.argv.includes('--strike') ? 'strike-2' : 'accent-1';
-const root = process.argv.slice(2).find(s=>s!=='--strike');
+const revision = process.argv.includes('--reprise') ? 'reprise-1' : process.argv.includes('--strike') ? 'strike-2' : 'accent-1';
+const root = process.argv.slice(2).find(s=>s!=='--reprise' && s!=='--strike');
 const hash = (data) => createHash('sha256').update(data).digest('hex');
 const rows = [];
 for (const song of ['volatile-reaction', ...(root ? ['galaxy'] : [])]) {

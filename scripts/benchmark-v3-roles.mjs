@@ -89,7 +89,8 @@ function arrangement({ bars, bpm, division, dense, ramp = 0 }) {
 
 function evaluate(song, pcm) {
   const analysis = analyzeV3(pcm, sr);
-  const candidates = ['accent-1', 'strike-2'].map((compositionRevision) =>
+  const versions = process.argv.includes('--reprise') ? ['strike-2', 'reprise-1'] : ['accent-1', 'strike-2'];
+  const candidates = versions.map((compositionRevision) =>
     generateV3Set(analysis, song, { ...options, compositionRevision }),
   );
   const v2 = generateAllRfV2(analyzeSamples(pcm, sr), song, options.seed, options);
@@ -97,7 +98,7 @@ function evaluate(song, pcm) {
     set.map(({ chart }) => {
       assert(validateChart(chart).valid && chart.notes.length);
       const heads = [...new Set(chart.notes.map((n) => n.timeMs))];
-      return { revision: ['v2', 'accent-1', 'strike-2'][i], difficulty: chart.metadata.difficulty, heads };
+      return { revision: ['v2', ...versions][i], difficulty: chart.metadata.difficulty, heads };
     }),
   );
 }

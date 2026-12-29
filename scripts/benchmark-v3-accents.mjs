@@ -11,14 +11,17 @@ import { analyzeSamples, validateChart } from '../src/core.js';
 import { generateAllRfV2 } from '../src/rfgen-v2.js';
 import { measure } from './v3-geometry.mjs';
 
-const reprise = process.argv.includes('--reprise');
+const lunarOnly = process.argv.includes('--lunar-only');
+const reprise = lunarOnly || process.argv.includes('--reprise');
 const strike = reprise || process.argv.includes('--strike');
 const [old, current] = reprise
   ? ['strike-2', 'reprise-1']
   : strike
     ? ['accent-1', 'strike-2']
     : ['groove-1', 'accent-1'];
-const [out, audio, cache] = process.argv.slice(2).filter((s) => s !== '--strike' && s !== '--reprise');
+const [out, audio, cache] = process.argv
+  .slice(2)
+  .filter((s) => s !== '--lunar-only' && s !== '--strike' && s !== '--reprise');
 assert(out, 'Supply output directory, optional private audio folder and optional V2 replay cache');
 const read = (p) => JSON.parse(readFileSync(p));
 const hash = (data) => createHash('sha256').update(data).digest('hex');
@@ -51,6 +54,7 @@ for (const song of songs) {
   const saved = join(reprise ? 'benchmarks/v3-bound/outputs' : 'benchmarks/v3-lock/outputs', song + '.json');
   const known = strike && existsSync(saved) ? read(saved) : null;
   const folder = [src, reserve, challenge, lunar].find((d) => existsSync(join(d, song + '.flux.json')));
+  if (lunarOnly && folder !== lunar) continue;
   const ref = read(join(folder, song + '.flux.json'));
   if (!paths.has(ref.source) && !audio) continue;
   const file = paths.get(ref.source);

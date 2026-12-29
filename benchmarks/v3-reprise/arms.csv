@@ -1,0 +1,251 @@
+song,difficulty,arm,count,flux,network,timesMs
+carol-of-the-bells,hard,backed,0,0,0,
+carol-of-the-bells,hard,regularOnly,0,0,0,
+carol-of-the-bells,hard,isolated,1,1,0,85116
+carol-of-the-bells,hard,broad,6,4,1,69185 85116 86939 92668 114428 115478
+carol-of-the-bells,hard,combined,1,1,0,85116
+carol-of-the-bells,expert,backed,0,0,0,
+carol-of-the-bells,expert,regularOnly,0,0,0,
+carol-of-the-bells,expert,isolated,2,2,1,68221 85116
+carol-of-the-bells,expert,broad,8,6,2,68221 85116 86939 91443 92668 96643 114428 115478
+carol-of-the-bells,expert,combined,2,2,1,68221 85116
+deck-the-halls,hard,backed,2,2,0,1114 11780
+deck-the-halls,hard,regularOnly,6,4,4,31852 48620 151852 159853 170516 176620
+deck-the-halls,hard,isolated,7,5,5,31852 48620 146517 151852 159853 170516 176620
+deck-the-halls,hard,broad,36,23,10,1114 11780 19597 31852 45132 46197 47572 48620 49788 51468 53468 55204 56772 58469 60132 62859 139853 141852 145190 146517 151852 159853 170516 173132 174220 175588 176620 177828 179468 181468 182525 183771 187468 189132 229707 248868
+deck-the-halls,hard,combined,9,7,5,1114 11780 31852 48620 146517 151852 159853 170516 176620
+deck-the-halls,expert,backed,3,3,0,1114 3945 11780
+deck-the-halls,expert,regularOnly,7,6,7,31852 56205 63852 151852 154516 159853 170516
+deck-the-halls,expert,isolated,7,6,7,31852 56205 63852 151852 154516 159853 170516
+deck-the-halls,expert,broad,39,25,10,1114 3945 11780 19597 25764 28436 31852 43468 45132 46197 47572 49572 50788 55204 56205 58469 61132 62859 139853 141852 145190 151852 153763 159853 170516 172428 174220 175588 177572 178788 180284 182525 183771 187468 189132 191771 218131 229707 248868
+deck-the-halls,expert,combined,10,9,7,1114 3945 11780 31852 56205 63852 151852 154516 159853 170516
+frozen-star,hard,backed,0,0,0,
+frozen-star,hard,regularOnly,0,0,0,
+frozen-star,hard,isolated,0,0,0,
+frozen-star,hard,broad,0,0,0,
+frozen-star,hard,combined,0,0,0,
+frozen-star,expert,backed,0,0,0,
+frozen-star,expert,regularOnly,0,0,0,
+frozen-star,expert,isolated,0,0,0,
+frozen-star,expert,broad,0,0,0,
+frozen-star,expert,combined,0,0,0,
+galaxy,hard,backed,1,1,1,216772
+galaxy,hard,regularOnly,5,5,5,181076 182772 272364 398749 401381
+galaxy,hard,isolated,8,8,8,178904 181076 182172 216772 272364 332471 398749 401381
+galaxy,hard,broad,22,16,14,31100 54787 60220 116068 117220 121500 144092 178904 181076 182172 216172 229123 270475 272364 294246 328840 330597 332471 351220 387124 398749 401381
+galaxy,hard,combined,8,8,8,178904 181076 182172 216772 272364 332471 398749 401381
+galaxy,expert,backed,0,0,0,
+galaxy,expert,regularOnly,1,1,1,272364
+galaxy,expert,isolated,3,3,3,178904 272364 332471
+galaxy,expert,broad,17,9,8,31100 60220 116124 127898 144092 178904 191148 216172 229123 272364 304940 329540 330597 332471 341308 351220 400876
+galaxy,expert,combined,3,3,3,178904 272364 332471
+hall-of-the-mountain-king,hard,backed,0,0,0,
+hall-of-the-mountain-king,hard,regularOnly,3,3,2,13949 32013 61055
+hall-of-the-mountain-king,hard,isolated,5,5,3,13949 30956 32013 61055 67275
+hall-of-the-mountain-king,hard,broad,7,5,2,67275 71941 75244 80372 81729 85236 104747
+hall-of-the-mountain-king,hard,combined,5,5,3,13949 30956 32013 61055 67275
+hall-of-the-mountain-king,expert,backed,0,0,0,
+hall-of-the-mountain-king,expert,regularOnly,2,2,1,13949 32013
+hall-of-the-mountain-king,expert,isolated,4,4,2,13949 30956 32013 67275
+hall-of-the-mountain-king,expert,broad,8,6,2,67275 68939 71941 75244 80372 81729 85236 104747
+hall-of-the-mountain-king,expert,combined,4,4,2,13949 30956 32013 67275
+holiday-weasel,hard,backed,0,0,0,
+holiday-weasel,hard,regularOnly,0,0,0,
+holiday-weasel,hard,isolated,0,0,0,
+holiday-weasel,hard,broad,1,1,0,46556
+holiday-weasel,hard,combined,0,0,0,
+holiday-weasel,expert,backed,0,0,0,
+holiday-weasel,expert,regularOnly,0,0,0,
+holiday-weasel,expert,isolated,0,0,0,
+holiday-weasel,expert,broad,1,1,0,46556
+holiday-weasel,expert,combined,0,0,0,
+homage,hard,backed,0,0,0,
+homage,hard,regularOnly,2,2,2,15092 79171
+homage,hard,isolated,2,2,2,15092 79171
+homage,hard,broad,13,9,8,15092 21420 27491 35340 63068 68675 75491 79171 87358 96300 99973 108460 118371
+homage,hard,combined,2,2,2,15092 79171
+homage,expert,backed,0,0,0,
+homage,expert,regularOnly,2,2,2,15092 79171
+homage,expert,isolated,2,2,2,15092 79171
+homage,expert,broad,15,9,8,15092 27491 63068 65787 75491 79171 87358 95268 96300 99973 104580 106428 108460 110036 118371
+homage,expert,combined,2,2,2,15092 79171
+jingle-calm,hard,backed,0,0,0,
+jingle-calm,hard,regularOnly,0,0,0,
+jingle-calm,hard,isolated,0,0,0,
+jingle-calm,hard,broad,0,0,0,
+jingle-calm,hard,combined,0,0,0,
+jingle-calm,expert,backed,0,0,0,
+jingle-calm,expert,regularOnly,0,0,0,
+jingle-calm,expert,isolated,0,0,0,
+jingle-calm,expert,broad,0,0,0,
+jingle-calm,expert,combined,0,0,0,
+krampus-workshop,hard,backed,0,0,0,
+krampus-workshop,hard,regularOnly,1,1,0,19788
+krampus-workshop,hard,isolated,1,1,0,19788
+krampus-workshop,hard,broad,4,2,0,16916 19788 22308 38572
+krampus-workshop,hard,combined,1,1,0,19788
+krampus-workshop,expert,backed,0,0,0,
+krampus-workshop,expert,regularOnly,0,0,0,
+krampus-workshop,expert,isolated,0,0,0,
+krampus-workshop,expert,broad,6,1,0,16916 24795 32137 36574 38572 54065
+krampus-workshop,expert,combined,0,0,0,
+little-town,hard,backed,1,1,1,147564
+little-town,hard,regularOnly,5,5,3,74164 76815 195874 263158 270222
+little-town,hard,isolated,12,12,7,18126 66685 74164 76815 126531 133613 138765 195874 204114 263158 270222 272693
+little-town,hard,broad,34,27,16,3855 18126 25308 52869 62166 63893 66685 74164 76815 77948 119579 126531 133613 138765 141374 147564 157412 158874 181957 183738 187163 189443 194661 195874 200644 204114 206715 240537 249995 252444 259824 263158 270222 272693
+little-town,hard,combined,13,13,8,18126 66685 74164 76815 126531 133613 138765 147564 195874 204114 263158 270222 272693
+little-town,expert,backed,0,0,0,
+little-town,expert,regularOnly,4,4,2,72372 195874 263158 270222
+little-town,expert,isolated,10,10,6,4413 18126 66685 72372 126531 138765 195874 204114 263158 270222
+little-town,expert,broad,33,22,12,3855 18126 25308 47597 52869 62166 66685 71884 77362 119579 126531 137813 138834 141374 143979 157412 158874 173027 178173 181957 183738 187163 189443 195874 200644 204114 218628 232700 240537 249995 259824 263158 270222
+little-town,expert,combined,10,10,6,4413 18126 66685 72372 126531 138765 195874 204114 263158 270222
+malvado,hard,backed,0,0,0,
+malvado,hard,regularOnly,1,0,0,15484
+malvado,hard,isolated,3,2,2,1309 2684 15484
+malvado,hard,broad,16,10,6,1309 2684 4508 8196 9333 10988 14051 15484 18636 23200 24580 28276 30172 36164 60629 67947
+malvado,hard,combined,3,2,2,1309 2684 15484
+malvado,expert,backed,0,0,0,
+malvado,expert,regularOnly,1,0,0,15484
+malvado,expert,isolated,2,1,1,1309 15484
+malvado,expert,broad,17,12,6,90 1309 4508 8196 10044 14051 15484 17725 23200 24580 27793 30172 36164 60564 67947 69794 70803
+malvado,expert,combined,2,1,1,1309 15484
+march-of-the-spoons,hard,backed,0,0,0,
+march-of-the-spoons,hard,regularOnly,4,4,3,32619 58405 153875 157196
+march-of-the-spoons,hard,isolated,5,5,3,32619 58405 79572 153875 157196
+march-of-the-spoons,hard,broad,8,4,2,21342 25236 32619 42099 48101 153875 157196 170299
+march-of-the-spoons,hard,combined,5,5,3,32619 58405 79572 153875 157196
+march-of-the-spoons,expert,backed,0,0,0,
+march-of-the-spoons,expert,regularOnly,2,2,2,58405 157196
+march-of-the-spoons,expert,isolated,3,3,2,58405 79572 157196
+march-of-the-spoons,expert,broad,6,3,1,21342 24332 31862 47053 48101 157196
+march-of-the-spoons,expert,combined,3,3,2,58405 79572 157196
+mary-christmas,hard,backed,0,0,0,
+mary-christmas,hard,regularOnly,7,6,6,14872 20072 53444 56500 107315 152004 156902
+mary-christmas,hard,isolated,11,10,9,1411 14872 20072 25541 53444 56500 86162 107315 136712 152004 156902
+mary-christmas,hard,broad,28,22,12,1411 10122 14872 20072 24625 38790 39980 52860 56500 61115 66013 67932 86162 102449 107315 113068 121116 125300 129875 131220 132414 135452 136712 137971 140975 145212 152004 156902
+mary-christmas,hard,combined,11,10,9,1411 14872 20072 25541 53444 56500 86162 107315 136712 152004 156902
+mary-christmas,expert,backed,0,0,0,
+mary-christmas,expert,regularOnly,7,6,6,25541 56500 102407 107315 136712 143593 152004
+mary-christmas,expert,isolated,10,9,8,1411 9527 25541 53444 56500 102407 107315 136712 143593 152004
+mary-christmas,expert,broad,27,17,9,1411 9527 19013 20365 22187 24625 30539 35467 52860 56500 57680 61115 66013 67932 76930 94236 102407 107315 121116 123444 125300 131220 135452 136712 140975 143593 152004
+mary-christmas,expert,combined,10,9,8,1411 9527 25541 53444 56500 102407 107315 136712 143593 152004
+mutilator,hard,backed,1,1,1,108374
+mutilator,hard,regularOnly,3,3,2,99452 101758 134499
+mutilator,hard,isolated,9,8,5,51268 62700 69596 96773 99452 101758 134499 138734 142084
+mutilator,hard,broad,32,25,10,1763 5707 13491 20508 21771 29899 39836 43891 45275 49485 51268 60532 62700 67804 69596 75459 83484 86212 95053 96773 99452 101758 108374 119412 124140 134499 136893 138029 139779 142084 146725 149956
+mutilator,hard,combined,10,9,6,51268 62700 69596 96773 99452 101758 108374 134499 138734 142084
+mutilator,expert,backed,0,0,0,
+mutilator,expert,regularOnly,4,4,1,51268 134499 144427 146725
+mutilator,expert,isolated,4,3,1,51220 134499 144427 146725
+mutilator,expert,broad,30,19,7,1651 10315 13491 16197 19796 21771 29899 39836 42972 51220 61652 69645 75308 79635 84331 86380 87812 95053 102556 104196 108052 116134 123676 133283 134499 138029 139826 144427 146676 149044
+mutilator,expert,combined,4,3,1,51220 134499 144427 146725
+phut,hard,backed,0,0,0,
+phut,hard,regularOnly,0,0,0,
+phut,hard,isolated,1,0,0,100340
+phut,hard,broad,7,5,0,1517 35509 37933 100340 106108 110212 120229
+phut,hard,combined,1,0,0,100340
+phut,expert,backed,0,0,0,
+phut,expert,regularOnly,0,0,0,
+phut,expert,isolated,0,0,0,
+phut,expert,broad,22,15,1,26109 27860 34916 36684 37933 41963 43740 47252 49018 55500 62557 67602 71732 94309 101395 106108 107260 109036 110212 114902 117836 120229
+phut,expert,combined,0,0,0,
+sigma,hard,backed,1,1,1,42660
+sigma,hard,regularOnly,1,1,0,5980
+sigma,hard,isolated,3,3,1,1554 5980 42660
+sigma,hard,broad,7,5,2,1554 5980 14155 42660 44131 77403 124540
+sigma,hard,combined,3,3,1,1554 5980 42660
+sigma,expert,backed,0,0,0,
+sigma,expert,regularOnly,1,1,0,5980
+sigma,expert,isolated,2,2,0,1554 5980
+sigma,expert,broad,6,4,0,1554 5980 14155 69276 77403 124540
+sigma,expert,combined,2,2,0,1554 5980
+silent-night,hard,backed,0,0,0,
+silent-night,hard,regularOnly,0,0,0,
+silent-night,hard,isolated,0,0,0,
+silent-night,hard,broad,0,0,0,
+silent-night,hard,combined,0,0,0,
+silent-night,expert,backed,0,0,0,
+silent-night,expert,regularOnly,0,0,0,
+silent-night,expert,isolated,0,0,0,
+silent-night,expert,broad,0,0,0,
+silent-night,expert,combined,0,0,0,
+the-ice-giants,hard,backed,0,0,0,
+the-ice-giants,hard,regularOnly,0,0,0,
+the-ice-giants,hard,isolated,0,0,0,
+the-ice-giants,hard,broad,1,1,0,25724
+the-ice-giants,hard,combined,0,0,0,
+the-ice-giants,expert,backed,0,0,0,
+the-ice-giants,expert,regularOnly,0,0,0,
+the-ice-giants,expert,isolated,0,0,0,
+the-ice-giants,expert,broad,2,2,0,25724 34612
+the-ice-giants,expert,combined,0,0,0,
+the-machine-thinks,hard,backed,0,0,0,
+the-machine-thinks,hard,regularOnly,15,15,13,24025 33771 48619 49972 54172 59724 63621 65723 69621 91221 93172 99621 104420 105620 145068
+the-machine-thinks,hard,isolated,15,15,13,24025 33771 48619 49972 54172 59724 63621 65723 69621 91221 93172 99621 104420 105620 145068
+the-machine-thinks,hard,broad,12,9,3,29124 90852 125172 127971 134380 139667 140933 142532 148347 151996 156012 169699
+the-machine-thinks,hard,combined,15,15,13,24025 33771 48619 49972 54172 59724 63621 65723 69621 91221 93172 99621 104420 105620 145068
+the-machine-thinks,expert,backed,0,0,0,
+the-machine-thinks,expert,regularOnly,15,13,10,24025 33771 48619 49972 54172 63621 69621 91221 93172 98346 99621 104420 107346 126853 145068
+the-machine-thinks,expert,isolated,16,14,11,24025 33771 48619 49972 54172 63621 69621 70820 91221 93172 98346 99621 104420 107346 126853 145068
+the-machine-thinks,expert,broad,14,10,4,29124 90852 115589 126853 127971 130740 134380 139667 140933 142532 148758 151996 156012 169699
+the-machine-thinks,expert,combined,16,14,11,24025 33771 48619 49972 54172 63621 69621 70820 91221 93172 98346 99621 104420 107346 126853 145068
+the-snow-queen,hard,backed,0,0,0,
+the-snow-queen,hard,regularOnly,2,2,0,56635 92364
+the-snow-queen,hard,isolated,7,7,2,32372 56635 57700 83260 92364 178259 188258
+the-snow-queen,hard,broad,21,15,4,19511 27317 29811 31116 32372 77645 81116 82354 84493 90213 92364 98362 105212 117012 129252 141498 178259 180197 187635 192630 202901
+the-snow-queen,hard,combined,7,7,2,32372 56635 57700 83260 92364 178259 188258
+the-snow-queen,expert,backed,0,0,0,
+the-snow-queen,expert,regularOnly,2,2,1,56635 101811
+the-snow-queen,expert,isolated,8,8,3,32372 46971 51340 56635 57700 92364 101811 178259
+the-snow-queen,expert,broad,23,17,6,19511 27317 29811 31116 32372 44178 81116 82354 84493 90100 92364 98820 105212 129252 141498 159500 178259 180197 185183 187635 192630 200548 202901
+the-snow-queen,expert,combined,8,8,3,32372 46971 51340 56635 57700 92364 101811 178259
+unity,hard,backed,1,1,1,228410
+unity,hard,regularOnly,1,0,0,82012
+unity,hard,isolated,8,7,4,396 58109 60963 82012 90109 124667 186108 217492
+unity,hard,broad,36,27,14,396 8363 46211 49499 50691 53540 54892 58109 60963 62091 75755 79252 82012 83147 90109 91141 100287 108288 118428 121364 123357 124667 129443 138588 140044 176965 178595 186108 187835 188964 196596 212222 215260 216291 217492 228410
+unity,hard,combined,9,8,5,396 58109 60963 82012 90109 124667 186108 217492 228410
+unity,expert,backed,0,0,0,
+unity,expert,regularOnly,3,1,0,48428 213748 221180
+unity,expert,isolated,6,3,1,396 48428 185572 213748 217492 221180
+unity,expert,broad,31,18,3,396 8363 48428 50323 51475 57572 59135 62091 75755 79700 81506 88850 105997 123357 138588 140044 142948 174565 178595 179821 180999 185572 187835 188964 195748 198579 213748 216291 217492 221180 226714
+unity,expert,combined,6,3,1,396 48428 185572 213748 217492 221180
+up-on-a-housetop,hard,backed,0,0,0,
+up-on-a-housetop,hard,regularOnly,1,1,1,55435
+up-on-a-housetop,hard,isolated,1,1,1,55435
+up-on-a-housetop,hard,broad,8,3,1,6859 16572 21356 26253 38028 44212 55435 60980
+up-on-a-housetop,hard,combined,1,1,1,55435
+up-on-a-housetop,expert,backed,0,0,0,
+up-on-a-housetop,expert,regularOnly,0,0,0,
+up-on-a-housetop,expert,isolated,0,0,0,
+up-on-a-housetop,expert,broad,6,0,0,6859 16572 21356 38268 59251 60980
+up-on-a-housetop,expert,combined,0,0,0,
+village-consort,hard,backed,1,1,1,16525
+village-consort,hard,regularOnly,2,2,2,9340 16525
+village-consort,hard,isolated,2,2,2,9340 16525
+village-consort,hard,broad,25,19,5,388 9340 16525 22547 29187 52229 62332 73429 77813 79101 80979 85419 88229 99308 103733 106290 111291 115708 131505 138779 150692 152338 183292 199076 205603
+village-consort,hard,combined,2,2,2,9340 16525
+village-consort,expert,backed,1,0,1,24972
+village-consort,expert,regularOnly,2,2,2,117580 127683
+village-consort,expert,isolated,3,3,2,31372 117580 127683
+village-consort,expert,broad,25,16,4,388 11461 17147 22547 24972 31372 62332 77813 80979 85419 86617 88229 92939 96411 99308 103733 108788 111291 117580 127683 138779 141603 154213 181986 199076
+village-consort,expert,combined,4,3,3,24972 31372 117580 127683
+volatile-reaction,hard,backed,0,0,0,
+volatile-reaction,hard,regularOnly,6,6,4,8734 14749 20060 77589 86991 135415
+volatile-reaction,hard,isolated,7,7,4,8734 14749 20060 77589 86991 122251 135415
+volatile-reaction,hard,broad,19,18,9,8734 13476 14749 16772 19852 54308 58622 63266 65740 71539 74371 77325 78365 80819 82222 86991 122251 135415 154644
+volatile-reaction,hard,combined,7,7,4,8734 14749 20060 77589 86991 122251 135415
+volatile-reaction,expert,backed,1,1,1,37378
+volatile-reaction,expert,regularOnly,4,4,2,8734 14749 20060 86991
+volatile-reaction,expert,isolated,5,5,3,8734 14749 20060 86991 148964
+volatile-reaction,expert,broad,24,18,11,8734 13476 14749 16772 20060 35373 37378 43858 58622 61722 63266 74371 78365 80819 82222 83517 86991 104426 115644 123759 130155 136117 148964 154644
+volatile-reaction,expert,combined,6,6,4,8734 14749 20060 37378 86991 148964
+we-wish-you,hard,backed,0,0,0,
+we-wish-you,hard,regularOnly,0,0,0,
+we-wish-you,hard,isolated,1,1,0,31128
+we-wish-you,hard,broad,2,0,1,76693 85004
+we-wish-you,hard,combined,1,1,0,31128
+we-wish-you,expert,backed,0,0,0,
+we-wish-you,expert,regularOnly,0,0,0,
+we-wish-you,expert,isolated,1,1,0,31128
+we-wish-you,expert,broad,1,0,1,76693
+we-wish-you,expert,combined,1,1,0,31128
