@@ -169,6 +169,32 @@ async function run() {
     await action('loader-start').click();
     await page.locator('#game-canvas').waitFor();
     if (await action('resume-audio').isVisible()) await action('resume-audio').click();
+    if (mode === 'stall') {
+      // Keep the real draw and judgement loops running. Freeze only the
+      // media position they can read, then seek the player back to it.
+      await page.waitForFunction(() => document.querySelector('#global-audio').currentTime > 0.08);
+      const sample = await page.evaluate(async () => {
+        const media = document.querySelector('#global-audio');
+        const position = media.currentTime;
+        const verdict = () => document.querySelector('#last-judgement').textContent;
+        const before = verdict();
+        let reads = 0;
+        Object.defineProperty(media, 'currentTime', {
+          configurable: true, get() { reads++; return position; }
+        });
+        try {
+          await new Promise(resolve => setTimeout(resolve, 1250));
+          return {position, reads, before, after: verdict(), paused: media.paused};
+        } finally {
+          delete media.currentTime;
+          media.currentTime = position;
+        }
+      });
+      console.log('Simulated stalled media clock', sample);
+      assert.ok(sample.position < 0.45 && sample.reads >= 5 && !sample.paused);
+      assert.equal(sample.before, 'READY');
+      assert.equal(sample.after, 'READY');
+    }
     await page.waitForFunction(() => document.querySelector('#global-audio').currentTime > 0.60);
     for (const key of ['d','f','j','k']) await page.keyboard.press(key);
     // Compare after the last release before the 3.5–5.1 s rest. At 1 s
