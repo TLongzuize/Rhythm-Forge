@@ -171,6 +171,7 @@ export function interpretTimeline(analysis, { bpmOverride, offsetOverrideMs, eff
     lines:analysis.lines && { ranges:analysis.lines.ranges, sustained:analysis.lines.sustained, cues:interpretAdditional(analysis.lines.cues) },
     recoveries:interpretAdditional(analysis.recoveries),
     transients:analysis.transients,
+    isolated:analysis.isolated,
     pulseCues:interpretAdditional(analysis.pulseCues),
     envelopes:interpretAdditional(analysis.envelopes),
     events: timeline,
@@ -294,10 +295,10 @@ export function analyzeV3(samples, sampleRate, onProgress = () => {}, rawTrace, 
       quietStart = null;
     }
   }
-  const { additional:spectralAttacks, envelopes, recoveries, lines, transients, pulseCues } = addSustainEvidence(samples, sampleRate, events, durationMs,
+  const { additional:spectralAttacks, envelopes, recoveries, lines, transients, isolated, pulseCues } = addSustainEvidence(samples, sampleRate, events, durationMs,
     fraction => onProgress(0.5 + 0.49 * fraction), { energy, hopMs, rawTrace, analysisGain });
   const tempoMap = trackTempo(events, durationMs);
   onProgress(1);
-  return { events, spectralAttacks, envelopes, recoveries, lines, transients, pulseCues, durationMs, quietRanges, tempoMap,
+  return { events, spectralAttacks, envelopes, recoveries, lines, transients, isolated, pulseCues, durationMs, quietRanges, tempoMap,
     ...(analysisGain > 1 ? {analysisGain} : {}) };
 }

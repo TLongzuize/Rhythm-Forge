@@ -11,16 +11,25 @@ import { analyzeSamples, validateChart } from '../src/core.js';
 import { generateAllRfV2 } from '../src/rfgen-v2.js';
 import { measure } from './v3-geometry.mjs';
 
-const strike = process.argv.includes('--strike');
-const [old, current] = strike ? ['accent-1', 'strike-2'] : ['groove-1', 'accent-1'];
-const [out, audio, cache] = process.argv.slice(2).filter((s) => s !== '--strike');
+const reprise = process.argv.includes('--reprise');
+const strike = reprise || process.argv.includes('--strike');
+const [old, current] = reprise
+  ? ['strike-2', 'reprise-1']
+  : strike
+    ? ['accent-1', 'strike-2']
+    : ['groove-1', 'accent-1'];
+const [out, audio, cache] = process.argv.slice(2).filter((s) => s !== '--strike' && s !== '--reprise');
 assert(out, 'Supply output directory, optional private audio folder and optional V2 replay cache');
 const read = (p) => JSON.parse(readFileSync(p));
 const hash = (data) => createHash('sha256').update(data).digest('hex');
 const src = 'benchmarks/v3-accents/references';
 const settings = { seed: 1337, densityScale: 1, mode: 'balanced', minConfidence: 0.1 };
 const pub = 'public/winter';
-const files = [pub, ...(audio ? [audio] : [])].flatMap((root) =>
+const files = [
+  pub,
+  ...(reprise ? ['content/lunar-forge-2027/audio'] : []),
+  ...(audio ? [audio] : []),
+].flatMap((root) =>
   readdirSync(root)
     .filter((f) => f.endsWith('.mp3'))
     .map((f) => join(root, f)),
@@ -28,15 +37,20 @@ const files = [pub, ...(audio ? [audio] : [])].flatMap((root) =>
 const paths = new Map(files.map((f) => [hash(readFileSync(f)), f]));
 const reserve = 'benchmarks/v3-lock/references';
 const challenge = 'benchmarks/v3-bound/references';
-const songs = [...readdirSync(src), ...(strike ? [...readdirSync(reserve), ...readdirSync(challenge)] : [])]
+const lunar = 'benchmarks/v3-reprise/references';
+const songs = [
+  ...readdirSync(src),
+  ...(reprise && existsSync(lunar) ? readdirSync(lunar) : []),
+  ...(strike ? [...readdirSync(reserve), ...readdirSync(challenge)] : []),
+]
   .filter((s) => s.endsWith('.flux.json'))
   .map((s) => s.split('.')[0])
   .sort();
 mkdirSync(out, { recursive: true });
 for (const song of songs) {
-  const saved = join('benchmarks/v3-lock/outputs', song + '.json');
+  const saved = join(reprise ? 'benchmarks/v3-bound/outputs' : 'benchmarks/v3-lock/outputs', song + '.json');
   const known = strike && existsSync(saved) ? read(saved) : null;
-  const folder = [src, reserve, challenge].find((d) => existsSync(join(d, song + '.flux.json')));
+  const folder = [src, reserve, challenge, lunar].find((d) => existsSync(join(d, song + '.flux.json')));
   const ref = read(join(folder, song + '.flux.json'));
   if (!paths.has(ref.source) && !audio) continue;
   const file = paths.get(ref.source);
@@ -93,13 +107,39 @@ for (const song of songs) {
         const entries = new Set(base.map((n) => n.timeMs));
         const extra = [...new Set(notes.filter((n) => !entries.has(n.timeMs)).map((n) => n.timeMs))];
         const trace = traced[i].diagnostics.lineage.filter((e) =>
-          strike ? e.id.startsWith('strike-') : e.replacedTimes,
+          reprise ? e.id.startsWith('reprise-') : strike ? e.id.startsWith('strike-') : e.replacedTimes,
         );
         assert.deepEqual(
           trace.map((e) => e.finalMs),
           extra,
         );
-        if (strike) {
+        if (reprise) {
+          assert.deepEqual(
+            notes.filter((n) => entries.has(n.timeMs)),
+            base,
+          );
+          assert.equal(notes.length - base.length, extra.length);
+          assert.equal(new Set(notes.map((n) => n.id)).size, notes.length);
+          for (const n of notes) {
+            if (entries.has(n.timeMs)) continue;
+            assert.equal(n.type, 'tap');
+            const other = notes.filter((m) => m !== n);
+            assert(other.every((m) => Math.abs(m.timeMs - n.timeMs) >= (i === 2 ? 80 : 65)));
+            assert(
+              other
+                .filter((m) => m.lane === n.lane)
+                .every((m) =>
+                  m.timeMs > n.timeMs
+                    ? m.timeMs - n.timeMs > 200
+                    : n.timeMs - (m.endTimeMs ?? m.timeMs) > 200,
+                ),
+            );
+            for (const spans of [analysis.quietRanges, analysis.lines?.sustained])
+              assert(!spans?.some((s) => s.startMs <= n.timeMs && n.timeMs <= s.endMs));
+          }
+          for (let j = 18; j < notes.length; j++)
+            assert(notes[j].timeMs - notes[j - 18].timeMs > 1000, song + ' burst');
+        } else if (strike) {
           assert.equal(base.length, notes.length);
           for (const [j, n] of notes.entries()) {
             assert(Math.abs(n.timeMs - base[j].timeMs) <= 12);
@@ -119,7 +159,11 @@ for (const song of songs) {
       });
     }
   }
-  if (known) assert.deepEqual(result.charts.slice(4, 8), known.charts.slice(4, 8));
+  if (known)
+    assert.deepEqual(
+      result.charts.slice(4, 8),
+      known.charts.filter((c) => c.revision === old),
+    );
   assert.equal(hash(buf), ref.pcm);
   writeFileSync(join(out, song + '.json'), JSON.stringify(result) + '\n');
   console.log(song, 'OK');

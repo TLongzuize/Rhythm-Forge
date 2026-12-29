@@ -74,10 +74,10 @@ test('prior default stays available, diagnostics and recovery order are reproduc
   const a = analyzeV3(pcm, sr);
   const old = () => generateV3Set(a, 'Tap', { compositionRevision: 'accent-1' }).map((r) => r.chart);
   const before = old();
-  const now = generateV3Set(a, 'Tap').map((r) => r.chart);
+  const now = generateV3Set(a, 'Tap', {compositionRevision: 'strike-2'}).map((r) => r.chart);
   assert.deepEqual(old(), before);
   assert.deepEqual(
-    generateV3Set(a, 'Tap', { traceEvents: true }).map((r) => r.chart),
+    generateV3Set(a, 'Tap', { compositionRevision: 'strike-2', traceEvents: true }).map((r) => r.chart),
     now,
   );
   for (const [i, c] of now.entries()) {

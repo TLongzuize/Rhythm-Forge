@@ -111,3 +111,107 @@ export function lockStrikes(timeline, notes, options, edits, bound = 42) {
   }
   return out;
 }
+
+// Check a virtual insertion against the existing, sorted layout. Each
+// accepted addition is more than one full second from the previous one.
+function fitsExtraKey(notes, i, time) {
+  for (let left = Math.max(0, i - 18); left <= i && left + 17 < notes.length; left++) {
+    const first = Math.min(time, notes[left].timeMs);
+    const last = Math.max(time, notes[left + 17].timeMs);
+    if (last - first <= 1000) return false;
+  }
+  return true;
+}
+
+function freeFinger(lanes, t, gap) {
+  const space = lanes.map((keys) => {
+    let lo = 0,
+      hi = keys.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >>> 1;
+      if (keys[mid].timeMs < t) lo = mid + 1;
+      else hi = mid;
+    }
+    const previous = keys[lo - 1];
+    return [t - (previous?.endTimeMs ?? previous?.timeMs ?? -Infinity), (keys[lo]?.timeMs ?? Infinity) - t];
+  });
+  let lane = -1,
+    best = -1;
+  for (let k = 0; k < 4; k++) {
+    const own = Math.min(...space[k]);
+    const [before, after] = space[k ^ 1];
+    // One quick two-finger roll is fine. Don't turn it into a one-hand
+    // trill or ask a player to strike alongside an occupied finger.
+    if (own <= 200 || Math.min(before, after) < gap || before + after <= 200) continue;
+    const slack = Math.min(220, before, after) + Math.min(400, own) / 2;
+    if (slack > best) {
+      lane = k;
+      best = slack;
+    }
+  }
+  return lane;
+}
+
+// The timing pass cannot fill a skipped subdivision. Audition only
+// measured attacks with independent backing or a distinct leading edge.
+// Keep chord voicing, holds, releases and every original timestamp.
+export function recoverStrikes(timeline, notes, options, edits) {
+  const { difficulty, mode, densityScale = 1, minConfidence = 0.1 } = options;
+  const hard = difficulty === 'hard';
+  if (
+    (!hard && difficulty !== 'expert') ||
+    (mode !== 'balanced' && mode !== 'technical') ||
+    densityScale < 1 ||
+    minConfidence !== 0.1 ||
+    !timeline.isolated ||
+    notes.length < 2
+  )
+    return notes;
+
+  const pulse = (timeline.pulseCues ?? []).slice().sort((a, b) => a.targetMs - b.targetMs);
+  const candidates = [...timeline.isolated];
+  for (const { timeMs, height } of timeline.transients ?? []) {
+    const t = Math.round(timeMs);
+    const p = nearestStrike(pulse, t, 'targetMs');
+    const e = nearestStrike(timeline.envelopes, t);
+    if (
+      (p && Math.abs(p.targetMs - t) <= 12 && p.level >= 2) ||
+      (height >= 2 && e && Math.abs(e.timeMs - t) <= 8 && e.confidence >= 0.2)
+    )
+      candidates.push({ timeMs, backed: true });
+  }
+  if (!candidates.length) return notes;
+  const lanes = [0, 1, 2, 3].map((lane) => notes.filter((n) => n.lane === lane));
+  const gap = hard ? 80 : 65;
+  const sustained = timeline.lines?.sustained;
+  const additions = [];
+  let i = 0,
+    rest = 0,
+    bend = 0,
+    last = -Infinity;
+  for (const peak of candidates.sort((a, b) => a.timeMs - b.timeMs)) {
+    const t = Math.round(peak.timeMs);
+    if (t - last <= 1000) continue;
+    while (notes[i]?.timeMs < t) i++;
+    if (!i || !notes[i]) continue;
+    const left = notes[i - 1].timeMs,
+      right = notes[i].timeMs;
+    const a = t - left,
+      b = right - t;
+    if (Math.min(a, b) < gap || Math.max(a, b) > 420 || right - left >= 600) continue;
+    while (timeline.quietRanges?.[rest]?.endMs < left) rest++;
+    while (sustained?.[bend]?.endMs < left) bend++;
+    if (timeline.quietRanges?.[rest]?.startMs <= right || sustained?.[bend]?.startMs <= right) continue;
+    // A balanced subdivision can ring into the next attack. A syncopated
+    // entrance without a second detector needs a clean trailing shoulder.
+    const regular = Math.abs(a - b) <= Math.max(16, (0.12 * (a + b)) / 2);
+    if (!peak.backed && !regular && !(peak.cleanTail && Math.max(a, b) <= 225)) continue;
+    const lane = freeFinger(lanes, t, gap);
+    if (lane < 0 || !fitsExtraKey(notes, i, t)) continue;
+    const note = { id: 'v3-reprise-' + t, timeMs: t, lane, type: 'tap' };
+    additions.push(note);
+    edits?.push({ note, drop: [], inserted: true });
+    last = t;
+  }
+  return additions.length ? [...notes, ...additions].sort((a, b) => a.timeMs - b.timeMs) : notes;
+}

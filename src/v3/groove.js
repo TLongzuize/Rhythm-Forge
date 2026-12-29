@@ -10,7 +10,7 @@ export function transientRise(after, prior) {
   return sum;
 }
 
-export function transientPeaks(rise, hop) {
+export function transientPeaks(rise, hop, isolated) {
   const out = [];
   for (let i = 6; i < rise.length - 6; i++) {
     const level = rise[i];
@@ -20,11 +20,24 @@ export function transientPeaks(rise, hop) {
     if (!peak) continue;
     const sample = rise.slice(Math.max(i - 32, 2), i + 33).sort();
     const floor = sample[sample.length >> 1] + 0.25;
+    // A real strike needs a quiet shoulder before it, even when its
+    // overall level looks impressive. Skip the adjacent FFT frame on
+    // each side because its window overlaps the strike itself.
+    const fraction = (0.5 * (rise[i - 1] - rise[i + 1])) / (rise[i - 1] + rise[i + 1] - 2 * level);
+    const timeMs = (i - 0.5 + fraction) * hop;
+    if (isolated && floor >= 3 && level >= 1.65 * floor) {
+      let before = 0,
+        after = 0;
+      for (let k = 2; k <= 5; k++) {
+        before = Math.max(before, rise[i - k]);
+        after = Math.max(after, rise[i + k]);
+      }
+      if (level >= 1.6 * before) isolated.push({ timeMs, cleanTail: level >= 1.6 * after });
+    }
     // This clock is for mixed sound with a continuous background. Leave
     // clean entrances and quieter solo voices to the existing detectors.
     if (floor < 8 || level < 1.5 * floor) continue;
-    const fraction = (0.5 * (rise[i - 1] - rise[i + 1])) / (rise[i - 1] + rise[i + 1] - 2 * level);
-    out.push({ timeMs: (i - 0.5 + fraction) * hop, height: level / floor });
+    out.push({ timeMs, height: level / floor });
   }
   return out;
 }

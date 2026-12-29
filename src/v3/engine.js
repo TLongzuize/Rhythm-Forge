@@ -1,4 +1,4 @@
-import { lockStrikes } from './strike.js';
+import { lockStrikes, recoverStrikes } from './strike.js';
 import { recoverAccents } from './groove.js';
 import { interpretTimeline } from './timeline.js';
 import { composeV3, addV3DensityDetail, prepareV3Composition, technicalRhythm,
@@ -10,7 +10,8 @@ import { arrangeV3Technical } from './arrangement.js';
 const V3_ACCENT_REVISION = 'accent-1';
 const V3_FULL_STRIKE_REVISION = 'strike-1';
 export const V3_STRIKE_REVISION = 'strike-2';
-export const V3_ENGINE_REVISION = V3_STRIKE_REVISION;
+export const V3_REPRISE_REVISION = 'reprise-1';
+export const V3_ENGINE_REVISION = V3_REPRISE_REVISION;
 
 export function generateV3(timeline, title, opts = {}) {
   const {
@@ -23,9 +24,10 @@ export function generateV3(timeline, title, opts = {}) {
   const compositionRevision = opts.compositionRevision ??
     (effort === undefined ? V3_ENGINE_REVISION : 'event-1');
   if (!['event-1', 'articulation-1', 'articulation-2', 'articulation-3',
-    V3_COMPOSITION_REVISION, 'context-1', V3_PHRASE_REVISION, V3_SPECTRAL_REVISION, V3_CONTOUR_REVISION, V3_RECOVERY_REVISION, V3_PULSE_REVISION, V3_LINE_REVISION, V3_GROOVE_REVISION, V3_ACCENT_REVISION, V3_FULL_STRIKE_REVISION, V3_STRIKE_REVISION].includes(compositionRevision))
+    V3_COMPOSITION_REVISION, 'context-1', V3_PHRASE_REVISION, V3_SPECTRAL_REVISION, V3_CONTOUR_REVISION, V3_RECOVERY_REVISION, V3_PULSE_REVISION, V3_LINE_REVISION, V3_GROOVE_REVISION, V3_ACCENT_REVISION, V3_FULL_STRIKE_REVISION, V3_STRIKE_REVISION, V3_REPRISE_REVISION].includes(compositionRevision))
     throw Error('Unknown V3 composition revision.');
-  const bounded = compositionRevision === V3_STRIKE_REVISION;
+  const reprise = compositionRevision === V3_REPRISE_REVISION;
+  const bounded = reprise || compositionRevision === V3_STRIKE_REVISION;
   const strike = bounded || compositionRevision === V3_FULL_STRIKE_REVISION;
   const accent = strike || compositionRevision === V3_ACCENT_REVISION;
   const lines = accent || compositionRevision === V3_LINE_REVISION || compositionRevision === V3_GROOVE_REVISION;
@@ -98,7 +100,8 @@ export function generateV3(timeline, title, opts = {}) {
   // extends that same chart and cannot remove a recovered entrance.
   const edits = accent && sourceEvents ? [] : undefined;
   const recovered = accent ? recoverAccents(timeline, arranged.notes, coreOptions, edits) : arranged.notes;
-  const base = strike ? lockStrikes(timeline, recovered, coreOptions, edits, bounded ? 12 : 42) : recovered;
+  const locked = strike ? lockStrikes(timeline, recovered, coreOptions, edits, bounded ? 12 : 42) : recovered;
+  const base = reprise ? recoverStrikes(timeline, locked, coreOptions, edits) : locked;
   const notes = addDetail
     ? addV3DensityDetail(timeline, base, {...opts, difficulty, mode, densityScale}, rhythmEvidence) : base;
   const report = notes === best.notes ? best.report : assessV3(notes, timeline, profile);
@@ -128,10 +131,10 @@ export function generateV3(timeline, title, opts = {}) {
       byTime.get(note.timeMs).push(note);
     }
     const displaced = new Map();
-    for (const { note, drop, strike: shifted } of edits ?? []) {
+    for (const { note, drop, strike: shifted, inserted } of edits ?? []) {
       for (const prior of drop) displaced.set(prior.timeMs, shifted ? 'retimed' : 'replaced-by-accent');
       eventTrace.set(note, {
-        id: (shifted ? 'strike-' : 'accent-') + note.timeMs,
+        id: (inserted ? 'reprise-' : shifted ? 'strike-' : 'accent-') + note.timeMs,
         sourceMs: shifted ? drop[0].timeMs : note.timeMs, refinedMs: note.timeMs,
         decision: 'selected', replacedTimes: drop.map(n => n.timeMs), plannedWidth: shifted ? drop.length : 1
       });
