@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  advanceV3Clock,
   beginPlaybackCountdown,
   completePlaybackResume,
   createPlaybackSession,
@@ -85,5 +86,42 @@ test('an abandoned pause cannot stop a replacement recording', () => {
     media.dispatchEvent(new Event('seeked'));
     assert.equal(media.pauseCalls, 0, interruption);
     assert.equal(pending.signal.aborted, true, interruption);
+  }
+});
+
+function simulateV3(rate = 1) {
+  const clock = { ct: 20000, est: 20000, pn: 0, moving: false };
+  return (now, position, state) => {
+    advanceV3Clock(clock, { readyState: 4, playbackRate: rate, ...state }, position, now);
+    return clock.est;
+  };
+}
+
+test('V3 requires media progress after start, stalls and seeks', () => {
+  const read = simulateV3();
+  assert.equal(read(900, 20000), 20000);
+  assert.equal(read(910, 20010), 20010);
+  assert.equal(read(930, 20010, { readyState: 2 }), 20010);
+  assert.equal(read(1700, 20010), 20010);
+  assert.equal(read(1710, 20020), 20020);
+  assert.equal(read(1720, 500, { seeking: true }), 500);
+  assert.equal(read(2720, 500), 500);
+  assert.equal(read(2730, 510), 510);
+  assert.equal(read(2740, 510, { paused: true }), 510);
+  assert.equal(read(5000, 510), 510);
+  assert.equal(read(5100, 610, { ended: true }), 610);
+});
+
+test('V3 bounds silent stalls even with readyState 4, then recovers without rewinding', () => {
+  for (const rate of [0.5, 1, 1.5, 2]) {
+    const read = simulateV3(rate);
+    const tick = 20000 + 20 * rate;
+    assert.equal(read(20, tick), tick);
+    assert.equal(read(28, tick), tick + 8 * rate);
+    const stalled = read(770, tick);
+    assert.equal(stalled, tick + (1000 / 60) * rate);
+    assert.equal(read(780, tick + 10 * rate), stalled);
+    assert.equal(read(790, tick + 20 * rate), tick + 20 * rate);
+    assert.equal(read(2000, tick + 1230 * rate), tick + 1230 * rate);
   }
 });

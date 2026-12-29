@@ -26,7 +26,7 @@ import { runRfSaveTask } from './rf-save-client.js';
 import { accountMarkup } from './rf-account-ui.js';
 import { accountUuid, bgmTrackBlob, commitRfAccountSnapshot, commitRfPlayRecord, createAccountRecord, createLocalPin, deleteRfAccount, duplicateRfAccount, getRfGuest, insertRfAccount, isAccountId, migrateLegacyRfAccount, normalizeAccountText, openRfAccountDb, readLegacyRfRecords, readRfStore, readRfAccountSnapshot, saveRfBestResult, saveRfCheckpoint, scopedRfRequest, storeBgmTrackMedia, updateRfAccount, verifyLocalPin, writeRfProject } from './rf-accounts.js';
 import { planAutoplay, planReplay } from './autoplay.js';
-import { beginPlaybackCountdown, completePlaybackResume, createPlaybackSession, pausePlaybackMedia, playbackCountdownLabel, RESUME_COUNTDOWN_MS, suspendPlayback } from './playback-session.js';
+import { advanceV3Clock, beginPlaybackCountdown, completePlaybackResume, createPlaybackSession, pausePlaybackMedia, playbackCountdownLabel, RESUME_COUNTDOWN_MS, suspendPlayback } from './playback-session.js';
 import { checkGenerationDestination, createGenerationManager, generationIsActive, projectRevision } from './generation-manager.js';
 import { DEFAULT_SETTINGS, DIFFICULTIES, JUDGEMENT_TIERS, LANE_COLORS, analyzeAudioFile, clamp, createDemoCharts, judgeDelta, validateChart } from './core.js';
 import { calculateScoreV2, createScoreV2Recorder, getJudgementAccuracyRatio, gradeForScoreV2, normalizeScoreGrade, SCORE_V2_VERSION } from './score-v2.js';
@@ -131,23 +131,23 @@ const pulseAnalyserByAudio = new WeakMap();
 let toastTimer = 0;
 
 // ---- Smooth audio clock -------------------------------------------------
-// <audio>.currentTime advances in coarse steps and reports the *scheduled* position, not what the player hears.
-// We interpolate between ticks with performance.now(), ease toward the real clock (never going backwards),
-// and subtract the device output latency so notes line up with the sound that reaches the ears.
-const clk={ct:-1,pn:0,est:0,last:0,skipVis:null};
+// currentTime can advance in steps. Keep legacy interpolation for existing
+// modes. V3 waits for the media clock and limits interpolation during stalls.
+const clk={moving:false,ct:-1,pn:0,est:0,last:0,skipVis:null};
 const playOffsetMs=()=>game?game.settings.offset+game.chartOffset:0;
 let latCtx=null;
 function primeLatency(){try{if(!latCtx){const AC=window.AudioContext||window.webkitAudioContext;if(AC)latCtx=new AC({latencyHint:'interactive'});}latCtx?.resume?.();}catch{}}
 function outputLatencyMs(){try{return latCtx?clamp(((latCtx.outputLatency||0)+(latCtx.baseLatency||0))*1000,0,250):0;}catch{return 0;}}
 function resetClock(){
   const now=performance.now(),position=audio.currentTime*1000;
-  clk.ct=clk.est=position;clk.pn=clk.last=now;
+  clk.moving=false;clk.ct=clk.est=position;clk.pn=clk.last=now;
 }
 function songMs(){
   if(game?.playback.frozenTime!=null)return game.playback.frozenTime;
   const ct=audio.currentTime*1000,pn=performance.now();
   if(lead.on){const rem=state.paused?lead.rem:Math.max(0,lead.end-pn);return playbackBounds().start-rem-outputLatencyMs()+playOffsetMs();}
-  if(audio.paused||audio.ended){clk.ct=ct;clk.pn=pn;clk.est=ct;clk.last=pn;}
+  if(game?.chart.generator?.engine==='rf-v3')advanceV3Clock(clk,audio,ct,pn);
+  else if(audio.paused||audio.ended){clk.ct=ct;clk.pn=pn;clk.est=ct;clk.last=pn;}
   else{
     if(ct!==clk.ct){clk.ct=ct;clk.pn=pn;}
     const target=clk.ct+(pn-clk.pn)*audio.playbackRate,dt=clk.last?pn-clk.last:0;clk.last=pn;
@@ -163,7 +163,10 @@ function skipIntro(){
   const first=game?.chart?.notes?.[0]?.timeMs||0;
   if(state.paused||first<=6000)return;
   if(game?.autoplay)seekSpectator(first-2500);
-  else audio.currentTime=(first-2500)/1000;
+  else{
+    audio.currentTime=(first-2500)/1000;
+    if(game.chart.generator?.engine==='rf-v3')resetClock();
+  }
 }
 const lead={on:false,end:0,rem:0,timer:0,tick:0,attempt:null};
 let selId=null,resultReplay=null;
