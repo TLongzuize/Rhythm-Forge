@@ -1,0 +1,458 @@
+Linux Cloud · Playwright Core 1.57.0 · local paths normalized · host dependency preflight skipped
+
+## chromium-Web (exit 0)
+corrupt.wav [
+  'V3 could not decode this audio. Check the file or re-export it as WAV.'
+]
+silence.wav [
+  'V3 detected no playable notes for easy. Check for silent audio or choose a song with clearer attacks. Existing charts are preserved.'
+]
+x1 ms 1739 progress [
+   0, 20, 26, 32, 38, 43, 48,
+  56, 71, 74, 75, 78, 83, 89,
+  94, 97, 98
+]
+cancelled at 78%
+PASS density and restoration
+PASS quiet source switch 2.3882653083466945
+Score and accuracy matched in the first rest { score: '1,624', accuracy: '11.04%' }
+PASS chromium [Web] V2 default, V3 generation, cancel, save, reload, keyboard play and replay
+
+## chromium-Lite (exit 0)
+corrupt.wav [
+  'V3 could not decode this audio. Check the file or re-export it as WAV.'
+]
+silence.wav [
+  'V3 detected no playable notes for easy. Check for silent audio or choose a song with clearer attacks. Existing charts are preserved.'
+]
+x1 ms 1882 progress [
+   0, 20, 26, 32, 38, 43, 48,
+  56, 71, 74, 75, 78, 83, 89,
+  94, 97, 98
+]
+cancelled at 78%
+PASS density and restoration
+PASS quiet source switch 2.3882653083466945
+Score and accuracy matched in the first rest { score: '1,624', accuracy: '11.04%' }
+PASS chromium file://[scratch]/rc/Rhythm-Forge-v0.5.0-FORGE-UNIVERSE-Lite.html V2 default, V3 generation, cancel, save, reload, keyboard play and replay
+
+## chromium-Full (exit 0)
+corrupt.wav [
+  'V3 could not decode this audio. Check the file or re-export it as WAV.'
+]
+silence.wav [
+  'V3 detected no playable notes for easy. Check for silent audio or choose a song with clearer attacks. Existing charts are preserved.'
+]
+x1 ms 1111 progress [
+   0, 20, 26, 32, 38, 43, 48,
+  56, 71, 74, 75, 78, 83, 89,
+  94, 97, 98
+]
+cancelled at 78%
+PASS density and restoration
+PASS quiet source switch 2.3882653083466945
+Score and accuracy matched in the first rest { score: '1,624', accuracy: '11.04%' }
+PASS chromium file://[scratch]/rc/Rhythm-Forge-v0.5.0-FORGE-UNIVERSE-Full.html V2 default, V3 generation, cancel, save, reload, keyboard play and replay
+
+## firefox-Web (exit 0)
+corrupt.wav [
+  'V3 could not decode this audio. Check the file or re-export it as WAV.'
+]
+silence.wav [
+  'V3 detected no playable notes for easy. Check for silent audio or choose a song with clearer attacks. Existing charts are preserved.'
+]
+x1 ms 1008 progress [
+   0, 20, 26, 32, 38, 43, 48,
+  56, 71, 74, 75, 78, 83, 89,
+  94, 97, 98
+]
+cancelled at 78%
+PASS density and restoration
+PASS quiet source switch 2.3882653083466945
+Score and accuracy matched in the first rest { score: '2,150', accuracy: '13.33%' }
+PASS firefox [Web] V2 default, V3 generation, cancel, save, reload, keyboard play and replay
+
+## firefox-Lite (exit 0)
+corrupt.wav [
+  'V3 could not decode this audio. Check the file or re-export it as WAV.'
+]
+silence.wav [
+  'V3 detected no playable notes for easy. Check for silent audio or choose a song with clearer attacks. Existing charts are preserved.'
+]
+x1 ms 1134 progress [
+   0, 20, 26, 32, 38, 43, 48,
+  56, 71, 74, 75, 78, 83, 89,
+  94, 97, 98
+]
+cancelled at 78%
+PASS density and restoration
+PASS quiet source switch 2.3882653083466945
+Score and accuracy matched in the first rest { score: '2,129', accuracy: '13.22%' }
+PASS firefox file://[scratch]/rc/Rhythm-Forge-v0.5.0-FORGE-UNIVERSE-Lite.html V2 default, V3 generation, cancel, save, reload, keyboard play and replay
+
+## firefox-Full (exit 0)
+corrupt.wav [
+  'V3 could not decode this audio. Check the file or re-export it as WAV.'
+]
+silence.wav [
+  'V3 detected no playable notes for easy. Check for silent audio or choose a song with clearer attacks. Existing charts are preserved.'
+]
+x1 ms 1803 progress [
+   0, 20, 26, 32, 38, 43, 48,
+  56, 71, 74, 75, 78, 83, 89,
+  94, 97, 98
+]
+cancelled at 78%
+PASS density and restoration
+PASS quiet source switch 2.3882653083466945
+Score and accuracy matched in the first rest { score: '2,150', accuracy: '13.33%' }
+PASS firefox file://[scratch]/rc/Rhythm-Forge-v0.5.0-FORGE-UNIVERSE-Full.html V2 default, V3 generation, cancel, save, reload, keyboard play and replay
+
+## webkit-Web (exit 0)
+corrupt.wav [
+  'V3 could not decode this audio. Check the file or re-export it as WAV.'
+]
+silence.wav [
+  'V3 detected no playable notes for easy. Check for silent audio or choose a song with clearer attacks. Existing charts are preserved.'
+]
+x1 ms 2517 progress [
+   0, 20, 26, 32, 38, 43, 48,
+  56, 71, 74, 75, 78, 83, 89,
+  94, 97, 98
+]
+cancelled at 78%
+PASS density and restoration
+PASS quiet source switch 2.388338192419825
+Score and accuracy matched in the first rest { score: '952', accuracy: '7.65%' }
+PASS webkit [Web] V2 default, V3 generation, cancel, save, reload, keyboard play and replay
+
+## sdk-first (exit 0)
+Valid RF Content Pack · forge-sdk.first-signal v1.0.0 · compatible
+
+## sdk-lunar (exit 0)
+Valid RF Content Pack · rhythmforge.lunar-forge-2027 v1.0.0 · compatible
+
+## play-chromium (exit 0)
+MP3 vs WAV chromium [{"second":1,"lag":0,"best":0.9989366314900248},{"second":11,"lag":0,"best":0.9988662083353806},{"second":20,"lag":0,"best":0.9991090703292052}]
+Validated loader 123 4816 ms
+PASS chromium 1 A 26.4 10618 ms
+Validated loader 240 5304 ms
+PASS chromium 1 B 26.4 7634 ms
+Validated loader 190 4418 ms
+PASS chromium 2 B 22.2 6498 ms
+Validated loader 226 4260 ms
+PASS chromium 2 A 22.2 6366 ms
+Validated loader 262 3646 ms
+PASS chromium 3 A 22.2 5812 ms
+Validated loader 209 3734 ms
+PASS chromium 3 B 22.2 5821 ms
+Validated loader 106 3750 ms
+PASS chromium 4 B 24 7530 ms
+Validated loader 78 8758 ms
+PASS chromium 4 A 24 11594 ms
+
+## webkit-Lite (exit 0)
+corrupt.wav [
+  'V3 could not decode this audio. Check the file or re-export it as WAV.'
+]
+silence.wav [
+  'V3 detected no playable notes for easy. Check for silent audio or choose a song with clearer attacks. Existing charts are preserved.'
+]
+x1 ms 2406 progress [
+   0, 20, 26, 32, 38, 43, 48,
+  56, 71, 74, 75, 78, 83, 89,
+  94, 97, 98
+]
+cancelled at 78%
+PASS density and restoration
+PASS quiet source switch 2.388338192419825
+Score and accuracy matched in the first rest { score: '966', accuracy: '7.76%' }
+PASS webkit file://[scratch]/rc/Rhythm-Forge-v0.5.0-FORGE-UNIVERSE-Lite.html V2 default, V3 generation, cancel, save, reload, keyboard play and replay
+
+## stress (exit 0)
+See stress.jsonl
+
+## decode-chromium-volatile (exit 0)
+See media/decode-chromium-volatile.json
+
+## decode-chromium-galaxy (exit 0)
+See media/decode-chromium-galaxy.json
+
+## webkit-Full (exit 1)
+[]
+
+Song select
+
+Practice & setlists
+
+Events
+
+Generator
+
+Edit
+
+Tasks
+
+06:17:28
+running 00:00:00
+
+settings
+
+rhythm
+forge
+
+play
+
+edit
+
+generate
+
+import
+
+
+rhythm
+forge
+Forge Universe
+LOADING…
+v0.5.0
+Skip intro
+page.goto: Timeout 20000ms exceeded.
+Call log:
+  - navigating to "file://[scratch]/rc/Rhythm-Forge-v0.5.0-FORGE-UNIVERSE-Full.html", waiting until "domcontentloaded"
+
+    at enter ([source]/scripts/browser-v3-acceptance.cjs:42:16)
+    at run ([source]/scripts/browser-v3-acceptance.cjs:59:11) {
+  name: 'TimeoutError'
+}
+
+## dashboard (exit 0)
+> rhythm-forge@0.5.0 browser:test
+> python3 scripts/browser_test.py
+
+First demo input and scheduling {'armedAt': 0, 'pollAt': 1.048211, 'code': 'KeyK', 'trusted': True, 'mediaTime': 1.060083, 'outputDelay': 0.04360997732426304, 'fromTargetMs': 16.473022675737027}
+BROWSER TESTS PASSED: isolated gameplay HUD, no landscape lock, gameplay controls, live judgement, pause/resume/exit, editor, export/import, real analysis + generation Web Workers, IndexedDB analysis/feature caches and repeat-analysis cache hit, persistent speed slider, portrait and landscape viewports, results screen.
+
+## local-account (exit 0)
+Rhythm Forge startup recovery: SecurityError: Test account store unavailable
+PASS failure local account, V2 default, V3 selectable
+
+PASS pending local account, V2 default, V3 selectable
+
+## listen-chromium (exit 0)
+PASS omission review 6 1853
+PASS chromium Volatile Reaction · hard four overlay clocks at sample resolution
+PASS chromium Galaxy Collapse · hard four overlay clocks at sample resolution
+PASS chromium Galaxy Collapse · expert four overlay clocks at sample resolution
+PASS omission review 4 1853
+PASS chromium Volatile Reaction (cả bài) · expert four overlay clocks at sample resolution
+
+## listen-firefox (exit 0)
+PASS omission review 6 1853
+PASS firefox Volatile Reaction · hard four overlay clocks at sample resolution
+PASS firefox Galaxy Collapse · hard four overlay clocks at sample resolution
+PASS firefox Galaxy Collapse · expert four overlay clocks at sample resolution
+PASS omission review 4 1853
+PASS firefox Volatile Reaction (cả bài) · expert four overlay clocks at sample resolution
+
+## play-webkit (exit 0)
+MP3 vs WAV webkit [{"second":1,"lag":0,"best":0.9907509434194447},{"second":11,"lag":0,"best":0.9812940133324988},{"second":20,"lag":0,"best":0.9880463819552178}]
+Validated loader 123 1925 ms
+PASS webkit 1 A 26.4 9629 ms
+Validated loader 240 1213 ms
+PASS webkit 1 B 26.4 5441 ms
+Validated loader 190 1816 ms
+PASS webkit 2 B 22.2 5751 ms
+Validated loader 226 2290 ms
+PASS webkit 2 A 22.2 7123 ms
+Validated loader 262 2884 ms
+PASS webkit 3 A 22.2 9811 ms
+Validated loader 209 928 ms
+PASS webkit 3 B 22.2 5887 ms
+Validated loader 106 2449 ms
+PASS webkit 4 B 24 7598 ms
+Validated loader 78 1218 ms
+PASS webkit 4 A 24 6448 ms
+
+## listen-webkit (exit 0)
+PASS omission review 6 1853
+PASS webkit Volatile Reaction · hard four overlay clocks at sample resolution
+PASS webkit Galaxy Collapse · hard four overlay clocks at sample resolution
+PASS webkit Galaxy Collapse · expert four overlay clocks at sample resolution
+PASS omission review 4 1853
+PASS webkit Volatile Reaction (cả bài) · expert four overlay clocks at sample resolution
+
+## decode-webkit-volatile (exit 0)
+See media/decode-webkit-volatile.json
+
+## packs-webkit (exit 1)
+PASS webkit-web pack lifecycle, reload, sample gameplay, ranked theme fallback, dependencies and offline requests
+PASS webkit-lite pack lifecycle, reload, sample gameplay, ranked theme fallback, dependencies and offline requests
+FAIL webkit full page.goto: Timeout 9000ms exceeded.
+Call log:
+  - navigating to "file://[scratch]/rc/Rhythm-Forge-v0.5.0-FORGE-UNIVERSE-Full.html", waiting until "domcontentloaded"
+
+    at enter ([source]/scripts/browser-v050-packs.cjs:66:14)
+    at testInteractions ([source]/scripts/browser-v050-packs.cjs:136:11)
+    at async [source]/scripts/browser-v050-packs.cjs:824:15 {
+  name: 'TimeoutError'
+}
+
+## packs-firefox (exit 0)
+PASS firefox-web pack lifecycle, reload, sample gameplay, ranked theme fallback, dependencies and offline requests
+PASS firefox-lite pack lifecycle, reload, sample gameplay, ranked theme fallback, dependencies and offline requests
+PASS firefox-full pack lifecycle, reload, sample gameplay, ranked theme fallback, dependencies and offline requests
+
+## decode-webkit-galaxy (exit 0)
+See media/decode-webkit-galaxy.json
+
+## play-firefox (exit 0)
+MP3 vs WAV firefox [{"second":1,"lag":0,"best":0.9989577732928873},{"second":11,"lag":0,"best":0.9989100320275144},{"second":20,"lag":0,"best":0.9991564340950092}]
+Validated loader 123 2650 ms
+PASS firefox 1 A 26.4 8600 ms
+Validated loader 240 1833 ms
+PASS firefox 1 B 26.4 4982 ms
+Validated loader 190 2154 ms
+PASS firefox 2 B 22.2 6005 ms
+Validated loader 226 3068 ms
+PASS firefox 2 A 22.2 5520 ms
+Validated loader 262 2570 ms
+PASS firefox 3 A 22.2 5254 ms
+Validated loader 209 2395 ms
+PASS firefox 3 B 22.2 5164 ms
+Validated loader 106 2736 ms
+PASS firefox 4 B 24 6721 ms
+Validated loader 78 2186 ms
+PASS firefox 4 A 24 6205 ms
+
+## decode-firefox-volatile (exit 0)
+See media/decode-firefox-volatile.json
+
+## decode-firefox-galaxy (exit 0)
+See media/decode-firefox-galaxy.json
+
+## packs-chromium (exit 0)
+PASS chromium-web pack lifecycle, reload, sample gameplay, ranked theme fallback, dependencies and offline requests
+PASS chromium-lite pack lifecycle, reload, sample gameplay, ranked theme fallback, dependencies and offline requests
+PASS chromium-full pack lifecycle, reload, sample gameplay, ranked theme fallback, dependencies and offline requests
+PASS Chromium community quick practice, setlist playback and unavailable-content skip summary
+PASS Chromium account-specific score and accent with shared content pack
+PASS Chromium community play, zero RP or awards, encrypted RF-USP, missing-content merge and replay restoration to its original revision
+PASS Chromium reload during pending update, corrupted catalog Validate/repair, rejected corrupt rollback and real MP3 decoding
+PASS Chromium partial Winter v0.4.0 migration, repeat merge and unlocked continuation echo-route
+PASS Chromium partial Winter v0.4.0 migration, repeat merge and unlocked continuation crystal-route
+PASS Chromium IndexedDB quota failure, interrupted commit, concurrent update, missing archive, repair and cleanup
+
+## decode-throttled (exit 0)
+See media/decode-throttled.json
+
+## batch (exit 0)
+corrupt.wav [
+  'V3 could not decode this audio. Check the file or re-export it as WAV.'
+]
+silence.wav [
+  'V3 detected no playable notes for easy. Check for silent audio or choose a song with clearer attacks. Existing charts are preserved.'
+]
+x1 ms 1088 progress [
+   0, 20, 26, 32, 38, 43, 48,
+  56, 71, 74, 75, 78, 83, 89,
+  94, 97, 98
+]
+cancelled at 78%
+warm x10 6780 ms
+warm x100 54887 ms
+PASS density and restoration
+PASS quiet source switch 2.3882653083466945
+Score and accuracy matched in the first rest { score: '1,606', accuracy: '10.93%' }
+PASS chromium [Web] V2 default, V3 generation, cancel, save, reload, keyboard play and replay
+
+## new-hit (exit 0)
+{"presses":[{"key":"f","trusted":true,"ms":17987.253022675737}],"live":{"score":"150","accuracy":"0.53%"}}
+{"noFail":true,"autoplay":false,"completed":true,"total":190,"hits":[{"expectedTimeMs":17972,"hitErrorMs":16.150360033414472,"lane":1,"judgement":"marvelous"}]}
+PASS recovered attacks, stored judgements and replay { score: '150', accuracy: '0.53%' }
+
+## webkit-Full-solo (exit 0)
+corrupt.wav [
+  'V3 could not decode this audio. Check the file or re-export it as WAV.'
+]
+silence.wav [
+  'V3 detected no playable notes for easy. Check for silent audio or choose a song with clearer attacks. Existing charts are preserved.'
+]
+x1 ms 3128 progress [
+   0, 20, 26, 32, 38, 43, 48,
+  56, 71, 74, 75, 78, 83, 89,
+  94, 97, 98
+]
+cancelled at 78%
+PASS density and restoration
+PASS quiet source switch 2.388338192419825
+Score and accuracy matched in the first rest { score: '1,624', accuracy: '11.04%' }
+PASS webkit file://[scratch]/rc/Rhythm-Forge-v0.5.0-FORGE-UNIVERSE-Full.html V2 default, V3 generation, cancel, save, reload, keyboard play and replay
+
+## packs-webkit-solo (exit 1)
+FAIL webkit full page.goto: Timeout 9000ms exceeded.
+Call log:
+  - navigating to "file://[scratch]/rc/Rhythm-Forge-v0.5.0-FORGE-UNIVERSE-Full.html", waiting until "domcontentloaded"
+
+    at enter ([source]/scripts/browser-v050-packs.cjs:66:14)
+    at testInteractions ([source]/scripts/browser-v050-packs.cjs:136:11)
+    at async [source]/scripts/browser-v050-packs.cjs:824:15 {
+  name: 'TimeoutError'
+}
+
+## lunar-Full-webkit (exit 0)
+PASS webkit 26.0 Full market-at-559 base without Lunar, separate pack install and hub, 10 layouts, dialogue, local audio and Pause
+
+## chromium-Lite-pack (exit 0)
+corrupt.wav [
+  'V3 could not decode this audio. Check the file or re-export it as WAV.'
+]
+silence.wav [
+  'V3 detected no playable notes for easy. Check for silent audio or choose a song with clearer attacks. Existing charts are preserved.'
+]
+x1 ms 970 progress [
+   0, 20, 26, 32, 38, 43, 48,
+  56, 71, 74, 75, 78, 83, 89,
+  94, 97, 98
+]
+cancelled at 78%
+PASS density and restoration
+PASS quiet source switch 2.3882653083466945
+PASS First Signal after V3 generation, both projects intact
+Score and accuracy matched in the first rest { score: '2,150', accuracy: '13.33%' }
+PASS chromium file://[scratch]/rc/Rhythm-Forge-v0.5.0-FORGE-UNIVERSE-Lite.html V2 default, V3 generation, cancel, save, reload, keyboard play and replay
+
+## webkit-Full-pack (exit 1)
+[] Page unavailable
+locator.click: Timeout 20000ms exceeded.
+Call log:
+  - waiting for getByRole('button', { name: 'Skip intro' })
+
+    at enter ([source]/scripts/browser-v3-acceptance.cjs:43:57)
+    at async run ([source]/scripts/browser-v3-acceptance.cjs:59:5) {
+  name: 'TimeoutError'
+}
+
+## webkit-Full-trace (exit 0)
+[startup] DOMContentLoaded 13462 true false
+[startup] load 14235 true false
+corrupt.wav [
+  'V3 could not decode this audio. Check the file or re-export it as WAV.'
+]
+[startup] after-load 16238 false false
+silence.wav [
+  'V3 detected no playable notes for easy. Check for silent audio or choose a song with clearer attacks. Existing charts are preserved.'
+]
+x1 ms 1785 progress [
+   0, 20, 26, 32, 38, 43, 48,
+  56, 71, 74, 75, 78, 83, 89,
+  94, 97, 98
+]
+cancelled at 78%
+PASS density and restoration
+PASS quiet source switch 2.388338192419825
+PASS First Signal after V3 generation, both projects intact
+[startup] DOMContentLoaded 8967 true false
+[startup] load 9279 true false
+[startup] after-load 11300 false true
+Score and accuracy matched in the first rest { score: '2,150', accuracy: '13.33%' }
+PASS webkit file://[scratch]/rc/Rhythm-Forge-v0.5.0-FORGE-UNIVERSE-Full.html V2 default, V3 generation, cancel, save, reload, keyboard play and replay

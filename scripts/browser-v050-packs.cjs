@@ -809,7 +809,9 @@ async function testExistingScreens(browser, url) {
   if(failures.length) throw Error(failures.join('\n'));
 }
 
-(async()=>{
+// The V3 browser matrix needs the same HTTP byte ranges as the pack tests.
+module.exports = { serving, packs, install, openScreen, sample };
+if (require.main === module) (async()=>{
   await mkdir(evidence,{recursive:true});
   const fixtures=await variants();
   const server=await serving();

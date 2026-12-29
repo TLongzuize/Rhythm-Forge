@@ -142,6 +142,24 @@ async function run() {
     assert.equal(soft.length, 4);
     assert.ok(soft.every(c => c.generator.analysisGain > 1 && c.notes.length));
     console.log('PASS quiet source switch', soft[0].generator.analysisGain);
+    // Test switching to pack content and back without losing either
+    // generated project. The separate pack startup gate stays unchanged.
+    if (mode === 'with-pack') {
+      const { packs, install, openScreen, sample } = require('./browser-v050-packs.cjs');
+      await packs(page);
+      await install(page, sample, 'Install pack');
+      await openScreen(page, 'library');
+      await page.locator('.lz-card').filter({ hasText: 'First Signal' }).click();
+      await page.getByRole('button', { name: 'Play', exact: true }).first().click();
+      await action('loader-start').click();
+      await page.locator('#game-canvas').waitFor();
+      if (await action('resume-audio').isVisible()) await action('resume-audio').click();
+      await page.waitForFunction(() => document.querySelector('#global-audio')?.currentTime > 0.6);
+      await action('exit-game').click();
+      assert.deepEqual(await savedCharts(page, 'Low-Level.wav'), soft);
+      assert.deepEqual(await savedCharts(page), original);
+      console.log('PASS First Signal after V3 generation, both projects intact');
+    }
     await enter();
     const restored = await savedCharts(page);
     assert.deepEqual(restored.map(c => c.notes), original.map(c => c.notes));

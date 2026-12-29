@@ -1,0 +1,5 @@
+{"variant":"full","wall":11776,"stealPct":13.4,"responseMs":11580,"interactiveMs":11580,"assets":48,"ui":true}
+{"variant":"chunks","wall":13099,"stealPct":11.2,"responseMs":12961,"interactiveMs":12961,"assets":48,"ui":true}
+{"variant":"noassets","wall":5071,"stealPct":5.9,"responseMs":4936,"interactiveMs":4936,"assets":0,"ui":true}
+{"variant":"chunks","wall":11486,"stealPct":7.4,"responseMs":11291,"interactiveMs":11291,"assets":48,"ui":true}
+{"variant":"full","wall":13185,"stealPct":13.6,"responseMs":12965,"interactiveMs":12966,"assets":48,"ui":true}
