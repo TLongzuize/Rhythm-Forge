@@ -14,7 +14,7 @@ async function main() {
   const browser = await webkit.launch();
   try {
     const html = readFileSync(full, 'utf8');
-    const parse = html.replace('<script>\nconst DEMO_B64=', '<script type="text/plain">\nconst DEMO_B64=');
+    const parse = html.replace('<script>\n', '<script type="text/plain">\n');
     assert(parse !== html);
     const bare = parse.replace(/data-bytes="[A-Za-z0-9+/=]+"/g, 'data-bytes=""');
     assert(bare.length < parse.length / 2);

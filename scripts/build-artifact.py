@@ -76,7 +76,18 @@ app=app.replace("import { V2_MODES as MODES } from './rfgen-v2.js';","").replace
 app=re.sub(r"^import \{[^}]*\} from './core\.js';\n","",app,count=1,flags=re.M|re.S)
 app=re.sub(r"^import \{[^}]*\} from './score-v2\.js';\n","",app,count=1,flags=re.M|re.S)
 app=re.sub(r"^import \{[^}]*\} from './performance-analysis\.js';\n","",app,count=1,flags=re.M|re.S)
-app=app.replace("const AUDIO_DEMO = './public/audio/forge-demo.wav';","const DEMO_BLOB=(()=>{const b=atob(DEMO_B64),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new Blob([u],{type:'audio/wav'});})();const AUDIO_DEMO=URL.createObjectURL(DEMO_BLOB);")
+# Keep the demo out of the executable source. On WebKit the large literal
+# cost more time to compile than the rest of the application combined.
+app=app.replace("const AUDIO_DEMO = './public/audio/forge-demo.wav';", """const DEMO_BLOB=(()=>{
+  const asset=document.getElementById('rf-demo-audio');
+  const encoded=asset.dataset.bytes;
+  asset.remove();
+  if (Uint8Array.fromBase64) return new Blob([Uint8Array.fromBase64(encoded)],{type:'audio/wav'});
+  const data=atob(encoded), bytes=new Uint8Array(data.length);
+  for(let i=0;i<data.length;i++) bytes[i]=data.charCodeAt(i);
+  return new Blob([bytes],{type:'audio/wav'});
+})();
+const AUDIO_DEMO=URL.createObjectURL(DEMO_BLOB);""")
 assert 'DEMO_BLOB' in app
 app=app.replace("await fetch(AUDIO_DEMO)","({ok:true,status:200,blob:async()=>DEMO_BLOB})")
 b64=base64.b64encode(open('public/audio/forge-demo.wav','rb').read()).decode()
@@ -153,13 +164,29 @@ for path in feature_paths:
         source = Path('src/winter-charts.js').read_text()
         records = json.loads(source.split('export const WINTER_CHARTS = ', 1)[1].strip().removesuffix(';'))
         for key, charts in records.items():
-            payload = json.dumps([key, charts], separators=(',', ':')).replace('<', r'\u003c')
+            # Store each note's ordered field names once per shape. The
+            # player still receives the original objects, including absent
+            # optional keys and the original order used by saved charts.
+            shapes = {}
+            for chart in charts.values():
+                chart['notes'] = [
+                    [shapes.setdefault(tuple(note), len(shapes)), *note.values()]
+                    for note in chart['notes']
+                ]
+            payload = json.dumps([key, charts, list(shapes)], separators=(',', ':')).replace('<', r'\u003c')
             winter_assets.append(f'<script type="application/json" class="rf-chart-data">{payload}</script>')
         feature_modules += """const WINTER_CHARTS = Object.fromEntries(
   Array.from(document.querySelectorAll('script.rf-chart-data'), element => {
-    const entry = JSON.parse(element.textContent);
+    const [key, charts, shapes] = JSON.parse(element.textContent);
     element.remove();
-    return entry;
+    for (const chart of Object.values(charts)) {
+      chart.notes = chart.notes.map(row => {
+        const fields = shapes[row[0]], note = {};
+        for (let i = 0; i < fields.length; i++) note[fields[i]] = row[i + 1];
+        return note;
+      });
+    }
+    return [key, charts];
   })
 );
 """
@@ -167,7 +194,8 @@ for path in feature_paths:
         feature_modules += flatten_feature(path)
 for path in feature_paths:
     app = re.sub(r"^import \{[^}]*\} from './" + re.escape(path) + r"';\n", '', app, flags=re.M)
-script=f"const DEMO_B64='{b64}';\n{cache}\nconst RF=(()=>{{\n{core}\nreturn {{{','.join(names)}}};\n}})();\nconst {{{imp}}}=RF;\n{mods}\n{sg}\nconst RFScore=(()=>{{\n{score}\nreturn {{{','.join(score_exports)}}};\n}})();\nconst {{{','.join(score_exports)}}}=RFScore;\nconst RFPerformance=(()=>{{\nconst {{SCORE_V2_JUDGEMENT_VALUES}}=RFScore;\n{performance}\nreturn {{{','.join(performance_exports)}}};\n}})();\nconst {{{','.join(performance_exports)}}}=RFPerformance;\n{autoplay}\n{feature_modules}\n{app}"
+demo_asset = f'<div hidden id="rf-demo-audio" data-bytes="{b64}"></div>'
+script=f"{cache}\nconst RF=(()=>{{\n{core}\nreturn {{{','.join(names)}}};\n}})();\nconst {{{imp}}}=RF;\n{mods}\n{sg}\nconst RFScore=(()=>{{\n{score}\nreturn {{{','.join(score_exports)}}};\n}})();\nconst {{{','.join(score_exports)}}}=RFScore;\nconst RFPerformance=(()=>{{\nconst {{SCORE_V2_JUDGEMENT_VALUES}}=RFScore;\n{performance}\nreturn {{{','.join(performance_exports)}}};\n}})();\nconst {{{','.join(performance_exports)}}}=RFPerformance;\n{autoplay}\n{feature_modules}\n{app}"
 font_licenses = []
 for filename, license_name in [('orbitron-latin.woff2', 'orbitron-OFL.txt'), ('nunito.woff2', 'nunito-OFL.txt')]:
     font_path = '../public/fonts/' + filename
@@ -196,5 +224,5 @@ boot = '<div id=\"root\"><div class=\"rf-boot-fallback\"><b>Rhythm Forge</b><spa
 html=html.replace('<div id=\"root\"></div>',boot)
 html=html.replace('</head>','<style>.rf-boot-fallback{min-height:100vh;display:grid;align-content:center;justify-items:center;gap:12px;background:radial-gradient(ellipse at 50% 35%,#24163a,#090b11 70%);color:#f5f2ff;font:600 16px system-ui}.rf-boot-fallback b{font-size:clamp(28px,6vw,54px);letter-spacing:-.04em}.rf-boot-fallback span{font-size:13px;color:#a9a1bc}</style>\n</head>')
 html = html.replace('<script type="module" src="./src/app.js"></script>',
-    '\n'.join(winter_assets) + '\n<script>\n' + script.replace('</script', '<\\/script') + '\n</script>')
+    '\n'.join([*winter_assets, demo_asset]) + '\n<script>\n' + script.replace('</script', '<\\/script') + '\n</script>')
 Path(args.output).write_text(html, encoding='utf-8')

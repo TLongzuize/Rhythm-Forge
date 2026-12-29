@@ -16,7 +16,7 @@ test('edition capabilities keep the campaign enabled only in Web and Full', () =
   assert.equal(distributionEdition('lite').winterCampaign, false);
 });
 
-test('standalone bundle binds every core dependency and can build a tempo map', () => {
+test('standalone bundle binds every core dependency and can build a tempo map', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'rhythm-forge-bundle-'));
   try {
     const htmlPath = join(dir, 'standalone.html');
@@ -106,7 +106,27 @@ globalThis.chartData = JSON.stringify(WINTER_CHARTS);\n${smoke}`, context, { tim
     assert.ok(statSync(litePath).size < 20_000_000);
     const liteScript = lite.match(/<script>\s*([\s\S]*?)\s*<\/script>/)[1];
     assert.equal(liteScript.match(/new Blob\(\[("(?:\\.|[^"\\])*")\],\{type:'text\/javascript'\}\)/)[1], worker[1]);
-    assert.equal(liteScript.match(/const DEMO_B64='([^']+)'/)[1], script.match(/const DEMO_B64='([^']+)'/)[1]);
+    const demo = readFileSync('public/audio/forge-demo.wav');
+    for (const [page, app] of [[html, script], [lite, liteScript]]) {
+      const encoded = page.match(/<div hidden id="rf-demo-audio" data-bytes="([A-Za-z0-9+/=]+)"><\/div>/)[1];
+      assert.equal(encoded, demo.toString('base64'));
+      assert.ok(!app.includes(encoded), 'the demo WAV must stay outside executable JavaScript');
+      // Execute both readers. Removing the node should not invalidate the playable Blob.
+      const loader = app.slice(app.indexOf('const DEMO_BLOB='), app.indexOf('const AUDIO_DEMO='));
+      for (const native of [true, false]) {
+        let removed = 0;
+        const document = { getElementById(id) {
+          assert.equal(id, 'rf-demo-audio');
+          return { dataset: { bytes: encoded }, remove() { removed++; } };
+        } };
+        class Bytes extends Uint8Array {}
+        Bytes.fromBase64 = native ? s => Buffer.from(s, 'base64') : undefined;
+        const blob = vm.runInNewContext(loader + '\nDEMO_BLOB', { document, Blob, atob, Uint8Array: Bytes });
+        assert.equal(removed, 1);
+        assert.equal(blob.type, 'audio/wav');
+        assert.deepEqual(Buffer.from(await blob.arrayBuffer()), demo);
+      }
+    }
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
