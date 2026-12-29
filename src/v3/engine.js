@@ -11,7 +11,8 @@ const V3_ACCENT_REVISION = 'accent-1';
 const V3_FULL_STRIKE_REVISION = 'strike-1';
 export const V3_STRIKE_REVISION = 'strike-2';
 export const V3_REPRISE_REVISION = 'reprise-1';
-export const V3_ENGINE_REVISION = V3_REPRISE_REVISION;
+export const V3_FOCUS_REVISION = 'focus-1';
+export const V3_ENGINE_REVISION = V3_FOCUS_REVISION;
 
 export function generateV3(timeline, title, opts = {}) {
   const {
@@ -24,9 +25,10 @@ export function generateV3(timeline, title, opts = {}) {
   const compositionRevision = opts.compositionRevision ??
     (effort === undefined ? V3_ENGINE_REVISION : 'event-1');
   if (!['event-1', 'articulation-1', 'articulation-2', 'articulation-3',
-    V3_COMPOSITION_REVISION, 'context-1', V3_PHRASE_REVISION, V3_SPECTRAL_REVISION, V3_CONTOUR_REVISION, V3_RECOVERY_REVISION, V3_PULSE_REVISION, V3_LINE_REVISION, V3_GROOVE_REVISION, V3_ACCENT_REVISION, V3_FULL_STRIKE_REVISION, V3_STRIKE_REVISION, V3_REPRISE_REVISION].includes(compositionRevision))
+    V3_COMPOSITION_REVISION, 'context-1', V3_PHRASE_REVISION, V3_SPECTRAL_REVISION, V3_CONTOUR_REVISION, V3_RECOVERY_REVISION, V3_PULSE_REVISION, V3_LINE_REVISION, V3_GROOVE_REVISION, V3_ACCENT_REVISION, V3_FULL_STRIKE_REVISION, V3_STRIKE_REVISION, V3_REPRISE_REVISION, V3_FOCUS_REVISION].includes(compositionRevision))
     throw Error('Unknown V3 composition revision.');
-  const reprise = compositionRevision === V3_REPRISE_REVISION;
+  const focus = compositionRevision === V3_FOCUS_REVISION;
+  const reprise = focus || compositionRevision === V3_REPRISE_REVISION;
   const bounded = reprise || compositionRevision === V3_STRIKE_REVISION;
   const strike = bounded || compositionRevision === V3_FULL_STRIKE_REVISION;
   const accent = strike || compositionRevision === V3_ACCENT_REVISION;
@@ -62,7 +64,12 @@ export function generateV3(timeline, title, opts = {}) {
     ? V3_COMPOSITION_REVISION : accent ? V3_GROOVE_REVISION : compositionRevision;
   const densityScale = Math.max(0.55, Math.min(1.45, opts.densityScale ?? 1));
   const addDetail = effort === undefined && densityScale > 1 && (difficulty === 'hard' || difficulty === 'expert');
-  const coreOptions = { ...opts, difficulty, mode, compositionRevision: coreRevision, densityScale: addDetail ? 1 : densityScale };
+  const favorAttacks = focus && densityScale >= 1 && (opts.minConfidence ?? 0.1) === 0.1 &&
+    (mode === 'balanced' || mode === 'technical') && (difficulty === 'hard' || difficulty === 'expert');
+  const coreOptions = {
+    ...opts, difficulty, mode, compositionRevision: coreRevision,
+    densityScale: addDetail ? 1 : densityScale, favorAttacks
+  };
   // Keep the established fingering search stable. A better release estimate
   // can change a local grip without choosing a different song-wide layout.
   const searchOptions = compositionRevision === 'articulation-3'

@@ -1,8 +1,7 @@
 // A later peak is not automatically a better note. Lock only a completed
 // fingering that can move intact to a nearby measured attack. Keep timing
 // estimates on the analysis object immutable for other levels and versions.
-function nearestStrike(rows, timeMs, field = 'timeMs') {
-  if (!rows?.length) return;
+function firstStrikeAt(rows, timeMs, field = 'timeMs') {
   let lo = 0,
     hi = rows.length;
   while (lo < hi) {
@@ -10,8 +9,34 @@ function nearestStrike(rows, timeMs, field = 'timeMs') {
     if (rows[m][field] < timeMs) lo = m + 1;
     else hi = m;
   }
+  return lo;
+}
+
+function nearestStrike(rows, timeMs, field = 'timeMs') {
+  if (!rows?.length) return;
+  const lo = firstStrikeAt(rows, timeMs, field);
   if (!lo || (lo < rows.length && rows[lo][field] - timeMs < timeMs - rows[lo - 1][field])) return rows[lo];
   return rows[lo - 1];
+}
+
+// A spectral rise with a distinct leading shoulder can identify the main
+// strike in a short roll. It can favor one eligible path over another, but
+// cannot make a new attack, bypass confidence or shorten finger recovery.
+export function strikeReward(timeline, timeMs) {
+  const peak = nearestStrike(timeline.transients, timeMs);
+  if (!peak || Math.abs(peak.timeMs - timeMs) > 18) return 0;
+  // A short high-frequency consonant can precede the main pitched
+  // entrance by less than the playing gap. Keep its existing voicing.
+  const events = timeline.events;
+  const start = firstStrikeAt(events, timeMs - 105);
+  for (let i = start; i < events.length && events[i].timeMs <= timeMs + 105; i++) {
+    const e = events[i];
+    if (e.confidence >= 0.45 && (e.tonalHoldEvidence || e.trackedSustain?.state === 'release')) return 0;
+  }
+  const shoulder = nearestStrike(timeline.isolated, peak.timeMs);
+  // Both lists are observations of the same 8 ms frames. Require the
+  // very same peak. A second nearby transient can be a different voice.
+  return shoulder?.timeMs === peak.timeMs ? 0.25 : 0.125;
 }
 
 // Only windows touching a moved key can change. Include both endpoints
@@ -40,7 +65,7 @@ export function lockStrikes(timeline, notes, options, edits, bound = 42) {
   const pulse = (timeline.pulseCues ?? []).slice().sort((a, b) => a.targetMs - b.targetMs);
   const previous = [null, null, null, null];
   const following = new Int32Array(notes.length);
-  let peak = 0,
+  let maxKeys = 0,
     right = notes.length;
   const next = [notes.length, notes.length, notes.length, notes.length];
   for (let i = notes.length - 1; i >= 0; i--) {
@@ -48,7 +73,7 @@ export function lockStrikes(timeline, notes, options, edits, bound = 42) {
     following[i] = next[n.lane];
     next[n.lane] = i;
     while (notes[right - 1].timeMs >= n.timeMs + 1000) right--;
-    peak = Math.max(peak, right - i);
+    maxKeys = Math.max(maxKeys, right - i);
   }
 
   let out = notes,
@@ -56,15 +81,21 @@ export function lockStrikes(timeline, notes, options, edits, bound = 42) {
     bend = 0;
   function choose(start, end) {
     const time = notes[start].timeMs;
-    const peakTime = Math.round(nearestStrike(timeline.transients, time).timeMs);
+    const peak = nearestStrike(timeline.transients, time);
+    const peakTime = Math.round(peak.timeMs);
     const delta = Math.abs(peakTime - time);
     // The comparison window runs at an 8 ms hop. Sub-hop changes do
     // not justify overriding an existing estimate or a measured pulse.
-    if (delta <= 8 || delta > 42) return;
+    const focus = options.favorAttacks;
+    const clear = focus && nearestStrike(timeline.isolated, peak.timeMs)?.timeMs === peak.timeMs;
+    if (delta <= 8 || delta > (clear ? 56 : 42)) return;
     // The attack and its spectral peak can be distinct. Let evidence
     // select the same nearby peak, but cap the correction itself before
     // checking spacing, release clearance and the local burst limit.
-    const target = time + Math.sign(peakTime - time) * Math.min(delta, bound);
+    // An isolated leading shoulder can justify up to three hops. Keep
+    // the earlier revision's cap for ambiguous and overlapping sounds.
+    const maxShift = clear ? 24 : bound;
+    const target = time + Math.sign(peakTime - time) * Math.min(delta, maxShift);
     const left = out[start - 1].timeMs,
       right = notes[end].timeMs;
     if (
@@ -79,6 +110,7 @@ export function lockStrikes(timeline, notes, options, edits, bound = 42) {
     if (sustained?.[bend]?.startMs <= right) return;
     const event = nearestStrike(timeline.events, time);
     if (event?.waveformEdge && event.confidence >= 0.5 && Math.abs(event.timeMs - time) <= 8) return;
+    if (focus && event?.tonalHoldEvidence && Math.abs(event.timeMs - time) < 16) return;
     const cue = nearestStrike(pulse, time, 'targetMs');
     if (cue && Math.abs(cue.targetMs - time) < 14 && Math.abs(cue.targetMs - peakTime) > 20) return;
     for (let k = start; k < end; k++) {
@@ -86,16 +118,17 @@ export function lockStrikes(timeline, notes, options, edits, bound = 42) {
         before = previous[n.lane],
         after = notes[following[k]];
       // Check actual neighbouring fingers. A long hold can extend far
-      // beyond the eighteen most recent keys in a fast passage.
+      // beyond the eighteen most recent keys in a fast passage. Within
+      // a 200 ms repeat, focus can only move away from that finger.
       if (
         n.type !== 'tap' ||
-        (before && target - before.timeMs <= 200) ||
+        (before && target - before.timeMs <= 200 && (!focus || target < time)) ||
         (before?.type === 'hold' && target - before.endTimeMs < 80) ||
-        (after && after.timeMs - target <= 200)
+        (after && after.timeMs - target <= 200 && (!focus || target > time))
       )
         return;
     }
-    if (fitsStrikeWindow(out, start, end, target, Math.min(18, peak + 1))) return target;
+    if (fitsStrikeWindow(out, start, end, target, Math.min(18, maxKeys + 1))) return target;
   }
 
   for (let start = 0, end; start < notes.length; start = end) {

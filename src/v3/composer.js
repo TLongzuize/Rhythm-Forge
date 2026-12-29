@@ -1,4 +1,5 @@
 import { guideTransients } from './groove.js';
+import { strikeReward } from './strike.js';
 import { guideLines } from './intonation.js';
 import { guidePulse } from './pulse.js';
 import { mergeRecoveries } from './recovery.js';
@@ -189,7 +190,7 @@ function selectTechnicalPhrase(group, spacing, previousTime, difficulty, thresho
 
 // Use evidence for a transition between actual selected heads. Recognition is
 // local and doesn't need the same global beat phase on either side of a seam.
-function planTechnicalHeads(groups, timeline, profile, gap, difficulty, calibration, eventTrace, contour, recovery) {
+function planTechnicalHeads(groups, timeline, profile, gap, difficulty, calibration, eventTrace, contour, recovery, favorAttacks) {
   const events = groups.flat();
   const times = events.map(({ e }) => Math.round(e.timeMs));
   const quiet = timeline.quietRanges ?? [];
@@ -259,7 +260,12 @@ function planTechnicalHeads(groups, timeline, profile, gap, difficulty, calibrat
       score = path;
       previous[i] = j;
     }
-    best[i] = score + rank * rank;
+    // Price a clear attack like an independent 0.5-rank accent. Apply only
+    // after the path constraints, without changing the rank used by grips.
+    const reward = favorAttacks ? strikeReward(timeline, events[i].e.timeMs) : 0;
+    const trace = reward && eventTrace?.get(events[i].e);
+    if (trace) trace.strikeReward = reward;
+    best[i] = score + rank * rank + reward;
     prefix[i] = i === 0 || best[i] > best[prefix[i - 1]] ? i : prefix[i - 1];
   }
   const chosen = [];
@@ -481,7 +487,7 @@ function localChordAccents(events, minConfidence) {
 export function prepareV3Composition(
   timeline,
   { difficulty = 'normal', mode = 'balanced', densityScale = 1, minConfidence = 0.1,
-    compositionRevision, eventTrace } = {},
+    compositionRevision, eventTrace, favorAttacks } = {},
   rhythmEvidence
 ) {
   const p = V3_PROFILES[difficulty],
@@ -590,7 +596,7 @@ export function prepareV3Composition(
     guideTransients(groups, timeline.transients, timeline.pulseCues, quiet, eventTrace);
   const layeredAccents = phrasePlan && p.chord ? phraseAccents(groups, difficulty, minConfidence, spectralPlan, contour, recovery) : null;
   let planned = revised && technical
-    ? planTechnicalHeads(groups, timeline, p, gap, difficulty, calibration, eventTrace, contour, recovery) : null;
+    ? planTechnicalHeads(groups, timeline, p, gap, difficulty, calibration, eventTrace, contour, recovery, favorAttacks) : null;
   if (eventTrace && planned) for (const event of planned) eventTrace.get(event).decision = 'one-second-key-limit';
   if (phrasePlan && planned) planned = limitHeadRuns(planned);
   if (eventTrace && planned) for (const event of planned) eventTrace.get(event).decision = 'finger-recovery';

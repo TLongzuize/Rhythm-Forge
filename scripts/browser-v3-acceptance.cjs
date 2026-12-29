@@ -85,7 +85,7 @@ async function run() {
     assert.equal(original.length, 4);
     for (const chart of original) {
       assert.equal(chart.generator.engine, 'rf-v3');
-      assert.equal(chart.generator.compositionRevision, 'reprise-1');
+      assert.equal(chart.generator.compositionRevision, 'focus-1');
       assert.equal(chart.generator.generationOptions.densityScale, 1);
       assert.ok(chart.notes.length);
     }
