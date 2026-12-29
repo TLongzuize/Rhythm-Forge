@@ -49,6 +49,24 @@ def sink():
                     server.terminate()
 
 
+def clock_source():
+    # Execute the app clock twice against the same media element. The legacy
+    # reader is a counterfactual, not a separate V2 chart or audio decode.
+    app = Path('src/app.js').read_text()
+    clock = app[app.index('const clk='):app.index('function updateSkip(')]
+    return Path('src/playback-session.js').read_text() + """
+export function reader(audio, context, engine) {
+    const game={chart:{generator:{engine}}, playback:{}, settings:{offset:0}, chartOffset:0};
+    const lead={on:false}, state={screen:'probe'};
+    const clamp=(x,lo,hi)=>Math.max(lo,Math.min(hi,x));
+    """ + clock + """
+    latCtx=context;
+    resetClock();
+    return songMs;
+}
+"""
+
+
 def record(page, env):
     chunks, raw = [], bytearray()
     with subprocess.Popen([
@@ -72,7 +90,8 @@ def record(page, env):
             log = page.evaluate("""async () => {
                 await Promise.race([a.play(), new Promise((_,fail)=>setTimeout(()=>fail(Error('play')),6000))]);
                 const points=[];
-                const timer=setInterval(()=>points.push([Date.now(),a.currentTime]),10);
+                const read=window.clockReaders?.();
+                const timer=setInterval(()=>points.push([Date.now(),a.currentTime,...(read?.() || [])]),10);
                 await new Promise(r=>setTimeout(r,2200));
                 clearInterval(timer);
                 a.pause();
@@ -94,10 +113,13 @@ def measure(ref, samples, chunks, log):
     width = round(.65 * RATE)
     for delta in (500, 900, 1300):
         t = log[0, 0] + delta
-        start = np.median(offsets[np.abs(chunks[:, 0] - t) < 175])
+        nearby = offsets[np.abs(chunks[:, 0] - t) < 175]
+        if not len(nearby):
+            raise RuntimeError('No monitor timestamps near the measurement window')
+        start = np.median(nearby)
         i = round((t - start) * RATE / 1000)
         x = samples[i:i + width]
-        if len(x) < width or np.linalg.norm(x) < .0001:
+        if i < 0 or len(x) < width or np.linalg.norm(x) < .0001:
             raise RuntimeError('No identifiable audio from browser')
         ct = np.interp(t, log[:, 0], log[:, 1])
         first = max(0, round((ct - 15) * RATE))
@@ -116,15 +138,29 @@ def measure(ref, samples, chunks, log):
             second, strength = best(max(0, at - 32), min(len(ref), at + len(x) + 32))
             if strength > score:
                 pos, score = second, strength
-        results.append(dict(mediaSeconds=round(float(ct), 5), correlation=round(score, 4),
-                            clockMinusSignalMs=round(float((ct - pos / RATE) * 1000), 2) if score >= .95 else None))
+        def error(ms):
+            return round(float(ms - pos * 1000 / RATE), 2) if score >= .95 else None
+
+        # Silence and scheduling gaps are diagnostics only. They cannot
+        # rescue a weak match or distinguish real rests from underruns.
+        nonzero = np.flatnonzero(x)
+        longest = np.diff(np.r_[-1, nonzero, len(x)]).max() - 1
+        row = dict(mediaSeconds=round(float(ct), 5), correlation=round(score, 4),
+                   clockMinusSignalMs=error(ct * 1000), zeroRunMs=round(float(longest * 1000 / RATE), 2))
+        if log.shape[1] == 5:
+            legacy, v3, latency = [np.interp(t, log[:, 0], col) for col in log[:, 2:].T]
+            row.update(legacyMinusSignalMs=error(legacy), v3MinusSignalMs=error(v3),
+                       contextLatencyMs=round(float(latency), 2))
+        results.append(row)
     return results
 
 
-def run(path, engine, points, pcm_control=False, gapless=False):
+def run(path, engine, points, pcm_control=False, gapless=False, game_clock=False, production_only=False):
     playback = Path('src/v3/playback.js').read_text().splitlines()
     assert playback[0].endswith("from './mp3.js';")
     source = Path('src/v3/mp3.js').read_text() + '\n'.join(playback[1:])
+    if game_clock:
+        source += '\n' + clock_source()
     data = subprocess.check_output(['ffmpeg', '-v', 'error', '-i', str(path),
                                     '-ar', str(RATE), '-ac', '1', '-f', 'f32le', '-'])
     ref = np.frombuffer(data, '<f4')
@@ -135,14 +171,15 @@ def run(path, engine, points, pcm_control=False, gapless=False):
             for seek in points:
                 # Isolate seek behavior from the live MP3 demuxer. This extra
                 # diagnostic does not replace either production condition.
-                for enabled in ((False, True, 'pcm-control') if pcm_control else (False, True)):
+                arms = (False, True, 'pcm-control') if pcm_control else (False, True)
+                for enabled in ((True,) if production_only else arms):
                     page = browser.new_page()
                     page.set_content('<input type="file">')
                     page.locator('input').set_input_files(path)
                     try:
                         result = page.evaluate("""async ({enabled,seek,source,gapless})=>{
                         const url=URL.createObjectURL(new Blob([source],{type:'text/javascript'}));
-                        const {playbackCorrection,playbackWave,installPlaybackWave,
+                        const {reader,playbackCorrection,playbackWave,installPlaybackWave,
                             inspectV3Mp3,mp3Window,V3_MP3_CLOCK}=await import(url);
                         const input=document.querySelector('input').files[0];
                         const file=new Blob([await input.arrayBuffer()],{type:'audio/mpeg'});
@@ -152,6 +189,14 @@ def run(path, engine, points, pcm_control=False, gapless=False):
                         if(gapless && !region) throw Error('No verified MP3 window');
                         const expected=gapless ? meta.length/meta.rate : audio.duration;
                         const a=window.a=document.body.appendChild(document.createElement('audio'));
+                        if(reader){
+                            const ctx=new AudioContext({latencyHint:'interactive'});
+                            ctx.resume();
+                            window.clockReaders=()=>{
+                                const legacy=reader(a,ctx,'rf-v2'), v3=reader(a,ctx,'rf-v3');
+                                return ()=>[legacy(),v3(),1000*((ctx.baseLatency||0)+(ctx.outputLatency||0))];
+                            };
+                        }
                         a.preload='auto';
                         const events=[];
                         for(const name of ['loadstart','loadedmetadata','durationchange','canplay','error','stalled','suspend','abort']){
@@ -195,7 +240,12 @@ def run(path, engine, points, pcm_control=False, gapless=False):
                         return {enabled,seek,elapsedMs,attempts,waveBytes:wave?.size||0,duration:a.duration,
                             decoded:audio.duration, expected, gapless};
                         }""", dict(enabled=enabled, seek=seek, source=source, gapless=gapless))
-                        result['samples'] = measure(ref, *record(page, env))
+                        samples, chunks, log = record(page, env)
+                        if len(log) < 2 or log[-1, 0] - log[0, 0] < 1300:
+                            raise RuntimeError('Insufficient clock samples')
+                        result['maxMonitorGapMs'] = round(float(np.diff(chunks[:, 0]).max()), 2)
+                        result['maxTickGapMs'] = round(float(np.diff(log[:, 0]).max()), 2)
+                        result['samples'] = measure(ref, samples, chunks, log)
                     except (Error, RuntimeError) as exc:
                         result = dict(seek=seek, enabled=enabled, error=str(exc).splitlines()[0])
                     page.close()
@@ -211,13 +261,19 @@ if __name__ == '__main__':
     parser.add_argument('engine', choices=('chromium', 'firefox', 'webkit'))
     parser.add_argument('file', type=Path)
     parser.add_argument('seconds', type=int, nargs='*', default=[0, 200, 216, 330])
-    parser.add_argument('--pcm-control', action='store_true',
-                        help='Also play the decoded 22050 Hz PCM as WAV for comparison')
+    parser.add_argument('--game-clock', action='store_true',
+                        help='Compare legacy and V3 songMs at zero offset on the same playback')
+    arms = parser.add_mutually_exclusive_group()
+    arms.add_argument('--production-only', action='store_true', help='Only measure the production playback path')
+    arms.add_argument('--pcm-control', action='store_true',
+                      help='Also play the decoded 22050 Hz PCM as WAV for comparison')
     parser.add_argument('--gapless', action='store_true',
                         help='Use the verified MPEG clock for the V3 arm and PCM control')
     args = parser.parse_args()
-    rows = run(args.file, args.engine, args.seconds, args.pcm_control, args.gapless)
+    rows = run(args.file, args.engine, args.seconds, args.pcm_control, args.gapless, args.game_clock, args.production_only)
     if any(row['enabled'] and ('error' in row or abs(row['duration']-row['expected']) > (.003 if args.gapless else .15) or
-           any(s['clockMinusSignalMs'] is None or abs(s['clockMinusSignalMs']) > 100 for s in row['samples']))
+           any(s['clockMinusSignalMs'] is None or abs(s['clockMinusSignalMs']) > 100 or
+               (args.game_clock and (s.get('v3MinusSignalMs') is None or abs(s['v3MinusSignalMs']) > 100))
+               for s in row['samples']))
            for row in rows):
         raise SystemExit('Failed to verify playback within 100 ms on the virtual sink')
