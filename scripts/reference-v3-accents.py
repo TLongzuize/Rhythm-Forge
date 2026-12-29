@@ -25,6 +25,7 @@ def settings():
     args.add_argument('--timing-reserve', action='store_true')
     args.add_argument('--bounded-reserve', action='store_true')
     args.add_argument('--lunar-reserve', action='store_true')
+    args.add_argument('--focus-reserve', action='store_true')
     return args.parse_args()
 
 
@@ -39,6 +40,11 @@ def main():
     if args.lunar_reserve:
         titles = ['drums-wake-the-city', 'hollow-lan', 'lionheart-parade', 'mirror-current', 'the-first-dawn']
         paths = {name: Path('content/lunar-forge-2027/audio', name + '.mp3') for name in titles}
+    if args.focus_reserve:
+        paths = {name: Path('public/winter', name + '.mp3') for name in
+                 ['mega-hyper-ultrastorm', 'reawakening', 'sugar-plum']}
+        paths.update({name: Path('content/lunar-forge-2027/audio', name + '.mp3') for name in
+                      ['eight-beats-to-midnight', 'the-unstruck-bell', 'river-of-lanterns']})
     if args.audio:
         for name, pattern in private.items():
             file, = args.audio.glob(pattern + '.mp3')

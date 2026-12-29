@@ -1,0 +1,190 @@
+TAP version 13
+# Subtest: edition capabilities keep the campaign enabled only in Web and Full
+ok 1 - edition capabilities keep the campaign enabled only in Web and Full
+  ---
+  duration_ms: 1.20341
+  type: 'test'
+  ...
+# Subtest: standalone bundle binds every core dependency and can build a tempo map
+ok 2 - standalone bundle binds every core dependency and can build a tempo map
+  ---
+  duration_ms: 5938.265132
+  type: 'test'
+  ...
+# Subtest: a pitch-only stationary recording has no recurring percussive sequence
+ok 3 - a pitch-only stationary recording has no recurring percussive sequence
+  ---
+  duration_ms: 140.742116
+  type: 'test'
+  ...
+# Subtest: rhythmic corroboration can recover an observed timbre change, and creates no missing timestamp
+ok 4 - rhythmic corroboration can recover an observed timbre change, and creates no missing timestamp
+  ---
+  duration_ms: 2.78588
+  type: 'test'
+  ...
+# Subtest: event tracing exposes rejected evidence and reproduces the winning chart exactly
+ok 5 - event tracing exposes rejected evidence and reproduces the winning chart exactly
+  ---
+  duration_ms: 135.415653
+  type: 'test'
+  ...
+# Subtest: annotated attack matching is one-to-one and minimizes error at equal cardinality
+ok 6 - annotated attack matching is one-to-one and minimizes error at equal cardinality
+  ---
+  duration_ms: 0.880582
+  type: 'test'
+  ...
+# Subtest: a stereo pair with inverted polarity retains its audible attacks in the Worker PCM
+ok 7 - a stereo pair with inverted polarity retains its audible attacks in the Worker PCM
+  ---
+  duration_ms: 4.20827
+  type: 'test'
+  ...
+# Subtest: physical rating distinguishes finger repeats and concentrated passages at equal whole-song NPS
+ok 8 - physical rating distinguishes finger repeats and concentrated passages at equal whole-song NPS
+  ---
+  duration_ms: 2.89277
+  type: 'test'
+  ...
+# Subtest: a measured dyad may retain a second key at a reliable hold start
+ok 9 - a measured dyad may retain a second key at a reliable hold start
+  ---
+  duration_ms: 9.477485
+  type: 'test'
+  ...
+# Subtest: attack matching rejects unordered labels and invalid chart times before scoring
+ok 10 - attack matching rejects unordered labels and invalid chart times before scoring
+  ---
+  duration_ms: 0.593249
+  type: 'test'
+  ...
+# Subtest: focus favors the clearer attack before lane planning and explains the winning path
+ok 11 - focus favors the clearer attack before lane planning and explains the winning path
+  ---
+  duration_ms: 66.026977
+  type: 'test'
+  ...
+# Subtest: a shoulder belongs to one transient and cannot displace a pitched entrance
+ok 12 - a shoulder belongs to one transient and cannot displace a pitched entrance
+  ---
+  duration_ms: 30.443849
+  type: 'test'
+  ...
+# Subtest: a clear attack may move a chord together but preserves holds, waveform edges, rests and repeated fingers
+ok 13 - a clear attack may move a chord together but preserves holds, waveform edges, rests and repeated fingers
+  ---
+  duration_ms: 4.611826
+  type: 'test'
+  ...
+# Subtest: a three-hop correction cannot bring a nineteenth key into a closed second
+ok 14 - a three-hop correction cannot bring a nineteenth key into a closed second
+  ---
+  duration_ms: 0.343487
+  type: 'test'
+  ...
+# Subtest: only a complete Layer III stream with consistent clocks can enable gapless import
+ok 15 - only a complete Layer III stream with consistent clocks can enable gapless import
+  ---
+  duration_ms: 6.312785
+  type: 'test'
+  ...
+# Subtest: native decoder clocks can be gapless, padded or partially trimmed, never inferred from silence
+ok 16 - native decoder clocks can be gapless, padded or partially trimmed, never inferred from silence
+  ---
+  duration_ms: 2.084685
+  type: 'test'
+  ...
+# Subtest: centered resampling preserves rests and timing at both rates and rejects aliasing
+ok 17 - centered resampling preserves rests and timing at both rates and rejects aliasing
+  ---
+  duration_ms: 61.446232
+  type: 'test'
+  ...
+# Subtest: only a clocked V3 chart can request verified stereo trimming of ordinary encoder padding
+ok 18 - only a clocked V3 chart can request verified stereo trimming of ordinary encoder padding
+  ---
+  duration_ms: 58.073128
+  type: 'test'
+  ...
+# Subtest: native import, cache, explicit older revision, decoder fallback and cancellation stay isolated
+ok 19 - native import, cache, explicit older revision, decoder fallback and cancellation stay isolated
+  ---
+  duration_ms: 513.605112
+  type: 'test'
+  ...
+# Subtest: long imports can use indexed MPEG blocks without increasing the old PCM or playback budgets
+ok 20 - long imports can use indexed MPEG blocks without increasing the old PCM or playback budgets
+  ---
+  duration_ms: 0.198073
+  type: 'test'
+  ...
+# Subtest: chunked import verifies frame offsets, joins and decoder lengths before trusting any PCM
+ok 21 - chunked import verifies frame offsets, joins and decoder lengths before trusting any PCM
+  ---
+  duration_ms: 156.337238
+  type: 'test'
+  ...
+# Subtest: temporary PCM playback preserves stereo, frame positions and segment boundaries
+ok 22 - temporary PCM playback preserves stereo, frame positions and segment boundaries
+  ---
+  duration_ms: 17.280568
+  type: 'test'
+  ...
+# Subtest: an ordinary MP3 delay leaves the original media alone, even across a source switch
+ok 23 - an ordinary MP3 delay leaves the original media alone, even across a source switch
+  ---
+  duration_ms: 1.624634
+  type: 'test'
+  ...
+# Subtest: a stale loader cannot decode a song or attach the wrong one
+ok 24 - a stale loader cannot decode a song or attach the wrong one
+  ---
+  duration_ms: 1.29065
+  type: 'test'
+  ...
+# Subtest: late duration, failed media and a mismatched file stay bounded by the Web Audio recording
+ok 25 - late duration, failed media and a mismatched file stay bounded by the Web Audio recording
+  ---
+  duration_ms: 107.056983
+  type: 'test'
+  ...
+# Subtest: only Linux WebKit takes the MP3 seek fallback even with accurate metadata
+ok 26 - only Linux WebKit takes the MP3 seek fallback even with accurate metadata
+  ---
+  duration_ms: 1.146005
+  type: 'test'
+  ...
+# Subtest: recover an explicit WebKit WAV error with the same bytes, bounded by loader ownership
+ok 27 - recover an explicit WebKit WAV error with the same bytes, bounded by loader ownership
+  ---
+  duration_ms: 1.191749
+  type: 'test'
+  ...
+# Subtest: cancellation terminates the worker and a queued stale reply cannot overwrite cached features
+ok 28 - cancellation terminates the worker and a queued stale reply cannot overwrite cached features
+  ---
+  duration_ms: 17.470744
+  type: 'test'
+  ...
+# Subtest: missing worker capability is an actionable error before decoding
+ok 29 - missing worker capability is an actionable error before decoding
+  ---
+  duration_ms: 0.474346
+  type: 'test'
+  ...
+# Subtest: worker ignores obsolete effort options while reusing analysis and reporting progress
+ok 30 - worker ignores obsolete effort options while reusing analysis and reporting progress
+  ---
+  duration_ms: 232.186618
+  type: 'test'
+  ...
+1..30
+# tests 30
+# suites 0
+# pass 30
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6744.957223

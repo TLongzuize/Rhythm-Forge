@@ -1,0 +1,5065 @@
+{
+  "summary": [
+    {
+      "arm": "legacy",
+      "N": 36,
+      "heads": 46673,
+      "flux": 74.899,
+      "net": 77.02,
+      "hit": 28051,
+      "shared": 30450,
+      "h25": 89.795,
+      "h10": 85.032,
+      "key": 37.633,
+      "t0": 26.971,
+      "worst": 67.259,
+      "minF": 0,
+      "minN": 0,
+      "bad": 0
+    },
+    {
+      "arm": "shelf",
+      "N": 36,
+      "heads": 46907,
+      "flux": 75.56,
+      "net": 77.446,
+      "hit": 28350,
+      "shared": 30450,
+      "h25": 99.968,
+      "h10": 99.968,
+      "key": 99.789,
+      "t0": 99.951,
+      "worst": 99.869,
+      "minF": -0.761,
+      "minN": -0.464,
+      "bad": 0
+    },
+    {
+      "arm": "compact",
+      "N": 36,
+      "heads": 46951,
+      "flux": 75.498,
+      "net": 77.39,
+      "hit": 28340,
+      "shared": 30450,
+      "h25": 97.817,
+      "h10": 97.114,
+      "key": 57.815,
+      "t0": 93.868,
+      "worst": 94.396,
+      "minF": -1.046,
+      "minN": -0.715,
+      "bad": 1
+    }
+  ],
+  "pair": [
+    {
+      "song": "volatile-reaction",
+      "arm": "legacy",
+      "pair": "cf",
+      "d": "hard",
+      "h": 1480,
+      "k": 1779,
+      "m": 729,
+      "s": 727,
+      "exact": 714,
+      "key": 573,
+      "hf": 98.514,
+      "kf": 64.418
+    },
+    {
+      "song": "volatile-reaction",
+      "arm": "legacy",
+      "pair": "cf",
+      "d": "expert",
+      "h": 1697,
+      "k": 2053,
+      "m": 835,
+      "s": 833,
+      "exact": 820,
+      "key": 686,
+      "hf": 98.409,
+      "kf": 66.829
+    },
+    {
+      "song": "volatile-reaction",
+      "arm": "legacy",
+      "pair": "cw",
+      "d": "hard",
+      "h": 1508,
+      "k": 1807,
+      "m": 663,
+      "s": 628,
+      "exact": 0,
+      "key": 255,
+      "hf": 87.931,
+      "kf": 28.224
+    },
+    {
+      "song": "volatile-reaction",
+      "arm": "legacy",
+      "pair": "cw",
+      "d": "expert",
+      "h": 1717,
+      "k": 2087,
+      "m": 752,
+      "s": 706,
+      "exact": 0,
+      "key": 293,
+      "hf": 87.595,
+      "kf": 28.079
+    },
+    {
+      "song": "volatile-reaction",
+      "arm": "legacy",
+      "pair": "fw",
+      "d": "hard",
+      "h": 1506,
+      "k": 1812,
+      "m": 663,
+      "s": 627,
+      "exact": 0,
+      "key": 278,
+      "hf": 88.048,
+      "kf": 30.684
+    },
+    {
+      "song": "volatile-reaction",
+      "arm": "legacy",
+      "pair": "fw",
+      "d": "expert",
+      "h": 1718,
+      "k": 2090,
+      "m": 750,
+      "s": 705,
+      "exact": 0,
+      "key": 302,
+      "hf": 87.311,
+      "kf": 28.9
+    },
+    {
+      "song": "volatile-reaction",
+      "arm": "shelf",
+      "pair": "cf",
+      "d": "hard",
+      "h": 1528,
+      "k": 1878,
+      "m": 764,
+      "s": 764,
+      "exact": 764,
+      "key": 939,
+      "hf": 100,
+      "kf": 100
+    },
+    {
+      "song": "volatile-reaction",
+      "arm": "shelf",
+      "pair": "cf",
+      "d": "expert",
+      "h": 1724,
+      "k": 2146,
+      "m": 862,
+      "s": 862,
+      "exact": 862,
+      "key": 1073,
+      "hf": 100,
+      "kf": 100
+    },
+    {
+      "song": "volatile-reaction",
+      "arm": "shelf",
+      "pair": "cw",
+      "d": "hard",
+      "h": 1528,
+      "k": 1878,
+      "m": 763,
+      "s": 763,
+      "exact": 763,
+      "key": 938,
+      "hf": 99.869,
+      "kf": 99.894
+    },
+    {
+      "song": "volatile-reaction",
+      "arm": "shelf",
+      "pair": "cw",
+      "d": "expert",
+      "h": 1724,
+      "k": 2146,
+      "m": 861,
+      "s": 861,
+      "exact": 861,
+      "key": 1072,
+      "hf": 99.884,
+      "kf": 99.907
+    },
+    {
+      "song": "volatile-reaction",
+      "arm": "shelf",
+      "pair": "fw",
+      "d": "hard",
+      "h": 1528,
+      "k": 1878,
+      "m": 763,
+      "s": 763,
+      "exact": 763,
+      "key": 938,
+      "hf": 99.869,
+      "kf": 99.894
+    },
+    {
+      "song": "volatile-reaction",
+      "arm": "shelf",
+      "pair": "fw",
+      "d": "expert",
+      "h": 1724,
+      "k": 2146,
+      "m": 861,
+      "s": 861,
+      "exact": 861,
+      "key": 1072,
+      "hf": 99.884,
+      "kf": 99.907
+    },
+    {
+      "song": "volatile-reaction",
+      "arm": "compact",
+      "pair": "cf",
+      "d": "hard",
+      "h": 1520,
+      "k": 1871,
+      "m": 741,
+      "s": 739,
+      "exact": 723,
+      "key": 569,
+      "hf": 97.5,
+      "kf": 60.823
+    },
+    {
+      "song": "volatile-reaction",
+      "arm": "compact",
+      "pair": "cf",
+      "d": "expert",
+      "h": 1706,
+      "k": 2139,
+      "m": 830,
+      "s": 823,
+      "exact": 809,
+      "key": 652,
+      "hf": 97.304,
+      "kf": 60.963
+    },
+    {
+      "song": "volatile-reaction",
+      "arm": "compact",
+      "pair": "cw",
+      "d": "hard",
+      "h": 1509,
+      "k": 1858,
+      "m": 731,
+      "s": 725,
+      "exact": 676,
+      "key": 424,
+      "hf": 96.885,
+      "kf": 45.64
+    },
+    {
+      "song": "volatile-reaction",
+      "arm": "compact",
+      "pair": "cw",
+      "d": "expert",
+      "h": 1690,
+      "k": 2110,
+      "m": 814,
+      "s": 806,
+      "exact": 759,
+      "key": 510,
+      "hf": 96.331,
+      "kf": 48.341
+    },
+    {
+      "song": "volatile-reaction",
+      "arm": "compact",
+      "pair": "fw",
+      "d": "hard",
+      "h": 1517,
+      "k": 1865,
+      "m": 733,
+      "s": 725,
+      "exact": 687,
+      "key": 392,
+      "hf": 96.638,
+      "kf": 42.038
+    },
+    {
+      "song": "volatile-reaction",
+      "arm": "compact",
+      "pair": "fw",
+      "d": "expert",
+      "h": 1706,
+      "k": 2117,
+      "m": 824,
+      "s": 814,
+      "exact": 777,
+      "key": 547,
+      "hf": 96.6,
+      "kf": 51.677
+    },
+    {
+      "song": "galaxy",
+      "arm": "legacy",
+      "pair": "cf",
+      "d": "hard",
+      "h": 5481,
+      "k": 6304,
+      "m": 2676,
+      "s": 2666,
+      "exact": 2547,
+      "key": 1974,
+      "hf": 97.646,
+      "kf": 62.627
+    },
+    {
+      "song": "galaxy",
+      "arm": "legacy",
+      "pair": "cf",
+      "d": "expert",
+      "h": 6108,
+      "k": 7286,
+      "m": 2993,
+      "s": 2970,
+      "exact": 2848,
+      "key": 2267,
+      "hf": 98.003,
+      "kf": 62.229
+    },
+    {
+      "song": "galaxy",
+      "arm": "legacy",
+      "pair": "cw",
+      "d": "hard",
+      "h": 5478,
+      "k": 6347,
+      "m": 2475,
+      "s": 2375,
+      "exact": 0,
+      "key": 989,
+      "hf": 90.361,
+      "kf": 31.164
+    },
+    {
+      "song": "galaxy",
+      "arm": "legacy",
+      "pair": "cw",
+      "d": "expert",
+      "h": 6107,
+      "k": 7305,
+      "m": 2749,
+      "s": 2619,
+      "exact": 0,
+      "key": 1270,
+      "hf": 90.028,
+      "kf": 34.771
+    },
+    {
+      "song": "galaxy",
+      "arm": "legacy",
+      "pair": "fw",
+      "d": "hard",
+      "h": 5481,
+      "k": 6345,
+      "m": 2467,
+      "s": 2373,
+      "exact": 0,
+      "key": 964,
+      "hf": 90.02,
+      "kf": 30.386
+    },
+    {
+      "song": "galaxy",
+      "arm": "legacy",
+      "pair": "fw",
+      "d": "expert",
+      "h": 6131,
+      "k": 7329,
+      "m": 2755,
+      "s": 2625,
+      "exact": 0,
+      "key": 1252,
+      "hf": 89.871,
+      "kf": 34.166
+    },
+    {
+      "song": "galaxy",
+      "arm": "shelf",
+      "pair": "cf",
+      "d": "hard",
+      "h": 5528,
+      "k": 6452,
+      "m": 2764,
+      "s": 2764,
+      "exact": 2764,
+      "key": 3226,
+      "hf": 100,
+      "kf": 100
+    },
+    {
+      "song": "galaxy",
+      "arm": "shelf",
+      "pair": "cf",
+      "d": "expert",
+      "h": 6172,
+      "k": 7474,
+      "m": 3086,
+      "s": 3086,
+      "exact": 3086,
+      "key": 3737,
+      "hf": 100,
+      "kf": 100
+    },
+    {
+      "song": "galaxy",
+      "arm": "shelf",
+      "pair": "cw",
+      "d": "hard",
+      "h": 5527,
+      "k": 6451,
+      "m": 2762,
+      "s": 2762,
+      "exact": 2762,
+      "key": 3206,
+      "hf": 99.946,
+      "kf": 99.395
+    },
+    {
+      "song": "galaxy",
+      "arm": "shelf",
+      "pair": "cw",
+      "d": "expert",
+      "h": 6171,
+      "k": 7473,
+      "m": 3084,
+      "s": 3084,
+      "exact": 3084,
+      "key": 3732,
+      "hf": 99.951,
+      "kf": 99.88
+    },
+    {
+      "song": "galaxy",
+      "arm": "shelf",
+      "pair": "fw",
+      "d": "hard",
+      "h": 5527,
+      "k": 6451,
+      "m": 2762,
+      "s": 2762,
+      "exact": 2762,
+      "key": 3206,
+      "hf": 99.946,
+      "kf": 99.395
+    },
+    {
+      "song": "galaxy",
+      "arm": "shelf",
+      "pair": "fw",
+      "d": "expert",
+      "h": 6171,
+      "k": 7473,
+      "m": 3084,
+      "s": 3084,
+      "exact": 3084,
+      "key": 3732,
+      "hf": 99.951,
+      "kf": 99.88
+    },
+    {
+      "song": "galaxy",
+      "arm": "compact",
+      "pair": "cf",
+      "d": "hard",
+      "h": 5540,
+      "k": 6464,
+      "m": 2720,
+      "s": 2713,
+      "exact": 2614,
+      "key": 1838,
+      "hf": 98.195,
+      "kf": 56.869
+    },
+    {
+      "song": "galaxy",
+      "arm": "compact",
+      "pair": "cf",
+      "d": "expert",
+      "h": 6210,
+      "k": 7531,
+      "m": 3042,
+      "s": 3023,
+      "exact": 2914,
+      "key": 2337,
+      "hf": 97.971,
+      "kf": 62.063
+    },
+    {
+      "song": "galaxy",
+      "arm": "compact",
+      "pair": "cw",
+      "d": "hard",
+      "h": 5530,
+      "k": 6453,
+      "m": 2697,
+      "s": 2683,
+      "exact": 2542,
+      "key": 1669,
+      "hf": 97.541,
+      "kf": 51.728
+    },
+    {
+      "song": "galaxy",
+      "arm": "compact",
+      "pair": "cw",
+      "d": "expert",
+      "h": 6184,
+      "k": 7493,
+      "m": 3019,
+      "s": 2992,
+      "exact": 2843,
+      "key": 2059,
+      "hf": 97.639,
+      "kf": 54.958
+    },
+    {
+      "song": "galaxy",
+      "arm": "compact",
+      "pair": "fw",
+      "d": "hard",
+      "h": 5536,
+      "k": 6471,
+      "m": 2706,
+      "s": 2695,
+      "exact": 2596,
+      "key": 1907,
+      "hf": 97.76,
+      "kf": 58.94
+    },
+    {
+      "song": "galaxy",
+      "arm": "compact",
+      "pair": "fw",
+      "d": "expert",
+      "h": 6188,
+      "k": 7492,
+      "m": 3022,
+      "s": 2997,
+      "exact": 2888,
+      "key": 2226,
+      "hf": 97.673,
+      "kf": 59.423
+    },
+    {
+      "song": "deck-the-halls",
+      "arm": "legacy",
+      "pair": "cf",
+      "d": "hard",
+      "h": 2077,
+      "k": 2763,
+      "m": 1037,
+      "s": 1036,
+      "exact": 1023,
+      "key": 433,
+      "hf": 99.856,
+      "kf": 31.343
+    },
+    {
+      "song": "deck-the-halls",
+      "arm": "legacy",
+      "pair": "cf",
+      "d": "expert",
+      "h": 2275,
+      "k": 3048,
+      "m": 1136,
+      "s": 1132,
+      "exact": 1118,
+      "key": 1362,
+      "hf": 99.868,
+      "kf": 89.37
+    },
+    {
+      "song": "deck-the-halls",
+      "arm": "legacy",
+      "pair": "cw",
+      "d": "hard",
+      "h": 2079,
+      "k": 2779,
+      "m": 966,
+      "s": 895,
+      "exact": 0,
+      "key": 416,
+      "hf": 92.929,
+      "kf": 29.939
+    },
+    {
+      "song": "deck-the-halls",
+      "arm": "legacy",
+      "pair": "cw",
+      "d": "expert",
+      "h": 2278,
+      "k": 3063,
+      "m": 1021,
+      "s": 929,
+      "exact": 0,
+      "key": 430,
+      "hf": 89.64,
+      "kf": 28.077
+    },
+    {
+      "song": "deck-the-halls",
+      "arm": "legacy",
+      "pair": "fw",
+      "d": "hard",
+      "h": 2080,
+      "k": 2774,
+      "m": 967,
+      "s": 895,
+      "exact": 0,
+      "key": 394,
+      "hf": 92.981,
+      "kf": 28.407
+    },
+    {
+      "song": "deck-the-halls",
+      "arm": "legacy",
+      "pair": "fw",
+      "d": "expert",
+      "h": 2281,
+      "k": 3061,
+      "m": 1024,
+      "s": 931,
+      "exact": 0,
+      "key": 446,
+      "hf": 89.785,
+      "kf": 29.141
+    },
+    {
+      "song": "deck-the-halls",
+      "arm": "shelf",
+      "pair": "cf",
+      "d": "hard",
+      "h": 2048,
+      "k": 2846,
+      "m": 1024,
+      "s": 1024,
+      "exact": 1024,
+      "key": 1423,
+      "hf": 100,
+      "kf": 100
+    },
+    {
+      "song": "deck-the-halls",
+      "arm": "shelf",
+      "pair": "cf",
+      "d": "expert",
+      "h": 2232,
+      "k": 3098,
+      "m": 1116,
+      "s": 1116,
+      "exact": 1116,
+      "key": 1549,
+      "hf": 100,
+      "kf": 100
+    },
+    {
+      "song": "deck-the-halls",
+      "arm": "shelf",
+      "pair": "cw",
+      "d": "hard",
+      "h": 2049,
+      "k": 2848,
+      "m": 1024,
+      "s": 1024,
+      "exact": 1023,
+      "key": 1408,
+      "hf": 99.951,
+      "kf": 98.876
+    },
+    {
+      "song": "deck-the-halls",
+      "arm": "shelf",
+      "pair": "cw",
+      "d": "expert",
+      "h": 2233,
+      "k": 3100,
+      "m": 1116,
+      "s": 1116,
+      "exact": 1115,
+      "key": 1545,
+      "hf": 99.955,
+      "kf": 99.677
+    },
+    {
+      "song": "deck-the-halls",
+      "arm": "shelf",
+      "pair": "fw",
+      "d": "hard",
+      "h": 2049,
+      "k": 2848,
+      "m": 1024,
+      "s": 1024,
+      "exact": 1023,
+      "key": 1408,
+      "hf": 99.951,
+      "kf": 98.876
+    },
+    {
+      "song": "deck-the-halls",
+      "arm": "shelf",
+      "pair": "fw",
+      "d": "expert",
+      "h": 2233,
+      "k": 3100,
+      "m": 1116,
+      "s": 1116,
+      "exact": 1115,
+      "key": 1545,
+      "hf": 99.955,
+      "kf": 99.677
+    },
+    {
+      "song": "deck-the-halls",
+      "arm": "compact",
+      "pair": "cf",
+      "d": "hard",
+      "h": 2049,
+      "k": 2856,
+      "m": 1021,
+      "s": 1020,
+      "exact": 1004,
+      "key": 647,
+      "hf": 99.658,
+      "kf": 45.308
+    },
+    {
+      "song": "deck-the-halls",
+      "arm": "compact",
+      "pair": "cf",
+      "d": "expert",
+      "h": 2234,
+      "k": 3107,
+      "m": 1113,
+      "s": 1110,
+      "exact": 1094,
+      "key": 1429,
+      "hf": 99.642,
+      "kf": 91.986
+    },
+    {
+      "song": "deck-the-halls",
+      "arm": "compact",
+      "pair": "cw",
+      "d": "hard",
+      "h": 2050,
+      "k": 2850,
+      "m": 1018,
+      "s": 1017,
+      "exact": 963,
+      "key": 600,
+      "hf": 99.317,
+      "kf": 42.105
+    },
+    {
+      "song": "deck-the-halls",
+      "arm": "compact",
+      "pair": "cw",
+      "d": "expert",
+      "h": 2233,
+      "k": 3109,
+      "m": 1108,
+      "s": 1101,
+      "exact": 1044,
+      "key": 723,
+      "hf": 99.239,
+      "kf": 46.51
+    },
+    {
+      "song": "deck-the-halls",
+      "arm": "compact",
+      "pair": "fw",
+      "d": "hard",
+      "h": 2049,
+      "k": 2846,
+      "m": 1021,
+      "s": 1021,
+      "exact": 972,
+      "key": 784,
+      "hf": 99.658,
+      "kf": 55.095
+    },
+    {
+      "song": "deck-the-halls",
+      "arm": "compact",
+      "pair": "fw",
+      "d": "expert",
+      "h": 2233,
+      "k": 3102,
+      "m": 1112,
+      "s": 1108,
+      "exact": 1056,
+      "key": 790,
+      "hf": 99.597,
+      "kf": 50.935
+    },
+    {
+      "song": "the-machine-thinks",
+      "arm": "legacy",
+      "pair": "cf",
+      "d": "hard",
+      "h": 1837,
+      "k": 2072,
+      "m": 918,
+      "s": 917,
+      "exact": 913,
+      "key": 491,
+      "hf": 99.946,
+      "kf": 47.394
+    },
+    {
+      "song": "the-machine-thinks",
+      "arm": "legacy",
+      "pair": "cf",
+      "d": "expert",
+      "h": 1885,
+      "k": 2174,
+      "m": 942,
+      "s": 942,
+      "exact": 938,
+      "key": 469,
+      "hf": 99.947,
+      "kf": 43.146
+    },
+    {
+      "song": "the-machine-thinks",
+      "arm": "legacy",
+      "pair": "cw",
+      "d": "hard",
+      "h": 1836,
+      "k": 2065,
+      "m": 906,
+      "s": 881,
+      "exact": 0,
+      "key": 365,
+      "hf": 98.693,
+      "kf": 35.351
+    },
+    {
+      "song": "the-machine-thinks",
+      "arm": "legacy",
+      "pair": "cw",
+      "d": "expert",
+      "h": 1886,
+      "k": 2168,
+      "m": 925,
+      "s": 897,
+      "exact": 0,
+      "key": 377,
+      "hf": 98.091,
+      "kf": 34.779
+    },
+    {
+      "song": "the-machine-thinks",
+      "arm": "legacy",
+      "pair": "fw",
+      "d": "hard",
+      "h": 1837,
+      "k": 2067,
+      "m": 906,
+      "s": 882,
+      "exact": 0,
+      "key": 327,
+      "hf": 98.639,
+      "kf": 31.64
+    },
+    {
+      "song": "the-machine-thinks",
+      "arm": "legacy",
+      "pair": "fw",
+      "d": "expert",
+      "h": 1885,
+      "k": 2164,
+      "m": 924,
+      "s": 896,
+      "exact": 0,
+      "key": 444,
+      "hf": 98.037,
+      "kf": 41.035
+    },
+    {
+      "song": "the-machine-thinks",
+      "arm": "shelf",
+      "pair": "cf",
+      "d": "hard",
+      "h": 1866,
+      "k": 2102,
+      "m": 933,
+      "s": 933,
+      "exact": 933,
+      "key": 1051,
+      "hf": 100,
+      "kf": 100
+    },
+    {
+      "song": "the-machine-thinks",
+      "arm": "shelf",
+      "pair": "cf",
+      "d": "expert",
+      "h": 1904,
+      "k": 2196,
+      "m": 952,
+      "s": 952,
+      "exact": 952,
+      "key": 1098,
+      "hf": 100,
+      "kf": 100
+    },
+    {
+      "song": "the-machine-thinks",
+      "arm": "shelf",
+      "pair": "cw",
+      "d": "hard",
+      "h": 1865,
+      "k": 2101,
+      "m": 932,
+      "s": 932,
+      "exact": 931,
+      "key": 1039,
+      "hf": 99.946,
+      "kf": 98.905
+    },
+    {
+      "song": "the-machine-thinks",
+      "arm": "shelf",
+      "pair": "cw",
+      "d": "expert",
+      "h": 1903,
+      "k": 2195,
+      "m": 951,
+      "s": 951,
+      "exact": 950,
+      "key": 1097,
+      "hf": 99.947,
+      "kf": 99.954
+    },
+    {
+      "song": "the-machine-thinks",
+      "arm": "shelf",
+      "pair": "fw",
+      "d": "hard",
+      "h": 1865,
+      "k": 2101,
+      "m": 932,
+      "s": 932,
+      "exact": 931,
+      "key": 1039,
+      "hf": 99.946,
+      "kf": 98.905
+    },
+    {
+      "song": "the-machine-thinks",
+      "arm": "shelf",
+      "pair": "fw",
+      "d": "expert",
+      "h": 1903,
+      "k": 2195,
+      "m": 951,
+      "s": 951,
+      "exact": 950,
+      "key": 1097,
+      "hf": 99.947,
+      "kf": 99.954
+    },
+    {
+      "song": "the-machine-thinks",
+      "arm": "compact",
+      "pair": "cf",
+      "d": "hard",
+      "h": 1866,
+      "k": 2102,
+      "m": 932,
+      "s": 930,
+      "exact": 923,
+      "key": 1029,
+      "hf": 99.893,
+      "kf": 97.907
+    },
+    {
+      "song": "the-machine-thinks",
+      "arm": "compact",
+      "pair": "cf",
+      "d": "expert",
+      "h": 1904,
+      "k": 2196,
+      "m": 951,
+      "s": 949,
+      "exact": 942,
+      "key": 1084,
+      "hf": 99.895,
+      "kf": 98.725
+    },
+    {
+      "song": "the-machine-thinks",
+      "arm": "compact",
+      "pair": "cw",
+      "d": "hard",
+      "h": 1867,
+      "k": 2102,
+      "m": 931,
+      "s": 928,
+      "exact": 913,
+      "key": 750,
+      "hf": 99.732,
+      "kf": 71.361
+    },
+    {
+      "song": "the-machine-thinks",
+      "arm": "compact",
+      "pair": "cw",
+      "d": "expert",
+      "h": 1906,
+      "k": 2202,
+      "m": 951,
+      "s": 947,
+      "exact": 931,
+      "key": 799,
+      "hf": 99.79,
+      "kf": 72.57
+    },
+    {
+      "song": "the-machine-thinks",
+      "arm": "compact",
+      "pair": "fw",
+      "d": "hard",
+      "h": 1867,
+      "k": 2102,
+      "m": 932,
+      "s": 929,
+      "exact": 912,
+      "key": 746,
+      "hf": 99.839,
+      "kf": 70.98
+    },
+    {
+      "song": "the-machine-thinks",
+      "arm": "compact",
+      "pair": "fw",
+      "d": "expert",
+      "h": 1906,
+      "k": 2202,
+      "m": 952,
+      "s": 948,
+      "exact": 930,
+      "key": 795,
+      "hf": 99.895,
+      "kf": 72.207
+    },
+    {
+      "song": "little-town",
+      "arm": "legacy",
+      "pair": "cf",
+      "d": "hard",
+      "h": 1626,
+      "k": 1888,
+      "m": 786,
+      "s": 777,
+      "exact": 771,
+      "key": 371,
+      "hf": 96.679,
+      "kf": 39.301
+    },
+    {
+      "song": "little-town",
+      "arm": "legacy",
+      "pair": "cf",
+      "d": "expert",
+      "h": 1914,
+      "k": 2254,
+      "m": 921,
+      "s": 906,
+      "exact": 896,
+      "key": 496,
+      "hf": 96.238,
+      "kf": 44.011
+    },
+    {
+      "song": "little-town",
+      "arm": "legacy",
+      "pair": "cw",
+      "d": "hard",
+      "h": 1623,
+      "k": 1890,
+      "m": 679,
+      "s": 619,
+      "exact": 0,
+      "key": 236,
+      "hf": 83.672,
+      "kf": 24.974
+    },
+    {
+      "song": "little-town",
+      "arm": "legacy",
+      "pair": "cw",
+      "d": "expert",
+      "h": 1911,
+      "k": 2239,
+      "m": 812,
+      "s": 743,
+      "exact": 0,
+      "key": 273,
+      "hf": 84.982,
+      "kf": 24.386
+    },
+    {
+      "song": "little-town",
+      "arm": "legacy",
+      "pair": "fw",
+      "d": "hard",
+      "h": 1629,
+      "k": 1896,
+      "m": 682,
+      "s": 617,
+      "exact": 0,
+      "key": 256,
+      "hf": 83.732,
+      "kf": 27.004
+    },
+    {
+      "song": "little-town",
+      "arm": "legacy",
+      "pair": "fw",
+      "d": "expert",
+      "h": 1921,
+      "k": 2249,
+      "m": 818,
+      "s": 738,
+      "exact": 0,
+      "key": 287,
+      "hf": 85.164,
+      "kf": 25.522
+    },
+    {
+      "song": "little-town",
+      "arm": "shelf",
+      "pair": "cf",
+      "d": "hard",
+      "h": 1588,
+      "k": 1838,
+      "m": 794,
+      "s": 794,
+      "exact": 794,
+      "key": 919,
+      "hf": 100,
+      "kf": 100
+    },
+    {
+      "song": "little-town",
+      "arm": "shelf",
+      "pair": "cf",
+      "d": "expert",
+      "h": 1874,
+      "k": 2186,
+      "m": 937,
+      "s": 937,
+      "exact": 937,
+      "key": 1093,
+      "hf": 100,
+      "kf": 100
+    },
+    {
+      "song": "little-town",
+      "arm": "shelf",
+      "pair": "cw",
+      "d": "hard",
+      "h": 1588,
+      "k": 1838,
+      "m": 794,
+      "s": 794,
+      "exact": 794,
+      "key": 918,
+      "hf": 100,
+      "kf": 99.891
+    },
+    {
+      "song": "little-town",
+      "arm": "shelf",
+      "pair": "cw",
+      "d": "expert",
+      "h": 1875,
+      "k": 2187,
+      "m": 937,
+      "s": 937,
+      "exact": 937,
+      "key": 1093,
+      "hf": 99.947,
+      "kf": 99.954
+    },
+    {
+      "song": "little-town",
+      "arm": "shelf",
+      "pair": "fw",
+      "d": "hard",
+      "h": 1588,
+      "k": 1838,
+      "m": 794,
+      "s": 794,
+      "exact": 794,
+      "key": 918,
+      "hf": 100,
+      "kf": 99.891
+    },
+    {
+      "song": "little-town",
+      "arm": "shelf",
+      "pair": "fw",
+      "d": "expert",
+      "h": 1875,
+      "k": 2187,
+      "m": 937,
+      "s": 937,
+      "exact": 937,
+      "key": 1093,
+      "hf": 99.947,
+      "kf": 99.954
+    },
+    {
+      "song": "little-town",
+      "arm": "compact",
+      "pair": "cf",
+      "d": "hard",
+      "h": 1606,
+      "k": 1857,
+      "m": 778,
+      "s": 773,
+      "exact": 764,
+      "key": 321,
+      "hf": 96.887,
+      "kf": 34.572
+    },
+    {
+      "song": "little-town",
+      "arm": "compact",
+      "pair": "cf",
+      "d": "expert",
+      "h": 1869,
+      "k": 2181,
+      "m": 909,
+      "s": 904,
+      "exact": 892,
+      "key": 428,
+      "hf": 97.271,
+      "kf": 39.248
+    },
+    {
+      "song": "little-town",
+      "arm": "compact",
+      "pair": "cw",
+      "d": "hard",
+      "h": 1614,
+      "k": 1861,
+      "m": 766,
+      "s": 760,
+      "exact": 735,
+      "key": 376,
+      "hf": 94.919,
+      "kf": 40.408
+    },
+    {
+      "song": "little-town",
+      "arm": "compact",
+      "pair": "cw",
+      "d": "expert",
+      "h": 1897,
+      "k": 2212,
+      "m": 902,
+      "s": 893,
+      "exact": 865,
+      "key": 455,
+      "hf": 95.098,
+      "kf": 41.139
+    },
+    {
+      "song": "little-town",
+      "arm": "compact",
+      "pair": "fw",
+      "d": "hard",
+      "h": 1606,
+      "k": 1848,
+      "m": 758,
+      "s": 753,
+      "exact": 733,
+      "key": 321,
+      "hf": 94.396,
+      "kf": 34.74
+    },
+    {
+      "song": "little-town",
+      "arm": "compact",
+      "pair": "fw",
+      "d": "expert",
+      "h": 1876,
+      "k": 2183,
+      "m": 890,
+      "s": 878,
+      "exact": 854,
+      "key": 386,
+      "hf": 94.883,
+      "kf": 35.364
+    },
+    {
+      "song": "mutilator",
+      "arm": "legacy",
+      "pair": "cf",
+      "d": "hard",
+      "h": 2035,
+      "k": 2595,
+      "m": 687,
+      "s": 567,
+      "exact": 0,
+      "key": 327,
+      "hf": 67.518,
+      "kf": 25.202
+    },
+    {
+      "song": "mutilator",
+      "arm": "legacy",
+      "pair": "cf",
+      "d": "expert",
+      "h": 2683,
+      "k": 3408,
+      "m": 919,
+      "s": 739,
+      "exact": 0,
+      "key": 420,
+      "hf": 68.505,
+      "kf": 24.648
+    },
+    {
+      "song": "mutilator",
+      "arm": "legacy",
+      "pair": "cw",
+      "d": "hard",
+      "h": 2018,
+      "k": 2550,
+      "m": 768,
+      "s": 664,
+      "exact": 0,
+      "key": 304,
+      "hf": 76.115,
+      "kf": 23.843
+    },
+    {
+      "song": "mutilator",
+      "arm": "legacy",
+      "pair": "cw",
+      "d": "expert",
+      "h": 2661,
+      "k": 3367,
+      "m": 1083,
+      "s": 948,
+      "exact": 0,
+      "key": 503,
+      "hf": 81.398,
+      "kf": 29.878
+    },
+    {
+      "song": "mutilator",
+      "arm": "legacy",
+      "pair": "fw",
+      "d": "hard",
+      "h": 2025,
+      "k": 2579,
+      "m": 681,
+      "s": 553,
+      "exact": 0,
+      "key": 327,
+      "hf": 67.259,
+      "kf": 25.359
+    },
+    {
+      "song": "mutilator",
+      "arm": "legacy",
+      "pair": "fw",
+      "d": "expert",
+      "h": 2652,
+      "k": 3367,
+      "m": 895,
+      "s": 729,
+      "exact": 0,
+      "key": 410,
+      "hf": 67.496,
+      "kf": 24.354
+    },
+    {
+      "song": "mutilator",
+      "arm": "shelf",
+      "pair": "cf",
+      "d": "hard",
+      "h": 2072,
+      "k": 2624,
+      "m": 1036,
+      "s": 1036,
+      "exact": 1036,
+      "key": 1312,
+      "hf": 100,
+      "kf": 100
+    },
+    {
+      "song": "mutilator",
+      "arm": "shelf",
+      "pair": "cf",
+      "d": "expert",
+      "h": 2736,
+      "k": 3426,
+      "m": 1368,
+      "s": 1368,
+      "exact": 1368,
+      "key": 1713,
+      "hf": 100,
+      "kf": 100
+    },
+    {
+      "song": "mutilator",
+      "arm": "shelf",
+      "pair": "cw",
+      "d": "hard",
+      "h": 2072,
+      "k": 2624,
+      "m": 1036,
+      "s": 1036,
+      "exact": 1036,
+      "key": 1312,
+      "hf": 100,
+      "kf": 100
+    },
+    {
+      "song": "mutilator",
+      "arm": "shelf",
+      "pair": "cw",
+      "d": "expert",
+      "h": 2736,
+      "k": 3426,
+      "m": 1368,
+      "s": 1368,
+      "exact": 1368,
+      "key": 1713,
+      "hf": 100,
+      "kf": 100
+    },
+    {
+      "song": "mutilator",
+      "arm": "shelf",
+      "pair": "fw",
+      "d": "hard",
+      "h": 2072,
+      "k": 2624,
+      "m": 1036,
+      "s": 1036,
+      "exact": 1036,
+      "key": 1312,
+      "hf": 100,
+      "kf": 100
+    },
+    {
+      "song": "mutilator",
+      "arm": "shelf",
+      "pair": "fw",
+      "d": "expert",
+      "h": 2736,
+      "k": 3426,
+      "m": 1368,
+      "s": 1368,
+      "exact": 1368,
+      "key": 1713,
+      "hf": 100,
+      "kf": 100
+    },
+    {
+      "song": "mutilator",
+      "arm": "compact",
+      "pair": "cf",
+      "d": "hard",
+      "h": 2068,
+      "k": 2619,
+      "m": 1028,
+      "s": 1021,
+      "exact": 1014,
+      "key": 1083,
+      "hf": 99.42,
+      "kf": 82.703
+    },
+    {
+      "song": "mutilator",
+      "arm": "compact",
+      "pair": "cf",
+      "d": "expert",
+      "h": 2735,
+      "k": 3426,
+      "m": 1357,
+      "s": 1349,
+      "exact": 1340,
+      "key": 1425,
+      "hf": 99.232,
+      "kf": 83.187
+    },
+    {
+      "song": "mutilator",
+      "arm": "compact",
+      "pair": "cw",
+      "d": "hard",
+      "h": 2078,
+      "k": 2631,
+      "m": 997,
+      "s": 977,
+      "exact": 939,
+      "key": 687,
+      "hf": 95.958,
+      "kf": 52.223
+    },
+    {
+      "song": "mutilator",
+      "arm": "compact",
+      "pair": "cw",
+      "d": "expert",
+      "h": 2734,
+      "k": 3436,
+      "m": 1305,
+      "s": 1274,
+      "exact": 1233,
+      "key": 906,
+      "hf": 95.465,
+      "kf": 52.736
+    },
+    {
+      "song": "mutilator",
+      "arm": "compact",
+      "pair": "fw",
+      "d": "hard",
+      "h": 2082,
+      "k": 2636,
+      "m": 1003,
+      "s": 988,
+      "exact": 949,
+      "key": 632,
+      "hf": 96.35,
+      "kf": 47.951
+    },
+    {
+      "song": "mutilator",
+      "arm": "compact",
+      "pair": "fw",
+      "d": "expert",
+      "h": 2737,
+      "k": 3444,
+      "m": 1312,
+      "s": 1283,
+      "exact": 1242,
+      "key": 910,
+      "hf": 95.871,
+      "kf": 52.846
+    }
+  ],
+  "review": [
+    {
+      "song": "volatile-reaction",
+      "arm": "legacy",
+      "engine": "chromium",
+      "d": "hard",
+      "flux": {
+        "n": 105,
+        "t": 78,
+        "m": 62,
+        "s": 55,
+        "f1": 67.76
+      },
+      "network": {
+        "n": 105,
+        "t": 64,
+        "m": 55,
+        "s": 43,
+        "f1": 65.089
+      },
+      "hit": 51,
+      "shared": 55
+    },
+    {
+      "song": "volatile-reaction",
+      "arm": "legacy",
+      "engine": "chromium",
+      "d": "expert",
+      "flux": {
+        "n": 122,
+        "t": 78,
+        "m": 61,
+        "s": 55,
+        "f1": 61
+      },
+      "network": {
+        "n": 122,
+        "t": 64,
+        "m": 56,
+        "s": 43,
+        "f1": 60.215
+      },
+      "hit": 51,
+      "shared": 55
+    },
+    {
+      "song": "volatile-reaction",
+      "arm": "legacy",
+      "engine": "firefox",
+      "d": "hard",
+      "flux": {
+        "n": 105,
+        "t": 78,
+        "m": 62,
+        "s": 55,
+        "f1": 67.76
+      },
+      "network": {
+        "n": 105,
+        "t": 64,
+        "m": 55,
+        "s": 43,
+        "f1": 65.089
+      },
+      "hit": 51,
+      "shared": 55
+    },
+    {
+      "song": "volatile-reaction",
+      "arm": "legacy",
+      "engine": "firefox",
+      "d": "expert",
+      "flux": {
+        "n": 122,
+        "t": 78,
+        "m": 61,
+        "s": 55,
+        "f1": 61
+      },
+      "network": {
+        "n": 122,
+        "t": 64,
+        "m": 56,
+        "s": 43,
+        "f1": 60.215
+      },
+      "hit": 51,
+      "shared": 55
+    },
+    {
+      "song": "volatile-reaction",
+      "arm": "legacy",
+      "engine": "webkit",
+      "d": "hard",
+      "flux": {
+        "n": 106,
+        "t": 78,
+        "m": 60,
+        "s": 51,
+        "f1": 65.217
+      },
+      "network": {
+        "n": 106,
+        "t": 64,
+        "m": 54,
+        "s": 41,
+        "f1": 63.529
+      },
+      "hit": 49,
+      "shared": 55
+    },
+    {
+      "song": "volatile-reaction",
+      "arm": "legacy",
+      "engine": "webkit",
+      "d": "expert",
+      "flux": {
+        "n": 123,
+        "t": 78,
+        "m": 61,
+        "s": 50,
+        "f1": 60.697
+      },
+      "network": {
+        "n": 123,
+        "t": 64,
+        "m": 55,
+        "s": 41,
+        "f1": 58.824
+      },
+      "hit": 50,
+      "shared": 55
+    },
+    {
+      "song": "volatile-reaction",
+      "arm": "shelf",
+      "engine": "chromium",
+      "d": "hard",
+      "flux": {
+        "n": 113,
+        "t": 78,
+        "m": 64,
+        "s": 56,
+        "f1": 67.016
+      },
+      "network": {
+        "n": 113,
+        "t": 64,
+        "m": 57,
+        "s": 45,
+        "f1": 64.407
+      },
+      "hit": 52,
+      "shared": 55
+    },
+    {
+      "song": "volatile-reaction",
+      "arm": "shelf",
+      "engine": "chromium",
+      "d": "expert",
+      "flux": {
+        "n": 135,
+        "t": 78,
+        "m": 64,
+        "s": 56,
+        "f1": 60.094
+      },
+      "network": {
+        "n": 135,
+        "t": 64,
+        "m": 57,
+        "s": 44,
+        "f1": 57.286
+      },
+      "hit": 52,
+      "shared": 55
+    },
+    {
+      "song": "volatile-reaction",
+      "arm": "shelf",
+      "engine": "firefox",
+      "d": "hard",
+      "flux": {
+        "n": 113,
+        "t": 78,
+        "m": 64,
+        "s": 56,
+        "f1": 67.016
+      },
+      "network": {
+        "n": 113,
+        "t": 64,
+        "m": 57,
+        "s": 45,
+        "f1": 64.407
+      },
+      "hit": 52,
+      "shared": 55
+    },
+    {
+      "song": "volatile-reaction",
+      "arm": "shelf",
+      "engine": "firefox",
+      "d": "expert",
+      "flux": {
+        "n": 135,
+        "t": 78,
+        "m": 64,
+        "s": 56,
+        "f1": 60.094
+      },
+      "network": {
+        "n": 135,
+        "t": 64,
+        "m": 57,
+        "s": 44,
+        "f1": 57.286
+      },
+      "hit": 52,
+      "shared": 55
+    },
+    {
+      "song": "volatile-reaction",
+      "arm": "shelf",
+      "engine": "webkit",
+      "d": "hard",
+      "flux": {
+        "n": 113,
+        "t": 78,
+        "m": 64,
+        "s": 56,
+        "f1": 67.016
+      },
+      "network": {
+        "n": 113,
+        "t": 64,
+        "m": 57,
+        "s": 45,
+        "f1": 64.407
+      },
+      "hit": 52,
+      "shared": 55
+    },
+    {
+      "song": "volatile-reaction",
+      "arm": "shelf",
+      "engine": "webkit",
+      "d": "expert",
+      "flux": {
+        "n": 135,
+        "t": 78,
+        "m": 64,
+        "s": 56,
+        "f1": 60.094
+      },
+      "network": {
+        "n": 135,
+        "t": 64,
+        "m": 57,
+        "s": 44,
+        "f1": 57.286
+      },
+      "hit": 52,
+      "shared": 55
+    },
+    {
+      "song": "volatile-reaction",
+      "arm": "compact",
+      "engine": "chromium",
+      "d": "hard",
+      "flux": {
+        "n": 113,
+        "t": 78,
+        "m": 64,
+        "s": 56,
+        "f1": 67.016
+      },
+      "network": {
+        "n": 113,
+        "t": 64,
+        "m": 57,
+        "s": 45,
+        "f1": 64.407
+      },
+      "hit": 52,
+      "shared": 55
+    },
+    {
+      "song": "volatile-reaction",
+      "arm": "compact",
+      "engine": "chromium",
+      "d": "expert",
+      "flux": {
+        "n": 135,
+        "t": 78,
+        "m": 64,
+        "s": 55,
+        "f1": 60.094
+      },
+      "network": {
+        "n": 135,
+        "t": 64,
+        "m": 57,
+        "s": 45,
+        "f1": 57.286
+      },
+      "hit": 52,
+      "shared": 55
+    },
+    {
+      "song": "volatile-reaction",
+      "arm": "compact",
+      "engine": "firefox",
+      "d": "hard",
+      "flux": {
+        "n": 113,
+        "t": 78,
+        "m": 64,
+        "s": 56,
+        "f1": 67.016
+      },
+      "network": {
+        "n": 113,
+        "t": 64,
+        "m": 57,
+        "s": 45,
+        "f1": 64.407
+      },
+      "hit": 52,
+      "shared": 55
+    },
+    {
+      "song": "volatile-reaction",
+      "arm": "compact",
+      "engine": "firefox",
+      "d": "expert",
+      "flux": {
+        "n": 135,
+        "t": 78,
+        "m": 64,
+        "s": 56,
+        "f1": 60.094
+      },
+      "network": {
+        "n": 135,
+        "t": 64,
+        "m": 57,
+        "s": 44,
+        "f1": 57.286
+      },
+      "hit": 52,
+      "shared": 55
+    },
+    {
+      "song": "volatile-reaction",
+      "arm": "compact",
+      "engine": "webkit",
+      "d": "hard",
+      "flux": {
+        "n": 109,
+        "t": 78,
+        "m": 64,
+        "s": 56,
+        "f1": 68.449
+      },
+      "network": {
+        "n": 109,
+        "t": 64,
+        "m": 57,
+        "s": 45,
+        "f1": 65.896
+      },
+      "hit": 52,
+      "shared": 55
+    },
+    {
+      "song": "volatile-reaction",
+      "arm": "compact",
+      "engine": "webkit",
+      "d": "expert",
+      "flux": {
+        "n": 127,
+        "t": 78,
+        "m": 64,
+        "s": 55,
+        "f1": 62.439
+      },
+      "network": {
+        "n": 127,
+        "t": 64,
+        "m": 57,
+        "s": 45,
+        "f1": 59.686
+      },
+      "hit": 52,
+      "shared": 55
+    },
+    {
+      "song": "galaxy",
+      "arm": "legacy",
+      "engine": "chromium",
+      "d": "hard",
+      "flux": {
+        "n": 185,
+        "t": 170,
+        "m": 164,
+        "s": 164,
+        "f1": 92.394
+      },
+      "network": {
+        "n": 185,
+        "t": 149,
+        "m": 146,
+        "s": 133,
+        "f1": 87.425
+      },
+      "hit": 137,
+      "shared": 137
+    },
+    {
+      "song": "galaxy",
+      "arm": "legacy",
+      "engine": "chromium",
+      "d": "expert",
+      "flux": {
+        "n": 193,
+        "t": 170,
+        "m": 163,
+        "s": 163,
+        "f1": 89.807
+      },
+      "network": {
+        "n": 193,
+        "t": 149,
+        "m": 145,
+        "s": 130,
+        "f1": 84.795
+      },
+      "hit": 136,
+      "shared": 137
+    },
+    {
+      "song": "galaxy",
+      "arm": "legacy",
+      "engine": "firefox",
+      "d": "hard",
+      "flux": {
+        "n": 182,
+        "t": 170,
+        "m": 161,
+        "s": 161,
+        "f1": 91.477
+      },
+      "network": {
+        "n": 182,
+        "t": 149,
+        "m": 144,
+        "s": 131,
+        "f1": 87.009
+      },
+      "hit": 136,
+      "shared": 137
+    },
+    {
+      "song": "galaxy",
+      "arm": "legacy",
+      "engine": "firefox",
+      "d": "expert",
+      "flux": {
+        "n": 191,
+        "t": 170,
+        "m": 163,
+        "s": 161,
+        "f1": 90.305
+      },
+      "network": {
+        "n": 191,
+        "t": 149,
+        "m": 144,
+        "s": 130,
+        "f1": 84.706
+      },
+      "hit": 136,
+      "shared": 137
+    },
+    {
+      "song": "galaxy",
+      "arm": "legacy",
+      "engine": "webkit",
+      "d": "hard",
+      "flux": {
+        "n": 182,
+        "t": 170,
+        "m": 161,
+        "s": 161,
+        "f1": 91.477
+      },
+      "network": {
+        "n": 182,
+        "t": 149,
+        "m": 145,
+        "s": 127,
+        "f1": 87.613
+      },
+      "hit": 136,
+      "shared": 137
+    },
+    {
+      "song": "galaxy",
+      "arm": "legacy",
+      "engine": "webkit",
+      "d": "expert",
+      "flux": {
+        "n": 186,
+        "t": 170,
+        "m": 161,
+        "s": 161,
+        "f1": 90.449
+      },
+      "network": {
+        "n": 186,
+        "t": 149,
+        "m": 145,
+        "s": 126,
+        "f1": 86.567
+      },
+      "hit": 136,
+      "shared": 137
+    },
+    {
+      "song": "galaxy",
+      "arm": "shelf",
+      "engine": "chromium",
+      "d": "hard",
+      "flux": {
+        "n": 181,
+        "t": 170,
+        "m": 162,
+        "s": 161,
+        "f1": 92.308
+      },
+      "network": {
+        "n": 181,
+        "t": 149,
+        "m": 144,
+        "s": 130,
+        "f1": 87.273
+      },
+      "hit": 136,
+      "shared": 137
+    },
+    {
+      "song": "galaxy",
+      "arm": "shelf",
+      "engine": "chromium",
+      "d": "expert",
+      "flux": {
+        "n": 188,
+        "t": 170,
+        "m": 162,
+        "s": 160,
+        "f1": 90.503
+      },
+      "network": {
+        "n": 188,
+        "t": 149,
+        "m": 145,
+        "s": 130,
+        "f1": 86.053
+      },
+      "hit": 136,
+      "shared": 137
+    },
+    {
+      "song": "galaxy",
+      "arm": "shelf",
+      "engine": "firefox",
+      "d": "hard",
+      "flux": {
+        "n": 181,
+        "t": 170,
+        "m": 162,
+        "s": 161,
+        "f1": 92.308
+      },
+      "network": {
+        "n": 181,
+        "t": 149,
+        "m": 144,
+        "s": 130,
+        "f1": 87.273
+      },
+      "hit": 136,
+      "shared": 137
+    },
+    {
+      "song": "galaxy",
+      "arm": "shelf",
+      "engine": "firefox",
+      "d": "expert",
+      "flux": {
+        "n": 188,
+        "t": 170,
+        "m": 162,
+        "s": 160,
+        "f1": 90.503
+      },
+      "network": {
+        "n": 188,
+        "t": 149,
+        "m": 145,
+        "s": 130,
+        "f1": 86.053
+      },
+      "hit": 136,
+      "shared": 137
+    },
+    {
+      "song": "galaxy",
+      "arm": "shelf",
+      "engine": "webkit",
+      "d": "hard",
+      "flux": {
+        "n": 181,
+        "t": 170,
+        "m": 162,
+        "s": 161,
+        "f1": 92.308
+      },
+      "network": {
+        "n": 181,
+        "t": 149,
+        "m": 144,
+        "s": 130,
+        "f1": 87.273
+      },
+      "hit": 136,
+      "shared": 137
+    },
+    {
+      "song": "galaxy",
+      "arm": "shelf",
+      "engine": "webkit",
+      "d": "expert",
+      "flux": {
+        "n": 188,
+        "t": 170,
+        "m": 162,
+        "s": 160,
+        "f1": 90.503
+      },
+      "network": {
+        "n": 188,
+        "t": 149,
+        "m": 145,
+        "s": 130,
+        "f1": 86.053
+      },
+      "hit": 136,
+      "shared": 137
+    },
+    {
+      "song": "galaxy",
+      "arm": "compact",
+      "engine": "chromium",
+      "d": "hard",
+      "flux": {
+        "n": 181,
+        "t": 170,
+        "m": 161,
+        "s": 160,
+        "f1": 91.738
+      },
+      "network": {
+        "n": 181,
+        "t": 149,
+        "m": 143,
+        "s": 129,
+        "f1": 86.667
+      },
+      "hit": 135,
+      "shared": 137
+    },
+    {
+      "song": "galaxy",
+      "arm": "compact",
+      "engine": "chromium",
+      "d": "expert",
+      "flux": {
+        "n": 187,
+        "t": 170,
+        "m": 162,
+        "s": 160,
+        "f1": 90.756
+      },
+      "network": {
+        "n": 187,
+        "t": 149,
+        "m": 145,
+        "s": 131,
+        "f1": 86.31
+      },
+      "hit": 136,
+      "shared": 137
+    },
+    {
+      "song": "galaxy",
+      "arm": "compact",
+      "engine": "firefox",
+      "d": "hard",
+      "flux": {
+        "n": 181,
+        "t": 170,
+        "m": 162,
+        "s": 161,
+        "f1": 92.308
+      },
+      "network": {
+        "n": 181,
+        "t": 149,
+        "m": 144,
+        "s": 130,
+        "f1": 87.273
+      },
+      "hit": 136,
+      "shared": 137
+    },
+    {
+      "song": "galaxy",
+      "arm": "compact",
+      "engine": "firefox",
+      "d": "expert",
+      "flux": {
+        "n": 188,
+        "t": 170,
+        "m": 162,
+        "s": 160,
+        "f1": 90.503
+      },
+      "network": {
+        "n": 188,
+        "t": 149,
+        "m": 145,
+        "s": 130,
+        "f1": 86.053
+      },
+      "hit": 136,
+      "shared": 137
+    },
+    {
+      "song": "galaxy",
+      "arm": "compact",
+      "engine": "webkit",
+      "d": "hard",
+      "flux": {
+        "n": 182,
+        "t": 170,
+        "m": 161,
+        "s": 160,
+        "f1": 91.477
+      },
+      "network": {
+        "n": 182,
+        "t": 149,
+        "m": 143,
+        "s": 129,
+        "f1": 86.405
+      },
+      "hit": 135,
+      "shared": 137
+    },
+    {
+      "song": "galaxy",
+      "arm": "compact",
+      "engine": "webkit",
+      "d": "expert",
+      "flux": {
+        "n": 187,
+        "t": 170,
+        "m": 161,
+        "s": 158,
+        "f1": 90.196
+      },
+      "network": {
+        "n": 187,
+        "t": 149,
+        "m": 145,
+        "s": 130,
+        "f1": 86.31
+      },
+      "hit": 136,
+      "shared": 137
+    }
+  ],
+  "bySong": [
+    {
+      "song": "volatile-reaction",
+      "arm": "legacy",
+      "engine": "chromium",
+      "d": "hard",
+      "flux": {
+        "n": 741,
+        "t": 726,
+        "m": 546,
+        "s": 489,
+        "f1": 74.438
+      },
+      "network": {
+        "n": 741,
+        "t": 553,
+        "m": 475,
+        "s": 402,
+        "f1": 73.416
+      },
+      "hit": 441,
+      "shared": 492,
+      "deltaF": 0,
+      "deltaN": 0,
+      "deltaH": 0
+    },
+    {
+      "song": "volatile-reaction",
+      "arm": "legacy",
+      "engine": "chromium",
+      "d": "expert",
+      "flux": {
+        "n": 848,
+        "t": 726,
+        "m": 557,
+        "s": 497,
+        "f1": 70.775
+      },
+      "network": {
+        "n": 848,
+        "t": 553,
+        "m": 484,
+        "s": 408,
+        "f1": 69.094
+      },
+      "hit": 445,
+      "shared": 492,
+      "deltaF": 0,
+      "deltaN": 0,
+      "deltaH": 0
+    },
+    {
+      "song": "volatile-reaction",
+      "arm": "legacy",
+      "engine": "firefox",
+      "d": "hard",
+      "flux": {
+        "n": 739,
+        "t": 726,
+        "m": 547,
+        "s": 491,
+        "f1": 74.676
+      },
+      "network": {
+        "n": 739,
+        "t": 553,
+        "m": 478,
+        "s": 405,
+        "f1": 73.994
+      },
+      "hit": 443,
+      "shared": 492,
+      "deltaF": 0,
+      "deltaN": 0,
+      "deltaH": 0
+    },
+    {
+      "song": "volatile-reaction",
+      "arm": "legacy",
+      "engine": "firefox",
+      "d": "expert",
+      "flux": {
+        "n": 849,
+        "t": 726,
+        "m": 558,
+        "s": 500,
+        "f1": 70.857
+      },
+      "network": {
+        "n": 849,
+        "t": 553,
+        "m": 486,
+        "s": 410,
+        "f1": 69.33
+      },
+      "hit": 446,
+      "shared": 492,
+      "deltaF": 0,
+      "deltaN": 0,
+      "deltaH": 0
+    },
+    {
+      "song": "volatile-reaction",
+      "arm": "legacy",
+      "engine": "webkit",
+      "d": "hard",
+      "flux": {
+        "n": 767,
+        "t": 726,
+        "m": 553,
+        "s": 501,
+        "f1": 74.079
+      },
+      "network": {
+        "n": 767,
+        "t": 553,
+        "m": 476,
+        "s": 386,
+        "f1": 72.121
+      },
+      "hit": 440,
+      "shared": 492,
+      "deltaF": 0,
+      "deltaN": 0,
+      "deltaH": 0
+    },
+    {
+      "song": "volatile-reaction",
+      "arm": "legacy",
+      "engine": "webkit",
+      "d": "expert",
+      "flux": {
+        "n": 869,
+        "t": 726,
+        "m": 562,
+        "s": 498,
+        "f1": 70.47
+      },
+      "network": {
+        "n": 869,
+        "t": 553,
+        "m": 482,
+        "s": 386,
+        "f1": 67.792
+      },
+      "hit": 442,
+      "shared": 492,
+      "deltaF": 0,
+      "deltaN": 0,
+      "deltaH": 0
+    },
+    {
+      "song": "volatile-reaction",
+      "arm": "shelf",
+      "engine": "chromium",
+      "d": "hard",
+      "flux": {
+        "n": 764,
+        "t": 726,
+        "m": 556,
+        "s": 503,
+        "f1": 74.631
+      },
+      "network": {
+        "n": 764,
+        "t": 553,
+        "m": 492,
+        "s": 415,
+        "f1": 74.715
+      },
+      "hit": 450,
+      "shared": 492,
+      "deltaF": 0.193,
+      "deltaN": 1.299,
+      "deltaH": 9
+    },
+    {
+      "song": "volatile-reaction",
+      "arm": "shelf",
+      "engine": "chromium",
+      "d": "expert",
+      "flux": {
+        "n": 862,
+        "t": 726,
+        "m": 566,
+        "s": 511,
+        "f1": 71.285
+      },
+      "network": {
+        "n": 862,
+        "t": 553,
+        "m": 494,
+        "s": 416,
+        "f1": 69.823
+      },
+      "hit": 450,
+      "shared": 492,
+      "deltaF": 0.51,
+      "deltaN": 0.729,
+      "deltaH": 5
+    },
+    {
+      "song": "volatile-reaction",
+      "arm": "shelf",
+      "engine": "firefox",
+      "d": "hard",
+      "flux": {
+        "n": 764,
+        "t": 726,
+        "m": 556,
+        "s": 503,
+        "f1": 74.631
+      },
+      "network": {
+        "n": 764,
+        "t": 553,
+        "m": 492,
+        "s": 415,
+        "f1": 74.715
+      },
+      "hit": 450,
+      "shared": 492,
+      "deltaF": -0.045,
+      "deltaN": 0.721,
+      "deltaH": 7
+    },
+    {
+      "song": "volatile-reaction",
+      "arm": "shelf",
+      "engine": "firefox",
+      "d": "expert",
+      "flux": {
+        "n": 862,
+        "t": 726,
+        "m": 566,
+        "s": 511,
+        "f1": 71.285
+      },
+      "network": {
+        "n": 862,
+        "t": 553,
+        "m": 494,
+        "s": 416,
+        "f1": 69.823
+      },
+      "hit": 450,
+      "shared": 492,
+      "deltaF": 0.428,
+      "deltaN": 0.493,
+      "deltaH": 4
+    },
+    {
+      "song": "volatile-reaction",
+      "arm": "shelf",
+      "engine": "webkit",
+      "d": "hard",
+      "flux": {
+        "n": 764,
+        "t": 726,
+        "m": 555,
+        "s": 502,
+        "f1": 74.497
+      },
+      "network": {
+        "n": 764,
+        "t": 553,
+        "m": 492,
+        "s": 414,
+        "f1": 74.715
+      },
+      "hit": 449,
+      "shared": 492,
+      "deltaF": 0.418,
+      "deltaN": 2.594,
+      "deltaH": 9
+    },
+    {
+      "song": "volatile-reaction",
+      "arm": "shelf",
+      "engine": "webkit",
+      "d": "expert",
+      "flux": {
+        "n": 862,
+        "t": 726,
+        "m": 565,
+        "s": 510,
+        "f1": 71.159
+      },
+      "network": {
+        "n": 862,
+        "t": 553,
+        "m": 494,
+        "s": 415,
+        "f1": 69.823
+      },
+      "hit": 449,
+      "shared": 492,
+      "deltaF": 0.689,
+      "deltaN": 2.031,
+      "deltaH": 7
+    },
+    {
+      "song": "volatile-reaction",
+      "arm": "compact",
+      "engine": "chromium",
+      "d": "hard",
+      "flux": {
+        "n": 756,
+        "t": 726,
+        "m": 554,
+        "s": 505,
+        "f1": 74.764
+      },
+      "network": {
+        "n": 756,
+        "t": 553,
+        "m": 490,
+        "s": 413,
+        "f1": 74.866
+      },
+      "hit": 448,
+      "shared": 492,
+      "deltaF": 0.326,
+      "deltaN": 1.45,
+      "deltaH": 7
+    },
+    {
+      "song": "volatile-reaction",
+      "arm": "compact",
+      "engine": "chromium",
+      "d": "expert",
+      "flux": {
+        "n": 845,
+        "t": 726,
+        "m": 562,
+        "s": 511,
+        "f1": 71.547
+      },
+      "network": {
+        "n": 845,
+        "t": 553,
+        "m": 490,
+        "s": 413,
+        "f1": 70.1
+      },
+      "hit": 447,
+      "shared": 492,
+      "deltaF": 0.772,
+      "deltaN": 1.006,
+      "deltaH": 2
+    },
+    {
+      "song": "volatile-reaction",
+      "arm": "compact",
+      "engine": "firefox",
+      "d": "hard",
+      "flux": {
+        "n": 764,
+        "t": 726,
+        "m": 556,
+        "s": 502,
+        "f1": 74.631
+      },
+      "network": {
+        "n": 764,
+        "t": 553,
+        "m": 492,
+        "s": 415,
+        "f1": 74.715
+      },
+      "hit": 450,
+      "shared": 492,
+      "deltaF": -0.045,
+      "deltaN": 0.721,
+      "deltaH": 7
+    },
+    {
+      "song": "volatile-reaction",
+      "arm": "compact",
+      "engine": "firefox",
+      "d": "expert",
+      "flux": {
+        "n": 861,
+        "t": 726,
+        "m": 566,
+        "s": 510,
+        "f1": 71.33
+      },
+      "network": {
+        "n": 861,
+        "t": 553,
+        "m": 494,
+        "s": 416,
+        "f1": 69.873
+      },
+      "hit": 450,
+      "shared": 492,
+      "deltaF": 0.473,
+      "deltaN": 0.543,
+      "deltaH": 4
+    },
+    {
+      "song": "volatile-reaction",
+      "arm": "compact",
+      "engine": "webkit",
+      "d": "hard",
+      "flux": {
+        "n": 753,
+        "t": 726,
+        "m": 555,
+        "s": 500,
+        "f1": 75.051
+      },
+      "network": {
+        "n": 753,
+        "t": 553,
+        "m": 489,
+        "s": 412,
+        "f1": 74.885
+      },
+      "hit": 447,
+      "shared": 492,
+      "deltaF": 0.972,
+      "deltaN": 2.764,
+      "deltaH": 7
+    },
+    {
+      "song": "volatile-reaction",
+      "arm": "compact",
+      "engine": "webkit",
+      "d": "expert",
+      "flux": {
+        "n": 845,
+        "t": 726,
+        "m": 565,
+        "s": 507,
+        "f1": 71.929
+      },
+      "network": {
+        "n": 845,
+        "t": 553,
+        "m": 490,
+        "s": 413,
+        "f1": 70.1
+      },
+      "hit": 447,
+      "shared": 492,
+      "deltaF": 1.459,
+      "deltaN": 2.308,
+      "deltaH": 5
+    },
+    {
+      "song": "galaxy",
+      "arm": "legacy",
+      "engine": "chromium",
+      "d": "hard",
+      "flux": {
+        "n": 2739,
+        "t": 1974,
+        "m": 1833,
+        "s": 1758,
+        "f1": 77.785
+      },
+      "network": {
+        "n": 2739,
+        "t": 2117,
+        "m": 1954,
+        "s": 1778,
+        "f1": 80.478
+      },
+      "hit": 1632,
+      "shared": 1696,
+      "deltaF": 0,
+      "deltaN": 0,
+      "deltaH": 0
+    },
+    {
+      "song": "galaxy",
+      "arm": "legacy",
+      "engine": "chromium",
+      "d": "expert",
+      "flux": {
+        "n": 3042,
+        "t": 1974,
+        "m": 1853,
+        "s": 1763,
+        "f1": 73.884
+      },
+      "network": {
+        "n": 3042,
+        "t": 2117,
+        "m": 2001,
+        "s": 1799,
+        "f1": 77.573
+      },
+      "hit": 1645,
+      "shared": 1696,
+      "deltaF": 0,
+      "deltaN": 0,
+      "deltaH": 0
+    },
+    {
+      "song": "galaxy",
+      "arm": "legacy",
+      "engine": "firefox",
+      "d": "hard",
+      "flux": {
+        "n": 2742,
+        "t": 1974,
+        "m": 1829,
+        "s": 1757,
+        "f1": 77.566
+      },
+      "network": {
+        "n": 2742,
+        "t": 2117,
+        "m": 1946,
+        "s": 1765,
+        "f1": 80.099
+      },
+      "hit": 1632,
+      "shared": 1696,
+      "deltaF": 0,
+      "deltaN": 0,
+      "deltaH": 0
+    },
+    {
+      "song": "galaxy",
+      "arm": "legacy",
+      "engine": "firefox",
+      "d": "expert",
+      "flux": {
+        "n": 3066,
+        "t": 1974,
+        "m": 1850,
+        "s": 1761,
+        "f1": 73.413
+      },
+      "network": {
+        "n": 3066,
+        "t": 2117,
+        "m": 1997,
+        "s": 1791,
+        "f1": 77.06
+      },
+      "hit": 1646,
+      "shared": 1696,
+      "deltaF": 0,
+      "deltaN": 0,
+      "deltaH": 0
+    },
+    {
+      "song": "galaxy",
+      "arm": "legacy",
+      "engine": "webkit",
+      "d": "hard",
+      "flux": {
+        "n": 2739,
+        "t": 1974,
+        "m": 1826,
+        "s": 1761,
+        "f1": 77.488
+      },
+      "network": {
+        "n": 2739,
+        "t": 2117,
+        "m": 1952,
+        "s": 1729,
+        "f1": 80.395
+      },
+      "hit": 1641,
+      "shared": 1696,
+      "deltaF": 0,
+      "deltaN": 0,
+      "deltaH": 0
+    },
+    {
+      "song": "galaxy",
+      "arm": "legacy",
+      "engine": "webkit",
+      "d": "expert",
+      "flux": {
+        "n": 3065,
+        "t": 1974,
+        "m": 1842,
+        "s": 1762,
+        "f1": 73.11
+      },
+      "network": {
+        "n": 3065,
+        "t": 2117,
+        "m": 1996,
+        "s": 1752,
+        "f1": 77.036
+      },
+      "hit": 1647,
+      "shared": 1696,
+      "deltaF": 0,
+      "deltaN": 0,
+      "deltaH": 0
+    },
+    {
+      "song": "galaxy",
+      "arm": "shelf",
+      "engine": "chromium",
+      "d": "hard",
+      "flux": {
+        "n": 2764,
+        "t": 1974,
+        "m": 1842,
+        "s": 1764,
+        "f1": 77.754
+      },
+      "network": {
+        "n": 2764,
+        "t": 2117,
+        "m": 1957,
+        "s": 1774,
+        "f1": 80.188
+      },
+      "hit": 1650,
+      "shared": 1696,
+      "deltaF": -0.031,
+      "deltaN": -0.29,
+      "deltaH": 18
+    },
+    {
+      "song": "galaxy",
+      "arm": "shelf",
+      "engine": "chromium",
+      "d": "expert",
+      "flux": {
+        "n": 3086,
+        "t": 1974,
+        "m": 1850,
+        "s": 1764,
+        "f1": 73.123
+      },
+      "network": {
+        "n": 3086,
+        "t": 2117,
+        "m": 2006,
+        "s": 1801,
+        "f1": 77.109
+      },
+      "hit": 1653,
+      "shared": 1696,
+      "deltaF": -0.761,
+      "deltaN": -0.464,
+      "deltaH": 8
+    },
+    {
+      "song": "galaxy",
+      "arm": "shelf",
+      "engine": "firefox",
+      "d": "hard",
+      "flux": {
+        "n": 2764,
+        "t": 1974,
+        "m": 1842,
+        "s": 1764,
+        "f1": 77.754
+      },
+      "network": {
+        "n": 2764,
+        "t": 2117,
+        "m": 1957,
+        "s": 1774,
+        "f1": 80.188
+      },
+      "hit": 1650,
+      "shared": 1696,
+      "deltaF": 0.188,
+      "deltaN": 0.089,
+      "deltaH": 18
+    },
+    {
+      "song": "galaxy",
+      "arm": "shelf",
+      "engine": "firefox",
+      "d": "expert",
+      "flux": {
+        "n": 3086,
+        "t": 1974,
+        "m": 1850,
+        "s": 1764,
+        "f1": 73.123
+      },
+      "network": {
+        "n": 3086,
+        "t": 2117,
+        "m": 2006,
+        "s": 1801,
+        "f1": 77.109
+      },
+      "hit": 1653,
+      "shared": 1696,
+      "deltaF": -0.29,
+      "deltaN": 0.049,
+      "deltaH": 7
+    },
+    {
+      "song": "galaxy",
+      "arm": "shelf",
+      "engine": "webkit",
+      "d": "hard",
+      "flux": {
+        "n": 2763,
+        "t": 1974,
+        "m": 1842,
+        "s": 1764,
+        "f1": 77.771
+      },
+      "network": {
+        "n": 2763,
+        "t": 2117,
+        "m": 1956,
+        "s": 1773,
+        "f1": 80.164
+      },
+      "hit": 1649,
+      "shared": 1696,
+      "deltaF": 0.283,
+      "deltaN": -0.231,
+      "deltaH": 8
+    },
+    {
+      "song": "galaxy",
+      "arm": "shelf",
+      "engine": "webkit",
+      "d": "expert",
+      "flux": {
+        "n": 3085,
+        "t": 1974,
+        "m": 1850,
+        "s": 1764,
+        "f1": 73.137
+      },
+      "network": {
+        "n": 3085,
+        "t": 2117,
+        "m": 2005,
+        "s": 1800,
+        "f1": 77.086
+      },
+      "hit": 1652,
+      "shared": 1696,
+      "deltaF": 0.027,
+      "deltaN": 0.05,
+      "deltaH": 5
+    },
+    {
+      "song": "galaxy",
+      "arm": "compact",
+      "engine": "chromium",
+      "d": "hard",
+      "flux": {
+        "n": 2767,
+        "t": 1974,
+        "m": 1837,
+        "s": 1762,
+        "f1": 77.494
+      },
+      "network": {
+        "n": 2767,
+        "t": 2117,
+        "m": 1957,
+        "s": 1777,
+        "f1": 80.139
+      },
+      "hit": 1647,
+      "shared": 1696,
+      "deltaF": -0.291,
+      "deltaN": -0.339,
+      "deltaH": 15
+    },
+    {
+      "song": "galaxy",
+      "arm": "compact",
+      "engine": "chromium",
+      "d": "expert",
+      "flux": {
+        "n": 3103,
+        "t": 1974,
+        "m": 1849,
+        "s": 1760,
+        "f1": 72.838
+      },
+      "network": {
+        "n": 3103,
+        "t": 2117,
+        "m": 2006,
+        "s": 1801,
+        "f1": 76.858
+      },
+      "hit": 1652,
+      "shared": 1696,
+      "deltaF": -1.046,
+      "deltaN": -0.715,
+      "deltaH": 7
+    },
+    {
+      "song": "galaxy",
+      "arm": "compact",
+      "engine": "firefox",
+      "d": "hard",
+      "flux": {
+        "n": 2773,
+        "t": 1974,
+        "m": 1841,
+        "s": 1764,
+        "f1": 77.565
+      },
+      "network": {
+        "n": 2773,
+        "t": 2117,
+        "m": 1955,
+        "s": 1775,
+        "f1": 79.959
+      },
+      "hit": 1648,
+      "shared": 1696,
+      "deltaF": -0.001,
+      "deltaN": -0.14,
+      "deltaH": 16
+    },
+    {
+      "song": "galaxy",
+      "arm": "compact",
+      "engine": "firefox",
+      "d": "expert",
+      "flux": {
+        "n": 3107,
+        "t": 1974,
+        "m": 1850,
+        "s": 1761,
+        "f1": 72.82
+      },
+      "network": {
+        "n": 3107,
+        "t": 2117,
+        "m": 2006,
+        "s": 1800,
+        "f1": 76.799
+      },
+      "hit": 1652,
+      "shared": 1696,
+      "deltaF": -0.593,
+      "deltaN": -0.261,
+      "deltaH": 6
+    },
+    {
+      "song": "galaxy",
+      "arm": "compact",
+      "engine": "webkit",
+      "d": "hard",
+      "flux": {
+        "n": 2763,
+        "t": 1974,
+        "m": 1838,
+        "s": 1757,
+        "f1": 77.602
+      },
+      "network": {
+        "n": 2763,
+        "t": 2117,
+        "m": 1958,
+        "s": 1773,
+        "f1": 80.246
+      },
+      "hit": 1649,
+      "shared": 1696,
+      "deltaF": 0.114,
+      "deltaN": -0.149,
+      "deltaH": 8
+    },
+    {
+      "song": "galaxy",
+      "arm": "compact",
+      "engine": "webkit",
+      "d": "expert",
+      "flux": {
+        "n": 3081,
+        "t": 1974,
+        "m": 1844,
+        "s": 1753,
+        "f1": 72.957
+      },
+      "network": {
+        "n": 3081,
+        "t": 2117,
+        "m": 2004,
+        "s": 1798,
+        "f1": 77.107
+      },
+      "hit": 1649,
+      "shared": 1696,
+      "deltaF": -0.153,
+      "deltaN": 0.071,
+      "deltaH": 2
+    },
+    {
+      "song": "deck-the-halls",
+      "arm": "legacy",
+      "engine": "chromium",
+      "d": "hard",
+      "flux": {
+        "n": 1038,
+        "t": 1183,
+        "m": 924,
+        "s": 834,
+        "f1": 83.206
+      },
+      "network": {
+        "n": 1038,
+        "t": 968,
+        "m": 897,
+        "s": 808,
+        "f1": 89.432
+      },
+      "hit": 846,
+      "shared": 901,
+      "deltaF": 0,
+      "deltaN": 0,
+      "deltaH": 0
+    },
+    {
+      "song": "deck-the-halls",
+      "arm": "legacy",
+      "engine": "chromium",
+      "d": "expert",
+      "flux": {
+        "n": 1136,
+        "t": 1183,
+        "m": 957,
+        "s": 851,
+        "f1": 82.536
+      },
+      "network": {
+        "n": 1136,
+        "t": 968,
+        "m": 901,
+        "s": 812,
+        "f1": 85.646
+      },
+      "hit": 846,
+      "shared": 901,
+      "deltaF": 0,
+      "deltaN": 0,
+      "deltaH": 0
+    },
+    {
+      "song": "deck-the-halls",
+      "arm": "legacy",
+      "engine": "firefox",
+      "d": "hard",
+      "flux": {
+        "n": 1039,
+        "t": 1183,
+        "m": 925,
+        "s": 834,
+        "f1": 83.258
+      },
+      "network": {
+        "n": 1039,
+        "t": 968,
+        "m": 898,
+        "s": 808,
+        "f1": 89.487
+      },
+      "hit": 847,
+      "shared": 901,
+      "deltaF": 0,
+      "deltaN": 0,
+      "deltaH": 0
+    },
+    {
+      "song": "deck-the-halls",
+      "arm": "legacy",
+      "engine": "firefox",
+      "d": "expert",
+      "flux": {
+        "n": 1139,
+        "t": 1183,
+        "m": 957,
+        "s": 852,
+        "f1": 82.429
+      },
+      "network": {
+        "n": 1139,
+        "t": 968,
+        "m": 901,
+        "s": 813,
+        "f1": 85.524
+      },
+      "hit": 846,
+      "shared": 901,
+      "deltaF": 0,
+      "deltaN": 0,
+      "deltaH": 0
+    },
+    {
+      "song": "deck-the-halls",
+      "arm": "legacy",
+      "engine": "webkit",
+      "d": "hard",
+      "flux": {
+        "n": 1041,
+        "t": 1183,
+        "m": 928,
+        "s": 827,
+        "f1": 83.453
+      },
+      "network": {
+        "n": 1041,
+        "t": 968,
+        "m": 898,
+        "s": 792,
+        "f1": 89.398
+      },
+      "hit": 852,
+      "shared": 901,
+      "deltaF": 0,
+      "deltaN": 0,
+      "deltaH": 0
+    },
+    {
+      "song": "deck-the-halls",
+      "arm": "legacy",
+      "engine": "webkit",
+      "d": "expert",
+      "flux": {
+        "n": 1142,
+        "t": 1183,
+        "m": 961,
+        "s": 840,
+        "f1": 82.667
+      },
+      "network": {
+        "n": 1142,
+        "t": 968,
+        "m": 904,
+        "s": 792,
+        "f1": 85.687
+      },
+      "hit": 854,
+      "shared": 901,
+      "deltaF": 0,
+      "deltaN": 0,
+      "deltaH": 0
+    },
+    {
+      "song": "deck-the-halls",
+      "arm": "shelf",
+      "engine": "chromium",
+      "d": "hard",
+      "flux": {
+        "n": 1024,
+        "t": 1183,
+        "m": 919,
+        "s": 811,
+        "f1": 83.28
+      },
+      "network": {
+        "n": 1024,
+        "t": 968,
+        "m": 894,
+        "s": 792,
+        "f1": 89.759
+      },
+      "hit": 845,
+      "shared": 901,
+      "deltaF": 0.074,
+      "deltaN": 0.327,
+      "deltaH": -1
+    },
+    {
+      "song": "deck-the-halls",
+      "arm": "shelf",
+      "engine": "chromium",
+      "d": "expert",
+      "flux": {
+        "n": 1116,
+        "t": 1183,
+        "m": 944,
+        "s": 827,
+        "f1": 82.123
+      },
+      "network": {
+        "n": 1116,
+        "t": 968,
+        "m": 893,
+        "s": 789,
+        "f1": 85.701
+      },
+      "hit": 843,
+      "shared": 901,
+      "deltaF": -0.413,
+      "deltaN": 0.055,
+      "deltaH": -3
+    },
+    {
+      "song": "deck-the-halls",
+      "arm": "shelf",
+      "engine": "firefox",
+      "d": "hard",
+      "flux": {
+        "n": 1024,
+        "t": 1183,
+        "m": 919,
+        "s": 811,
+        "f1": 83.28
+      },
+      "network": {
+        "n": 1024,
+        "t": 968,
+        "m": 894,
+        "s": 792,
+        "f1": 89.759
+      },
+      "hit": 845,
+      "shared": 901,
+      "deltaF": 0.022,
+      "deltaN": 0.272,
+      "deltaH": -2
+    },
+    {
+      "song": "deck-the-halls",
+      "arm": "shelf",
+      "engine": "firefox",
+      "d": "expert",
+      "flux": {
+        "n": 1116,
+        "t": 1183,
+        "m": 944,
+        "s": 827,
+        "f1": 82.123
+      },
+      "network": {
+        "n": 1116,
+        "t": 968,
+        "m": 893,
+        "s": 789,
+        "f1": 85.701
+      },
+      "hit": 843,
+      "shared": 901,
+      "deltaF": -0.306,
+      "deltaN": 0.177,
+      "deltaH": -3
+    },
+    {
+      "song": "deck-the-halls",
+      "arm": "shelf",
+      "engine": "webkit",
+      "d": "hard",
+      "flux": {
+        "n": 1025,
+        "t": 1183,
+        "m": 919,
+        "s": 810,
+        "f1": 83.243
+      },
+      "network": {
+        "n": 1025,
+        "t": 968,
+        "m": 894,
+        "s": 792,
+        "f1": 89.714
+      },
+      "hit": 845,
+      "shared": 901,
+      "deltaF": -0.21,
+      "deltaN": 0.316,
+      "deltaH": -7
+    },
+    {
+      "song": "deck-the-halls",
+      "arm": "shelf",
+      "engine": "webkit",
+      "d": "expert",
+      "flux": {
+        "n": 1117,
+        "t": 1183,
+        "m": 944,
+        "s": 826,
+        "f1": 82.087
+      },
+      "network": {
+        "n": 1117,
+        "t": 968,
+        "m": 893,
+        "s": 789,
+        "f1": 85.659
+      },
+      "hit": 843,
+      "shared": 901,
+      "deltaF": -0.58,
+      "deltaN": -0.028,
+      "deltaH": -11
+    },
+    {
+      "song": "deck-the-halls",
+      "arm": "compact",
+      "engine": "chromium",
+      "d": "hard",
+      "flux": {
+        "n": 1025,
+        "t": 1183,
+        "m": 918,
+        "s": 809,
+        "f1": 83.152
+      },
+      "network": {
+        "n": 1025,
+        "t": 968,
+        "m": 893,
+        "s": 792,
+        "f1": 89.614
+      },
+      "hit": 844,
+      "shared": 901,
+      "deltaF": -0.054,
+      "deltaN": 0.182,
+      "deltaH": -2
+    },
+    {
+      "song": "deck-the-halls",
+      "arm": "compact",
+      "engine": "chromium",
+      "d": "expert",
+      "flux": {
+        "n": 1117,
+        "t": 1183,
+        "m": 945,
+        "s": 829,
+        "f1": 82.174
+      },
+      "network": {
+        "n": 1117,
+        "t": 968,
+        "m": 894,
+        "s": 792,
+        "f1": 85.755
+      },
+      "hit": 844,
+      "shared": 901,
+      "deltaF": -0.362,
+      "deltaN": 0.109,
+      "deltaH": -2
+    },
+    {
+      "song": "deck-the-halls",
+      "arm": "compact",
+      "engine": "firefox",
+      "d": "hard",
+      "flux": {
+        "n": 1024,
+        "t": 1183,
+        "m": 919,
+        "s": 811,
+        "f1": 83.28
+      },
+      "network": {
+        "n": 1024,
+        "t": 968,
+        "m": 894,
+        "s": 793,
+        "f1": 89.759
+      },
+      "hit": 845,
+      "shared": 901,
+      "deltaF": 0.022,
+      "deltaN": 0.272,
+      "deltaH": -2
+    },
+    {
+      "song": "deck-the-halls",
+      "arm": "compact",
+      "engine": "firefox",
+      "d": "expert",
+      "flux": {
+        "n": 1117,
+        "t": 1183,
+        "m": 945,
+        "s": 830,
+        "f1": 82.174
+      },
+      "network": {
+        "n": 1117,
+        "t": 968,
+        "m": 894,
+        "s": 793,
+        "f1": 85.755
+      },
+      "hit": 844,
+      "shared": 901,
+      "deltaF": -0.255,
+      "deltaN": 0.231,
+      "deltaH": -2
+    },
+    {
+      "song": "deck-the-halls",
+      "arm": "compact",
+      "engine": "webkit",
+      "d": "hard",
+      "flux": {
+        "n": 1025,
+        "t": 1183,
+        "m": 921,
+        "s": 812,
+        "f1": 83.424
+      },
+      "network": {
+        "n": 1025,
+        "t": 968,
+        "m": 894,
+        "s": 792,
+        "f1": 89.714
+      },
+      "hit": 846,
+      "shared": 901,
+      "deltaF": -0.029,
+      "deltaN": 0.316,
+      "deltaH": -6
+    },
+    {
+      "song": "deck-the-halls",
+      "arm": "compact",
+      "engine": "webkit",
+      "d": "expert",
+      "flux": {
+        "n": 1116,
+        "t": 1183,
+        "m": 946,
+        "s": 828,
+        "f1": 82.297
+      },
+      "network": {
+        "n": 1116,
+        "t": 968,
+        "m": 893,
+        "s": 788,
+        "f1": 85.701
+      },
+      "hit": 844,
+      "shared": 901,
+      "deltaF": -0.37,
+      "deltaN": 0.014,
+      "deltaH": -10
+    },
+    {
+      "song": "the-machine-thinks",
+      "arm": "legacy",
+      "engine": "chromium",
+      "d": "hard",
+      "flux": {
+        "n": 918,
+        "t": 1089,
+        "m": 893,
+        "s": 802,
+        "f1": 88.989
+      },
+      "network": {
+        "n": 918,
+        "t": 904,
+        "m": 849,
+        "s": 619,
+        "f1": 93.194
+      },
+      "hit": 841,
+      "shared": 889,
+      "deltaF": 0,
+      "deltaN": 0,
+      "deltaH": 0
+    },
+    {
+      "song": "the-machine-thinks",
+      "arm": "legacy",
+      "engine": "chromium",
+      "d": "expert",
+      "flux": {
+        "n": 943,
+        "t": 1089,
+        "m": 899,
+        "s": 805,
+        "f1": 88.484
+      },
+      "network": {
+        "n": 943,
+        "t": 904,
+        "m": 852,
+        "s": 621,
+        "f1": 92.258
+      },
+      "hit": 842,
+      "shared": 889,
+      "deltaF": 0,
+      "deltaN": 0,
+      "deltaH": 0
+    },
+    {
+      "song": "the-machine-thinks",
+      "arm": "legacy",
+      "engine": "firefox",
+      "d": "hard",
+      "flux": {
+        "n": 919,
+        "t": 1089,
+        "m": 893,
+        "s": 804,
+        "f1": 88.944
+      },
+      "network": {
+        "n": 919,
+        "t": 904,
+        "m": 849,
+        "s": 620,
+        "f1": 93.143
+      },
+      "hit": 841,
+      "shared": 889,
+      "deltaF": 0,
+      "deltaN": 0,
+      "deltaH": 0
+    },
+    {
+      "song": "the-machine-thinks",
+      "arm": "legacy",
+      "engine": "firefox",
+      "d": "expert",
+      "flux": {
+        "n": 942,
+        "t": 1089,
+        "m": 899,
+        "s": 806,
+        "f1": 88.528
+      },
+      "network": {
+        "n": 942,
+        "t": 904,
+        "m": 852,
+        "s": 622,
+        "f1": 92.308
+      },
+      "hit": 842,
+      "shared": 889,
+      "deltaF": 0,
+      "deltaN": 0,
+      "deltaH": 0
+    },
+    {
+      "song": "the-machine-thinks",
+      "arm": "legacy",
+      "engine": "webkit",
+      "d": "hard",
+      "flux": {
+        "n": 918,
+        "t": 1089,
+        "m": 892,
+        "s": 794,
+        "f1": 88.889
+      },
+      "network": {
+        "n": 918,
+        "t": 904,
+        "m": 846,
+        "s": 592,
+        "f1": 92.865
+      },
+      "hit": 837,
+      "shared": 889,
+      "deltaF": 0,
+      "deltaN": 0,
+      "deltaH": 0
+    },
+    {
+      "song": "the-machine-thinks",
+      "arm": "legacy",
+      "engine": "webkit",
+      "d": "expert",
+      "flux": {
+        "n": 943,
+        "t": 1089,
+        "m": 899,
+        "s": 799,
+        "f1": 88.484
+      },
+      "network": {
+        "n": 943,
+        "t": 904,
+        "m": 852,
+        "s": 597,
+        "f1": 92.258
+      },
+      "hit": 841,
+      "shared": 889,
+      "deltaF": 0,
+      "deltaN": 0,
+      "deltaH": 0
+    },
+    {
+      "song": "the-machine-thinks",
+      "arm": "shelf",
+      "engine": "chromium",
+      "d": "hard",
+      "flux": {
+        "n": 933,
+        "t": 1089,
+        "m": 902,
+        "s": 804,
+        "f1": 89.219
+      },
+      "network": {
+        "n": 933,
+        "t": 904,
+        "m": 856,
+        "s": 616,
+        "f1": 93.195
+      },
+      "hit": 846,
+      "shared": 889,
+      "deltaF": 0.23,
+      "deltaN": 0.001,
+      "deltaH": 5
+    },
+    {
+      "song": "the-machine-thinks",
+      "arm": "shelf",
+      "engine": "chromium",
+      "d": "expert",
+      "flux": {
+        "n": 952,
+        "t": 1089,
+        "m": 908,
+        "s": 809,
+        "f1": 88.976
+      },
+      "network": {
+        "n": 952,
+        "t": 904,
+        "m": 861,
+        "s": 621,
+        "f1": 92.78
+      },
+      "hit": 849,
+      "shared": 889,
+      "deltaF": 0.492,
+      "deltaN": 0.522,
+      "deltaH": 7
+    },
+    {
+      "song": "the-machine-thinks",
+      "arm": "shelf",
+      "engine": "firefox",
+      "d": "hard",
+      "flux": {
+        "n": 933,
+        "t": 1089,
+        "m": 902,
+        "s": 804,
+        "f1": 89.219
+      },
+      "network": {
+        "n": 933,
+        "t": 904,
+        "m": 856,
+        "s": 616,
+        "f1": 93.195
+      },
+      "hit": 846,
+      "shared": 889,
+      "deltaF": 0.275,
+      "deltaN": 0.052,
+      "deltaH": 5
+    },
+    {
+      "song": "the-machine-thinks",
+      "arm": "shelf",
+      "engine": "firefox",
+      "d": "expert",
+      "flux": {
+        "n": 952,
+        "t": 1089,
+        "m": 908,
+        "s": 809,
+        "f1": 88.976
+      },
+      "network": {
+        "n": 952,
+        "t": 904,
+        "m": 861,
+        "s": 621,
+        "f1": 92.78
+      },
+      "hit": 849,
+      "shared": 889,
+      "deltaF": 0.448,
+      "deltaN": 0.472,
+      "deltaH": 7
+    },
+    {
+      "song": "the-machine-thinks",
+      "arm": "shelf",
+      "engine": "webkit",
+      "d": "hard",
+      "flux": {
+        "n": 932,
+        "t": 1089,
+        "m": 902,
+        "s": 803,
+        "f1": 89.263
+      },
+      "network": {
+        "n": 932,
+        "t": 904,
+        "m": 856,
+        "s": 616,
+        "f1": 93.246
+      },
+      "hit": 846,
+      "shared": 889,
+      "deltaF": 0.374,
+      "deltaN": 0.381,
+      "deltaH": 9
+    },
+    {
+      "song": "the-machine-thinks",
+      "arm": "shelf",
+      "engine": "webkit",
+      "d": "expert",
+      "flux": {
+        "n": 951,
+        "t": 1089,
+        "m": 908,
+        "s": 808,
+        "f1": 89.02
+      },
+      "network": {
+        "n": 951,
+        "t": 904,
+        "m": 861,
+        "s": 621,
+        "f1": 92.83
+      },
+      "hit": 849,
+      "shared": 889,
+      "deltaF": 0.536,
+      "deltaN": 0.572,
+      "deltaH": 8
+    },
+    {
+      "song": "the-machine-thinks",
+      "arm": "compact",
+      "engine": "chromium",
+      "d": "hard",
+      "flux": {
+        "n": 933,
+        "t": 1089,
+        "m": 902,
+        "s": 803,
+        "f1": 89.219
+      },
+      "network": {
+        "n": 933,
+        "t": 904,
+        "m": 856,
+        "s": 615,
+        "f1": 93.195
+      },
+      "hit": 846,
+      "shared": 889,
+      "deltaF": 0.23,
+      "deltaN": 0.001,
+      "deltaH": 5
+    },
+    {
+      "song": "the-machine-thinks",
+      "arm": "compact",
+      "engine": "chromium",
+      "d": "expert",
+      "flux": {
+        "n": 952,
+        "t": 1089,
+        "m": 908,
+        "s": 808,
+        "f1": 88.976
+      },
+      "network": {
+        "n": 952,
+        "t": 904,
+        "m": 861,
+        "s": 620,
+        "f1": 92.78
+      },
+      "hit": 849,
+      "shared": 889,
+      "deltaF": 0.492,
+      "deltaN": 0.522,
+      "deltaH": 7
+    },
+    {
+      "song": "the-machine-thinks",
+      "arm": "compact",
+      "engine": "firefox",
+      "d": "hard",
+      "flux": {
+        "n": 933,
+        "t": 1089,
+        "m": 902,
+        "s": 804,
+        "f1": 89.219
+      },
+      "network": {
+        "n": 933,
+        "t": 904,
+        "m": 856,
+        "s": 616,
+        "f1": 93.195
+      },
+      "hit": 846,
+      "shared": 889,
+      "deltaF": 0.275,
+      "deltaN": 0.052,
+      "deltaH": 5
+    },
+    {
+      "song": "the-machine-thinks",
+      "arm": "compact",
+      "engine": "firefox",
+      "d": "expert",
+      "flux": {
+        "n": 952,
+        "t": 1089,
+        "m": 908,
+        "s": 809,
+        "f1": 88.976
+      },
+      "network": {
+        "n": 952,
+        "t": 904,
+        "m": 861,
+        "s": 621,
+        "f1": 92.78
+      },
+      "hit": 849,
+      "shared": 889,
+      "deltaF": 0.448,
+      "deltaN": 0.472,
+      "deltaH": 7
+    },
+    {
+      "song": "the-machine-thinks",
+      "arm": "compact",
+      "engine": "webkit",
+      "d": "hard",
+      "flux": {
+        "n": 934,
+        "t": 1089,
+        "m": 902,
+        "s": 803,
+        "f1": 89.174
+      },
+      "network": {
+        "n": 934,
+        "t": 904,
+        "m": 856,
+        "s": 618,
+        "f1": 93.145
+      },
+      "hit": 846,
+      "shared": 889,
+      "deltaF": 0.285,
+      "deltaN": 0.28,
+      "deltaH": 9
+    },
+    {
+      "song": "the-machine-thinks",
+      "arm": "compact",
+      "engine": "webkit",
+      "d": "expert",
+      "flux": {
+        "n": 954,
+        "t": 1089,
+        "m": 908,
+        "s": 808,
+        "f1": 88.889
+      },
+      "network": {
+        "n": 954,
+        "t": 904,
+        "m": 861,
+        "s": 623,
+        "f1": 92.68
+      },
+      "hit": 849,
+      "shared": 889,
+      "deltaF": 0.405,
+      "deltaN": 0.422,
+      "deltaH": 8
+    },
+    {
+      "song": "little-town",
+      "arm": "legacy",
+      "engine": "chromium",
+      "d": "hard",
+      "flux": {
+        "n": 810,
+        "t": 774,
+        "m": 458,
+        "s": 378,
+        "f1": 57.828
+      },
+      "network": {
+        "n": 810,
+        "t": 663,
+        "m": 487,
+        "s": 365,
+        "f1": 66.124
+      },
+      "hit": 396,
+      "shared": 510,
+      "deltaF": 0,
+      "deltaN": 0,
+      "deltaH": 0
+    },
+    {
+      "song": "little-town",
+      "arm": "legacy",
+      "engine": "chromium",
+      "d": "expert",
+      "flux": {
+        "n": 952,
+        "t": 774,
+        "m": 485,
+        "s": 395,
+        "f1": 56.199
+      },
+      "network": {
+        "n": 952,
+        "t": 663,
+        "m": 516,
+        "s": 392,
+        "f1": 63.901
+      },
+      "hit": 412,
+      "shared": 510,
+      "deltaF": 0,
+      "deltaN": 0,
+      "deltaH": 0
+    },
+    {
+      "song": "little-town",
+      "arm": "legacy",
+      "engine": "firefox",
+      "d": "hard",
+      "flux": {
+        "n": 816,
+        "t": 774,
+        "m": 460,
+        "s": 382,
+        "f1": 57.862
+      },
+      "network": {
+        "n": 816,
+        "t": 663,
+        "m": 489,
+        "s": 367,
+        "f1": 66.126
+      },
+      "hit": 398,
+      "shared": 510,
+      "deltaF": 0,
+      "deltaN": 0,
+      "deltaH": 0
+    },
+    {
+      "song": "little-town",
+      "arm": "legacy",
+      "engine": "firefox",
+      "d": "expert",
+      "flux": {
+        "n": 962,
+        "t": 774,
+        "m": 485,
+        "s": 399,
+        "f1": 55.876
+      },
+      "network": {
+        "n": 962,
+        "t": 663,
+        "m": 519,
+        "s": 391,
+        "f1": 63.877
+      },
+      "hit": 414,
+      "shared": 510,
+      "deltaF": 0,
+      "deltaN": 0,
+      "deltaH": 0
+    },
+    {
+      "song": "little-town",
+      "arm": "legacy",
+      "engine": "webkit",
+      "d": "hard",
+      "flux": {
+        "n": 813,
+        "t": 774,
+        "m": 472,
+        "s": 387,
+        "f1": 59.483
+      },
+      "network": {
+        "n": 813,
+        "t": 663,
+        "m": 498,
+        "s": 361,
+        "f1": 67.48
+      },
+      "hit": 402,
+      "shared": 510,
+      "deltaF": 0,
+      "deltaN": 0,
+      "deltaH": 0
+    },
+    {
+      "song": "little-town",
+      "arm": "legacy",
+      "engine": "webkit",
+      "d": "expert",
+      "flux": {
+        "n": 959,
+        "t": 774,
+        "m": 499,
+        "s": 406,
+        "f1": 57.588
+      },
+      "network": {
+        "n": 959,
+        "t": 663,
+        "m": 530,
+        "s": 385,
+        "f1": 65.351
+      },
+      "hit": 422,
+      "shared": 510,
+      "deltaF": 0,
+      "deltaN": 0,
+      "deltaH": 0
+    },
+    {
+      "song": "little-town",
+      "arm": "shelf",
+      "engine": "chromium",
+      "d": "hard",
+      "flux": {
+        "n": 794,
+        "t": 774,
+        "m": 472,
+        "s": 389,
+        "f1": 60.204
+      },
+      "network": {
+        "n": 794,
+        "t": 663,
+        "m": 491,
+        "s": 367,
+        "f1": 67.399
+      },
+      "hit": 402,
+      "shared": 510,
+      "deltaF": 2.376,
+      "deltaN": 1.275,
+      "deltaH": 6
+    },
+    {
+      "song": "little-town",
+      "arm": "shelf",
+      "engine": "chromium",
+      "d": "expert",
+      "flux": {
+        "n": 937,
+        "t": 774,
+        "m": 499,
+        "s": 406,
+        "f1": 58.328
+      },
+      "network": {
+        "n": 937,
+        "t": 663,
+        "m": 524,
+        "s": 388,
+        "f1": 65.5
+      },
+      "hit": 417,
+      "shared": 510,
+      "deltaF": 2.129,
+      "deltaN": 1.599,
+      "deltaH": 5
+    },
+    {
+      "song": "little-town",
+      "arm": "shelf",
+      "engine": "firefox",
+      "d": "hard",
+      "flux": {
+        "n": 794,
+        "t": 774,
+        "m": 472,
+        "s": 389,
+        "f1": 60.204
+      },
+      "network": {
+        "n": 794,
+        "t": 663,
+        "m": 491,
+        "s": 367,
+        "f1": 67.399
+      },
+      "hit": 402,
+      "shared": 510,
+      "deltaF": 2.342,
+      "deltaN": 1.273,
+      "deltaH": 4
+    },
+    {
+      "song": "little-town",
+      "arm": "shelf",
+      "engine": "firefox",
+      "d": "expert",
+      "flux": {
+        "n": 937,
+        "t": 774,
+        "m": 499,
+        "s": 406,
+        "f1": 58.328
+      },
+      "network": {
+        "n": 937,
+        "t": 663,
+        "m": 524,
+        "s": 388,
+        "f1": 65.5
+      },
+      "hit": 417,
+      "shared": 510,
+      "deltaF": 2.452,
+      "deltaN": 1.623,
+      "deltaH": 3
+    },
+    {
+      "song": "little-town",
+      "arm": "shelf",
+      "engine": "webkit",
+      "d": "hard",
+      "flux": {
+        "n": 794,
+        "t": 774,
+        "m": 472,
+        "s": 389,
+        "f1": 60.204
+      },
+      "network": {
+        "n": 794,
+        "t": 663,
+        "m": 491,
+        "s": 367,
+        "f1": 67.399
+      },
+      "hit": 402,
+      "shared": 510,
+      "deltaF": 0.721,
+      "deltaN": -0.081,
+      "deltaH": 0
+    },
+    {
+      "song": "little-town",
+      "arm": "shelf",
+      "engine": "webkit",
+      "d": "expert",
+      "flux": {
+        "n": 938,
+        "t": 774,
+        "m": 500,
+        "s": 407,
+        "f1": 58.411
+      },
+      "network": {
+        "n": 938,
+        "t": 663,
+        "m": 525,
+        "s": 389,
+        "f1": 65.584
+      },
+      "hit": 418,
+      "shared": 510,
+      "deltaF": 0.823,
+      "deltaN": 0.233,
+      "deltaH": -4
+    },
+    {
+      "song": "little-town",
+      "arm": "compact",
+      "engine": "chromium",
+      "d": "hard",
+      "flux": {
+        "n": 807,
+        "t": 774,
+        "m": 478,
+        "s": 391,
+        "f1": 60.468
+      },
+      "network": {
+        "n": 807,
+        "t": 663,
+        "m": 495,
+        "s": 369,
+        "f1": 67.347
+      },
+      "hit": 406,
+      "shared": 510,
+      "deltaF": 2.64,
+      "deltaN": 1.223,
+      "deltaH": 10
+    },
+    {
+      "song": "little-town",
+      "arm": "compact",
+      "engine": "chromium",
+      "d": "expert",
+      "flux": {
+        "n": 945,
+        "t": 774,
+        "m": 505,
+        "s": 407,
+        "f1": 58.755
+      },
+      "network": {
+        "n": 945,
+        "t": 663,
+        "m": 527,
+        "s": 390,
+        "f1": 65.547
+      },
+      "hit": 420,
+      "shared": 510,
+      "deltaF": 2.556,
+      "deltaN": 1.646,
+      "deltaH": 8
+    },
+    {
+      "song": "little-town",
+      "arm": "compact",
+      "engine": "firefox",
+      "d": "hard",
+      "flux": {
+        "n": 799,
+        "t": 774,
+        "m": 477,
+        "s": 391,
+        "f1": 60.648
+      },
+      "network": {
+        "n": 799,
+        "t": 663,
+        "m": 492,
+        "s": 368,
+        "f1": 67.305
+      },
+      "hit": 404,
+      "shared": 510,
+      "deltaF": 2.786,
+      "deltaN": 1.179,
+      "deltaH": 6
+    },
+    {
+      "song": "little-town",
+      "arm": "compact",
+      "engine": "firefox",
+      "d": "expert",
+      "flux": {
+        "n": 924,
+        "t": 774,
+        "m": 498,
+        "s": 405,
+        "f1": 58.657
+      },
+      "network": {
+        "n": 924,
+        "t": 663,
+        "m": 524,
+        "s": 390,
+        "f1": 66.037
+      },
+      "hit": 417,
+      "shared": 510,
+      "deltaF": 2.781,
+      "deltaN": 2.16,
+      "deltaH": 3
+    },
+    {
+      "song": "little-town",
+      "arm": "compact",
+      "engine": "webkit",
+      "d": "hard",
+      "flux": {
+        "n": 807,
+        "t": 774,
+        "m": 475,
+        "s": 390,
+        "f1": 60.089
+      },
+      "network": {
+        "n": 807,
+        "t": 663,
+        "m": 496,
+        "s": 369,
+        "f1": 67.483
+      },
+      "hit": 406,
+      "shared": 510,
+      "deltaF": 0.606,
+      "deltaN": 0.003,
+      "deltaH": 4
+    },
+    {
+      "song": "little-town",
+      "arm": "compact",
+      "engine": "webkit",
+      "d": "expert",
+      "flux": {
+        "n": 952,
+        "t": 774,
+        "m": 502,
+        "s": 407,
+        "f1": 58.169
+      },
+      "network": {
+        "n": 952,
+        "t": 663,
+        "m": 527,
+        "s": 396,
+        "f1": 65.263
+      },
+      "hit": 420,
+      "shared": 510,
+      "deltaF": 0.581,
+      "deltaN": -0.088,
+      "deltaH": -2
+    },
+    {
+      "song": "mutilator",
+      "arm": "legacy",
+      "engine": "chromium",
+      "d": "hard",
+      "flux": {
+        "n": 1014,
+        "t": 1118,
+        "m": 726,
+        "s": 613,
+        "f1": 68.105
+      },
+      "network": {
+        "n": 1014,
+        "t": 745,
+        "m": 540,
+        "s": 487,
+        "f1": 61.399
+      },
+      "hit": 482,
+      "shared": 587,
+      "deltaF": 0,
+      "deltaN": 0,
+      "deltaH": 0
+    },
+    {
+      "song": "mutilator",
+      "arm": "legacy",
+      "engine": "chromium",
+      "d": "expert",
+      "flux": {
+        "n": 1346,
+        "t": 1118,
+        "m": 815,
+        "s": 658,
+        "f1": 66.153
+      },
+      "network": {
+        "n": 1346,
+        "t": 745,
+        "m": 612,
+        "s": 533,
+        "f1": 58.537
+      },
+      "hit": 514,
+      "shared": 587,
+      "deltaF": 0,
+      "deltaN": 0,
+      "deltaH": 0
+    },
+    {
+      "song": "mutilator",
+      "arm": "legacy",
+      "engine": "firefox",
+      "d": "hard",
+      "flux": {
+        "n": 1021,
+        "t": 1118,
+        "m": 760,
+        "s": 644,
+        "f1": 71.061
+      },
+      "network": {
+        "n": 1021,
+        "t": 745,
+        "m": 545,
+        "s": 484,
+        "f1": 61.721
+      },
+      "hit": 485,
+      "shared": 587,
+      "deltaF": 0,
+      "deltaN": 0,
+      "deltaH": 0
+    },
+    {
+      "song": "mutilator",
+      "arm": "legacy",
+      "engine": "firefox",
+      "d": "expert",
+      "flux": {
+        "n": 1337,
+        "t": 1118,
+        "m": 825,
+        "s": 664,
+        "f1": 67.21
+      },
+      "network": {
+        "n": 1337,
+        "t": 745,
+        "m": 608,
+        "s": 521,
+        "f1": 58.405
+      },
+      "hit": 502,
+      "shared": 587,
+      "deltaF": 0,
+      "deltaN": 0,
+      "deltaH": 0
+    },
+    {
+      "song": "mutilator",
+      "arm": "legacy",
+      "engine": "webkit",
+      "d": "hard",
+      "flux": {
+        "n": 1004,
+        "t": 1118,
+        "m": 733,
+        "s": 637,
+        "f1": 69.086
+      },
+      "network": {
+        "n": 1004,
+        "t": 745,
+        "m": 544,
+        "s": 477,
+        "f1": 62.207
+      },
+      "hit": 485,
+      "shared": 587,
+      "deltaF": 0,
+      "deltaN": 0,
+      "deltaH": 0
+    },
+    {
+      "song": "mutilator",
+      "arm": "legacy",
+      "engine": "webkit",
+      "d": "expert",
+      "flux": {
+        "n": 1315,
+        "t": 1118,
+        "m": 801,
+        "s": 652,
+        "f1": 65.845
+      },
+      "network": {
+        "n": 1315,
+        "t": 745,
+        "m": 608,
+        "s": 528,
+        "f1": 59.029
+      },
+      "hit": 504,
+      "shared": 587,
+      "deltaF": 0,
+      "deltaN": 0,
+      "deltaH": 0
+    },
+    {
+      "song": "mutilator",
+      "arm": "shelf",
+      "engine": "chromium",
+      "d": "hard",
+      "flux": {
+        "n": 1036,
+        "t": 1118,
+        "m": 787,
+        "s": 675,
+        "f1": 73.073
+      },
+      "network": {
+        "n": 1036,
+        "t": 745,
+        "m": 563,
+        "s": 503,
+        "f1": 63.223
+      },
+      "hit": 514,
+      "shared": 587,
+      "deltaF": 4.968,
+      "deltaN": 1.824,
+      "deltaH": 32
+    },
+    {
+      "song": "mutilator",
+      "arm": "shelf",
+      "engine": "chromium",
+      "d": "expert",
+      "flux": {
+        "n": 1368,
+        "t": 1118,
+        "m": 849,
+        "s": 703,
+        "f1": 68.302
+      },
+      "network": {
+        "n": 1368,
+        "t": 745,
+        "m": 632,
+        "s": 553,
+        "f1": 59.82
+      },
+      "hit": 532,
+      "shared": 587,
+      "deltaF": 2.149,
+      "deltaN": 1.283,
+      "deltaH": 18
+    },
+    {
+      "song": "mutilator",
+      "arm": "shelf",
+      "engine": "firefox",
+      "d": "hard",
+      "flux": {
+        "n": 1036,
+        "t": 1118,
+        "m": 787,
+        "s": 675,
+        "f1": 73.073
+      },
+      "network": {
+        "n": 1036,
+        "t": 745,
+        "m": 563,
+        "s": 503,
+        "f1": 63.223
+      },
+      "hit": 514,
+      "shared": 587,
+      "deltaF": 2.012,
+      "deltaN": 1.502,
+      "deltaH": 29
+    },
+    {
+      "song": "mutilator",
+      "arm": "shelf",
+      "engine": "firefox",
+      "d": "expert",
+      "flux": {
+        "n": 1368,
+        "t": 1118,
+        "m": 849,
+        "s": 703,
+        "f1": 68.302
+      },
+      "network": {
+        "n": 1368,
+        "t": 745,
+        "m": 632,
+        "s": 553,
+        "f1": 59.82
+      },
+      "hit": 532,
+      "shared": 587,
+      "deltaF": 1.092,
+      "deltaN": 1.415,
+      "deltaH": 30
+    },
+    {
+      "song": "mutilator",
+      "arm": "shelf",
+      "engine": "webkit",
+      "d": "hard",
+      "flux": {
+        "n": 1036,
+        "t": 1118,
+        "m": 787,
+        "s": 675,
+        "f1": 73.073
+      },
+      "network": {
+        "n": 1036,
+        "t": 745,
+        "m": 563,
+        "s": 503,
+        "f1": 63.223
+      },
+      "hit": 514,
+      "shared": 587,
+      "deltaF": 3.987,
+      "deltaN": 1.016,
+      "deltaH": 29
+    },
+    {
+      "song": "mutilator",
+      "arm": "shelf",
+      "engine": "webkit",
+      "d": "expert",
+      "flux": {
+        "n": 1368,
+        "t": 1118,
+        "m": 849,
+        "s": 703,
+        "f1": 68.302
+      },
+      "network": {
+        "n": 1368,
+        "t": 745,
+        "m": 632,
+        "s": 553,
+        "f1": 59.82
+      },
+      "hit": 532,
+      "shared": 587,
+      "deltaF": 2.457,
+      "deltaN": 0.791,
+      "deltaH": 28
+    },
+    {
+      "song": "mutilator",
+      "arm": "compact",
+      "engine": "chromium",
+      "d": "hard",
+      "flux": {
+        "n": 1032,
+        "t": 1118,
+        "m": 783,
+        "s": 672,
+        "f1": 72.837
+      },
+      "network": {
+        "n": 1032,
+        "t": 745,
+        "m": 564,
+        "s": 504,
+        "f1": 63.478
+      },
+      "hit": 515,
+      "shared": 587,
+      "deltaF": 4.732,
+      "deltaN": 2.079,
+      "deltaH": 33
+    },
+    {
+      "song": "mutilator",
+      "arm": "compact",
+      "engine": "chromium",
+      "d": "expert",
+      "flux": {
+        "n": 1366,
+        "t": 1118,
+        "m": 847,
+        "s": 701,
+        "f1": 68.196
+      },
+      "network": {
+        "n": 1366,
+        "t": 745,
+        "m": 633,
+        "s": 554,
+        "f1": 59.972
+      },
+      "hit": 532,
+      "shared": 587,
+      "deltaF": 2.043,
+      "deltaN": 1.435,
+      "deltaH": 18
+    },
+    {
+      "song": "mutilator",
+      "arm": "compact",
+      "engine": "firefox",
+      "d": "hard",
+      "flux": {
+        "n": 1036,
+        "t": 1118,
+        "m": 787,
+        "s": 675,
+        "f1": 73.073
+      },
+      "network": {
+        "n": 1036,
+        "t": 745,
+        "m": 563,
+        "s": 503,
+        "f1": 63.223
+      },
+      "hit": 514,
+      "shared": 587,
+      "deltaF": 2.012,
+      "deltaN": 1.502,
+      "deltaH": 29
+    },
+    {
+      "song": "mutilator",
+      "arm": "compact",
+      "engine": "firefox",
+      "d": "expert",
+      "flux": {
+        "n": 1369,
+        "t": 1118,
+        "m": 849,
+        "s": 703,
+        "f1": 68.275
+      },
+      "network": {
+        "n": 1369,
+        "t": 745,
+        "m": 632,
+        "s": 553,
+        "f1": 59.792
+      },
+      "hit": 532,
+      "shared": 587,
+      "deltaF": 1.065,
+      "deltaN": 1.387,
+      "deltaH": 30
+    },
+    {
+      "song": "mutilator",
+      "arm": "compact",
+      "engine": "webkit",
+      "d": "hard",
+      "flux": {
+        "n": 1046,
+        "t": 1118,
+        "m": 780,
+        "s": 663,
+        "f1": 72.089
+      },
+      "network": {
+        "n": 1046,
+        "t": 745,
+        "m": 564,
+        "s": 503,
+        "f1": 62.982
+      },
+      "hit": 510,
+      "shared": 587,
+      "deltaF": 3.003,
+      "deltaN": 0.775,
+      "deltaH": 25
+    },
+    {
+      "song": "mutilator",
+      "arm": "compact",
+      "engine": "webkit",
+      "d": "expert",
+      "flux": {
+        "n": 1368,
+        "t": 1118,
+        "m": 848,
+        "s": 694,
+        "f1": 68.222
+      },
+      "network": {
+        "n": 1368,
+        "t": 745,
+        "m": 621,
+        "s": 540,
+        "f1": 58.779
+      },
+      "hit": 526,
+      "shared": 587,
+      "deltaF": 2.377,
+      "deltaN": -0.25,
+      "deltaH": 22
+    }
+  ]
+}
