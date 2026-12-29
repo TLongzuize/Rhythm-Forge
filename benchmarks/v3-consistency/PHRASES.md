@@ -1,0 +1,9 @@
+# Phrasing test before new voicing experiments
+
+Continue the [music](MUSICAL-CRITERIA.md), [continuity](CONTINUITY.md) and [audio](PROTOCOL.md) protocols after focus-1. Much of the remaining problem involves choosing which sound to play. A sum of positive note rewards may split one drum entrance into a quick pair or fill the decay between attacks. Equally, playing every onset from a machine detector would erase useful quieter motifs, harmonies and intentional rests.
+
+Evaluate a different choice between existing gestures separately from any extra recovery pass. Keep focus-1 as a fixed control. Compare its strong-hit counts, strict counts, unsupported (over 40 ms from **both** references), unmatched and joint counts, not just F1 or chart size. Do not accept a strategy which simply drops notes until precision goes up. Require the following in addition to the existing ceilings.
+
+- Pooled Hard/Expert on 30 matched PCM recordings must improve on both F1 scores at 25 ms and retain at least the same total number of joint hits as focus-1. Keep the losses of raw matches, if any, within 0.25% of focus-1 per detector. Show the strict 10 ms results. Avoid any new loss of paired hits on either owner passage.
+- Do not use filename, song, device, or label knowledge in the musical decision. Restrict a voice change to measured accents and their competition. Keep synthetic entrances, muted gaps and held melodic lines. Check rises in adjacent jacks, high peak loads and new rests. Compare Hard and Expert shapes after matching heads in time. Recheck independent human onset annotations and review the worst individual songs.
+- Do not count a change in audio origin or a lowered import level as a musical gain. Apply the same reserved sets after freeze and report the raw results, including regressions. Keep the player-facing threshold for Stable unchanged.
