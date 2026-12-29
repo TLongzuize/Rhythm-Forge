@@ -91,7 +91,7 @@ def record(page, env):
                 await Promise.race([a.play(), new Promise((_,fail)=>setTimeout(()=>fail(Error('play')),6000))]);
                 const points=[];
                 const read=window.clockReaders?.();
-                const timer=setInterval(()=>points.push([Date.now(),a.currentTime,...(read?.() || [])]),10);
+                const timer=setInterval(()=>points.push([Date.now(),a.currentTime,a.readyState,...(read?.() || [])]),10);
                 await new Promise(r=>setTimeout(r,2200));
                 clearInterval(timer);
                 a.pause();
@@ -147,15 +147,15 @@ def measure(ref, samples, chunks, log):
         longest = np.diff(np.r_[-1, nonzero, len(x)]).max() - 1
         row = dict(mediaSeconds=round(float(ct), 5), correlation=round(score, 4),
                    clockMinusSignalMs=error(ct * 1000), zeroRunMs=round(float(longest * 1000 / RATE), 2))
-        if log.shape[1] == 5:
-            legacy, v3, latency = [np.interp(t, log[:, 0], col) for col in log[:, 2:].T]
+        if log.shape[1] == 6:
+            legacy, v3, latency = [np.interp(t, log[:, 0], col) for col in log[:, 3:].T]
             row.update(legacyMinusSignalMs=error(legacy), v3MinusSignalMs=error(v3),
                        contextLatencyMs=round(float(latency), 2))
         results.append(row)
     return results
 
 
-def run(path, engine, points, pcm_control=False, gapless=False, game_clock=False, production_only=False):
+def run(path, engine, points, pcm_control=False, gapless=False, game_clock=False, production_only=False, trace=False):
     playback = Path('src/v3/playback.js').read_text().splitlines()
     assert playback[0].endswith("from './mp3.js';")
     source = Path('src/v3/mp3.js').read_text() + '\n'.join(playback[1:])
@@ -246,6 +246,9 @@ def run(path, engine, points, pcm_control=False, gapless=False, game_clock=False
                         result['maxMonitorGapMs'] = round(float(np.diff(chunks[:, 0]).max()), 2)
                         result['maxTickGapMs'] = round(float(np.diff(log[:, 0]).max()), 2)
                         result['samples'] = measure(ref, samples, chunks, log)
+                        if trace:
+                            result['frames'] = [[int(t - log[0, 0]), round(float((ct - seek) * 1000), 3), int(ready)]
+                                                for t, ct, ready in log[:, :3]]
                     except (Error, RuntimeError) as exc:
                         result = dict(seek=seek, enabled=enabled, error=str(exc).splitlines()[0])
                     page.close()
@@ -261,6 +264,8 @@ if __name__ == '__main__':
     parser.add_argument('engine', choices=('chromium', 'firefox', 'webkit'))
     parser.add_argument('file', type=Path)
     parser.add_argument('seconds', type=int, nargs='*', default=[0, 200, 216, 330])
+    parser.add_argument('--trace', action='store_true',
+                        help='Include numeric [elapsedMs, positionFromSeekMs, readyState] reads, no audio')
     parser.add_argument('--game-clock', action='store_true',
                         help='Compare legacy and V3 songMs at zero offset on the same playback')
     arms = parser.add_mutually_exclusive_group()
@@ -270,7 +275,8 @@ if __name__ == '__main__':
     parser.add_argument('--gapless', action='store_true',
                         help='Use the verified MPEG clock for the V3 arm and PCM control')
     args = parser.parse_args()
-    rows = run(args.file, args.engine, args.seconds, args.pcm_control, args.gapless, args.game_clock, args.production_only)
+    rows = run(args.file, args.engine, args.seconds, args.pcm_control, args.gapless,
+               args.game_clock, args.production_only, args.trace)
     if any(row['enabled'] and ('error' in row or abs(row['duration']-row['expected']) > (.003 if args.gapless else .15) or
            any(s['clockMinusSignalMs'] is None or abs(s['clockMinusSignalMs']) > 100 or
                (args.game_clock and (s.get('v3MinusSignalMs') is None or abs(s['v3MinusSignalMs']) > 100))
