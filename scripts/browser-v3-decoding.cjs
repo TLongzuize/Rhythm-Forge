@@ -33,6 +33,7 @@ const pcm = execFileSync(
 const mix = new Float32Array(pcm.buffer, pcm.byteOffset, pcm.length / 4);
 
 async function run() {
+  const { inspectV3Mp3, mp3Window, V3_MP3_CLOCK } = await import('../src/v3/mp3.js');
   const { compareAttacks, matchAttacks } = await import('./onset-matching.mjs');
   const browser = await playwright[engine].launchPersistentContext('', {
     viewport: { width: 1280, height: 800 },
@@ -46,6 +47,8 @@ async function run() {
       assert.equal(engine, 'chromium');
       const cdp = await browser.newCDPSession(page);
       await cdp.send('Emulation.setCPUThrottlingRate', { rate: 3 });
+    }
+    if (mode === 'throttled' || mode === 'compact') {
       await page.addInitScript(() =>
         Object.defineProperty(navigator, 'hardwareConcurrency', { get: () => 4 })
       );
@@ -107,6 +110,22 @@ async function run() {
     }, basename(file));
     assert.equal(charts.length, 4);
     assert(progress.some((n) => n > 0 && n < 100));
+    const compact = charts[0].generator.resourceClass === 'compact';
+    if (mode === 'throttled' || mode === 'compact') assert(compact);
+    assert(progress.includes(12), 'Native analysis never started');
+    if (!first && compact) assert(progress.some(p => p > 0 && p < 12), 'Expected bounded decode');
+
+    const saved = charts.map(({ generator, metadata, notes }) => {
+      assert.equal(generator.audioClock, V3_MP3_CLOCK);
+      assert(Math.abs(metadata.audioDurationMs - mix.length / 22.05) <= 1);
+      return {
+        difficulty: metadata.difficulty,
+        durationMs: metadata.audioDurationMs,
+        clock: generator.audioClock || 'decoder',
+        seed: generator.seed,
+        notesHash: sha(JSON.stringify(notes))
+      };
+    });
     const results = [];
     for (const chart of charts.slice(2)) {
       assert.equal(chart.generator.compositionRevision, 'focus-1');
@@ -140,6 +159,9 @@ async function run() {
       const mono = rendered.getChannelData(0);
       return {
         duration: audio.duration,
+        length: audio.length,
+        numberOfChannels: audio.numberOfChannels,
+        sampleRate: audio.sampleRate,
         points: reference.map(({ t, ref }) => {
           let best = -1,
             lag;
@@ -168,7 +190,14 @@ async function run() {
     assert(alignment.points.every((p) => p.correlation > 0.8));
     assert(Math.max(...delays) - Math.min(...delays) <= 2);
     // Diagnostic only. No fitted offset, no change to the raw scores.
-    const lagMs = (delays[0] * 1000) / 22050;
+    alignment.rawLagMs = (delays[0] * 1000) / 22050;
+    const region = mp3Window(inspectV3Mp3(readFileSync(file)), alignment);
+    assert(region, 'Unrecognized control decode length');
+    // Raw Web Audio can include priming samples. Check the measured lag
+    // against the file header before computing the residual diagnostic.
+    assert(delays.every(n => Math.abs(n - region.start) <= 2));
+    alignment.trimmedSamples = region.start;
+    const lagMs = (delays[0] - region.start) / 22.05;
     for (const row of results) {
       const chart = charts.find((c) => c.metadata.difficulty === row.difficulty);
       const heads = [
@@ -259,14 +288,15 @@ async function run() {
       window.mediaTrace.map(([event, , duration, , code]) => [event, duration, code])
     );
     playback.startMs = Math.round(performance.now() - startPlay);
-    assert(Math.abs(playback.duration - alignment.duration) < 0.15, JSON.stringify(playback));
+    const expected = mix.length / 22050;
+    assert(Math.abs(playback.duration - expected) < 0.003, JSON.stringify(playback));
     if (engine === 'webkit' && process.platform === 'linux')
       assert.equal(playback.mediaType, 'audio/wav', 'V3 MP3 seek-safe playback');
     if (playback.mediaType !== 'audio/wav') assert.equal(playback.bytes, playback.originalSize);
     assert.deepEqual(errors, []);
     console.log(
       JSON.stringify(
-        { engine, mode: mode || 'standard', elapsedMs, progress, alignment, playback, results },
+        { engine, mode: mode || 'standard', elapsedMs, progress, alignment, saved, playback, results },
         null,
         2
       )

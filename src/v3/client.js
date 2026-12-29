@@ -1,7 +1,9 @@
+import { inspectV3Mp3, mp3Window, nativeDecodeMode, decodeMp3Blocks, V3_MP3_CLOCK } from './mp3.js';
 import { playbackCorrection, installPlaybackWave } from './playback.js';
 
 let cachedSource = null,
   cachedAnalysis = null,
+  cachedPolicy = null,
   decodeQueue = Promise.resolve();
 
 // Both generation and the exceptional playback repair can require a full
@@ -12,8 +14,8 @@ function enqueueDecode(decode) {
   return task;
 }
 
-export async function prepareV3Playback(media, file, durationMs, signal, install) {
-  const wave = await playbackCorrection(media, file, durationMs, signal, enqueueDecode);
+export async function prepareV3Playback(media, file, durationMs, signal, install, clock) {
+  const wave = await playbackCorrection(media, file, durationMs, signal, enqueueDecode, clock);
   if (wave && install) await installPlaybackWave(media, wave, signal, install);
   return wave;
 }
@@ -26,28 +28,49 @@ function checkV3Abort(signal) {
   if (signal.aborted) throw signal.reason || Error('V3 generation cancelled.');
 }
 
-async function decodeV3(file, signal, compact) {
+async function decodeV3(file, signal, compact, native, progress) {
   const Offline = globalThis.OfflineAudioContext || globalThis.webkitOfflineAudioContext;
   if (!Offline) throw Error('V3 requires a browser with offline Web Audio decoding.');
   if (!file?.size || file.size > (compact ? 64 : 192) * 1024 * 1024)
     throw Error('This audio file exceeds the V3 decode budget or is empty.');
   const bytes = await file.arrayBuffer();
   checkV3Abort(signal);
-  const decoder = new Offline(1, 1, 22050);
+  const budget = (compact ? 128 : 384) * 1024 * 1024;
+  const meta = native && file.size <= 32 * 1024 * 1024 ? inspectV3Mp3(bytes, true) : undefined;
+  const mode = nativeDecodeMode(meta, compact);
+  const rate = mode ? meta.rate : 22050;
   let audio;
   try {
+    const decoder = new Offline(1, 1, rate);
+    if (mode === 'blocks') {
+      const mono = await decodeMp3Blocks(bytes, meta, decoder, signal, progress);
+      if (!mono) return null;
+      return {
+        samples: mono.buffer, sampleRate: rate, audioClock: V3_MP3_CLOCK,
+        region: { start: meta.lead, length: meta.length }
+      };
+    }
     audio = await decoder.decodeAudioData(bytes);
   } catch (cause) {
+    checkV3Abort(signal);
+    if (mode) return null;
     throw Error('V3 could not decode this audio. Check the file or re-export it as WAV.', { cause });
   }
   checkV3Abort(signal);
   if (
     audio.duration > (compact ? 900 : 1800) ||
-    audio.length * audio.numberOfChannels * 4 > (compact ? 128 : 384) * 1024 * 1024
+    audio.length * audio.numberOfChannels * 4 > budget
   )
     throw Error('The decoded song exceeds the V3 memory budget on this device.');
-  // Web Audio performs resampling and speaker downmix outside the UI JS loop.
-  if (audio.numberOfChannels === 1) return audio.getChannelData(0);
+  const region = mode && audio.sampleRate === rate && mp3Window(meta, audio);
+  // A platform may use a different MP3 priming policy. Do not guess.
+  if (mode && !region) return null;
+  const result = samples => ({
+    samples: samples.buffer,
+    sampleRate: rate,
+    ...(region ? { region, audioClock: V3_MP3_CLOCK } : {}),
+  });
+  if (audio.numberOfChannels === 1) return result(audio.getChannelData(0));
   const mixer = new Offline(1, audio.length, audio.sampleRate);
   const source = mixer.createBufferSource();
   source.buffer = audio;
@@ -68,9 +91,9 @@ async function decodeV3(file, signal, compact) {
       rightPower += right[i]*right[i];
     }
     if (mixPower < .015*Math.max(leftPower,rightPower))
-      return leftPower >= rightPower ? left : right;
+      return result(leftPower >= rightPower ? left : right);
   }
-  return mono;
+  return result(mono);
 }
 
 export async function runV3(file, title, opts, signal, onProgress = () => {}, sourceKey = file) {
@@ -78,6 +101,8 @@ export async function runV3(file, title, opts, signal, onProgress = () => {}, so
   if (typeof Worker === 'undefined') throw Error('V3 requires Web Workers. Choose V1 or V2 in this browser.');
   const compact =
     (globalThis.navigator?.deviceMemory ?? 8) <= 4 || (globalThis.navigator?.hardwareConcurrency ?? 8) <= 4;
+  const native = !opts?.compositionRevision || opts.compositionRevision === 'focus-1';
+  const policy = (native ? V3_MP3_CLOCK : 'legacy') + (compact ? '.compact' : '.standard');
   const worker = makeV3Worker();
   return new Promise((resolve, reject) => {
     let finished = false;
@@ -106,23 +131,25 @@ export async function runV3(file, title, opts, signal, onProgress = () => {}, so
       if (data.analysis) {
         cachedSource = sourceKey;
         cachedAnalysis = data.analysis;
+        cachedPolicy = policy;
       }
       finish(data.results);
     };
     (async () => {
       const job = { title, opts: { ...opts, resourceClass: compact ? 'compact' : 'standard' } };
-      if (cachedSource === sourceKey && cachedAnalysis) job.analysis = cachedAnalysis;
+      if (cachedSource === sourceKey && cachedPolicy === policy && cachedAnalysis) job.analysis = cachedAnalysis;
       else {
         // Native decode cannot be interrupted. Serialize retries and discard a
         // cancelled decode before any features are extracted or results applied.
-        const decoded = enqueueDecode(() => {
+        const decoded = enqueueDecode(async () => {
           checkV3Abort(signal);
           if (finished) throw Error('V3 worker closed before audio decode.');
-          return decodeV3(file, signal, compact);
+          const result = await decodeV3(file, signal, compact, native, onProgress);
+          if (result) return result;
+          checkV3Abort(signal);
+          return decodeV3(file, signal, compact, false, onProgress);
         });
-        const samples = await decoded;
-        job.samples = samples.buffer;
-        job.sampleRate = 22050;
+        Object.assign(job, await decoded);
       }
       checkV3Abort(signal);
       if (!finished) worker.postMessage(job, job.samples ? [job.samples] : []);

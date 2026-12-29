@@ -1,3 +1,5 @@
+import { inspectV3Mp3, mp3Window, V3_MP3_CLOCK } from './mp3.js';
+
 // A media demuxer can include a large ID3 picture in its duration estimate
 // or seek into unrelated MP3 frames. Chart times use the Web Audio decoder.
 // Keep the original bytes for persistence, hashing and future analysis.
@@ -34,11 +36,12 @@ function mediaDuration(media, signal, expectedSrc = media.src) {
 
 // Produce 16-bit PCM in short blocks so the loader remains cancellable.
 // Never place a whole recording in an array of JS numbers.
-export async function playbackWave(audio, signal) {
+export async function playbackWave(audio, signal, { start = 0, length = audio.length } = {}) {
   const channels = audio.numberOfChannels;
   if (channels !== 1 && channels !== 2) throw Error('Unsupported playback channel count');
-  const tracks = Array.from({ length: channels }, (_, i) => audio.getChannelData(i));
-  const bytes = audio.length * channels * 2;
+  if (start < 0 || length <= 0 || start + length > audio.length) throw Error('Invalid playback region');
+  const tracks = Array.from({ length: channels }, (_, i) => audio.getChannelData(i).subarray(start, start + length));
+  const bytes = length * channels * 2;
   const header = new DataView(new ArrayBuffer(44));
   header.setUint32(0, 0x52494646); // RIFF
   header.setUint32(4, 36 + bytes, true);
@@ -55,9 +58,9 @@ export async function playbackWave(audio, signal) {
   header.setUint32(36, 0x64617461); // data
   const parts = [header];
   let last = performance.now();
-  for (let i = 0; i < audio.length; i += 32768) {
+  for (let i = 0; i < length; i += 32768) {
     signal.throwIfAborted();
-    const end = Math.min(i + 32768, audio.length);
+    const end = Math.min(i + 32768, length);
     const block = new DataView(new ArrayBuffer((end - i) * channels * 2));
     let cursor = 0;
     for (let j = i; j < end; j++) {
@@ -85,14 +88,17 @@ export function unreliableMp3Seeks(platform = globalThis.navigator) {
   return /^Linux\b/.test(platform?.platform ?? '') && platform?.vendor === 'Apple Computer, Inc.';
 }
 
-export async function playbackCorrection(media, file, durationMs, signal, enqueue) {
+export async function playbackCorrection(media, file, durationMs, signal, enqueue, clock) {
   signal.throwIfAborted();
   const observed = unreliableMp3Seeks() ? null : await mediaDuration(media, signal);
   signal.throwIfAborted();
   // Ordinary encoder padding is much smaller. Do not infer an offset from
   // the duration, and never rewrite a chart on the basis of a file header.
   // A valid V3 file which the media element cannot open also needs repair.
-  if (observed && Math.abs(observed - durationMs) <= 150) return null;
+  const gapless = clock === V3_MP3_CLOCK;
+  // For a normalized chart even a frame of priming matters. Duration
+  // disagreement requests a checked re-decode, never a timing offset.
+  if (observed && Math.abs(observed - durationMs) <= (gapless ? 2 : 150)) return null;
   return enqueue(async () => {
     signal.throwIfAborted();
     const Offline = globalThis.OfflineAudioContext || globalThis.webkitOfflineAudioContext;
@@ -104,14 +110,16 @@ export async function playbackCorrection(media, file, durationMs, signal, enqueu
       throw Error('Playback conversion exceeds budget');
     const data = await file.arrayBuffer();
     signal.throwIfAborted();
+    const meta = gapless ? inspectV3Mp3(data) : undefined;
+    if (gapless && !meta) throw Error('Original gapless recording required');
     const audio = await new Offline(1, 1, rate).decodeAudioData(data);
     signal.throwIfAborted();
-    if (
-      audio.length * audio.numberOfChannels * 4 > budget ||
-      Math.abs(audio.duration * 1000 - durationMs) > 50
-    )
+    const region = mp3Window(meta, audio);
+    if (gapless && !region) throw Error('Unrecognized MP3 playback clock');
+    const ms = region ? region.length * 1000 / audio.sampleRate : audio.duration * 1000;
+    if (audio.length * audio.numberOfChannels * 4 > budget || Math.abs(ms - durationMs) > (gapless ? 2 : 50))
       throw Error('Recording duration differs from chart');
-    return playbackWave(audio, signal);
+    return playbackWave(audio, signal, region);
   });
 }
 

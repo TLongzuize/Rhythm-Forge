@@ -121,8 +121,10 @@ def measure(ref, samples, chunks, log):
     return results
 
 
-def run(path, engine, points, pcm_control=False):
-    source = Path('src/v3/playback.js').read_text()
+def run(path, engine, points, pcm_control=False, gapless=False):
+    playback = Path('src/v3/playback.js').read_text().splitlines()
+    assert playback[0].endswith("from './mp3.js';")
+    source = Path('src/v3/mp3.js').read_text() + '\n'.join(playback[1:])
     data = subprocess.check_output(['ffmpeg', '-v', 'error', '-i', str(path),
                                     '-ar', str(RATE), '-ac', '1', '-f', 'f32le', '-'])
     ref = np.frombuffer(data, '<f4')
@@ -138,12 +140,17 @@ def run(path, engine, points, pcm_control=False):
                     page.set_content('<input type="file">')
                     page.locator('input').set_input_files(path)
                     try:
-                        result = page.evaluate("""async ({enabled,seek,source})=>{
+                        result = page.evaluate("""async ({enabled,seek,source,gapless})=>{
                         const url=URL.createObjectURL(new Blob([source],{type:'text/javascript'}));
-                        const {playbackCorrection,playbackWave,installPlaybackWave}=await import(url);
+                        const {playbackCorrection,playbackWave,installPlaybackWave,
+                            inspectV3Mp3,mp3Window,V3_MP3_CLOCK}=await import(url);
                         const input=document.querySelector('input').files[0];
                         const file=new Blob([await input.arrayBuffer()],{type:'audio/mpeg'});
                         const audio=await new OfflineAudioContext(1,1,22050).decodeAudioData(await file.arrayBuffer());
+                        const meta=gapless && inspectV3Mp3(await file.arrayBuffer());
+                        const region=gapless && mp3Window(meta,audio);
+                        if(gapless && !region) throw Error('No verified MP3 window');
+                        const expected=gapless ? meta.length/meta.rate : audio.duration;
                         const a=window.a=document.body.appendChild(document.createElement('audio'));
                         a.preload='auto';
                         const events=[];
@@ -154,9 +161,9 @@ def run(path, engine, points, pcm_control=False):
                         const start=performance.now();
                         const signal=new AbortController().signal;
                         const wave=enabled==='pcm-control'
-                            ? await playbackWave(audio,signal)
-                            : enabled && await playbackCorrection(a,file,Math.round(audio.duration*1000),
-                                signal, fn=>fn());
+                            ? await playbackWave(audio,signal,region||undefined)
+                            : enabled && await playbackCorrection(a,file,Math.round(expected*1000),
+                                signal, fn=>fn(), gapless ? V3_MP3_CLOCK : undefined);
                         let attempts=0;
                         if(wave) await installPlaybackWave(a,wave,signal,blob=>{
                             const previous=a.src;
@@ -186,8 +193,8 @@ def run(path, engine, points, pcm_control=False):
                         });
                         if(Math.abs(seek-a.currentTime)>.25) throw Error('seek to wrong time');
                         return {enabled,seek,elapsedMs,attempts,waveBytes:wave?.size||0,duration:a.duration,
-                            decoded:audio.duration};
-                        }""", dict(enabled=enabled, seek=seek, source=source))
+                            decoded:audio.duration, expected, gapless};
+                        }""", dict(enabled=enabled, seek=seek, source=source, gapless=gapless))
                         result['samples'] = measure(ref, *record(page, env))
                     except (Error, RuntimeError) as exc:
                         result = dict(seek=seek, enabled=enabled, error=str(exc).splitlines()[0])
@@ -206,9 +213,11 @@ if __name__ == '__main__':
     parser.add_argument('seconds', type=int, nargs='*', default=[0, 200, 216, 330])
     parser.add_argument('--pcm-control', action='store_true',
                         help='Also play the decoded 22050 Hz PCM as WAV for comparison')
+    parser.add_argument('--gapless', action='store_true',
+                        help='Use the verified MPEG clock for the V3 arm and PCM control')
     args = parser.parse_args()
-    rows = run(args.file, args.engine, args.seconds, args.pcm_control)
-    if any(row['enabled'] and ('error' in row or abs(row['duration']-row['decoded']) > .15 or
+    rows = run(args.file, args.engine, args.seconds, args.pcm_control, args.gapless)
+    if any(row['enabled'] and ('error' in row or abs(row['duration']-row['expected']) > (.003 if args.gapless else .15) or
            any(s['clockMinusSignalMs'] is None or abs(s['clockMinusSignalMs']) > 100 for s in row['samples']))
            for row in rows):
         raise SystemExit('Failed to verify playback within 100 ms on the virtual sink')

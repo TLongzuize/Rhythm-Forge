@@ -1,3 +1,4 @@
+import { analyzeMp3Signal } from './resample.js';
 import { analyzeV3 } from './timeline.js';
 import { validateChart } from '../core.js';
 import { generateV3Set } from './engine.js';
@@ -5,10 +6,18 @@ import { generateV3Set } from './engine.js';
 self.onmessage = ({ data }) => {
   try {
     const progress = (value) => self.postMessage({ progress: value });
-    const analysis =
-      data.analysis ||
-      analyzeV3(new Float32Array(data.samples), data.sampleRate,
-        fraction => progress(20 + 55 * fraction), undefined, { ownsSamples:true });
+    let analysis = data.analysis;
+    if (!analysis) {
+      let samples = new Float32Array(data.samples), rate = data.sampleRate;
+      if (data.region) {
+        progress(12);
+        const { start, length } = data.region;
+        samples = analyzeMp3Signal(samples.subarray(start, start + length), rate);
+        rate = 22050;
+      }
+      analysis = analyzeV3(samples, rate, fraction => progress(20 + 55 * fraction), undefined, { ownsSamples:true });
+      if (data.region) analysis.audioClock = data.audioClock;
+    }
     progress(78);
     const opts = { ...data.opts };
     // Older clients may send an effort preference. The application worker
@@ -18,6 +27,7 @@ self.onmessage = ({ data }) => {
       progress(78 + 21 * fraction)
     );
     for (const { chart, diagnostics } of results) {
+      if (analysis.audioClock) chart.generator.audioClock = analysis.audioClock;
       if (!chart.notes.length) {
         throw Error(`V3 detected no playable notes for ${chart.metadata.difficulty}. Check for silent audio or choose a song with clearer attacks. Existing charts are preserved.`);
       }

@@ -1810,7 +1810,7 @@ function startGame(chart=state.chart,reset=true,autoplay=null,extras={}){
   prepareGameAudio(source);
   const file=state.audioFile;
   if(chart.generator?.engine!=='rf-v3'||source!==state.audioSrc||!file||
-     state.project?.packOrigin||!(/\.mp3$/i.test(file.name)||file.type==='audio/mpeg'))return;
+     state.project?.packOrigin||!(chart.generator.audioClock||/\.mp3$/i.test(file.name)||file.type==='audio/mpeg'))return;
   const loader=state.loader;
   const controller=loader.preparing=new AbortController();
   const active=()=>state.loader===loader&&state.screen==='loader'&&!controller.signal.aborted;
@@ -1825,7 +1825,7 @@ function startGame(chart=state.chart,reset=true,autoplay=null,extras={}){
     source=correctedV3Url=url;
     prepareGameAudio(source);
     return url;
-  }).catch(()=>{
+  },chart.generator.audioClock).catch(()=>{
     if(!active())return;
     if(source!==originalSource&&source===correctedV3Url){
       releaseV3Playback();

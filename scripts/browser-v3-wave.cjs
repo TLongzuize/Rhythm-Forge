@@ -76,7 +76,9 @@ async function run() {
           URL.revokeObjectURL(last);
         }
       };
-    }, readFileSync('src/v3/playback.js', 'utf8'));
+    }, readFileSync('src/v3/playback.js', 'utf8').replace(
+      /^import .* from '\.\/mp3\.js';/m, () => readFileSync('src/v3/mp3.js', 'utf8')
+    ));
     const rows = [];
     // Isolate source handoff using exactly the same installer on both arms.
     // Every third control skips MP3 too, as in the original stress case.
