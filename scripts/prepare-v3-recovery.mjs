@@ -11,12 +11,13 @@ import { generateAllRfV2 } from '../src/rfgen-v2.js';
 import { analyzeSamples, validateChart } from '../src/core.js';
 
 const [audio, lite, destination, option] = process.argv.slice(2);
-const strike = option === '--strike';
+const reprise = option === '--reprise';
+const strike = reprise || option === '--strike';
 const accent = strike || option === '--accent';
 const groove = accent || option === '--groove';
 const compareDefault = groove || option === '--intonation';
 assert(!option || option === '--pulse' || compareDefault);
-const versions = compareDefault ? ['v2',strike ? 'strike-2' : accent ? 'accent-1' : groove ? 'groove-1' : 'intonation-1'] : option ? ['recovery-1','pulse-1'] : ['contour-1','recovery-1'];
+const versions = compareDefault ? ['v2',reprise ? 'reprise-1' : strike ? 'strike-2' : accent ? 'accent-1' : groove ? 'groove-1' : 'intonation-1'] : option ? ['recovery-1','pulse-1'] : ['contour-1','recovery-1'];
 // With the AB / BA / AB instructions each Galaxy side should get one
 // first exposure. Keep the assignment hidden until after the player votes.
 const galaxyFirst = randomInt(2);
@@ -36,9 +37,9 @@ const snippet = name => run([
   '-i',
   'public/winter/'+name+'.mp3',
   '-ss',
-  '20',
+  reprise && name === 'volatile-reaction' ? '18.8' : '20',
   '-t',
-  '24',
+  reprise && name === 'volatile-reaction' ? '26.4' : '24',
   '-ac',
   '1',
   '-ar',
@@ -89,10 +90,15 @@ function galaxyControl(folder) {
 const pairs = [];
 for (const track of compareDefault ? ['volatile','galaxy','fairy'] : ['volatile','galaxy']) {
   const galaxy = track === 'galaxy';
+  const whole = reprise && track === 'volatile';
+  const cut = galaxy ? excerpt : whole ? { start:20, end:44, fromMs:18800, durationMs:26400 } : null;
+  const expected = reprise && cut ? read('benchmarks/v3-reprise/outputs/' +
+    (galaxy ? 'galaxy' : 'volatile-reaction') + '.json') : null;
   const bytes = run(
-    ['-i', galaxy ? full : '-', '-ac', '1', '-ar', '22050', '-f', 'f32le', '-'],
-    galaxy ? undefined : track === 'fairy' ? fairy : wav
+    ['-i', galaxy ? full : whole ? 'public/winter/volatile-reaction.mp3' : '-', '-ac', '1', '-ar', '22050', '-f', 'f32le', '-'],
+    galaxy || whole ? undefined : track === 'fairy' ? fairy : wav
   );
+  if (expected) assert.equal(hash(bytes), expected.pcm);
   if (galaxy) assert.equal(hash(bytes), ref.pcmSha256);
   const pcm = new Float32Array(bytes.buffer, bytes.byteOffset, bytes.length / 4);
   if (galaxy && groove) original = sourceInfo(pcm);
@@ -102,38 +108,42 @@ for (const track of compareDefault ? ['volatile','galaxy','fairy'] : ['volatile'
   const sets = versions.map((compositionRevision) =>
     compositionRevision === 'v2' && cache ? galaxyControl(cache) :
     compositionRevision === 'v2' ? generateAllRfV2(analyzeSamples(pcm,22050),title,1337,
-      { seed:1337, mode:'balanced',densityScale:1,minConfidence:.1, ...(!galaxy ? {offsetOverrideMs:0} : {}) }) :
+      { seed:1337, mode:'balanced',densityScale:1,minConfidence:.1, ...(!cut ? {offsetOverrideMs:0} : {}) }) :
     generateV3Set(a, title, {
       compositionRevision,
       mode: 'balanced',
       densityScale: 1,
       seed: 1337,
       minConfidence: 0.1,
-      ...(!galaxy ? { offsetOverrideMs: 0 } : {}),
+      ...(!cut ? { offsetOverrideMs: 0 } : {}),
     })
   );
   for (const index of galaxy ? [2, 3] : track === 'fairy' ? [3] : [2]) {
     const first = galaxy ? galaxyFirst : randomInt(2);
     const charts = [first, 1 - first].map((v, i) => {
       const source = sets[v][index].chart;
+      if (expected) {
+        const known = expected.charts.find(c=>c.revision === versions[v] && c.difficulty === source.metadata.difficulty);
+        assert.equal(hash(JSON.stringify(source.notes)), known.notesHash);
+      }
       const notes = source.notes
-        .filter((n) => !galaxy || (n.timeMs >= excerpt.start * 1000 && n.timeMs < excerpt.end * 1000))
+        .filter((n) => !cut || (n.timeMs >= cut.start * 1000 && n.timeMs < cut.end * 1000))
         .map(({ timeMs, endTimeMs, type, lane }, id) => ({
           id: 'note-' + id,
           lane,
           type,
-          timeMs: timeMs - (galaxy ? excerpt.fromMs : 0),
-          ...(type === 'hold' ? { endTimeMs: endTimeMs - (galaxy ? excerpt.fromMs : 0) } : {}),
+          timeMs: timeMs - (cut?.fromMs ?? 0),
+          ...(type === 'hold' ? { endTimeMs: endTimeMs - (cut?.fromMs ?? 0) } : {}),
         }));
       const chart = {
         schemaVersion: 1,
-        chartId: (strike ? 'strike-review-' : accent ? 'accent-review-' : groove ? 'groove-review-' : compareDefault ? 'intonation-review-' : option ? 'pulse-review-' : 'review-') + pairs.length + '-' + i,
+        chartId: (reprise ? 'reprise-review-' : strike ? 'strike-review-' : accent ? 'accent-review-' : groove ? 'groove-review-' : compareDefault ? 'intonation-review-' : option ? 'pulse-review-' : 'review-') + pairs.length + '-' + i,
         metadata: {
           difficulty: source.metadata.difficulty,
           title: title + ' · ' + 'AB'[i],
           offsetMs: 0,
           bpm: source.metadata.bpm,
-          audioDurationMs: galaxy ? excerpt.durationMs : 24000,
+          audioDurationMs: cut?.durationMs ?? 24000,
         },
         notes,
       };

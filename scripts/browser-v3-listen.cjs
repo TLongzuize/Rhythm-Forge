@@ -36,11 +36,16 @@ async function run() {
     await page.goto(pathToFileURL(file).href);
     page.setDefaultTimeout(20000);
     const pick = (id, index) => page.locator('#' + id).selectOption({ index });
-    assert.equal(await page.locator('#song option').count(), 5);
+    const reprise = await page.locator('p').filter({ hasText: 'reprise-1' }).count();
+    assert.equal(await page.locator('#song option').count(), reprise ? 4 : 5);
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await page.locator('#loop').check();
     async function listen() {
-      await page.locator('#changes button').first().click();
+      if (reprise && await page.locator('#song').evaluate(el => el.selectedIndex === 2)) {
+        // Expert already covered every paired Galaxy attack in strike-2.
+        assert.equal(await page.locator('#changes button').count(), 0);
+        await page.locator('#next').click();
+      } else await page.locator('#changes button').first().click();
       await pick('mix', 4);
       await page.locator('#listen').click();
       await page.locator('#listenstate').filter({ hasText: 'Nhạc gốc' }).waitFor();
@@ -100,7 +105,7 @@ async function run() {
       assert.equal(clock[0], clock[1]);
       console.log('PASS omission review', total, clock[0]);
     }
-    await seekGap(4);
+    await seekGap(reprise ? 6 : 4);
     await listen();
     await pick('song', 1);
     assert(await page.locator('#listen').isDisabled());
@@ -111,7 +116,7 @@ async function run() {
     if (mp3) {
       await input.setInputFiles(mp3);
       await page.locator('#listenstate').filter({ hasText: 'Đã căn' }).waitFor();
-      await seekGap(1);
+      await seekGap(reprise ? 0 : 1);
       await listen();
       await pick('song', 2);
       await seekGap(0);
@@ -120,9 +125,9 @@ async function run() {
       await pick('kind', 1);
       await listen();
     }
-    for (const i of [3, 4]) {
+    for (const i of (reprise ? [3] : [3, 4])) {
       await pick('song', i);
-      await seekGap(i === 3 ? 7 : 6);
+      await seekGap(reprise ? 4 : i === 3 ? 7 : 6);
       await listen();
     }
     await page.locator('#loop').uncheck();

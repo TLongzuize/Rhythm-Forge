@@ -58,6 +58,7 @@ async function run() {
       console.log('MP3 vs WAV', engine, JSON.stringify(probes));
       assert(probes.every(p => Math.abs(p.lag) <= 11 && p.best > 0.9));
     }
+    const wholeVolatile = await page.evaluate(() => data.candidate === 'reprise-1');
     const extra = await page.locator('section button').count() === 8;
     for (const [i, side] of [
       [0, 0],
@@ -126,7 +127,7 @@ async function run() {
         await f.locator('[data-action=resume-audio]').click();
       await frame.waitForFunction(() => document.querySelector('#global-audio')?.currentTime > 0.5);
       const duration = await frame.locator('#global-audio').evaluate((el) => el.duration);
-      assert(Math.abs(duration - (i===1 || i===2 ? 22.2 : 24)) < 0.01);
+      assert(Math.abs(duration - (i===1 || i===2 ? 22.2 : wholeVolatile && i===0 ? 26.4 : 24)) < 0.01);
       if (await page.locator('#mark').count()) {
         const markers = page.locator('#marks');
         const before = await markers.textContent();

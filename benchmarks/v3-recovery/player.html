@@ -54,6 +54,12 @@ if(bonus){
  credit.innerHTML='<small>Nhạc cặp 4 • <a href="https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100625">Dance of the Sugar Plum Fairy</a> của Kevin MacLeod. <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Cắt giây 20–44 và đổi sang WAV mono.</small>';
  menu.append(credit);
 }
+const wholeVolatile=data.candidate==='reprise-1';
+if(wholeVolatile){
+ const credit=menu.querySelector('p small a[href*="USUAN1400039"]').parentNode;
+ credit.lastChild.textContent='. Cắt giây 18,8–45,2 và đổi sang WAV mono.';
+ el('intro').textContent+=' Cặp 1–3 lấy chart tạo từ cả bài, có 1,2 giây dẫn vào. Nghe xem có tiếng bị bỏ qua, nốt sớm hay muộn, và ngón tay có bị vướng khi giữ nốt không.';
+}
 const local=new File([decode(data.wav)],'Volatile.wav',{type:'audio/wav'});
 let galaxy, frame, playerURL, playerSource, generation=0;
 if(data.original){
@@ -177,7 +183,7 @@ async function play(pair,num,i){
    const mark=()=>{
      const track=f.contentDocument?.querySelector('#global-audio');
      if(frame!==f || !track || track.paused || !f.contentDocument.querySelector('#game-canvas'))return;
-     const seconds=track.currentTime+(audio===galaxy ? data.galaxyStart : 20);
+     const seconds=track.currentTime+(audio===galaxy ? data.galaxyStart : wholeVolatile && audio===local ? 18.8 : 20);
      const label=Math.floor(seconds/60)+':'+(Math.floor(seconds*100)%6000/100).toFixed(2).padStart(5,'0');
      el('marks').textContent+=el('now').textContent+' · '+label+'\n';
      el('mark').textContent='✓ '+label;

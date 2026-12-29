@@ -6,13 +6,19 @@ const { pathToFileURL } = require('node:url');
 const { chromium } = require('playwright-core');
 const [file, source] = process.argv.slice(2);
 async function run() {
+  const reprise = process.argv.includes('--reprise');
   const strike = process.argv.includes('--strike');
-  const hard = JSON.parse(readFileSync(strike ? 'benchmarks/v3-bound/timing.json' : 'benchmarks/v3-accents/timing.json')).filter(
+  const hard = reprise
+    ? JSON.parse(readFileSync('benchmarks/v3-reprise/outputs/galaxy.json')).charts
+      .filter(c => c.revision !== 'v2' && c.difficulty === 'hard')
+      .map(c => ({revision:c.revision, heads:c.heads.filter(t => t>=200000 && t<220000).map(t=>t-200000)}))
+    : JSON.parse(readFileSync(strike ? 'benchmarks/v3-bound/timing.json' : 'benchmarks/v3-accents/timing.json')).filter(
     (r) => r.id === 'galaxy' && r.difficulty === 'hard' && r.kind === 'flux'
   );
   const extra = hard[1].heads.filter((t) => !hard[0].heads.includes(t));
-  assert.equal(hard[1].revision, strike ? 'strike-2' : 'accent-1');
-  assert(extra.length >= 2);
+  assert.equal(hard[1].revision, reprise ? 'reprise-1' : strike ? 'strike-2' : 'accent-1');
+  if (reprise) assert.deepEqual(extra, [16772]);
+  else assert(extra.length >= 2);
   const browser = await chromium.launch();
   try {
     const page = await browser.newPage({ reducedMotion: 'reduce' });

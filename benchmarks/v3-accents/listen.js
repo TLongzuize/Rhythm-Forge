@@ -77,7 +77,7 @@
   function render(samples, start, beats){
     const buf=ctx.createBuffer(1,rate*2,rate);
     const data=buf.getChannelData(0);
-    const offset=Math.round((start+(isGalaxy()?1200:0))*rate/1000);
+    const offset=Math.round((start+(isGalaxy()?1200:(sources.leadMs??0)))*rate/1000);
     for(let i=0;i<data.length;i++)data[i]=.5*samples[i+offset]*Math.min(1,i/88,(data.length-i-1)/88);
     for(const t of beats){
       if(t<start || t>=start+2000)continue;
