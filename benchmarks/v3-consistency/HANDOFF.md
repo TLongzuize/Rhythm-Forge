@@ -2,11 +2,11 @@
 
 ## 1. Đọc trước khi làm việc
 
-**Trạng thái NO-GO cho Stable.** Dùng repo [TLongzuize/Rhythm-Forge trên nhánh codex/v060-generator-v3](https://github.com/TLongzuize/Rhythm-Forge/tree/codex/v060-generator-v3). Bản engine đã kiểm tra nằm trong commit `f9fc8243bb9bd3059590e250398158fbff02329d`. Các commit tài liệu có thể nằm sau mốc này. Tiếp tục từ đầu nhánh đã xác minh. Giữ công việc chưa commit của người dùng.
+**Trạng thái NO-GO cho Stable.** Dùng repo [TLongzuize/Rhythm-Forge trên nhánh codex/v060-generator-v3](https://github.com/TLongzuize/Rhythm-Forge/tree/codex/v060-generator-v3). Bản chạy mới nhất đã kiểm tra là `e450f4ddd8850428e55968adc073ba09c5141f62`. Phần tạo nốt giữ nguyên từ `f9fc8243bb9bd3059590e250398158fbff02329d`. Các commit công cụ và tài liệu có thể nằm sau mốc này. Tiếp tục từ đầu nhánh đã xác minh. Giữ công việc chưa commit của người dùng.
 
 Mục tiêu duy nhất của v0.6.0 là tạo chart hay, đúng nhạc và đáng tin cậy từ nhạc của người chơi. Chủ dự án muốn V3 đủ tốt để thay V2 lâu dài. **Hiện giữ V2 mặc định, V3 Experimental, ID `rf-v3`, V1 Legacy.** Vẫn dùng metadata 0.5.0. Chưa có bản phát hành 0.6.0.
 
-**Việc ưu tiên đầu tiên** là tách lỗi thời điểm phát nhạc khỏi lỗi đặt nốt. Bắt đầu với Volatile Reaction có sẵn trong Git. Xem mục 3. Đừng bù offset toàn cục, đổi ngưỡng hay sửa V1/V2 để cải thiện điểm V3. Không làm V4, editor, trình tạo pack, campaign. Không đụng repo phân phối Lite. Không tự push, tạo PR, merge, tag, deploy hay publish khi chưa được chủ dự án cho phép cụ thể. Không tải nhạc để thay thế bản thu riêng.
+**Ưu tiên** là kiểm tra độ lệch còn lại của đồng hồ chấm nốt trên Firefox và khi chơi trên máy thật. Bắt đầu bằng dữ liệu đã lưu, rồi dùng Volatile Reaction có sẵn trong Git. Xem mục 3. Đừng bù offset toàn cục, đổi ngưỡng hay sửa V1/V2 để cải thiện điểm V3. Không làm V4, editor, trình tạo pack, campaign. Không đụng repo phân phối Lite. Không tự push, tạo PR, merge, tag, deploy hay publish khi chưa được chủ dự án cho phép cụ thể. Không tải nhạc để thay thế bản thu riêng.
 
 ### Lời nhắn có thể dán vào phiên AI mới
 
@@ -68,9 +68,71 @@ V3 mới thêm 146 lần khớp chung với 34 thời điểm bấm ít hơn so 
 
 Hai đoạn dùng nhãn đã chốt riêng. Không cộng chúng lần nữa vào tổng 30 bài. Điểm 137/137 trên PCM chuẩn và 136/137 từ UI có đường giải mã và cấu hình tài nguyên khác nhau. Đừng lấy điểm PCM thay cho trải nghiệm chơi.
 
-## 3. Phiên tiếp theo nên làm gì
+## 3. Đồng bộ khi chơi và tua
 
-**Câu hỏi cụ thể** — Khi tua đến giây 20 của Volatile Reaction, vì sao phép đo Chromium mất tương quan ở nhánh WAV đối chứng? Mở [log này](verification/chromium-volatile-1.jsonl) trước. Ở nhánh `pcm-control` có hai cửa sổ đạt 0,4926 và 0,9353. Nhánh ứng dụng `true` của lượt này có đủ 9 mẫu đo được. Phân biệt ba khả năng sau.
+### Bản chạy e450f4d
+
+**Đã tái hiện lỗi chấm MISS oan.** Trong Chromium, tạo Signal Shift bằng UI, lưu và mở lại. Cố định giá trị đọc từ `currentTime` ở giây thứ 0,09 trong 1,25 giây, trong khi vòng vẽ vẫn chạy. Bản [7e321cb](verification/sync/7e321cb-stall.txt) chuyển READY → MISS. Bản [e450f4d](verification/sync/e450f4d-stall.txt) giữ READY, sau đó chơi bằng phím tự động và xem lại có cùng điểm và accuracy ở khoảng nghỉ đầu. Đây là mô phỏng đồng hồ bị đứng trong giao diện chơi. Để tái hiện, dùng lệnh browser-v3-acceptance ở mục 6 với đối số cuối `stall`.
+
+- `c30ae0b` tách nhánh `rf-v3` trong `songMs()`. Khi bắt đầu, sau tua, đợi dữ liệu hoặc tiếp tục chơi, chỉ nội suy khi đồng hồ nhạc đã chạy. Nếu trình duyệt vẫn báo đủ dữ liệu nhưng vị trí đứng, giới hạn dự đoán bình thường là một khung 60 Hz. Khi vị trí đi tiếp, giữ ước lượng đến khi âm thanh bắt kịp. Tua chủ động phải gọi `resetClock()`.
+- `aa181e5` bỏ phép trừ độ trễ lấy từ AudioContext riêng của menu cho V3. Nhạc gameplay phát bằng thẻ audio độc lập. Không có phép đo độ trễ loa từ context kia. Quy tắc này áp dụng cho đếm ngược, lúc bấm, lúc vẽ và tua replay. Giữ offset toàn cục và theo chart đúng một lần. Nếu từng chỉnh tay để bù lỗi cũ, ghi lại số cũ trước khi thử lại. V1/V2 giữ nguyên.
+- `e450f4d` xử lý trường hợp Firefox trả một vị trí trong khoảng 40 ms. Chỉ khi có hai bước thô liên tiếp, có đọc lặp xen giữa và tương ứng với thời gian trôi mới cho phép nội suy tối đa hai khung, luôn giới hạn 33,33 ms theo thời gian chart. Đổi lại, khi gặp một lần đứng không báo trước, có thể dự đoán quá tối đa 33,33 ms thay vì 16,67 ms ở 1×. Không dùng nhận diện trình duyệt hay cộng offset cố định. Giữ logic trong `src/playback-session.js` và đường gọi trong `src/app.js`. Không thay đổi vị trí nốt, mẫu LN hay dữ liệu lưu.
+
+```bash
+node --test tests/playback-session.test.js tests/v3-game-clock.test.js tests/v3-playback.test.js
+node scripts/replay-v3-clock.mjs
+node scripts/replay-v3-clock.mjs benchmarks/v3-consistency/verification/sync/e450f4d-*.jsonl
+```
+
+Hai lệnh Node cuối phát lại **số đo**, không phát nhạc. Trên ba bản ghi thời gian thử nghiệm Galaxy của Firefox, số lần đồng hồ đứng giữa hai lần đọc từ 0,4 đến 2 giây giảm 123 → 26 trên 442 bước. p95 độ lệch giữa bước đồng hồ và thời gian thực giảm 15,89 → 12 ms. Chỉ 5/9 mẫu có tương quan đủ mạnh để đo sai số tuyệt đối. Trên dữ liệu Chromium và WebKit, hai cách nội suy cho kết quả giống nhau. `adaptive:false` ở đây là bản đã bỏ bù độ trễ menu nhưng luôn giới hạn một khung. Khác với `legacyMinusSignalMs` bên dưới.
+
+### Đo lại từ tín hiệu
+
+Đo độc lập trên PulseAudio ảo Linux. Với mỗi lần tua, script lấy 3 cửa sổ dài 650 ms, bắt đầu sau 500, 900 và 1.300 ms. Hai lần chạy `songMs()` dùng chung thẻ nhạc, cùng lượt phát, cùng AudioContext, tốc độ 1× và offset 0. `legacyMinusSignalMs` là quy tắc trước khi sửa, còn `v3MinusSignalMs` là nhánh V3. Số âm nghĩa là đồng hồ game đi sau tín hiệu. Đo phần tính giờ tại khoảng 10 ms mỗi lần đọc, không đo độ trễ màn hình, phím, loa hay tai nghe. Không dùng kết quả này để xếp hạng chất lượng chart V2/V3.
+
+Trung vị sai số tuyệt đối (ms) trên cùng tín hiệu phát, theo quy tắc cũ và tại `e450f4d`. Cột cuối ghi khoảng sai số có dấu của V3, đơn vị ms.
+
+| Trình duyệt Linux | Bản thu | Đo được | Cũ | V3 | Vượt ±45 ms, cũ → V3 | Khoảng V3 |
+|---|---|---:|---:|---:|---:|---:|
+| Chromium | [Galaxy Collapse](verification/sync/e450f4d-chromium-galaxy.jsonl) | 9/9 | 57,38 | 5,89 | 9 → 0 | -9,54 … -3,10 |
+| Chromium | [Volatile Reaction](verification/sync/e450f4d-chromium-volatile.jsonl) | 9/9 | 30,78 | 20,29 | 0 → 0 | +18,96 … +21,65 |
+| Firefox | [Galaxy Collapse](verification/sync/e450f4d-firefox-galaxy.jsonl) | 9/9 | 70,54 | 40,16 | 9 → 1 | -50,61 … -34,72 |
+| Firefox | [Volatile Reaction](verification/sync/e450f4d-firefox-volatile.jsonl) | 9/9 | 70,24 | 42,47 | 9 → 1 | -46,08 … -34,49 |
+| WebKit | [Galaxy Collapse](verification/sync/e450f4d-webkit-galaxy.jsonl) | 9/9 | 9,22 | 6,42 | 0 → 0 | -9,24 … -4,65 |
+| WebKit | [Volatile Reaction](verification/sync/e450f4d-webkit-volatile.jsonl) | 9/9 | 11,60 | 8,73 | 0 → 0 | -8,94 … -8,46 |
+
+Cả 54 cửa sổ của lượt cuối vượt ngưỡng tương quan 0,95, sai số tuyệt đối trung vị giảm từ 43,505 xuống 14,25 ms, p95 (hạng 52/54) từ 76,43 xuống 44,57 ms. Số cửa sổ vượt 45 ms giảm từ 27 xuống 2. Các cửa sổ có chồng lấn, chỉ gồm hai bản thu và ba trình duyệt Linux. Không coi là 54 lượt chơi độc lập.
+
+Trên lượt mới của Firefox Galaxy, dùng `replay-v3-clock.mjs` để tách riêng ảnh hưởng của nội suy. Số lần đồng hồ đứng giảm từ 101 xuống 10 trên 435 bước, sai số lớn nhất từ 67,29 xuống 50,62 ms. Trung vị giữ nguyên 40,16 ms. Phần lớn cải thiện trung vị đến từ việc bỏ bù trừ sai đường âm thanh. Phát lại số đo dùng thời gian đã làm tròn đến mili giây và lấy mẫu rời rạc, có thể chênh nhẹ với số đo trực tiếp.
+
+Với Volatile trên Chromium, dấu đổi từ trễ sang sớm dù sai số tuyệt đối giảm. Cần nghe kiểm chứng. Không suy ra rằng mọi lượt chơi đều tốt hơn. Với Firefox, số mẫu vượt 45 ms là tín hiệu cảnh báo, không phải số lần người chơi bị mất Marvelous.
+
+Tất cả [số liệu](verification/sync/) chỉ chứa dữ liệu số và log. Lượt trung gian `aa181e5` trên Firefox, Galaxy giây 330 có một cửa sổ tương quan 0,587 và chuỗi mẫu 0 dài 121,88 ms. Đo lại được giữ riêng. Khi chạy Chromium Volatile trên `7e321cb`, nhánh trực tiếp cũng có lần tương quan 0,6418 kèm 50 ms số 0 và cảnh báo thiếu dữ liệu PulseAudio. Nhánh game và PCM đối chứng lần đó qua đủ 9 mẫu. Chưa xác định được nguyên nhân mọi cửa sổ mất tương quan. Không tự đổi offset khi chưa có thêm bằng chứng.
+
+```bash
+WORK=$(mktemp -d)
+for engine in chromium firefox webkit; do
+  python3 scripts/measure-v3-media.py "$engine" public/winter/volatile-reaction.mp3 20 40 80 --gapless --game-clock --production-only --trace > "$WORK/$engine-volatile.jsonl"
+  echo "exit=$?"
+done
+```
+
+Galaxy dùng đúng bản của chủ dự án với mốc 200 216 330 thay cho 20 40 80. Không đưa file nhạc vào Git. Khi điều tra nguồn lệch, bỏ `--production-only` và thêm `--pcm-control`. Giữ cả lượt lỗi. Tránh chạy build hoặc kiểm tra UI cùng lúc nếu cần cô lập tải máy. Các lượt trong phiên này có lúc trùng với kiểm tra khác trên Cloud.
+
+**Kiểm tra tại e450f4d**, Linux, Node 22.24.0, Python 3.13.5, thư mục mới từ git archive.
+
+- PASS npm ci, npm run typecheck, [333/333 test](verification/sync/e450f4d-tests.txt), npm run build, npm run release:local hai lần, kiểm tra [177 mục, cùng SHA-256](verification/sync/e450f4d-build.json), SDK xác nhận First Signal.
+- PASS Chromium Web với tình huống đứng đồng hồ và [nhập Galaxy ở chế độ compact](verification/sync/e450f4d-ui-galaxy.json), [Firefox Lite](verification/sync/e450f4d-Lite.txt), [Chromium Lite](verification/sync/e450f4d-Chromium-Lite.txt) và [WebKit Full](verification/sync/e450f4d-Full.txt) mở từ file, tạo V3, hủy, lưu, mở lại, chơi bằng phím tự động và kiểm tra điểm replay tại khoảng nghỉ đầu. Ba lượt standalone có chuyển sang First Signal rồi trở lại.
+- Chart Galaxy 3:20–3:40 trên Chromium compact vẫn khớp 162/170 mốc flux ở cả Hard và Expert. Thiếu 8 mốc mỗi mức, chưa có bằng chứng thay đổi việc bỏ tiếng.
+- NOT RUN trọn ma trận 3 × 3, cổng startup 9 giây, batch 10/100, bộ dự trữ và máy thật cho bản sửa này. Kết quả trên không thay cho các điều kiện đó. Giữ Experimental và V2 mặc định.
+
+Đối chiếu gameplay trên Mac bằng hai bản Lite `f9fc824` và `e450f4d`, cùng trình duyệt và thiết bị âm thanh. Trong Song options, tắt Adaptive practice và bật Practice mode, tốc độ 1×, chọn start 49% và end 55% cho Galaxy 6:47, 12% và 27% cho Volatile 2:45. Thử lại cùng offset, V3 Balanced 1,00×. Đổi thứ tự giữa Hard và Expert. Đây là cách cô lập sửa đổi playback. So V3 với V2 theo mục 7 là một phép thử riêng.
+
+**Việc còn lại**. Ưu tiên tái hiện sai lệch trên Firefox với loa hoặc tai nghe trên máy thật ở offset đã ghi, cùng đoạn phát từ đầu và sau tua. Xem riêng các mẫu vượt ±45 ms (cửa sổ Marvelous), sau đó mới đánh giá các tiếng bị bỏ. Chưa dùng các bài dự trữ cho việc tinh chỉnh đồng hồ.
+
+### Thông tin đối chiếu trước khi sửa
+
+**Câu hỏi từ f9fc824** — Khi tua đến giây 20 của Volatile Reaction, vì sao phép đo Chromium mất tương quan ở nhánh WAV đối chứng? Mở [log này](verification/chromium-volatile-1.jsonl) trước. Ở nhánh `pcm-control` có hai cửa sổ đạt 0,4926 và 0,9353. Nhánh ứng dụng `true` của lượt này có đủ 9 mẫu đo được. Phân biệt ba khả năng sau.
 
 1. **Chart**. Kiểm tra timestamp và hash các nốt đã lưu. Nếu nốt sai so với tín hiệu ngay trong PCM đã chuẩn hóa, xem `timing.js`, `composer.js`, `strike.js`.
 2. **Giải mã và phát**. Nếu timestamp đúng nhưng âm thanh nghe sớm hoặc muộn, so sánh phần đầu file, mẫu sau giải mã và vị trí thật sau tua. Đọc `mp3.js`, `client.js`, `playback.js` và `startGame` trong `src/app.js`.
@@ -86,9 +148,7 @@ echo "exit=$?"
 
 Lặp lại với tên log riêng. Nếu lỗi tái hiện, ghi số mẫu thu, khoảng trống giữa các khối, thời điểm bắt đầu phát và seek, trạng thái media, độ tương quan từng cửa sổ. So kết quả của ba nhánh trên cùng máy. Giữ nguyên ngưỡng 0,95, sai khác thời lượng tối đa 3 ms khi chuẩn hóa và giới hạn 100 ms của phép kiểm tra thô. Qua ngưỡng này vẫn cần chơi thử. Không đổi mã game nếu chưa có bằng chứng nguyên nhân.
 
-Tiếp theo kiểm tra [Firefox Galaxy](verification/firefox-galaxy-1.jsonl) tại giây 200 có hai mẫu `null` ở nhánh game. [WebKit Galaxy](verification/webkit-galaxy-1.jsonl) thiếu metadata khi phát trực tiếp tại giây 216, sau đó lượt đo bị dừng khi trình duyệt treo. [Chromium Galaxy](verification/chromium-galaxy.jsonl) mất một mẫu ở nhánh game, lần [đo lại](verification/chromium-galaxy-1.jsonl) mất mẫu ở WAV đối chứng. Không xóa lượt lỗi. Nếu thiếu môi trường Linux, bắt đầu bằng test Node và UI bên dưới, đánh dấu phép đo âm thanh BLOCKED.
-
-**Đầu ra cần có cho một phiên ngắn** — một ca tái hiện, log trước và sau, một kiểm tra hồi quy nếu sửa được, kết luận về nhánh nào bị ảnh hưởng. Không mở thêm nghiên cứu thuật toán khi đang xác minh lỗi phát.
+Trong log cũ, [Firefox Galaxy](verification/firefox-galaxy-1.jsonl) tại giây 200 có hai mẫu `null` ở nhánh game. [WebKit Galaxy](verification/webkit-galaxy-1.jsonl) thiếu metadata khi phát trực tiếp tại giây 216, sau đó lượt đo bị dừng khi trình duyệt treo. [Chromium Galaxy](verification/chromium-galaxy.jsonl) mất một mẫu ở nhánh game, lần [đo lại](verification/chromium-galaxy-1.jsonl) mất mẫu ở WAV đối chứng. Không xóa lượt lỗi. Nếu thiếu môi trường Linux, bắt đầu bằng test Node và UI bên dưới, đánh dấu phép đo âm thanh BLOCKED.
 
 ## 4. Bản đồ mã nguồn cho agent ít ngữ cảnh
 
