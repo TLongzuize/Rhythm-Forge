@@ -14,18 +14,23 @@ function session(engine = 'rf-v3') {
   const events = [];
   const hold = { note, startedAt: 1000, lastHeldAt: 1000, lane: 1, position: 1 };
   const game = {
-    chart: { generator: { engine } }, counts: {}, combo: 0, maxCombo: 0,
+    chart: { generator: { engine } }, settings: {}, counts: {}, combo: 0, maxCombo: 0,
     activeHolds: new Map([[note.id, hold]]), tailJudged: new Set(), fallenHolds: new Set(),
     pointerLanes: new Set([1]), pressed: new Map(), silentSpectator: true,
   };
   const env = {
-    game, events, hold, judgeDelta, state: { screen: 'game' }, audio: {}, lead: {},
+    game, events, hold, judgeDelta, performance, practiceBounds: () => env.bounds, state: { screen: 'game' }, audio: {}, lead: {},
     applyHealth() {}, recordGamePress() {}, songMs: () => env.now, inputSongMs: e => e.timeStamp,
     recordPerformanceEvent(n, noteType, judgement, hitErrorMs, actualTimeMs) {
       events.push({ noteId: n.id, noteType, judgement, hitErrorMs, actualTimeMs });
     },
   };
   runInNewContext([
+    slice('function markMiss(', 'function computeNoteDensity('),
+    slice('function firstNoteIndexAt(', 'function screenName('),
+    slice('function v3PracticeView(', 'function resetGame('),
+    slice('function gameMaxObjects(', 'function scoreGameNow('),
+    slice('function findNearestNote(', 'function registerHit('),
     slice('function isLaneHeld(', 'function wardenControl('),
     slice('function completeHold(', 'function advanceAutoplay('),
     slice('function pressGameLane(', "window.addEventListener('keyup'"),
@@ -101,4 +106,45 @@ test('legacy draws and recorded replay judgements preserve their original clocks
   r.completeHold(note.id, 'perfect');
   assert.equal(r.events[0].actualTimeMs, 2090);
   assert.equal(r.events[0].judgement, 'perfect');
+});
+
+test('V3 practice isolates the half-open phrase for hit search, misses and drawing', () => {
+  const s = session();
+  s.bounds = { start: 20000, end: 44000 };
+  const tap = (timeMs, lane) => ({ timeMs, lane, type: 'tap', id: String(timeMs) });
+  const notes = [tap(19960, 2), tap(20000, 1), tap(20210, 2), tap(43999, 1), tap(44000, 3)];
+  const chart = { generator: { engine: 'rf-v3' }, notes };
+  const settings = { practiceMode: true };
+  const view = s.v3PracticeView(chart, settings, s.bounds, null);
+  s.game.chart = view;
+  s.game.judged = new Set();
+  assert.deepEqual(view.notes, notes.slice(1, 4));
+  assert.equal(s.firstNoteIndexAt(s.bounds.start - 220, view.notes), 0);
+  assert.equal(s.findNearestNote(2, 20000).timeMs, 20210);
+  assert.equal(s.findNearestNote(3, 43995), null);
+  assert.equal(s.gameMaxObjects(chart, settings), view.notes.length);
+  assert.equal(s.v3PracticeView(chart, settings, s.bounds, { replay: true }), chart);
+  assert.equal(s.v3PracticeView(chart, {}, s.bounds, null), chart);
+  for (const engine of ['rf-v1', 'rf-v2']) {
+    const older = { ...chart, generator: { engine } };
+    assert.equal(s.v3PracticeView(older, settings, s.bounds, null), older);
+  }
+  assert.equal(chart.notes.length, 5);
+});
+
+test('a hold crossing the V3 practice end never adds a phantom release or miss', () => {
+  for (const end of [1950, 2000, 2001]) {
+    for (const mode of ['held', 'released', 'broken', 'missed']) {
+      const s = session();
+      s.bounds = { start: 900, end };
+      s.game.settings.practiceMode = true;
+      const total = s.gameMaxObjects({ notes: [note] }, s.game.settings);
+      assert.equal(total, end > note.endTimeMs ? 2 : 1);
+      if (mode === 'held') s.draw(2000);
+      if (mode === 'released') s.up(1940);
+      if (mode === 'broken') s.breakHold(note.id);
+      if (mode === 'missed') s.markMiss(note);
+      assert.equal(s.events.filter(e => e.noteType === 'hold-tail').length, total - 1, mode);
+    }
+  }
 });

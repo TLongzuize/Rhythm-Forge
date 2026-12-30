@@ -1959,7 +1959,7 @@ function recordPerformanceEvent(note,noteType,judgement,delta=null,actualTimeMs=
   }
   if(game.autoplay){game.judgementSequence.push(judgement);return;}
 const expected=Number.isFinite(expectedTimeMs)?expectedTimeMs:Number(noteType==='hold-tail'?note.endTimeMs:note.timeMs);const actual=Number.isFinite(actualTimeMs)?actualTimeMs:null;const hitError=Number.isFinite(delta)?delta:actual===null?null:actual-expected;const bpm=Number(game.chart?.metadata?.bpm)||120;const neighbors=game.noteDensity.get(note.id)||1;const section=game.analysisSections.find(item=>expected>=item.startTimeMs&&expected<item.endTimeMs);game.events.push({id:`${note.id}:${noteType}:${game.events.length}`,noteId:note.id,eventTimestampMs:Number.isFinite(actual)?actual:songMs(),expectedTimeMs:expected,actualTimeMs:actual,hitErrorMs:Number.isFinite(hitError)?hitError:null,lane:note.lane,noteType,judgement,combo:game.combo,sectionId:section?.id??null,chartSection:section?.name??null,beatPosition:expected/(60000/bpm),patternId:note.patternId??note.patternName??null,difficulty:game.chart?.metadata?.difficulty??null,density:neighbors});game.judgementSequence.push(judgement);}
-function markMiss(note,noteType=note.type==='hold'?'hold-head':'tap',expectedTimeMs=note.timeMs,includeTail=true){if(!game||!note)return;game.counts.miss=(game.counts.miss||0)+1;applyHealth('miss');game.combo=0;game.flash={lane:note.lane,judgement:'miss',at:performance.now()};recordPerformanceEvent(note,noteType,'miss',null,null,expectedTimeMs);if(includeTail&&noteType==='hold-head'&&note.type==='hold'&&!game.tailJudged.has(note.id)){game.tailJudged.add(note.id);game.counts.miss++;applyHealth('miss');recordPerformanceEvent(note,'hold-tail','miss',null,null,note.endTimeMs);}}
+function markMiss(note,noteType=note.type==='hold'?'hold-head':'tap',expectedTimeMs=note.timeMs,includeTail=true){if(!game||!note)return;game.counts.miss=(game.counts.miss||0)+1;applyHealth('miss');game.combo=0;game.flash={lane:note.lane,judgement:'miss',at:performance.now()};recordPerformanceEvent(note,noteType,'miss',null,null,expectedTimeMs);if(includeTail&&noteType==='hold-head'&&note.type==='hold'&&scoredHoldTail(note)&&!game.tailJudged.has(note.id)){game.tailJudged.add(note.id);game.counts.miss++;applyHealth('miss');recordPerformanceEvent(note,'hold-tail','miss',null,null,note.endTimeMs);}}
 function computeNoteDensity(notes){
   const counts=new Map();
   let first=0,last=0;
@@ -1970,6 +1970,14 @@ function computeNoteDensity(notes){
   }
   return counts;
 }
+// Keep the original chart for saving, analysis and recorded replays.
+// A timing window near a practice boundary must not pull in another phrase.
+function v3PracticeView(chart,settings,bounds,autoplay){
+  if(autoplay||!settings.practiceMode||chart.generator?.engine!=='rf-v3')return chart;
+  const start=firstNoteIndexAt(bounds.start,chart.notes);
+  const end=firstNoteIndexAt(bounds.end,chart.notes);
+  return {...chart,notes:chart.notes.slice(start,end)};
+}
 function resetGame(autoplay=null,source=state.audioSrc,extras={}){
   clearInterval(game?.resumeTick);
   clearTimeout(game?.resumeTimer);
@@ -1979,7 +1987,7 @@ function resetGame(autoplay=null,source=state.audioSrc,extras={}){
   const sourceChart=state.chart;
   const replaySettings=autoplay?.replay?.result;
   const mods=replaySettings?.modifiers||['mirror','hidden','sudden'].filter(modifier=>state.settings[modifier]);
-  const chart=mods.includes('mirror')?{...sourceChart,notes:sourceChart.notes.map(note=>({...note,lane:3-note.lane}))}:sourceChart;
+  const layout=mods.includes('mirror')?{...sourceChart,notes:sourceChart.notes.map(note=>({...note,lane:3-note.lane}))}:sourceChart;
   const settings=Object.freeze({...state.settings,keys:[...state.settings.keys],laneColors:[...state.settings.laneColors],
     ...(extras.eventStage?{practiceMode:false,rate:1,noFail:!extras.eventStage.bossRound}:{}),
     ...(extras.lunarStage?{practiceMode:false,rate:1,noFail:false,
@@ -1987,7 +1995,8 @@ function resetGame(autoplay=null,source=state.audioSrc,extras={}){
     }:{}),
     ...(extras.focusBounds||extras.trainer?{practiceMode:true,noFail:true,focusBounds:extras.focusBounds}:{}),
     rate:replaySettings?.rate??(extras.lunarStage||(extras.eventStage&&!extras.bossTraining)?1:extras.rate??(Number(state.settings.rate)||1))});
-  const bounds=practiceBounds(chart,settings);
+  const bounds=practiceBounds(layout,settings);
+  const chart=v3PracticeView(layout,settings,bounds,autoplay);
   const project=extras.eventStage?null:state.project;
   const eventBrand=playEventBrand(extras,project);
   const lunarStyle=lunarThemeEnabled()&&eventBrand!==WINTER_EVENT.id;
@@ -2268,7 +2277,7 @@ function registerHit(lane,delta,note,hitTime=songMs(),recordedJudgement){
   applyHealth(judgement);
   if(judgement==='miss'||judgement==='bad'){game.combo=0;}else{game.combo++;game.maxCombo=Math.max(game.maxCombo,game.combo);}
   recordPerformanceEvent(note,note.type==='hold'?'hold-head':'tap',judgement,delta,hitTime,note.timeMs);
-  if(note.type==='hold'&&judgement==='miss'){game.fallenHolds.add(note.id);if(!game.autoplay?.replay&&!game.tailJudged.has(note.id)){game.tailJudged.add(note.id);game.counts.miss++;applyHealth('miss');recordPerformanceEvent(note,'hold-tail','miss',null,null,note.endTimeMs);}}
+  if(note.type==='hold'&&judgement==='miss'){game.fallenHolds.add(note.id);if(!game.autoplay?.replay&&scoredHoldTail(note)&&!game.tailJudged.has(note.id)){game.tailJudged.add(note.id);game.counts.miss++;applyHealth('miss');recordPerformanceEvent(note,'hold-tail','miss',null,null,note.endTimeMs);}}
   if(note.type==='hold'&&judgement!=='miss'){game.activeHolds.set(note.id,{note,lane,startedAt:hitTime,lastHeldAt:hitTime,releasedAt:null,headErrorMs:delta});}
   if(game.silentSpectator)return;
   scoreGameNow();game.flash={lane,judgement,at:performance.now()};playHitSound(judgement,lane);onJudge(judgement,delta);updateGameHud(judgement);
@@ -2297,7 +2306,9 @@ function prepareLanePress(position,event){
   return { lane:note?.lane??wardenInputLane(position,now), note, now, position };
 }
 function completeHold(noteId,recordedJudgement,heldUntil){
-  if(!game)return;const hold=game.activeHolds.get(noteId);if(!hold)return;game.activeHolds.delete(noteId);game.tailJudged.add(noteId);
+  if(!game)return;const hold=game.activeHolds.get(noteId);if(!hold)return;game.activeHolds.delete(noteId);
+  if(!scoredHoldTail(hold.note))return;
+  game.tailJudged.add(noteId);
   const observed=Number.isFinite(hold.releasedAt)?hold.releasedAt:heldUntil??songMs();
   // Crossing a tail while held completes it on the song clock, even when
   // the next frame or keyup arrives late. Never credit time before a regrab.
@@ -2309,7 +2320,7 @@ function completeHold(noteId,recordedJudgement,heldUntil){
   recordPerformanceEvent(hold.note,'hold-tail',judgement,tailDelta,actualTail,hold.note.endTimeMs);game.holdsCompleted=(game.holdsCompleted||0)+1;if(game.silentSpectator)return;scoreGameNow();game.flash={lane:hold.lane,judgement,at:performance.now()};playHitSound(judgement,hold.lane);onJudge(judgement,tailDelta);updateGameHud(judgement);
 }
 function breakHold(noteId){
-  if(!game)return;const hold=game.activeHolds.get(noteId);if(!hold)return;game.activeHolds.delete(noteId);game.fallenHolds.add(noteId);if(game.tailJudged.has(noteId))return;game.tailJudged.add(noteId);game.counts.miss++;applyHealth('miss');game.combo=0;recordPerformanceEvent(hold.note,'hold-tail','miss',null,null,hold.note.endTimeMs);if(game.silentSpectator)return;scoreGameNow();game.flash={lane:hold.lane,judgement:'miss',at:performance.now()};updateGameHud('miss');
+  if(!game)return;const hold=game.activeHolds.get(noteId);if(!hold)return;game.activeHolds.delete(noteId);game.fallenHolds.add(noteId);if(game.tailJudged.has(noteId)||!scoredHoldTail(hold.note))return;game.tailJudged.add(noteId);game.counts.miss++;applyHealth('miss');game.combo=0;recordPerformanceEvent(hold.note,'hold-tail','miss',null,null,hold.note.endTimeMs);if(game.silentSpectator)return;scoreGameNow();game.flash={lane:hold.lane,judgement:'miss',at:performance.now()};updateGameHud('miss');
 }
 const HOLD_RELEASE_GRACE_MS=145;
 const HOLD_TAIL_LENIENCY_MS=170;
@@ -2321,6 +2332,11 @@ function releaseHoldsForLane(lane,event){
     if(now>=hold.note.endTimeMs-HOLD_TAIL_LENIENCY_MS){hold.releasedAt=now;completeHold(hold.note.id);}
     else hold.releasedAt=now;
   }
+}
+// Match gameMaxObjects: a tail at the exclusive end belongs to neither
+// the score nor the replay, even when its head was played or missed.
+function scoredHoldTail(note){
+  return !manualV3Holds()||!game.settings.practiceMode||note.endTimeMs<practiceBounds().end;
 }
 function manualV3Holds(){
   return !game.autoplay&&game.chart.generator?.engine==='rf-v3';

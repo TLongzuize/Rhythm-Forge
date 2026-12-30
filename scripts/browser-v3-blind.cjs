@@ -43,6 +43,21 @@ async function check() {
         offset: game.settings.offset + game.chartOffset,
         rate: game.settings.rate,
       }));
+      if (info.generator === 'rf-v3') {
+        const window = await page.evaluate(() => {
+          const { start, end } = practiceBounds();
+          const expected = game.sourceChart.notes.filter(n => n.timeMs >= start && n.timeMs < end);
+          return {
+            kept: expected.length, total: game.sourceChart.notes.length,
+            same: expected.length === game.chart.notes.length &&
+              expected.every((n, i) => n.id === game.chart.notes[i].id),
+            cursor: game.missCursor,
+          };
+        });
+        assert(window.same && window.kept > 0 && window.total > window.kept);
+        assert.equal(window.cursor, 0);
+        console.log('V3 practice window', window);
+      }
       if (process.env.RF_CHECK_SEEK_AUDIO === '1') {
         // Read the actual media element, not the selected MP3 or generator output.
         const loaded = await page.evaluate(async () => {
