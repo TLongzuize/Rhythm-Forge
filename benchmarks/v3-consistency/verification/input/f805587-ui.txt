@@ -1,0 +1,405 @@
+f805587 on Linux. Elapsed wall seconds are included when captured.
+ANSI highlighting, local paths and ports removed. Exit codes and retries retained.
+Host checks skipped via PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS.
+
+--- v3-chromium-Web-stall   exit 0   51s
+corrupt.wav [
+  'V3 could not decode this audio. Check the file or re-export it as WAV.'
+]
+silence.wav [
+  'V3 detected no playable notes for easy. Check for silent audio or choose a song with clearer attacks. Existing charts are preserved.'
+]
+x1 ms 1680 progress [
+   0, 20, 26, 32, 38, 43, 48,
+  56, 71, 74, 75, 78, 83, 89,
+  94, 97, 98
+]
+cancelled at 78%
+PASS density and restoration
+PASS quiet source switch 2.3882653083466945
+Simulated stalled media clock {
+  position: 0.098719,
+  reads: 75,
+  before: 'READY',
+  after: 'READY',
+  paused: false
+}
+Score and accuracy matched in the first rest { score: '2,150', accuracy: '13.33%' }
+PASS chromium Web/ V2 default, V3 generation, cancel, save, reload, keyboard play and replay
+
+--- v3-firefox-Web-stall   exit 0   59s
+corrupt.wav [
+  'V3 could not decode this audio. Check the file or re-export it as WAV.'
+]
+silence.wav [
+  'V3 detected no playable notes for easy. Check for silent audio or choose a song with clearer attacks. Existing charts are preserved.'
+]
+x1 ms 1603 progress [
+   0, 20, 26, 32, 38, 43, 48,
+  56, 71, 74, 75, 78, 83, 89,
+  94, 97, 98
+]
+cancelled at 78%
+PASS density and restoration
+PASS quiet source switch 2.3882653083466945
+Simulated stalled media clock {
+  position: 0.083061,
+  reads: 69,
+  before: 'READY',
+  after: 'READY',
+  paused: false
+}
+Score and accuracy matched in the first rest { score: '2,150', accuracy: '13.33%' }
+PASS firefox Web/ V2 default, V3 generation, cancel, save, reload, keyboard play and replay
+
+--- v3-webkit-Web-stall   exit 0   62s
+corrupt.wav [
+  'V3 could not decode this audio. Check the file or re-export it as WAV.'
+]
+silence.wav [
+  'V3 detected no playable notes for easy. Check for silent audio or choose a song with clearer attacks. Existing charts are preserved.'
+]
+x1 ms 2509 progress [
+   0, 20, 26, 32, 38, 43, 48,
+  56, 71, 74, 75, 78, 83, 89,
+  94, 97, 98
+]
+cancelled at 78%
+PASS density and restoration
+PASS quiet source switch 2.388338192419825
+Simulated stalled media clock {
+  position: 0.12254,
+  reads: 27,
+  before: 'READY',
+  after: 'READY',
+  paused: false
+}
+Score and accuracy matched in the first rest { score: '1,624', accuracy: '11.04%' }
+PASS webkit Web/ V2 default, V3 generation, cancel, save, reload, keyboard play and replay
+
+--- packs-webkit   exit 1   59s
+PASS webkit-web pack lifecycle, reload, sample gameplay, ranked theme fallback, dependencies and offline requests
+PASS webkit-lite pack lifecycle, reload, sample gameplay, ranked theme fallback, dependencies and offline requests
+FAIL webkit full page.goto: Timeout 9000ms exceeded.
+Call log:
+  - navigating to "file/Rhythm-Forge-v0.5.0-FORGE-UNIVERSE-Full.html", waiting until "domcontentloaded"
+
+    at enter (scripts/browser-v050-packs.cjs:66:14)
+    at testInteractions (scripts/browser-v050-packs.cjs:136:11)
+    at async scripts/browser-v050-packs.cjs:826:15 {
+  name: 'TimeoutError'
+}
+PASS WebKit archive range reads across three chunks, chart load and export; UI install and validation 719 ms
+
+--- v3-webkit-Full-with-pack   exit 0   72s
+corrupt.wav [
+  'V3 could not decode this audio. Check the file or re-export it as WAV.'
+]
+silence.wav [
+  'V3 detected no playable notes for easy. Check for silent audio or choose a song with clearer attacks. Existing charts are preserved.'
+]
+x1 ms 1935 progress [
+   0, 20, 26, 32, 38, 43, 48,
+  56, 71, 74, 75, 78, 83, 89,
+  94, 97, 98
+]
+cancelled at 78%
+PASS density and restoration
+PASS quiet source switch 2.388338192419825
+PASS First Signal after V3 generation, both projects intact
+Score and accuracy matched in the first rest { score: '1,624', accuracy: '11.04%' }
+PASS webkit file/Rhythm-Forge-v0.5.0-FORGE-UNIVERSE-Full.html V2 default, V3 generation, cancel, save, reload, keyboard play and replay
+
+--- v3-webkit-Lite-with-pack   exit 0   58s
+corrupt.wav [
+  'V3 could not decode this audio. Check the file or re-export it as WAV.'
+]
+silence.wav [
+  'V3 detected no playable notes for easy. Check for silent audio or choose a song with clearer attacks. Existing charts are preserved.'
+]
+x1 ms 2419 progress [
+   0, 20, 26, 32, 38, 43, 48,
+  56, 71, 74, 75, 78, 83, 89,
+  94, 97, 98
+]
+cancelled at 78%
+PASS density and restoration
+PASS quiet source switch 2.388338192419825
+PASS First Signal after V3 generation, both projects intact
+Score and accuracy matched in the first rest { score: '1,624', accuracy: '11.04%' }
+PASS webkit file/Rhythm-Forge-v0.5.0-FORGE-UNIVERSE-Lite.html V2 default, V3 generation, cancel, save, reload, keyboard play and replay
+
+--- v3-chromium-Full-with-pack   exit 0   59s
+corrupt.wav [
+  'V3 could not decode this audio. Check the file or re-export it as WAV.'
+]
+silence.wav [
+  'V3 detected no playable notes for easy. Check for silent audio or choose a song with clearer attacks. Existing charts are preserved.'
+]
+x1 ms 2385 progress [
+   0, 20, 26, 32, 38, 43, 48,
+  56, 71, 74, 75, 78, 83, 89,
+  94, 97, 98
+]
+cancelled at 78%
+PASS density and restoration
+PASS quiet source switch 2.3882653083466945
+PASS First Signal after V3 generation, both projects intact
+Score and accuracy matched in the first rest { score: '2,150', accuracy: '13.33%' }
+PASS chromium file/Rhythm-Forge-v0.5.0-FORGE-UNIVERSE-Full.html V2 default, V3 generation, cancel, save, reload, keyboard play and replay
+
+--- v3-firefox-Full-with-pack   exit 0   66s
+corrupt.wav [
+  'V3 could not decode this audio. Check the file or re-export it as WAV.'
+]
+silence.wav [
+  'V3 detected no playable notes for easy. Check for silent audio or choose a song with clearer attacks. Existing charts are preserved.'
+]
+x1 ms 1810 progress [
+   0, 20, 26, 32, 38, 43, 48,
+  56, 71, 74, 75, 78, 83, 89,
+  94, 97, 98
+]
+cancelled at 78%
+PASS density and restoration
+PASS quiet source switch 2.3882653083466945
+PASS First Signal after V3 generation, both projects intact
+Score and accuracy matched in the first rest { score: '2,129', accuracy: '13.22%' }
+PASS firefox file/Rhythm-Forge-v0.5.0-FORGE-UNIVERSE-Full.html V2 default, V3 generation, cancel, save, reload, keyboard play and replay
+
+--- v3-chromium-Lite-with-pack   exit 0   58s
+corrupt.wav [
+  'V3 could not decode this audio. Check the file or re-export it as WAV.'
+]
+silence.wav [
+  'V3 detected no playable notes for easy. Check for silent audio or choose a song with clearer attacks. Existing charts are preserved.'
+]
+x1 ms 2495 progress [
+   0, 20, 26, 32, 38, 43, 48,
+  56, 71, 74, 75, 78, 83, 89,
+  94, 97, 98
+]
+cancelled at 78%
+PASS density and restoration
+PASS quiet source switch 2.3882653083466945
+PASS First Signal after V3 generation, both projects intact
+Score and accuracy matched in the first rest { score: '1,624', accuracy: '11.04%' }
+PASS chromium file/Rhythm-Forge-v0.5.0-FORGE-UNIVERSE-Lite.html V2 default, V3 generation, cancel, save, reload, keyboard play and replay
+
+--- v3-firefox-Lite-with-pack   exit 0   68s
+corrupt.wav [
+  'V3 could not decode this audio. Check the file or re-export it as WAV.'
+]
+silence.wav [
+  'V3 detected no playable notes for easy. Check for silent audio or choose a song with clearer attacks. Existing charts are preserved.'
+]
+x1 ms 1837 progress [
+   0, 20, 26, 32, 38, 43, 48,
+  56, 71, 74, 75, 78, 83, 89,
+  94, 97, 98
+]
+cancelled at 78%
+PASS density and restoration
+PASS quiet source switch 2.3882653083466945
+PASS First Signal after V3 generation, both projects intact
+Score and accuracy matched in the first rest { score: '478', accuracy: '4.92%' }
+PASS firefox file/Rhythm-Forge-v0.5.0-FORGE-UNIVERSE-Lite.html V2 default, V3 generation, cancel, save, reload, keyboard play and replay
+
+--- packs-firefox   exit 0   67s
+PASS firefox-web pack lifecycle, reload, sample gameplay, ranked theme fallback, dependencies and offline requests
+PASS firefox-lite pack lifecycle, reload, sample gameplay, ranked theme fallback, dependencies and offline requests
+PASS firefox-full pack lifecycle, reload, sample gameplay, ranked theme fallback, dependencies and offline requests
+
+--- packs-firefox-concurrent   exit 0
+PASS firefox-web pack lifecycle, reload, sample gameplay, ranked theme fallback, dependencies and offline requests
+
+--- packs-chromium   exit 1   173s
+FAIL chromium web Error: Pack review did not open: The requested file could not be read, typically due to permission problems that have occurred after a reference to a file was acquired.
+    at review (scripts/browser-v050-packs.cjs:83:22)
+    at async testInteractions (scripts/browser-v050-packs.cjs:192:5)
+    at async scripts/browser-v050-packs.cjs:826:15 {
+  [cause]: locator.waitFor: Timeout 9000ms exceeded.
+  Call log:
+    - waiting for getByRole('region', { name: 'Review pack file' }) to be visible
+
+      at review (scripts/browser-v050-packs.cjs:82:66)
+      at async testInteractions (scripts/browser-v050-packs.cjs:192:5)
+      at async scripts/browser-v050-packs.cjs:826:15 {
+    name: 'TimeoutError'
+  }
+}
+PASS chromium-lite pack lifecycle, reload, sample gameplay, ranked theme fallback, dependencies and offline requests
+PASS chromium-full pack lifecycle, reload, sample gameplay, ranked theme fallback, dependencies and offline requests
+PASS Chromium community quick practice, setlist playback and unavailable-content skip summary
+PASS Chromium account-specific score and accent with shared content pack
+PASS Chromium community play, zero RP or awards, encrypted RF-USP, missing-content merge and replay restoration to its original revision
+PASS Chromium reload during pending update, corrupted catalog Validate/repair, rejected corrupt rollback and real MP3 decoding
+PASS Chromium partial Winter v0.4.0 migration, repeat merge and unlocked continuation echo-route
+PASS Chromium partial Winter v0.4.0 migration, repeat merge and unlocked continuation crystal-route
+PASS Chromium IndexedDB quota failure, interrupted commit, concurrent update, missing archive, repair and cleanup
+
+--- packs-chromium-concurrent   exit 0
+PASS chromium-web pack lifecycle, reload, sample gameplay, ranked theme fallback, dependencies and offline requests
+PASS Chromium community quick practice, setlist playback and unavailable-content skip summary
+PASS Chromium account-specific score and accent with shared content pack
+PASS Chromium community play, zero RP or awards, encrypted RF-USP, missing-content merge and replay restoration to its original revision
+PASS Chromium reload during pending update, corrupted catalog Validate/repair, rejected corrupt rollback and real MP3 decoding
+PASS Chromium partial Winter v0.4.0 migration, repeat merge and unlocked continuation echo-route
+PASS Chromium partial Winter v0.4.0 migration, repeat merge and unlocked continuation crystal-route
+PASS Chromium IndexedDB quota failure, interrupted commit, concurrent update, missing archive, repair and cleanup
+
+--- v3-chromium-Web-batch   exit 0   110s
+corrupt.wav [
+  'V3 could not decode this audio. Check the file or re-export it as WAV.'
+]
+silence.wav [
+  'V3 detected no playable notes for easy. Check for silent audio or choose a song with clearer attacks. Existing charts are preserved.'
+]
+x1 ms 2280 progress [
+   0, 20, 26, 32, 38, 43, 48,
+  56, 71, 74, 75, 78, 83, 89,
+  94, 97, 98
+]
+cancelled at 78%
+warm x10 7515 ms
+warm x100 54091 ms
+PASS density and restoration
+PASS quiet source switch 2.3882653083466945
+Score and accuracy matched in the first rest { score: '2,129', accuracy: '13.22%' }
+PASS chromium Web/ V2 default, V3 generation, cancel, save, reload, keyboard play and replay
+
+--- packs-webkit-Full-serial   exit 1   12s
+FAIL webkit full page.goto: Timeout 9000ms exceeded.
+Call log:
+  - navigating to "file/Rhythm-Forge-v0.5.0-FORGE-UNIVERSE-Full.html", waiting until "domcontentloaded"
+
+    at enter (scripts/browser-v050-packs.cjs:66:14)
+    at testInteractions (scripts/browser-v050-packs.cjs:136:11)
+    at async scripts/browser-v050-packs.cjs:829:15 {
+  name: 'TimeoutError'
+}
+
+--- studio   exit 0   27s
+> rhythm-forge@0.5.0 browser:test
+> python3 scripts/browser_test.py
+
+First demo input and scheduling {'armedAt': 0, 'pollAt': 1.04119, 'code': 'KeyK', 'trusted': True, 'mediaTime': 1.049482, 'outputDelay': 0.03560997732426304, 'fromTargetMs': 13.87202267573695}
+BROWSER TESTS PASSED: isolated gameplay HUD, no landscape lock, gameplay controls, live judgement, pause/resume/exit, editor, export/import, real analysis + generation Web Workers, IndexedDB analysis/feature caches and repeat-analysis cache hit, persistent speed slider, portrait and landscape viewports, results screen.
+
+--- legacy-chromium-Lite   exit 0   22s
+PASS chromium offline standalone, pause freeze, stable canvas, mid-hold resize, countdown interruption, audio rejection and recovery, 0.5× re-grab, and blur
+
+--- legacy-firefox-Lite   exit 0   27s
+PASS firefox offline standalone, pause freeze, stable canvas, mid-hold resize, countdown interruption, audio rejection and recovery, 0.5× re-grab, and blur
+
+--- legacy-webkit-Lite   exit 0   26s
+PASS webkit offline standalone, pause freeze, stable canvas, mid-hold resize, countdown interruption, audio rejection and recovery, 0.5× re-grab, and blur
+
+--- legacy-chromium-Full   exit 0   23s
+PASS chromium offline standalone, pause freeze, stable canvas, mid-hold resize, countdown interruption, audio rejection and recovery, 0.5× re-grab, and blur
+
+--- lunar-chromium-Web   exit 0   18s
+PASS chromium 143.0.7499.4 Web market-at-559 base without Lunar, separate pack install and hub, 10 layouts, dialogue, local audio and Pause
+
+--- legacy-firefox-Full   exit 0   29s
+PASS firefox offline standalone, pause freeze, stable canvas, mid-hold resize, countdown interruption, audio rejection and recovery, 0.5× re-grab, and blur
+
+--- legacy-webkit-Full   exit 1   32s
+page.waitForFunction: Timeout 15000ms exceeded.
+    at run (scripts/browser-v040-playback.cjs:49:16)
+    at async scripts/browser-v040-playback.cjs:136:47 {
+  name: 'TimeoutError'
+}
+
+--- packs-chromium-serial   exit 0   230s
+PASS chromium-web pack lifecycle, reload, sample gameplay, ranked theme fallback, dependencies and offline requests
+PASS chromium-lite pack lifecycle, reload, sample gameplay, ranked theme fallback, dependencies and offline requests
+PASS chromium-full pack lifecycle, reload, sample gameplay, ranked theme fallback, dependencies and offline requests
+PASS Chromium community quick practice, setlist playback and unavailable-content skip summary
+PASS Chromium account-specific score and accent with shared content pack
+PASS Chromium community play, zero RP or awards, encrypted RF-USP, missing-content merge and replay restoration to its original revision
+PASS Chromium reload during pending update, corrupted catalog Validate/repair, rejected corrupt rollback and real MP3 decoding
+PASS Chromium partial Winter v0.4.0 migration, repeat merge and unlocked continuation echo-route
+PASS Chromium partial Winter v0.4.0 migration, repeat merge and unlocked continuation crystal-route
+PASS Chromium IndexedDB quota failure, interrupted commit, concurrent update, missing archive, repair and cleanup
+
+--- legacy-webkit-Full-repeat   exit 0   31s
+PASS webkit offline standalone, pause freeze, stable canvas, mid-hold resize, countdown interruption, audio rejection and recovery, 0.5× re-grab, and blur
+
+--- packs-webkit-chunks   exit 1   39s
+FAIL webkit lite locator.click: Timeout 9000ms exceeded.
+Call log:
+  - waiting for getByRole('button', { name: 'Skip intro' })
+    - locator resolved to <button type="button" class="rf-splash-skip">Skip intro</button>
+  - attempting click action
+    - waiting for element to be visible, enabled and stable
+
+    at clearIntros (scripts/browser-v050-packs.cjs:60:54)
+    at testInteractions (scripts/browser-v050-packs.cjs:205:11)
+    at async scripts/browser-v050-packs.cjs:829:15 {
+  name: 'TimeoutError'
+}
+PASS WebKit archive range reads across three chunks, chart load and export; UI install and validation 1063 ms
+
+--- lunar-firefox-Web   exit 0   31s
+PASS firefox 144.0.2 Web market-at-559 base without Lunar, separate pack install and hub, 10 layouts, dialogue, local audio and Pause
+
+--- lunar-webkit-Web   exit 0   32s
+PASS webkit 26.0 Web market-at-559 base without Lunar, separate pack install and hub, 10 layouts, dialogue, local audio and Pause
+
+--- seasonal-chromium-Web   exit 0   108s
+PASS live independent toggles, unapproved Lunar update, rollback, and both passports preserved
+PASS chromium 143.0.7499.4 Web event activation, loader and song artwork, responsive branding, account and encrypted save isolation, checkpoint restore, uninstall and reinstall
+
+--- seasonal-firefox-Web   exit 0   82s
+PASS firefox 144.0.2 Web event activation, loader and song artwork, responsive branding, account and encrypted save isolation, checkpoint restore, uninstall and reinstall
+
+--- seasonal-webkit-Web   exit 1   94s
+locator.click: Timeout 45000ms exceeded.
+Call log:
+  - waiting for locator('[data-action="loader-start"]')
+
+    at hearStage (scripts/browser-seasonal-isolation.cjs:84:46)
+    at scripts/browser-seasonal-isolation.cjs:296:11 {
+  name: 'TimeoutError'
+}
+
+--- theme-chromium-Web   exit 0   41s
+PASS chromium 143.0.7499.4 Web Classic Home layout, Lunar logo decoration, The First Dawn, unified Events navigation, theme persistence, Winter identity, loader, gameplay, pause and disabled fallback
+
+--- theme-firefox-Web   exit 0   45s
+PASS firefox 144.0.2 Web Classic Home layout, Lunar logo decoration, The First Dawn, unified Events navigation, theme persistence, Winter identity, loader, gameplay, pause and disabled fallback
+
+--- lunar-chromium-Full   exit 0   25s
+PASS chromium 143.0.7499.4 Full market-at-559 base without Lunar, separate pack install and hub, 10 layouts, dialogue, local audio and Pause
+
+--- lunar-firefox-Full   exit 0   28s
+PASS firefox 144.0.2 Full market-at-559 base without Lunar, separate pack install and hub, 10 layouts, dialogue, local audio and Pause
+
+--- theme-webkit-Web   exit 0   71s
+PASS webkit 26.0 Web Classic Home layout, Lunar logo decoration, The First Dawn, unified Events navigation, theme persistence, Winter identity, loader, gameplay, pause and disabled fallback
+
+--- seasonal-chromium-Full   exit 0   61s
+PASS chromium 143.0.7499.4 Full event activation, loader and song artwork, responsive branding, account and encrypted save isolation, checkpoint restore, uninstall and reinstall
+
+--- lunar-webkit-Full   exit 1   47s
+locator.click: Timeout 25000ms exceeded.
+Call log:
+  - waiting for getByRole('button', { name: 'Skip intro', exact: true })
+    - locator resolved to <button type="button" class="rf-splash-skip">Skip intro</button>
+  - attempting click action
+    - waiting for element to be visible, enabled and stable
+
+    at scripts/browser-lunar-forge.cjs:203:54 {
+  name: 'TimeoutError'
+}
+
+--- seasonal-firefox-Full   exit 0   67s
+PASS firefox 144.0.2 Full event activation, loader and song artwork, responsive branding, account and encrypted save isolation, checkpoint restore, uninstall and reinstall
+
+--- theme-firefox-Full   exit 0   46s
+PASS firefox 144.0.2 Full Classic Home layout, Lunar logo decoration, The First Dawn, unified Events navigation, theme persistence, Winter identity, loader, gameplay, pause and disabled fallback
+
+--- theme-chromium-Full   exit 0   69s
+PASS actual demo results use the Lunar theme
+PASS chromium 143.0.7499.4 Full Classic Home layout, Lunar logo decoration, The First Dawn, unified Events navigation, theme persistence, Winter identity, loader, gameplay, pause and disabled fallback

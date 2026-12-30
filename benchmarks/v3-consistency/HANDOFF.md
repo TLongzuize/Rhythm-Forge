@@ -6,7 +6,9 @@
 
 Mục tiêu duy nhất của v0.6.0 là tạo chart hay, đúng nhạc và đáng tin cậy từ nhạc của người chơi. Chủ dự án muốn V3 đủ tốt để thay V2 lâu dài. **Hiện giữ V2 mặc định, V3 Experimental, ID `rf-v3`, V1 Legacy.** Vẫn dùng metadata 0.5.0. Chưa có bản phát hành 0.6.0.
 
-**Các cổng còn đỏ** gồm mức lùi từng bài khi thay đổi cách giải mã, độ tin cậy của nốt thêm trên sáu bài dự trữ và xác nhận chơi thật. Trên 30 bài, V3 khớp chung 28.706/30.468 mốc, tăng 145 so với focus-1. Galaxy 3:20–3:40 từ UI đạt 137/137 ở Hard và Expert. Volatile Reaction vẫn 52/55. Chi tiết, cách tái hiện và những hướng đã loại ở [CLARITY.md](CLARITY.md).
+**Các cổng còn đỏ** gồm mức lùi từng bài khi thay đổi cách giải mã, độ tin cậy của nốt thêm trên sáu bài dự trữ, mở Full WebKit trong 9 giây và xác nhận chơi thật. Trên 30 bài, V3 khớp chung 28.706/30.468 mốc, tăng 145 so với focus-1. Galaxy 3:20–3:40 từ UI đạt 137/137 ở Hard và Expert. Volatile Reaction vẫn 52/55. Chi tiết, cách tái hiện và những hướng đã loại ở [CLARITY.md](CLARITY.md).
+
+[Kết quả f805587](CLARITY.md#kết-quả-tích-hợp-f805587) gồm 347/347 unit test và đủ Web, Full, Lite trên Chromium, Firefox, WebKit cho luồng V3. Bộ pack trên Full WebKit vẫn lỗi riêng. Muốn xem số liệu không cần chạy game, dùng `node scripts/report-v3-clarity.mjs /tmp/v3.html`. File đích phải mới. Bảng A/B ghép từ Lite chạy cả ba cặp Volatile Hard, Galaxy Hard và Expert bằng trình duyệt tự động.
 
 **Ưu tiên** kiểm tra độ lệch còn lại của đồng hồ chấm nốt trên Firefox và khi chơi trên máy thật. Bắt đầu bằng dữ liệu đã lưu, rồi dùng Volatile Reaction có sẵn trong Git. Xem mục 3. Đừng bù offset toàn cục, đổi ngưỡng hay sửa V1/V2 để cải thiện điểm V3. Không làm V4, editor, trình tạo pack, campaign. Không đụng repo phân phối Lite. Không tự push, tạo PR, merge, tag, deploy hay publish khi chưa được chủ dự án cho phép cụ thể. Không tải nhạc để thay thế bản thu riêng.
 

@@ -185,3 +185,31 @@ Khi chỉ chạy một trình duyệt, [chuột](verification/input/f805587-solo
 ### Ví dụ để nghe lại
 
 Trên Chromium native, Galaxy tại 216,872 giây thêm một tap giữa hai lần bấm cách nhau 196 ms, chia khoảng đó thành 100 và 96 ms. Hard đổi tay rồi quay về. Expert đi hai ngón cùng tay trước khi đổi. Cả hai giữ nguyên hai lần bấm bên cạnh. Ở Volatile, Hard dịch một lần bấm sớm hơn 21 ms ở giây 34,668 và Expert sớm hơn 23 ms ở giây 36,088, không đổi phím. Vẫn còn mốc tự động chưa khớp ở khoảng 30,38 và 43,21 giây, cần nghe kiểm chứng. Xem trường modifications trong development.json.gz và kiểm tra lại theo bài, độ khó và bộ giải mã.
+
+## Kết quả tích hợp f805587
+
+[Log từng lượt](verification/input/f805587-ui.txt) gồm lần lỗi và kết quả chạy lại. Dùng Playwright Core 1.57.0 Linux với máy chủ HTTP hỗ trợ Range, âm thanh ảo và file HTML mở trực tiếp. Kiểm tra điều kiện hệ điều hành của Playwright được bỏ qua bằng biến môi trường, cả ba trình duyệt đã khởi chạy. Số giây trong log gồm chờ CPU, các bài chạy đan xen và điều phối. Riêng 230 giây ở packs-chromium-serial gồm khoảng điều phối chờ bài giữ nốt. Không dùng tổng thời gian tiến trình để xếp hạng tốc độ trình duyệt.
+
+| Bài kiểm tra | Kết quả trên f805587 |
+|---|---|
+| V3 Web Chromium, Firefox và WebKit | PASS cả ba với chế độ stall. Khi currentTime ngừng, chưa có phán định oan. So điểm và độ chính xác replay tại khoảng nghỉ đầu. |
+| V3 Full và Lite, cùng ba trình duyệt | PASS 6/6 với with-pack. Cài và vào First Signal rồi quay về hai dự án đã lưu. Có kiểm tra file lỗi, im lặng, tín hiệu nhỏ, đổi mật độ, hủy, tải lại, bấm phím và replay. |
+| Chromium Web, Signal Shift 24 giây | PASS x1 2.280 ms, x10 7.515 ms, x100 54.091 ms, hủy ở 78% còn nguyên chart. Hai lô sau dùng lại một nguồn. Mọi lần tạo so toàn bộ nốt bốn mức với ban đầu. Các lượt x100 [314b4d0](verification/input/314b4d0-ui.txt) và [0fb43aa](verification/input/0fb43aa-ui.txt) đo 79.075 và 107.276 ms dưới tải khác. Không kết luận nhanh hơn từ những lượt đó. |
+| Studio | PASS npm run browser:test trên Chromium. 92 lượt kiểm tra màn hình gồm Home ở 314b4d0. Không chạy lại trọn 92 màn hình trên f805587. |
+| Pack | PASS Chromium sau khi tách file kiểm thử, Firefox cả ba bản, WebKit Web và Lite. PASS khôi phục, tài khoản, merge, luyện tập, Winter và kiểm tra lỗi lưu trên Chromium. Đọc ba khối WebKit, chart và xuất pack PASS cả trước và sau khi tách dữ liệu thử. Lần lặp Lite khi kiểm tra ba khối FAIL riêng ở Skip intro sau khi tải lại bản đã cập nhật, quá 9 giây khi chờ nút ổn định. **FAIL WebKit Full** cả hai lượt page.goto trước DOMContentLoaded, giữ ngưỡng 9 giây. |
+| Tạm dừng giữa LN, xoay màn hình, tiếp tục 0,5× và từ chối audio | PASS Chromium và Firefox Full/Lite, WebKit Lite. WebKit Full FAIL lần đầu do Quick demo vẫn paused sau 15 giây, trước bước gây lỗi audio. PASS khi chạy lại nguyên lệnh. Chưa giải thích được lần đầu. |
+| Nội dung bổ sung | SDK PASS gói Lunar từ repo với 15 bài, 60 chart, trùng SHA-256 trong workflow. Kết quả từng trình duyệt được lưu trong log. |
+
+Ví dụ với thư mục CANDIDATE giải nén từ gói đã kiểm và WORK là thư mục thử riêng. Dùng cùng URL trỏ đến Web của gói. Có thể dùng máy chủ serving() của browser-v050-packs.cjs để xử lý HTTP Range khi kiểm tra tua. ROWS là đường dẫn thư mục mới để lưu ảnh kiểm thử.
+
+```bash
+export RF_QA_ROOT="$CANDIDATE" RF_QA_WEB_ROOT="$CANDIDATE/Web" RF_QA_EVIDENCE="$ROWS"
+RHYTHM_FORGE_URL="$URL" npm run browser:test
+node scripts/browser-v3-acceptance.cjs chromium "$URL" "$WORK/Signal-Shift.wav" batch
+node scripts/browser-v3-acceptance.cjs firefox "$URL" "$WORK/Signal-Shift.wav" stall
+node scripts/browser-v3-acceptance.cjs webkit "file://$CANDIDATE/$BASENAME-Full.html" "$WORK/Signal-Shift.wav" with-pack
+RF_QA_PRACTICE=1 RF_QA_SAVE=1 RF_QA_RECOVERY=1 RF_QA_HARDENING=1 RF_QA_MULTICHUNK=1 node scripts/browser-v050-packs.cjs chromium firefox webkit
+node scripts/browser-v040-playback.cjs "$CANDIDATE/$BASENAME-Lite.html" regression chromium firefox webkit
+```
+
+BASENAME lấy từ `python3 scripts/build-local-release.py --basename`. Xem [workflow](../../.github/workflows/verify-release.yml) cho cách dựng pack và các bài kiểm tra theo mùa. Lượt Cloud dùng từng lệnh riêng để không bỏ qua các ca sau khi một ca thất bại. Không có bản phát hành mới.
