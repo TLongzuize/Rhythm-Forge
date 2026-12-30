@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="vi">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark" />
+  <title>Rhythm Forge · Kiểm tra mốc nhạc</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: auto;
+      max-width: 1150px;
+      padding: clamp(14px, 3vw, 36px);
+      font:
+        16px/1.5 system-ui,
+        sans-serif;
+      background: #0b1321;
+      color: #edf1fa;
+    }
+    header {
+      border-bottom: 1px solid #394961;
+      margin-bottom: 20px;
+    }
+    h1 {
+      font-size: clamp(23px, 4vw, 36px);
+      margin: 6px 0 12px;
+      line-height: 1.15;
+    }
+    h2 {
+      font-size: 20px;
+      margin: 24px 0 10px;
+    }
+    header b {
+      color: #78ddd3;
+      letter-spacing: 0.08em;
+      font-size: 13px;
+    }
+    p {
+      color: #c8d4ea;
+      max-width: 90ch;
+    }
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr));
+      gap: 12px;
+    }
+    label {
+      font-size: 14px;
+      color: #c2d1e6;
+    }
+    select {
+      display: block;
+      width: 100%;
+      padding: 10px;
+      background: #14243a;
+      border: 1px solid #526983;
+      color: white;
+      border-radius: 7px;
+      font: 16px system-ui;
+    }
+    .scroll {
+      overflow: auto;
+      border: 1px solid #394961;
+      border-radius: 9px;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    td,
+    th {
+      padding: 11px 12px;
+      text-align: right;
+    }
+    th {
+      font-size: 14px;
+      color: #c2d1e6;
+    }
+    th:first-child,
+    td:first-child {
+      position: sticky;
+      left: 0;
+      text-align: left;
+      background: #122037;
+      font-weight: 600;
+    }
+    tr + tr,
+    tbody {
+      border-top: 1px solid #293c54;
+    }
+    tr.current,
+    tr.current td {
+      background: #10333b;
+      color: #a4f4e8;
+    }
+    #bars {
+      display: grid;
+      gap: 9px;
+    }
+    .bar {
+      display: grid;
+      grid-template-columns: minmax(98px, 1fr) 3fr minmax(82px, 1fr);
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-variant-numeric: tabular-nums;
+    }
+    .bar :last-child {
+      text-align: right;
+    }
+    .track {
+      height: 10px;
+      background: #26374c;
+      border-radius: 5px;
+      overflow: hidden;
+    }
+    .track div {
+      height: 100%;
+      background: #93b4f9;
+    }
+    .current .track div {
+      background: #61e0c4;
+    }
+    summary {
+      cursor: pointer;
+      color: #9fcbff;
+    }
+    details {
+      margin-top: 20px;
+    }
+    small {
+      color: #b8c6db;
+    }
+    #gate {
+      color: #fed38f;
+    }
+  </style>
+  <header>
+    <b>RHYTHM FORGE · V3 EXPERIMENTAL</b>
+    <h1>V3 khớp bao nhiêu mốc nhạc?</h1>
+    <p>Dữ liệu đã đo của clarity-1. V2 vẫn mặc định. Báo cáo chạy ngoại tuyến, không cần mở nhạc.</p>
+  </header>
+  <div class="controls">
+    <label
+      >Tập so sánh<select id="set">
+        <option value="controls">30 bài · V1, V2, V3</option>
+        <option value="reserve">6 bài dự trữ · V1, V2, V3</option>
+        <option value="development">6 bài · giải mã trình duyệt</option>
+        <option value="transfer">5 bài dự trữ · giải mã</option>
+      </select></label
+    >
+    <label>Bài<select id="song"></select></label>
+    <label>Bộ giải mã<select id="backend"></select></label>
+    <label>Đoạn<select id="span"></select></label>
+    <label
+      >Độ khó<select id="level">
+        <option>Easy</option>
+        <option>Normal</option>
+        <option selected>Hard</option>
+        <option>Expert</option>
+      </select></label
+    >
+    <label
+      >Bộ dò để tính sai số<select id="metric">
+        <option value="flux">Biến đổi phổ · flux</option>
+        <option value="network">Mạng nhận dạng âm</option>
+      </select></label
+    >
+  </div>
+  <main aria-live="polite">
+    <h2>Mốc chung khớp với lần bấm</h2>
+    <div id="bars"></div>
+    <p id="delta"></p>
+    <h2 id="title"></h2>
+    <div class="scroll" tabindex="0">
+      <table>
+        <thead>
+          <tr>
+            <th>Phiên bản</th>
+            <th>Khớp</th>
+            <th>Thiếu</th>
+            <th>Trung vị</th>
+            <th>p95</th>
+            <th>F1 (%)</th>
+            <th>Lần bấm</th>
+            <th>Ngoài mốc</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p id="gate"></p>
+    <small
+      >Sai số tuyệt đối tính bằng ms trên các mốc ghép được. Không đo độ trễ loa, phím hoặc đồng hồ gameplay.
+      Trên điện thoại có thể cuộn bảng sang ngang.</small
+    >
+  </main>
+  <details open>
+    <summary>Cách đọc</summary>
+    <p>
+      Hai bộ dò phải cách nhau tối đa 16 ms và cùng khớp một lần bấm để tính là trúng mốc chung. Với mốc chưa
+      trúng, nếu một bên còn nốt trong 25 ms thì ghi ghép chưa thống nhất. Nếu không, tìm nốt gần nhất trong
+      60 ms tính từ giữa hai mốc để phân loại sớm hoặc muộn. Chỉ số này không cho biết người chơi bấm sớm hay
+      muộn.
+    </p>
+    <p>
+      Thanh ngang dùng những mốc hai bộ dò cùng xác nhận. Bảng dùng riêng bộ dò bạn chọn. Một lần bấm có thể
+      gồm nhiều phím. Ghép một đối một trong ±25 ms. “Ngoài mốc” đếm lần bấm cách cả hai bộ dò hơn 40 ms. Một
+      số nốt phụ vẫn có thể hợp lý.
+    </p>
+    <p>
+      F1 cân bằng giữa phần mốc tìm được và phần nốt có mốc. Ít sai số trên mốc khớp vẫn có thể bỏ qua nhiều
+      tiếng. Đoạn của người chơi được tính riêng. Cửa sổ cuối 24 giây có thể ngắn hơn nếu hết bài.
+    </p>
+    <p>
+      Khi chọn trình duyệt, so focus-1 và clarity-1 trên cùng đường giải mã của game. Hai dòng 22 kHz là đường
+      nhập cũ. Số liệu này đến từ benchmark trên âm thanh giải mã. Dữ liệu từ giao diện lưu chart có báo cáo
+      riêng.
+    </p>
+  </details>
+  <script type="application/json" id="data">
+    %%SCORES%%
+  </script>
+  <script>
+    const el = (name) => document.getElementById(name);
+    const { fields, groups, gates } = JSON.parse(el('data').textContent);
+    const names = {
+      v1: 'V1',
+      v2: 'V2',
+      'reprise-1': 'V3 reprise-1',
+      'focus-1': 'V3 focus-1',
+      'clarity-1': 'V3 clarity-1',
+      legacy: 'reprise · 22 kHz',
+      oldFocus: 'focus · 22 kHz',
+      nativeFocus: 'focus-1',
+      clarity: 'clarity-1',
+    };
+    function verdict(key) {
+      const gate = gates[key];
+      const result = gate.flags ? 'FAIL · ' + gate.flags + ' cảnh báo' : 'PASS';
+      const parts = [result + ' trên toàn tập đã chọn.'];
+      if (gate.added && gate.networkHits != null)
+        parts.push(gate.networkHits + '/' + gate.added + ' nốt thêm có mốc mạng ở Hard và Expert.');
+      return parts.join(' ');
+    }
+    const group = () => groups[el('set').value];
+    const value = (row, field) => row[fields.indexOf(field)];
+    const pretty = (s) =>
+      s === 'galaxy'
+        ? 'Galaxy Collapse'
+        : s
+            .split('-')
+            .map((w) => w[0].toUpperCase() + w.slice(1))
+            .join(' ');
+    const time = (s) => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+    const fmt = (n) => (n == null ? '—' : n.toLocaleString('vi-VN', { maximumFractionDigits: 2 }));
+    function options(id, values, label, prefer) {
+      const box = el(id);
+      box.replaceChildren(...values.map((x) => new Option(label(x), x)));
+      if (values.some((x) => String(x) === prefer)) box.value = prefer;
+    }
+    function render() {
+      const key = el('metric').value;
+      const entries = group()
+        .filter(
+          (r) =>
+            value(r, 'song') === el('song').value &&
+            value(r, 'backend') === el('backend').value &&
+            String(r[0]) === el('span').value &&
+            value(r, 'level') === el('level').value.toLowerCase(),
+        )
+        .map((r) => Object.fromEntries(fields.map((k, i) => [k, r[i]])));
+      el('bars').replaceChildren();
+      el('rows').replaceChildren();
+      for (const r of entries) {
+        const active = ['clarity', 'clarity-1'].includes(r.version);
+        const name = names[r.version];
+        const bar = document.createElement('div');
+        bar.className = 'bar' + (active ? ' current' : '');
+        const label = document.createElement('span');
+        label.textContent = name;
+        const total = document.createElement('span');
+        total.textContent = r.hit + ' / ' + r.joint;
+        const track = document.createElement('div');
+        track.className = 'track';
+        const fill = document.createElement('div');
+        fill.style.width = (r.joint ? (100 * r.hit) / r.joint : 0) + '%';
+        track.append(fill);
+        bar.append(label, track, total);
+        el('bars').append(bar);
+        const row = el('rows').insertRow();
+        if (active) row.className = 'current';
+        const hits = r[key + '25'];
+        for (const x of [
+          name,
+          hits + ' / ' + r[key],
+          r[key] - hits,
+          fmt(r[key + 'Median']),
+          fmt(r[key + 'P95']),
+          fmt(r[key + 'F1']),
+          r.heads,
+          r.unsupported,
+        ])
+          row.insertCell().textContent = x;
+      }
+      const before = entries.find((r) => ['focus-1', 'nativeFocus'].includes(r.version));
+      const after = entries.find((r) => ['clarity-1', 'clarity'].includes(r.version));
+      el('delta').textContent =
+        'Số mốc chung còn thiếu từ focus-1 đến clarity-1 là ' +
+        (before.joint - before.hit) +
+        ' → ' +
+        (after.joint - after.hit) +
+        '. Với clarity-1, có ' +
+        after.early +
+        ' mốc gần nốt sớm, ' +
+        after.late +
+        ' gần nốt muộn, ' +
+        after.gap +
+        ' thiếu nốt gần và ' +
+        after.disputed +
+        ' mốc ghép chưa thống nhất.';
+      el('title').textContent =
+        'Đối chiếu riêng với ' + (key === 'flux' ? 'biến đổi phổ' : 'mạng nhận dạng âm');
+      el('gate').textContent = verdict(el('set').value);
+    }
+    function song() {
+      const id = el('song').value;
+      const selected = group().filter((row) => value(row, 'song') === id);
+      const spans = [...new Set(selected.map((r) => r[0]))];
+      options('span', spans, (s) =>
+        s === 'owner'
+          ? id === 'galaxy'
+            ? '3:20–3:40 · đoạn thử'
+            : '0:20–0:44 · đoạn thử'
+          : s === 'all'
+            ? 'Tổng các cửa sổ'
+            : time(s) + '–' + time(s + 24),
+      );
+      render();
+    }
+    function setup() {
+      const songs = [...new Set(group().map((r) => value(r, 'song')))].sort();
+      options('song', songs, pretty, el('song').value || 'galaxy');
+      options(
+        'backend',
+        [...new Set(group().map((r) => value(r, 'backend')))],
+        (b) => (b === 'ff' ? 'FFmpeg · PCM cố định' : b),
+        el('backend').value,
+      );
+      song();
+    }
+    el('set').onchange = setup;
+    el('song').onchange = song;
+    for (const name of ['backend', 'level', 'span', 'metric']) el(name).onchange = render;
+    setup();
+  </script>
+</html>

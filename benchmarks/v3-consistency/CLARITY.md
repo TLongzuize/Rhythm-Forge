@@ -1,5 +1,7 @@
 # V3 clarity-1 · Phục hồi tiếng bị bỏ
 
+Mở bảng so sánh ngoại tuyến bằng cách chạy `node scripts/report-v3-clarity.mjs /tmp/so-sanh.html` từ gốc repo rồi mở file đã tạo. Chọn tên file mới nếu đã có sẵn. Có đủ bốn độ khó, hai bộ dò, từng cửa sổ 24 giây và hai đoạn chơi thử. Nguồn là bốn cặp JSON và JSON nén trong [verification/clarity](verification/clarity/). Không cần FFmpeg, trình duyệt tự động hay MP3 để tạo báo cáo. Các mốc tự động đo chất lượng chart độc lập với chất lượng phát và thao tác bấm.
+
 Chốt mã tại `d26416bbdb50f22cba41884555fd2b8b13216043`, sau `5ec3a6421faed899cf53208d525e2000e48b7b30`. V3 vẫn **Experimental**, ID `rf-v3`, V2 mặc định. Không áp offset cố định. Giữ các bài đã lưu và cách sinh của các revision cũ.
 
 ## Đường xử lý
