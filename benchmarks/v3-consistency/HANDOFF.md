@@ -2,7 +2,7 @@
 
 ## 1. Đọc trước khi làm việc
 
-**Trạng thái NO-GO cho Stable.** Dùng repo [TLongzuize/Rhythm-Forge trên nhánh codex/v060-generator-v3](https://github.com/TLongzuize/Rhythm-Forge/tree/codex/v060-generator-v3). Bản chạy mới nhất là `0fb43aa1bcec912734f00fde53ba8a666921a778`. Mốc chốt engine `clarity-1` là `d26416bbdb50f22cba41884555fd2b8b13216043`. Phần đồng hồ gameplay giữ nguyên từ `e450f4ddd8850428e55968adc073ba09c5141f62`. Xem [thay đổi và cách kiểm tra](CLARITY.md) trước khi đọc các mốc cũ dưới đây. Các commit công cụ và tài liệu có thể nằm sau mốc này. Tiếp tục từ đầu nhánh đã xác minh. Giữ công việc chưa commit của người dùng.
+**Trạng thái NO-GO cho Stable.** Dùng repo [TLongzuize/Rhythm-Forge trên nhánh codex/v060-generator-v3](https://github.com/TLongzuize/Rhythm-Forge/tree/codex/v060-generator-v3). Bản chạy mới nhất là `f805587a0f8aa025fb34bd75fe3e494d776beeb6` (chấm lúc bấm và nhả). Bản sửa bộ nhớ là `0fb43aa1bcec912734f00fde53ba8a666921a778`. Mốc chốt engine `clarity-1` là `d26416bbdb50f22cba41884555fd2b8b13216043`. Cách nội suy vị trí nhạc giữ từ `e450f4ddd8850428e55968adc073ba09c5141f62`. Xem [thay đổi và cách kiểm tra](CLARITY.md) trước khi đọc các mốc cũ dưới đây. Các commit công cụ và tài liệu có thể nằm sau mốc này. Tiếp tục từ đầu nhánh đã xác minh. Giữ công việc chưa commit của người dùng.
 
 Mục tiêu duy nhất của v0.6.0 là tạo chart hay, đúng nhạc và đáng tin cậy từ nhạc của người chơi. Chủ dự án muốn V3 đủ tốt để thay V2 lâu dài. **Hiện giữ V2 mặc định, V3 Experimental, ID `rf-v3`, V1 Legacy.** Vẫn dùng metadata 0.5.0. Chưa có bản phát hành 0.6.0.
 
@@ -71,6 +71,10 @@ V3 mới thêm 146 lần khớp chung với 34 thời điểm bấm ít hơn so 
 Hai đoạn dùng nhãn đã chốt riêng. Không cộng chúng lần nữa vào tổng 30 bài. Điểm 137/137 trên PCM chuẩn và 136/137 từ UI có đường giải mã và cấu hình tài nguyên khác nhau. Đừng lấy điểm PCM thay cho trải nghiệm chơi.
 
 ## 3. Đồng bộ khi chơi và tua
+
+### Bản chạy f805587
+
+V3 dùng dấu thời gian của phím và con trỏ cho cả tap, đầu và đuôi LN. `advanceV3Clock` lưu tối đa 32 mẫu. `inputSongMs` nội suy khi có đủ bằng chứng. Không sửa đồng hồ vẽ, thời gian chart, offset, logic tự kết thúc LN hay thuật toán chấm V1/V2. Xem [bảng đo và hướng dẫn](CLARITY.md#chấm-theo-thời-điểm-sự-kiện). Bắt đầu từ test đồng hồ ở dưới. Khi thử bài mới, giữ log về độ trễ phát âm tách biệt với độ trễ xử lý thao tác. Không xem đồng hồ giả lập là xác nhận thiết bị.
 
 ### Bản chạy e450f4d
 

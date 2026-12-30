@@ -1,0 +1,335 @@
+314b4d0 on Linux. Elapsed wall seconds are included when captured.
+ANSI highlighting, local paths and ports removed. Exit codes and retries retained.
+Host checks skipped via PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS.
+
+--- v3-chromium-Web-batch   exit 0   146s
+corrupt.wav [
+  'V3 could not decode this audio. Check the file or re-export it as WAV.'
+]
+silence.wav [
+  'V3 detected no playable notes for easy. Check for silent audio or choose a song with clearer attacks. Existing charts are preserved.'
+]
+x1 ms 3373 progress [
+   0, 20, 26, 32, 38, 43, 48,
+  56, 71, 74, 75, 78, 83, 89,
+  94, 97, 98
+]
+cancelled at 78%
+warm x10 12695 ms
+warm x100 79075 ms
+PASS density and restoration
+PASS quiet source switch 2.3882653083466945
+Score and accuracy matched in the first rest { score: '2,150', accuracy: '13.33%' }
+PASS chromium Web/ V2 default, V3 generation, cancel, save, reload, keyboard play and replay
+
+--- v3-firefox-Lite-with-pack   exit 0   56s
+corrupt.wav [
+  'V3 could not decode this audio. Check the file or re-export it as WAV.'
+]
+silence.wav [
+  'V3 detected no playable notes for easy. Check for silent audio or choose a song with clearer attacks. Existing charts are preserved.'
+]
+x1 ms 1045 progress [
+   0, 20, 26, 32, 38, 43, 48,
+  56, 71, 74, 75, 78, 83, 89,
+  94, 97, 98
+]
+cancelled at 78%
+PASS density and restoration
+PASS quiet source switch 2.3882653083466945
+PASS First Signal after V3 generation, both projects intact
+Score and accuracy matched in the first rest { score: '2,150', accuracy: '13.33%' }
+PASS firefox file/Rhythm-Forge-v0.5.0-FORGE-UNIVERSE-Lite.html V2 default, V3 generation, cancel, save, reload, keyboard play and replay
+
+--- v3-webkit-Full-with-pack   exit 0   75s
+corrupt.wav [
+  'V3 could not decode this audio. Check the file or re-export it as WAV.'
+]
+silence.wav [
+  'V3 detected no playable notes for easy. Check for silent audio or choose a song with clearer attacks. Existing charts are preserved.'
+]
+x1 ms 2550 progress [
+   0, 20, 26, 32, 38, 43, 48,
+  56, 71, 74, 75, 78, 83, 89,
+  94, 97, 98
+]
+cancelled at 78%
+PASS density and restoration
+PASS quiet source switch 2.388338192419825
+PASS First Signal after V3 generation, both projects intact
+Score and accuracy matched in the first rest { score: '1,624', accuracy: '11.04%' }
+PASS webkit file/Rhythm-Forge-v0.5.0-FORGE-UNIVERSE-Full.html V2 default, V3 generation, cancel, save, reload, keyboard play and replay
+
+--- v3-chromium-Lite-with-pack   exit 0   52s
+corrupt.wav [
+  'V3 could not decode this audio. Check the file or re-export it as WAV.'
+]
+silence.wav [
+  'V3 detected no playable notes for easy. Check for silent audio or choose a song with clearer attacks. Existing charts are preserved.'
+]
+x1 ms 1686 progress [
+   0, 20, 26, 32, 38, 43, 48,
+  56, 71, 74, 75, 78, 83, 89,
+  94, 97, 98
+]
+cancelled at 78%
+PASS density and restoration
+PASS quiet source switch 2.3882653083466945
+PASS First Signal after V3 generation, both projects intact
+Score and accuracy matched in the first rest { score: '2,150', accuracy: '13.33%' }
+PASS chromium file/Rhythm-Forge-v0.5.0-FORGE-UNIVERSE-Lite.html V2 default, V3 generation, cancel, save, reload, keyboard play and replay
+
+--- v3-webkit-Web-stall   exit 0   58s
+corrupt.wav [
+  'V3 could not decode this audio. Check the file or re-export it as WAV.'
+]
+silence.wav [
+  'V3 detected no playable notes for easy. Check for silent audio or choose a song with clearer attacks. Existing charts are preserved.'
+]
+x1 ms 1944 progress [
+   0, 20, 26, 32, 38, 43, 48,
+  56, 71, 74, 75, 78, 83, 89,
+  94, 97, 98
+]
+cancelled at 78%
+PASS density and restoration
+PASS quiet source switch 2.388338192419825
+Simulated stalled media clock {
+  position: 0.122394,
+  reads: 36,
+  before: 'READY',
+  after: 'READY',
+  paused: false
+}
+Score and accuracy matched in the first rest { score: '966', accuracy: '7.76%' }
+PASS webkit Web/ V2 default, V3 generation, cancel, save, reload, keyboard play and replay
+
+--- v3-firefox-Web-stall   exit 0   56s
+corrupt.wav [
+  'V3 could not decode this audio. Check the file or re-export it as WAV.'
+]
+silence.wav [
+  'V3 detected no playable notes for easy. Check for silent audio or choose a song with clearer attacks. Existing charts are preserved.'
+]
+x1 ms 1756 progress [
+   0, 20, 26, 32, 38, 43, 48,
+  56, 71, 74, 75, 78, 83, 89,
+  94, 97, 98
+]
+cancelled at 78%
+PASS density and restoration
+PASS quiet source switch 2.3882653083466945
+Simulated stalled media clock {
+  position: 0.081678,
+  reads: 71,
+  before: 'READY',
+  after: 'READY',
+  paused: false
+}
+Score and accuracy matched in the first rest { score: '1,624', accuracy: '11.04%' }
+PASS firefox Web/ V2 default, V3 generation, cancel, save, reload, keyboard play and replay
+
+--- v3-webkit-Lite-with-pack   exit 0   65s
+corrupt.wav [
+  'V3 could not decode this audio. Check the file or re-export it as WAV.'
+]
+silence.wav [
+  'V3 detected no playable notes for easy. Check for silent audio or choose a song with clearer attacks. Existing charts are preserved.'
+]
+x1 ms 2499 progress [
+   0, 20, 26, 32, 38, 43, 48,
+  56, 71, 74, 75, 78, 83, 89,
+  94, 97, 98
+]
+cancelled at 78%
+PASS density and restoration
+PASS quiet source switch 2.388338192419825
+PASS First Signal after V3 generation, both projects intact
+Score and accuracy matched in the first rest { score: '1,172', accuracy: '8.85%' }
+PASS webkit file/Rhythm-Forge-v0.5.0-FORGE-UNIVERSE-Lite.html V2 default, V3 generation, cancel, save, reload, keyboard play and replay
+
+--- v3-firefox-Full-with-pack   exit 0   61s
+corrupt.wav [
+  'V3 could not decode this audio. Check the file or re-export it as WAV.'
+]
+silence.wav [
+  'V3 detected no playable notes for easy. Check for silent audio or choose a song with clearer attacks. Existing charts are preserved.'
+]
+x1 ms 1745 progress [
+   0, 20, 26, 32, 38, 43, 48,
+  56, 71, 74, 75, 78, 83, 89,
+  94, 97, 98
+]
+cancelled at 78%
+PASS density and restoration
+PASS quiet source switch 2.3882653083466945
+PASS First Signal after V3 generation, both projects intact
+Score and accuracy matched in the first rest { score: '2,129', accuracy: '13.22%' }
+PASS firefox file/Rhythm-Forge-v0.5.0-FORGE-UNIVERSE-Full.html V2 default, V3 generation, cancel, save, reload, keyboard play and replay
+
+--- v3-chromium-Full-with-pack   exit 0   62s
+corrupt.wav [
+  'V3 could not decode this audio. Check the file or re-export it as WAV.'
+]
+silence.wav [
+  'V3 detected no playable notes for easy. Check for silent audio or choose a song with clearer attacks. Existing charts are preserved.'
+]
+x1 ms 1954 progress [
+   0, 20, 26, 32, 38, 43, 48,
+  56, 71, 74, 75, 78, 83, 89,
+  94, 97, 98
+]
+cancelled at 78%
+PASS density and restoration
+PASS quiet source switch 2.3882653083466945
+PASS First Signal after V3 generation, both projects intact
+Score and accuracy matched in the first rest { score: '1,624', accuracy: '11.04%' }
+PASS chromium file/Rhythm-Forge-v0.5.0-FORGE-UNIVERSE-Full.html V2 default, V3 generation, cancel, save, reload, keyboard play and replay
+
+--- v3-chromium-Web-stall   exit 0   72s
+corrupt.wav [
+  'V3 could not decode this audio. Check the file or re-export it as WAV.'
+]
+silence.wav [
+  'V3 detected no playable notes for easy. Check for silent audio or choose a song with clearer attacks. Existing charts are preserved.'
+]
+x1 ms 4597 progress [
+   0, 20, 26, 32, 38, 43, 48,
+  56, 71, 74, 75, 78, 83, 89,
+  94, 97, 98
+]
+cancelled at 78%
+PASS density and restoration
+PASS quiet source switch 2.3882653083466945
+Simulated stalled media clock {
+  position: 0.120701,
+  reads: 66,
+  before: 'READY',
+  after: 'READY',
+  paused: false
+}
+Score and accuracy matched in the first rest { score: '966', accuracy: '7.76%' }
+PASS chromium Web/ V2 default, V3 generation, cancel, save, reload, keyboard play and replay
+
+--- packs-webkit   exit 1   134s
+PASS webkit-web pack lifecycle, reload, sample gameplay, ranked theme fallback, dependencies and offline requests
+PASS webkit-lite pack lifecycle, reload, sample gameplay, ranked theme fallback, dependencies and offline requests
+FAIL webkit full page.goto: Timeout 9000ms exceeded.
+Call log:
+  - navigating to "file/Rhythm-Forge-v0.5.0-FORGE-UNIVERSE-Full.html", waiting until "domcontentloaded"
+
+    at enter (scripts/browser-v050-packs.cjs:66:14)
+    at testInteractions (scripts/browser-v050-packs.cjs:136:11)
+    at async scripts/browser-v050-packs.cjs:826:15 {
+  name: 'TimeoutError'
+}
+PASS WebKit archive range reads across three chunks, chart load and export; UI install and validation 1314 ms
+
+--- packs-firefox   exit 0   64s
+PASS firefox-web pack lifecycle, reload, sample gameplay, ranked theme fallback, dependencies and offline requests
+PASS firefox-lite pack lifecycle, reload, sample gameplay, ranked theme fallback, dependencies and offline requests
+PASS firefox-full pack lifecycle, reload, sample gameplay, ranked theme fallback, dependencies and offline requests
+
+--- packs-chromium   exit 0   318s
+PASS chromium-web pack lifecycle, reload, sample gameplay, ranked theme fallback, dependencies and offline requests
+PASS chromium-lite pack lifecycle, reload, sample gameplay, ranked theme fallback, dependencies and offline requests
+PASS chromium-full pack lifecycle, reload, sample gameplay, ranked theme fallback, dependencies and offline requests
+PASS visual desktop welcome
+PASS visual desktop home
+PASS visual desktop library
+PASS visual desktop practice
+PASS visual desktop generator
+PASS visual desktop tasks
+PASS visual desktop settings
+PASS visual desktop profile
+PASS visual desktop achievements
+PASS visual desktop save-manager
+PASS visual desktop save-preview
+PASS visual desktop versions
+PASS visual desktop pack-manager
+PASS visual desktop pack-preview
+PASS visual desktop pack-uninstall
+PASS visual desktop winter
+PASS visual desktop song-options
+PASS visual desktop loader
+PASS visual desktop gameplay
+PASS visual desktop pause
+PASS visual desktop results
+PASS visual desktop replay
+PASS visual desktop editor
+PASS visual portrait welcome
+PASS visual portrait home
+PASS visual portrait library
+PASS visual portrait practice
+PASS visual portrait generator
+PASS visual portrait tasks
+PASS visual portrait settings
+PASS visual portrait profile
+PASS visual portrait achievements
+PASS visual portrait save-manager
+PASS visual portrait save-preview
+PASS visual portrait versions
+PASS visual portrait pack-manager
+PASS visual portrait pack-preview
+PASS visual portrait pack-uninstall
+PASS visual portrait winter
+PASS visual portrait song-options
+PASS visual portrait loader
+PASS visual portrait gameplay
+PASS visual portrait pause
+PASS visual portrait results
+PASS visual portrait replay
+PASS visual portrait editor
+PASS visual landscape welcome
+PASS visual landscape home
+PASS visual landscape library
+PASS visual landscape practice
+PASS visual landscape generator
+PASS visual landscape tasks
+PASS visual landscape settings
+PASS visual landscape profile
+PASS visual landscape achievements
+PASS visual landscape save-manager
+PASS visual landscape save-preview
+PASS visual landscape versions
+PASS visual landscape pack-manager
+PASS visual landscape pack-preview
+PASS visual landscape pack-uninstall
+PASS visual landscape winter
+PASS visual landscape song-options
+PASS visual landscape loader
+PASS visual landscape gameplay
+PASS visual landscape pause
+PASS visual landscape results
+PASS visual landscape replay
+PASS visual landscape editor
+PASS visual tablet welcome
+PASS visual tablet home
+PASS visual tablet library
+PASS visual tablet practice
+PASS visual tablet generator
+PASS visual tablet tasks
+PASS visual tablet settings
+PASS visual tablet profile
+PASS visual tablet achievements
+PASS visual tablet save-manager
+PASS visual tablet save-preview
+PASS visual tablet versions
+PASS visual tablet pack-manager
+PASS visual tablet pack-preview
+PASS visual tablet pack-uninstall
+PASS visual tablet winter
+PASS visual tablet song-options
+PASS visual tablet loader
+PASS visual tablet gameplay
+PASS visual tablet pause
+PASS visual tablet results
+PASS visual tablet replay
+PASS visual tablet editor
+PASS Chromium community quick practice, setlist playback and unavailable-content skip summary
+PASS Chromium account-specific score and accent with shared content pack
+PASS Chromium community play, zero RP or awards, encrypted RF-USP, missing-content merge and replay restoration to its original revision
+PASS Chromium reload during pending update, corrupted catalog Validate/repair, rejected corrupt rollback and real MP3 decoding
+PASS Chromium partial Winter v0.4.0 migration, repeat merge and unlocked continuation echo-route
+PASS Chromium partial Winter v0.4.0 migration, repeat merge and unlocked continuation crystal-route
+PASS Chromium IndexedDB quota failure, interrupted commit, concurrent update, missing archive, repair and cleanup

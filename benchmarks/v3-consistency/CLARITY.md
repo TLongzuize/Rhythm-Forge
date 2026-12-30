@@ -130,3 +130,34 @@ Chạy `node scripts/profile-v3-media-layout.cjs "$FULL"` với đường dẫn 
 [Hai lượt đảo thứ tự](verification/clarity/webkit-startup.jsonl) trên 0fb43aa. Full 92,92 MB có thêm đồng hồ đo mất 11,96 và 12,39 giây tới DOMContentLoaded. Riêng phần đọc 48 tài nguyên Winter trong HTML mất 8,77 và 9,61 giây. Tệp đối chứng bỏ các tài nguyên này còn 13,81 MB, mất 2,33 và 3,15 giây. Đổi dữ liệu thành script trơ mất 19,92 và 22,14 giây, thành chữ ẩn mất 10,85 và 14,31 giây, thành chú thích mất 10,45 và 12,27 giây. Không có cách đóng gói đủ nội dung nào qua 9 giây trong thử nghiệm này. Giữ cách đóng gói cũ. CPU ảo bị thu hồi 16,1–31,6% thời gian trong các lượt. Không ngoại suy sang Safari trên Mac. Thời gian này cũng không giải thích đầy đủ các lần chờ đóng intro quá 20 giây sau khi trang đã mở.
 
 Khi chạy riêng trên chính gói 0fb43aa, bộ pack WebKit hoàn thành cả Web, Lite, Full với ngưỡng 9 giây và xử lý được gói ba khối. Lần lặp riêng Full qua Skip intro và replay. Các thất bại khi tải cao vẫn cần giữ khi đánh giá độ ổn định.
+
+## Chấm theo thời điểm sự kiện
+
+Bản `f805587a0f8aa025fb34bd75fe3e494d776beeb6` sau 0fb43aa. Trước đây game tìm nốt theo thời điểm trình xử lý chạy, rồi đọc đồng hồ lần nữa khi ghi replay. Nếu trình duyệt bận, người chơi có thể đã bấm đúng mà bị tính muộn. Để tái hiện trước khi sửa, xem 1fd8a75 và [dữ liệu từng lần bấm](verification/input/).
+
+- `src/playback-session.js` lưu vòng 32 cặp thời gian trình duyệt và vị trí ước lượng của nhạc trong 512 byte số. Dùng hai mẫu bao quanh `event.timeStamp`. Chỉ sửa phần chấm sự kiện đã nhận, không dịch đồng hồ game hay thay đổi hit window. Nếu dấu thời gian quá 100 ms, thiếu mẫu, qua tua, đổi tốc độ, mất dữ liệu hoặc bước nhảy đáng ngờ, dùng cách đọc hiện thời. Tối đa 100 ms theo chart và không quá tuổi sự kiện nhân tốc độ.
+- `src/app.js` dùng một thời điểm để chọn nốt, chấm và ghi replay của V3. Áp dụng cho phím, canvas, vùng cảm ứng, cả bấm và nhả. Không sửa nốt đã chấm, không phục hồi MISS đã xảy ra trong vòng vẽ. Đuôi tự hoàn tất trước khi người chơi nhả vẫn theo luật cũ. Không dùng thời điểm DOM cho replay, autoplay hoặc sự kiện do script tự tạo.
+- [Kiểm tra tự động](../../tests/v3-game-clock.test.js) gồm phím cùng chord đi qua nhiều khung, vòng đệm quay vòng, tốc độ 0,5–2×, thời điểm hỏng, tua, đứng, nhảy vị trí, đổi tốc độ, autoplay, V1 và V2.
+
+Chạy từ thư mục gốc. Bộ thử nghiệm dùng chart Hard với bốn nốt kiểm soát, audio Signal Shift và các trình xử lý thật trên bản Web. Playwright nạp thêm công cụ đo trong bộ nhớ. Các lần gây bận cố ý dài 0, 38, 27, 46, 36 và 28 ms. Nhả chủ động trước đuôi 110 ms theo lịch để phân biệt với tự hoàn tất. Sai số là độ lệch chấm so với sự kiện đầu vào, tách riêng thời gian lưu replay. So sánh dưới đây dùng đồng hồ tuyến tính mô phỏng, ngưỡng 3 ms chốt trước bản sửa.
+
+```bash
+node --test tests/playback-session.test.js tests/v3-game-clock.test.js tests/v3-playback.test.js
+node scripts/benchmark-v3-acceptance.mjs "$WORK"
+npm run build
+python3 -m http.server 4173 --bind 127.0.0.1 --directory dist
+# Từ terminal khác, với cùng WORK
+for engine in chromium firefox webkit; do
+  node scripts/browser-v3-input.cjs "$engine" http://127.0.0.1:4173 "$WORK" --verify
+done
+```
+
+| Dữ liệu Linux | Sai số lớn nhất trước | Sau |
+|---|---:|---:|
+| Chromium [trước](verification/input/0fb43aa-chromium.json) · [sau](verification/input/f805587-chromium.json) | 80,8 ms | <0,01 ms |
+| Firefox [trước](verification/input/0fb43aa-firefox.json) · [sau](verification/input/f805587-firefox.json) | 48 ms | <0,01 ms |
+| WebKit [trước](verification/input/0fb43aa-webkit.json) · [sau](verification/input/f805587-webkit.json) | 75 ms | <0,01 ms |
+
+Sai số tuyệt đối trung vị của 18 lần bấm và nhả là 36,75 → dưới 0,01 ms. Lúc ghi replay là 36,85 → dưới 0,01 ms. 17/18 → 0/18 vượt ngưỡng. Số đo này chỉ kiểm tra ánh xạ thời gian. Các lượt có thời gian chờ thực tế khác nhau. Không suy ra sai số tới tai hay ngón tay.
+
+[Build sạch](verification/input/f805587-build.json), [347/347 test](verification/input/f805587-tests.txt), Node 22.24.0, Python 3.13.5, typecheck, hai lần release:local, 177 mục cùng hash, SDK xác nhận First Signal. Web từ gói trùng từng byte với dist đang test. So với 0fb43aa chỉ đổi runtime trong app.js và playback-session.js. Không đổi âm thanh, worker hoặc thuật toán tạo chart.
