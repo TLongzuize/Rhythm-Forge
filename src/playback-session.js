@@ -69,6 +69,7 @@ export function playbackCountdownLabel(session, now) {
 // discontinuities (start, practice loop, replay seek and intro skip).
 export function advanceV3Clock(clock, media, position, now) {
   if (media.paused || media.ended || media.seeking) {
+    clock.inputCount = 0;
     clock.moving = false;
     clock.ct = clock.est = position;
     clock.pn = now;
@@ -97,4 +98,40 @@ export function advanceV3Clock(clock, media, position, now) {
   const limit = clock.coarseTicks === 2 ? 1000 / 30 : 1000 / 60;
   const coast = clock.moving ? Math.min(1000 / 30, Math.min(limit, now - clock.pn) * rate) : 0;
   clock.est = Math.max(clock.est, position + coast);
+  if (!clock.moving || clock.inputRate !== rate) clock.inputCount = 0;
+  clock.inputRate = rate;
+  if (clock.moving) {
+    // Bounded, allocation-free after the first frame. Keep both sides of a
+    // queued input even when a draw or another lane runs before its handler.
+    const samples = clock.inputSamples ??= new Float64Array(64);
+    const i = (clock.inputCount++ * 2) % samples.length;
+    samples[i] = now;
+    samples[i + 1] = clock.est;
+  }
+}
+
+// Backdate only the judgement, never the draw clock. Interpolate between
+// observations of the same media timeline. A blind subtraction of wall time
+// would move notes backwards during a stall or across a practice seek.
+export function v3InputDelay(clock, stamp) {
+  const count = clock.inputCount;
+  const data = clock.inputSamples;
+  if (!clock.moving || !(count >= 2) || !(stamp > 0)) return 0;
+  const age = clock.last - stamp;
+  if (!(age > 0 && age <= 100)) return 0;
+  const rate = clock.inputRate;
+  let next = ((count - 1) * 2) % data.length;
+  for (let offset = 2; offset < Math.min(count * 2, data.length); offset += 2) {
+    const prev = (next + data.length - 2) % data.length;
+    const span = data[next] - data[prev];
+    const delta = data[next + 1] - data[prev + 1];
+    // Reject discontinuities and long render gaps. Allow a frame of jitter.
+    if (span > 150 || Math.abs(delta - span * rate) > 1000 / 60) return 0;
+    if (data[prev] <= stamp) {
+      const atInput = data[prev + 1] + delta * ((stamp - data[prev]) / span);
+      return Math.min(100, age * rate, Math.max(0, clock.est - atInput));
+    }
+    next = prev;
+  }
+  return 0;
 }

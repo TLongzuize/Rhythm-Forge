@@ -26,7 +26,7 @@ import { runRfSaveTask } from './rf-save-client.js';
 import { accountMarkup } from './rf-account-ui.js';
 import { accountUuid, bgmTrackBlob, commitRfAccountSnapshot, commitRfPlayRecord, createAccountRecord, createLocalPin, deleteRfAccount, duplicateRfAccount, getRfGuest, insertRfAccount, isAccountId, migrateLegacyRfAccount, normalizeAccountText, openRfAccountDb, readLegacyRfRecords, readRfStore, readRfAccountSnapshot, saveRfBestResult, saveRfCheckpoint, scopedRfRequest, storeBgmTrackMedia, updateRfAccount, verifyLocalPin, writeRfProject } from './rf-accounts.js';
 import { planAutoplay, planReplay } from './autoplay.js';
-import { advanceV3Clock, beginPlaybackCountdown, completePlaybackResume, createPlaybackSession, pausePlaybackMedia, playbackCountdownLabel, RESUME_COUNTDOWN_MS, suspendPlayback } from './playback-session.js';
+import { advanceV3Clock, v3InputDelay, beginPlaybackCountdown, completePlaybackResume, createPlaybackSession, pausePlaybackMedia, playbackCountdownLabel, RESUME_COUNTDOWN_MS, suspendPlayback } from './playback-session.js';
 import { checkGenerationDestination, createGenerationManager, generationIsActive, projectRevision } from './generation-manager.js';
 import { DEFAULT_SETTINGS, DIFFICULTIES, JUDGEMENT_TIERS, LANE_COLORS, analyzeAudioFile, clamp, createDemoCharts, judgeDelta, validateChart } from './core.js';
 import { calculateScoreV2, createScoreV2Recorder, getJudgementAccuracyRatio, gradeForScoreV2, normalizeScoreGrade, SCORE_V2_VERSION } from './score-v2.js';
@@ -145,7 +145,7 @@ function playbackLatencyMs(chart){
 }
 function resetClock(){
   const now=performance.now(),position=audio.currentTime*1000;
-  clk.moving=false;clk.ct=clk.est=position;clk.pn=clk.last=now;
+  clk.inputCount=0;clk.coarseTicks=0;clk.moving=false;clk.ct=clk.est=position;clk.pn=clk.last=now;
 }
 function songMs(){
   if(game?.playback.frozenTime!=null)return game.playback.frozenTime;
@@ -162,6 +162,12 @@ function songMs(){
   const ms=clk.est-playbackLatencyMs(game?.chart)+playOffsetMs();
   if(state.screen==='game')updateSkip(clk.est);
   return ms;
+}
+function inputSongMs(event){
+  const now=songMs();
+  if(game?.chart.generator?.engine!=='rf-v3'||!event?.isTrusted||game.autoplay||
+    lead.on||state.paused||game.playback.frozenTime!=null)return now;
+  return now-v3InputDelay(clk,event.timeStamp);
 }
 function updateSkip(ms){const first=game?.chart?.notes?.[0]?.timeMs||0,vis=first>6000&&ms<first-3500&&!state.paused;if(vis===clk.skipVis)return;clk.skipVis=vis;const b=document.getElementById('osu-skip');if(b)b.classList.toggle('show',vis);}
 function skipIntro(){
@@ -2268,8 +2274,8 @@ function wardenVisualLane(lane,time){
   const control=wardenControl(time);
   return control&&time>=control.start?control.lanes[lane]:lane;
 }
-function prepareLanePress(position){
-  const now=songMs();
+function prepareLanePress(position,event){
+  const now=inputSongMs(event);
   const regrab=[...game.activeHolds.values()].find(hold=>hold.position===position&&hold.awaitingRegrab&&
     now-hold.lastHeldAt<=HOLD_RELEASE_GRACE_MS);
   if(regrab)return {lane:regrab.lane,note:null,now,position};
@@ -2287,9 +2293,9 @@ function breakHold(noteId){
 }
 const HOLD_RELEASE_GRACE_MS=145;
 const HOLD_TAIL_LENIENCY_MS=170;
-function releaseHoldsForLane(lane){
+function releaseHoldsForLane(lane,event){
   if(state.screen!=='game'||!game||game.autoplay||state.paused||lead.on||audio.paused||isLaneHeld(lane))return;
-  const now=songMs();
+  const now=inputSongMs(event);
   for(const hold of [...game.activeHolds.values()])if(hold.lane===lane){
     if(hold.awaitingRegrab)continue;
     if(now>=hold.note.endTimeMs-HOLD_TAIL_LENIENCY_MS){hold.releasedAt=now;completeHold(hold.note.id);}
@@ -2509,9 +2515,10 @@ function mountGame(){
   gameObserver=observer;
   const chart=game.chart;
   canvas.style.touchAction='none';
-  const laneDown=(position,pointerId)=>{
+  const laneDown=(position,event)=>{
+    const {pointerId}=event;
     if(state.screen!=='game'||!game||game.autoplay||game.pointerLaneById.has(pointerId))return;
-    const input=prepareLanePress(position),lane=input.lane;
+    const input=prepareLanePress(position,event),lane=input.lane;
     const alreadyHeld=isLaneHeld(lane);
     game.pointerLaneById.set(pointerId,lane);
     game.pointerLanes.add(lane);
@@ -2525,15 +2532,15 @@ function mountGame(){
     game.pointerLaneById.delete(event.pointerId);
     if(!Array.from(game.pointerLaneById.values()).includes(lane)){
       game.pointerLanes.delete(lane);
-      releaseHoldsForLane(lane);
+      releaseHoldsForLane(lane,event);
     }
   };
-  canvas.onpointerdown=(event)=>{if(state.screen!=='game'||!game)return;if(event.pointerType==='mouse'&&event.button!==0)return;event.preventDefault();const rect=canvas.getBoundingClientRect();laneDown(laneFromX(event.clientX-rect.left,rect.width),event.pointerId);try{canvas.setPointerCapture(event.pointerId);}catch{}};
+  canvas.onpointerdown=(event)=>{if(state.screen!=='game'||!game)return;if(event.pointerType==='mouse'&&event.button!==0)return;event.preventDefault();const rect=canvas.getBoundingClientRect();laneDown(laneFromX(event.clientX-rect.left,rect.width),event);try{canvas.setPointerCapture(event.pointerId);}catch{}};
   canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=laneUp;
   // Dedicated touch hitboxes: full-height columns aligned to the lanes (outer lanes extend to the screen edges).
   const pads=document.getElementById('touch-pads');
   if(pads){const padOf=el=>el?.closest?.('.touch-pad');
-    pads.onpointerdown=(event)=>{const pad=padOf(event.target);if(!pad)return;if(event.pointerType==='mouse'&&event.button!==0)return;event.preventDefault();pad.classList.add('down');pad.dataset.pid=(pad.dataset.pid?pad.dataset.pid+',':'')+event.pointerId;laneDown(Number(pad.dataset.lane),event.pointerId);try{pads.setPointerCapture(event.pointerId);}catch{}};
+    pads.onpointerdown=(event)=>{const pad=padOf(event.target);if(!pad)return;if(event.pointerType==='mouse'&&event.button!==0)return;event.preventDefault();pad.classList.add('down');pad.dataset.pid=(pad.dataset.pid?pad.dataset.pid+',':'')+event.pointerId;laneDown(Number(pad.dataset.lane),event);try{pads.setPointerCapture(event.pointerId);}catch{}};
     const end=(event)=>{laneUp(event);for(const pad of pads.querySelectorAll('.touch-pad.down')){const ids=(pad.dataset.pid||'').split(',').filter(x=>x&&x!==String(event.pointerId));pad.dataset.pid=ids.join(',');if(!ids.length)pad.classList.remove('down');}};
     pads.onpointerup=pads.onpointercancel=pads.onlostpointercapture=end;
     pads.oncontextmenu=e=>e.preventDefault();}
@@ -3194,7 +3201,7 @@ function onGlobalKeyDown(event){if(state.captureKey!==undefined&&state.captureKe
   }
   const key=event.key.toLowerCase(),position=game.settings.keys.indexOf(key);
   if(position<0||game.autoplay||game.pressed.has(key))return;
-  const input=prepareLanePress(position),lane=input.lane;
+  const input=prepareLanePress(position,event),lane=input.lane;
   event.preventDefault();
   const alreadyHeld=isLaneHeld(lane);
   game.pressed.set(key,lane);
@@ -3212,7 +3219,7 @@ function pressGameLane({lane,note,now,position}){
   }
   recordGamePress(lane);
   if(note){
-    registerHit(lane,now-note.timeMs,note);
+    registerHit(lane,now-note.timeMs,note,game.chart.generator?.engine==='rf-v3'?now:undefined);
     const held=game.activeHolds.get(note.id);
     if(held)held.position=position;
   }
@@ -3221,7 +3228,7 @@ window.addEventListener('keyup',event=>{
   if(state.screen!=='game'||!game)return;
   const key=event.key.toLowerCase();
   const lane=game.pressed.get(key);
-  if(game.pressed.delete(key))releaseHoldsForLane(lane);
+  if(game.pressed.delete(key))releaseHoldsForLane(lane,event);
 });
 function suspendUnfocusedGameplay(){
   if(state.screen!=='game'||!game||game.finished)return;
