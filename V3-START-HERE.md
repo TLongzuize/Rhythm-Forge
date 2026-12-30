@@ -43,6 +43,16 @@ Lệnh thứ hai sinh chart và kiểm tra tương thích, không chấm cả b�
 2. Đối chứng bằng mốc 41,841 giây đã khôi phục và mốc 42,439 giây ở Hard chỉ cách nốt hiện tại khoảng 70 ms. Giữ biên an toàn 80 ms. Không gắn cứng tên bài, chèn nốt theo lưới hay đổi offset toàn cục. Nếu chart khớp nhưng khi nghe vẫn lệch, kiểm tra đồng hồ phát và thao tác tua trong tài liệu FIREFOX.md.
 3. Bản thử bị loại từng thêm nốt thiếu bằng chứng ở Galaxy 217,075 giây Hard và 330,126 giây Expert. Chỉ dùng đúng MP3 được phép nếu có. Không tải thay thế, không commit nhạc hoặc PCM. Nếu thiếu audio, ghi BLOCKED cho lần chạy mới. Có thể đọc số liệu cũ trên GitHub.
 
+## Nợ kỹ thuật và thứ tự xử lý
+
+Đây là rủi ro bảo trì, chưa có thước đo định lượng. Việc giữ 22 revision giúp tái hiện chart cũ. Chi phí phát sinh khi phải đồng bộ nhiều nơi mỗi lần đổi revision hoặc khi một bước sửa nốt làm thay đổi kết quả bước sau.
+
+1. **Trước Stable**, ưu tiên lỗi hụt tiếng và lệch nhịp. Dùng `traceEvents: true` để tìm bước làm mất hoặc dịch nốt. Viết test tái hiện rồi sửa tại bước gây lỗi nếu có thể. Tránh thêm một lượt sửa cuối chỉ để cứu một đoạn nhạc.
+2. **Việc nhỏ cho AI ít ngữ cảnh** là thêm test đối chiếu revision mặc định trong `src/v3/engine.js` với cách chọn bộ giải mã ở `src/v3/client.js` và danh sách đo trong `scripts/v3-audio-set.mjs`. Kiểm tra cả revision cũ. Mỗi nơi có vai trò khác nhau nên không bắt buộc các danh sách giống hệt nhau.
+3. **Khi có đủ thời gian kiểm thử**, tách từng phần logic chọn revision hoặc điều kiện trùng trong `strike.js` thành các thay đổi nhỏ. Tách commit dọn mã khỏi commit đổi thuật toán. Với mỗi lần dọn mã, đối chiếu hash nốt trước và sau trên cùng PCM, seed, bốn mức khó và revision. Giữ tương thích save, replay và worker. Nếu hash khác, tìm nguyên nhân trước khi tiếp tục.
+
+Khi ít quota, chỉ đọc phần liên quan và chạy test hẹp trước. Dành bộ đo rộng và kiểm tra trình duyệt cho ứng viên đã qua bước này.
+
 ## Khi có ứng viên tốt
 
 Giữ ID `rf-v3`, V1/V2, chart, save và replay cũ. Thay đổi cách tạo nốt phải có revision mới, vẫn gọi được `clarity-4` chính xác. Cập nhật đường chọn phiên bản trong engine, client và công cụ đo. Không sửa điểm chuẩn để đạt PASS.
