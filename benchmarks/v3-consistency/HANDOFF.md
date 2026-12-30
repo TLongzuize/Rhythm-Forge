@@ -109,6 +109,8 @@ Trung vị sai số tuyệt đối (ms) trên cùng tín hiệu phát, theo quy 
 | WebKit | [Galaxy Collapse](verification/sync/e450f4d-webkit-galaxy.jsonl) | 9/9 | 9,22 | 6,42 | 0 → 0 | -9,24 … -4,65 |
 | WebKit | [Volatile Reaction](verification/sync/e450f4d-webkit-volatile.jsonl) | 9/9 | 11,60 | 8,73 | 0 → 0 | -8,94 … -8,46 |
 
+Chấm lại sáu tệp đã lưu bằng `node scripts/score-v3-media.mjs benchmarks/v3-consistency/verification/sync/e450f4d`. Lệnh kiểm tra đúng thứ tự ba mốc tua mỗi bài, tính trung vị và p95 hạng gần nhất rồi đếm các cửa sổ V3 có sai số tuyệt đối lớn hơn quy tắc cũ ở cùng lần phát (`worse`). Sai lệch thời lượng quá 3 ms, thiếu mốc, tương quan dưới 0,95 hoặc đồng hồ media hay V3 lệch quá 100 ms làm lệnh trả mã lỗi. Mốc 45 ms chỉ để cảnh báo. Công cụ không cần file nhạc. Xem số liệu mới của f805587 ở [CLARITY.md](CLARITY.md).
+
 Cả 54 cửa sổ của lượt cuối vượt ngưỡng tương quan 0,95, sai số tuyệt đối trung vị giảm từ 43,505 xuống 14,25 ms, p95 (hạng 52/54) từ 76,43 xuống 44,57 ms. Số cửa sổ vượt 45 ms giảm từ 27 xuống 2. Các cửa sổ có chồng lấn, chỉ gồm hai bản thu và ba trình duyệt Linux. Không coi là 54 lượt chơi độc lập.
 
 Trên lượt mới của Firefox Galaxy, dùng `replay-v3-clock.mjs` để tách riêng ảnh hưởng của nội suy. Số lần đồng hồ đứng giảm từ 101 xuống 10 trên 435 bước, sai số lớn nhất từ 67,29 xuống 50,62 ms. Trung vị giữ nguyên 40,16 ms. Phần lớn cải thiện trung vị đến từ việc bỏ bù trừ sai đường âm thanh. Phát lại số đo dùng thời gian đã làm tròn đến mili giây và lấy mẫu rời rạc, có thể chênh nhẹ với số đo trực tiếp.
