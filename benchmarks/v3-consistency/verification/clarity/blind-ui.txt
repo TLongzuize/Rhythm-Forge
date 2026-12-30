@@ -1,0 +1,43 @@
+Volatile Reaction, automated Chromium
+Volatile Reaction · hard · 20–44 s · offset 0 ms · 1,00×
+A {
+  generator: 'rf-v3',
+  seed: 17175,
+  level: 'hard',
+  bounds: { start: 20000, end: 44000 },
+  practice: true,
+  offset: 0,
+  rate: 1
+}
+B {
+  generator: 'rf-v2',
+  seed: 17175,
+  level: 'hard',
+  bounds: { start: 20000, end: 44000 },
+  practice: true,
+  offset: 0,
+  rate: 1
+}
+PASS automated A/B flow and local export. No human ratings recorded.
+
+Galaxy Collapse, automated Chromium
+Galaxy Collapse · expert · 200–220 s · offset 0 ms · 1,00×
+A {
+  generator: 'rf-v2',
+  seed: 25094,
+  level: 'expert',
+  bounds: { start: 200000, end: 220000 },
+  practice: true,
+  offset: 0,
+  rate: 1
+}
+B {
+  generator: 'rf-v3',
+  seed: 25094,
+  level: 'expert',
+  bounds: { start: 200000, end: 220000 },
+  practice: true,
+  offset: 0,
+  rate: 1
+}
+PASS automated A/B flow and local export. No human ratings recorded.

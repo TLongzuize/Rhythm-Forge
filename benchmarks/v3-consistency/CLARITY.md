@@ -120,3 +120,13 @@ Cả ba trình duyệt Linux đều nhập, lưu bốn độ khó, mở lại t�
 Thời gian từ lệnh sinh đến khi thấy chart cho Volatile là 8,26 / 9,93 / 24,02 giây, Galaxy 12,42 / 19,65 / 60,83 giây trên Chromium / Firefox / WebKit. Máy Cloud chạy thêm tác vụ lúc đo. Galaxy báo bốn luồng CPU, Volatile lấy mặc định của trình duyệt. WebKit dùng compact cho cả hai. Số luồng do trình duyệt báo không phải tốc độ của điện thoại thật. Chỉ số Hard/Expert khớp theo thời gian không bảo đảm bố trí ngón giống hệt khi số lần tìm phương án khác nhau.
 
 **Lưu ý về seed trong bộ A/B**. Hai API chạy một mức có quy ước khác nhau. V3 tự cộng 7.919 lần chỉ số độ khó, V2 nhận trực tiếp seed hiệu dụng. Công cụ đã sửa lấy seed gốc 1.337, truyền seed hiệu dụng cho V2 như lúc tạo đủ bốn mức và kiểm tra metadata cả hai phía. Hard dùng 17.175 và Expert dùng 25.094. Không dùng bản thử công cụ đầu tiên ở 6321c6b để lấy đánh giá. Công cụ xuất cả seed gốc và seed hiệu dụng.
+
+[Kiểm tra bảng A/B](verification/clarity/blind-ui.txt) trên Chromium Linux với công cụ 688c49c đã tạo, vào Practice và xuất điểm cục bộ cho Volatile Hard và Galaxy Expert. Thứ tự A/B được chọn ngẫu nhiên cho từng cặp mới. Không có điểm của người chơi trong log.
+
+## Khởi động WebKit
+
+Chạy `node scripts/profile-v3-media-layout.cjs "$FULL"` với đường dẫn Full HTML. Công cụ chỉ đo đọc trang. Các bản đo trong thư mục tạm không dùng để chơi. Kiểm tra chấp nhận vẫn dùng gói nguyên vẹn với `node scripts/browser-v050-packs.cjs webkit`.
+
+[Hai lượt đảo thứ tự](verification/clarity/webkit-startup.jsonl) trên 0fb43aa. Full 92,92 MB có thêm đồng hồ đo mất 11,96 và 12,39 giây tới DOMContentLoaded. Riêng phần đọc 48 tài nguyên Winter trong HTML mất 8,77 và 9,61 giây. Tệp đối chứng bỏ các tài nguyên này còn 13,81 MB, mất 2,33 và 3,15 giây. Đổi dữ liệu thành script trơ mất 19,92 và 22,14 giây, thành chữ ẩn mất 10,85 và 14,31 giây, thành chú thích mất 10,45 và 12,27 giây. Không có cách đóng gói đủ nội dung nào qua 9 giây trong thử nghiệm này. Giữ cách đóng gói cũ. CPU ảo bị thu hồi 16,1–31,6% thời gian trong các lượt. Không ngoại suy sang Safari trên Mac. Thời gian này cũng không giải thích đầy đủ các lần chờ đóng intro quá 20 giây sau khi trang đã mở.
+
+Khi chạy riêng trên chính gói 0fb43aa, bộ pack WebKit hoàn thành cả Web, Lite, Full với ngưỡng 9 giây và xử lý được gói ba khối. Lần lặp riêng Full qua Skip intro và replay. Các thất bại khi tải cao vẫn cần giữ khi đánh giá độ ổn định.
