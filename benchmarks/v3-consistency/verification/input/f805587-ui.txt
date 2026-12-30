@@ -403,3 +403,71 @@ PASS firefox 144.0.2 Full Classic Home layout, Lunar logo decoration, The First 
 --- theme-chromium-Full   exit 0   69s
 PASS actual demo results use the Lunar theme
 PASS chromium 143.0.7499.4 Full Classic Home layout, Lunar logo decoration, The First Dawn, unified Events navigation, theme persistence, Winter identity, loader, gameplay, pause and disabled fallback
+
+--- lunar-firefox-Lite   exit 0   29s
+PASS firefox 144.0.2 Lite market-at-559 base without Lunar, separate pack install and hub, 10 layouts, dialogue, local audio and Pause
+
+--- lunar-chromium-Lite   exit 0   27s
+PASS chromium 143.0.7499.4 Lite market-at-559 base without Lunar, separate pack install and hub, 10 layouts, dialogue, local audio and Pause
+
+--- seasonal-firefox-Lite   exit 0   60s
+PASS firefox 144.0.2 Lite event activation, loader and song artwork, responsive branding, account and encrypted save isolation, checkpoint restore, uninstall and reinstall
+
+--- seasonal-chromium-Lite   exit 0   58s
+PASS chromium 143.0.7499.4 Lite event activation, loader and song artwork, responsive branding, account and encrypted save isolation, checkpoint restore, uninstall and reinstall
+
+--- seasonal-webkit-Full   exit 0   161s
+PASS webkit 26.0 Full event activation, loader and song artwork, responsive branding, account and encrypted save isolation, checkpoint restore, uninstall and reinstall
+
+--- theme-chromium-Lite   exit 0   44s
+PASS chromium 143.0.7499.4 Lite Classic Home layout, Lunar logo decoration, The First Dawn, unified Events navigation, theme persistence, Winter identity, loader, gameplay, pause and disabled fallback
+
+--- theme-firefox-Lite   exit 0   48s
+PASS firefox 144.0.2 Lite Classic Home layout, Lunar logo decoration, The First Dawn, unified Events navigation, theme persistence, Winter identity, loader, gameplay, pause and disabled fallback
+
+--- theme-webkit-Full   exit 0   69s
+PASS webkit 26.0 Full Classic Home layout, Lunar logo decoration, The First Dawn, unified Events navigation, theme persistence, Winter identity, loader, gameplay, pause and disabled fallback
+
+--- lunar-webkit-Lite   exit 1   38s
+locator.click: Timeout 25000ms exceeded.
+Call log:
+  - waiting for getByRole('button', { name: 'Skip intro', exact: true })
+    - locator resolved to <button type="button" class="rf-splash-skip">Skip intro</button>
+  - attempting click action
+    - waiting for element to be visible, enabled and stable
+
+    at scripts/browser-lunar-forge.cjs:203:54 {
+  name: 'TimeoutError'
+}
+
+--- seasonal-webkit-Lite   exit 1   79s
+locator.click: Timeout 45000ms exceeded.
+Call log:
+  - waiting for getByRole('button', { name: 'Skip intro', exact: true })
+    - locator resolved to <button type="button" class="rf-splash-skip">Skip intro</button>
+  - attempting click action
+    - waiting for element to be visible, enabled and stable
+    - element is visible, enabled and stable
+    - scrolling into view if needed
+    - done scrolling
+    - performing click action
+
+    at starts (scripts/browser-seasonal-isolation.cjs:24:52)
+    at scripts/browser-seasonal-isolation.cjs:321:11 {
+  name: 'TimeoutError'
+}
+
+--- theme-webkit-Lite   exit 0   40s
+PASS webkit 26.0 Lite Classic Home layout, Lunar logo decoration, The First Dawn, unified Events navigation, theme persistence, Winter identity, loader, gameplay, pause and disabled fallback
+
+--- seasonal-webkit-Web-retry   exit 0   75s
+PASS webkit 26.0 Web event activation, loader and song artwork, responsive branding, account and encrypted save isolation, checkpoint restore, uninstall and reinstall
+
+--- lunar-webkit-Full-retry   exit 0   29s
+PASS webkit 26.0 Full market-at-559 base without Lunar, separate pack install and hub, 10 layouts, dialogue, local audio and Pause
+
+--- lunar-webkit-Lite-retry   exit 0   22s
+PASS webkit 26.0 Lite market-at-559 base without Lunar, separate pack install and hub, 10 layouts, dialogue, local audio and Pause
+
+--- seasonal-webkit-Lite-retry   exit 0   56s
+PASS webkit 26.0 Lite event activation, loader and song artwork, responsive branding, account and encrypted save isolation, checkpoint restore, uninstall and reinstall

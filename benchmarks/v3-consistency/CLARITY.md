@@ -198,7 +198,7 @@ Trên Chromium native, Galaxy tại 216,872 giây thêm một tap giữa hai l�
 | Studio | PASS npm run browser:test trên Chromium. 92 lượt kiểm tra màn hình gồm Home ở 314b4d0. Không chạy lại trọn 92 màn hình trên f805587. |
 | Pack | PASS Chromium sau khi tách file kiểm thử, Firefox cả ba bản, WebKit Web và Lite. PASS khôi phục, tài khoản, merge, luyện tập, Winter và kiểm tra lỗi lưu trên Chromium. Đọc ba khối WebKit, chart và xuất pack PASS cả trước và sau khi tách dữ liệu thử. Lần lặp Lite khi kiểm tra ba khối FAIL riêng ở Skip intro sau khi tải lại bản đã cập nhật, quá 9 giây khi chờ nút ổn định. **FAIL WebKit Full** cả hai lượt page.goto trước DOMContentLoaded, giữ ngưỡng 9 giây. |
 | Tạm dừng giữa LN, xoay màn hình, tiếp tục 0,5× và từ chối audio | PASS Chromium và Firefox Full/Lite, WebKit Lite. WebKit Full FAIL lần đầu do Quick demo vẫn paused sau 15 giây, trước bước gây lỗi audio. PASS khi chạy lại nguyên lệnh. Chưa giải thích được lần đầu. |
-| Nội dung bổ sung | SDK PASS gói Lunar từ repo với 15 bài, 60 chart, trùng SHA-256 trong workflow. Kết quả từng trình duyệt được lưu trong log. |
+| Nội dung bổ sung | SDK PASS gói Lunar từ repo với 15 bài, 60 chart, trùng SHA-256 trong workflow. Ba bộ thử bổ sung PASS 23/27 lượt đầu, 4/4 ca lỗi qua khi chạy lại riêng. Xem [lỗi pack trên WebKit](#pack-cũ-và-lỗi-webkit). |
 
 Ví dụ với thư mục CANDIDATE giải nén từ gói đã kiểm và WORK là thư mục thử riêng. Dùng cùng URL trỏ đến Web của gói. Có thể dùng máy chủ serving() của browser-v050-packs.cjs để xử lý HTTP Range khi kiểm tra tua. ROWS là đường dẫn thư mục mới để lưu ảnh kiểm thử.
 
@@ -213,6 +213,22 @@ node scripts/browser-v040-playback.cjs "$CANDIDATE/$BASENAME-Lite.html" regressi
 ```
 
 BASENAME lấy từ `python3 scripts/build-local-release.py --basename`. Xem [workflow](../../.github/workflows/verify-release.yml) cho cách dựng pack và các bài kiểm tra theo mùa. Lượt Cloud dùng từng lệnh riêng để không bỏ qua các ca sau khi một ca thất bại. Không có bản phát hành mới.
+
+### Pack cũ và lỗi WebKit
+
+Lệnh dựng gói và các biến môi trường nằm trong verify-release.yml. Dùng đúng các lệnh dưới đây với Web, Full và Lite. SDK đọc được 15 bài và 60 chart, tệp 103.326.503 byte có cùng SHA-256 với workflow. Kết quả của các ca Lunar, kiểm tra hai mùa độc lập và giao diện gồm **23/27 PASS lần đầu**. Chromium 9/9, Firefox 9/9, WebKit 5/9. Các lượt dưới đây giữ nguyên thời hạn, lần đầu chạy xen kẽ tác vụ khác, lần lặp chạy riêng. Không kết luận mọi lỗi do môi trường.
+
+```bash
+node scripts/browser-lunar-forge.cjs webkit Full
+RF_SEASONAL_EXTENDED=1 node scripts/browser-seasonal-isolation.cjs webkit Web
+RF_LUNAR_THEME_RESULTS=1 node scripts/browser-lunar-theme.cjs webkit Lite
+```
+
+Cả bốn lần lặp WebKit đều PASS. Lần đầu, Lunar Full và Lite hết 25 giây chờ Skip intro hiện và ổn định. Bài hai mùa Lite hết 45 giây khi bấm Skip intro sau tải lại. Lỗi hai mùa Web là trường hợp khác, liên quan đến phát nhạc.
+
+Ở Web, hai mùa đều bật. Sau Winter, chọn MARKET AT 5:59. Lần đầu hết 45 giây khi tìm loader-start. Ảnh chụp ở bước loader lại là Library với thông báo “This browser could not decode the pack recording.” Trong src/app.js, trình xử lý lỗi của global-audio đưa người chơi về thư viện khi nguồn đúng với pack hiện tại. Chỉ nhìn timeout có thể hiểu nhầm nút Start bị lỗi.
+
+Đã [ghi các sự kiện media](verification/input/f805587-webkit-pack.jsonl) bằng hai lần chẩn đoán phụ. Quan sát global-audio ở capture phase, ghi loại và dung lượng Blob lúc tạo URL, đánh dấu gone nếu thu hồi. Không lưu URL, tệp nhạc hay nội dung tài khoản. Cùng MP3 6.999.815 byte có lần phát được. Lần đó script chẩn đoán bên ngoài repo lỗi đường dẫn import ở bước đọc save sau khi đã phát. Sau khi sửa đường dẫn, lần khác nhận MEDIA_ERR_SRC_NOT_SUPPORTED (4) 14 ms sau loadstart, networkState 3, readyState 0, currentSrc bằng src, chưa ghi nhận thu hồi URL. Không tính hai lần chẩn đoán này vào lượt kiểm tra chính. Chưa đủ dữ liệu xác định nguyên nhân sâu hơn. Không quy lỗi này cho việc tạo chart V3. Trước khi thay đổi xử lý pack, cần ghi nhận tình trạng nguồn trên đúng bản WebKit bị lỗi.
 
 ## Đo tín hiệu phát của f805587
 
