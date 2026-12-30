@@ -149,3 +149,52 @@ test('trusted timestamps do not backdate V1, V2 or unversioned gameplay', () => 
     assert.equal(subject.inputSongMs(key(136)), control.songMs());
   }
 });
+
+test('V3 recovers queued presses only after the media clock confirms a delayed tick', () => {
+  // Firefox Linux, Frozen Star, 21 s seek. Relative readings from the
+  // production trace. The key event is simulated, not a human judgement.
+  const env = session('rf-v3');
+  for (const [t, position] of [
+    [665,576.166], [691,576.166], [702,618.25], [735,618.25],
+    [744,658.958], [776,658.958], [786,699.312], [816,699.312],
+  ]) move(env, t, position);
+  const capped = move(env, 921, 699.312);
+  assert.equal(env.inputSongMs(key(890)), capped);
+  const drawn = move(env, 931, 835.729);
+  const expected = 19990 + 699.312 + (835.729 - 699.312) * (890 - 786) / (931 - 786);
+  assert.ok(Math.abs(env.inputSongMs(key(890)) - expected) < 0.01);
+  assert.equal(env.songMs(), drawn);
+  assert.equal(env.inputSongMs(key(829)), drawn); // expired
+});
+
+test('V3 never bridges an unconfirmed stall or a gap across an invalid timeline', () => {
+  for (const reason of ['stalled', 'jump', 'long', 'buffering', 'seeking', 'rate', 'pause', 'wrapped']) {
+    const env = session('rf-v3');
+    for (let t = 110; t <= 280; t += 10) move(env, t, Math.floor((t - 100) / 40) * 40);
+    if (reason === 'buffering') env.audio.readyState = 2;
+    if (reason === 'seeking') env.audio.seeking = true;
+    if (reason === 'pause') env.audio.paused = true;
+    if (reason === 'rate') env.audio.playbackRate = 2;
+    if (reason === 'wrapped') for (let t = 281; t < 366; t++) move(env, t, 160);
+    move(env, 366, 160);
+    Object.assign(env.audio, {readyState: 4, seeking: false, paused: false, playbackRate: 1});
+    const t = reason === 'long' ? 440 : 380;
+    const pos = reason === 'stalled' ? 200 : reason === 'jump' ? 400 : t - 100;
+    const drawn = move(env, t, pos);
+    const judged = env.inputSongMs(key(t - 50));
+    assert.equal(judged, drawn, reason);
+  }
+});
+
+test('V3 uses the playback rate on both sides of a confirmed gap', () => {
+  for (const rate of [0.5, 1, 1.5, 2]) {
+    const env = session('rf-v3');
+    env.audio.playbackRate = rate;
+    for (let t = 100; t <= 290; t += 10) move(env, t, rate * Math.floor((t - 100) / 40) * 40);
+    move(env, 380, rate * 160);
+    const drawn = move(env, 390, rate * 290);
+    assert.equal(env.inputSongMs(key(350)), drawn - rate * 40);
+    assert.equal(env.inputSongMs(key(350)), drawn - rate * 40);
+    assert.equal(env.songMs(), drawn);
+  }
+});

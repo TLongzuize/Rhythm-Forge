@@ -65,6 +65,33 @@ export function playbackCountdownLabel(session, now) {
   return now < session.goUntil ? 'GO' : '';
 }
 
+// A delayed render can read a stale currentTime just before the next
+// media tick. The draw clock must stop coasting. Only after that tick
+// confirms continuous progress may we interpolate queued input between
+// the two actual media positions. Never touch a completed judgement.
+function bridgeV3InputGap(clock, position, now, rate) {
+  const span = now - clock.pn;
+  const delta = position - clock.ct;
+  // Leave already valid brackets untouched. Only bridge a forward jump
+  // that would have been rejected by v3InputDelay's one-frame limit.
+  if (position - clock.est - (now - clock.last) * rate <= 1000 / 60 ||
+      clock.last - clock.pn <= 55 || span > 150 ||
+      Math.abs(delta / rate - span) > 1000 / 60) return;
+  const data = clock.inputSamples;
+  // Require the preceding tick to still be in the same uninterrupted
+  // history. A rate change, seek or buffer underrun resets the count.
+  const first = Math.max(0, clock.inputCount - data.length / 2);
+  let anchor = clock.inputCount - 1;
+  while (anchor >= first && data[(2 * anchor) % data.length] > clock.pn) anchor--;
+  if (anchor < first) return;
+  const index = (2 * anchor) % data.length;
+  if (data[index] !== clock.pn || data[index + 1] !== clock.ct) return;
+  for (let n = anchor + 1; n < clock.inputCount; n++) {
+    const i = (2 * n) % data.length;
+    data[i + 1] = clock.ct + delta * ((data[i] - clock.pn) / span);
+  }
+}
+
 // position is the media time in ms. The caller resets the clock at explicit
 // discontinuities (start, practice loop, replay seek and intro skip).
 export function advanceV3Clock(clock, media, position, now) {
@@ -83,6 +110,9 @@ export function advanceV3Clock(clock, media, position, now) {
     // Some media clocks update every ~40 ms. Require two successive
     // steps with intervening reads at the same position. A slow render
     // loop alone is not evidence of a coarse media clock.
+    if (clock.coarseTicks === 2 && clock.moving && media.readyState >= 3 &&
+        clock.inputCount > 0 && clock.inputRate === rate)
+      bridgeV3InputGap(clock, position, now, rate);
     const step = (position - clock.ct) / rate;
     const coarse = clock.moving && clock.last - clock.pn >= 5 &&
       step >= 30 && step <= 55 && Math.abs(now - clock.pn - step) <= 20;

@@ -113,3 +113,9 @@ RF_CHECK_SEEK_AUDIO=1 node scripts/browser-v3-blind.cjs firefox "$WORK/AB.html" 
 node scripts/browser-v3-seek-reuse.cjs "$WORK/AB.html"
 RF_QA_EDITION=full DEBUG=pw:api node scripts/browser-v050-packs.cjs webkit
 ```
+
+## Chấm thao tác bị xếp hàng sau khi đồng hồ ngừng cập nhật
+
+Từ dữ liệu Frozen Star ở trên, phát lại các lần đọc đồng hồ rồi giả lập một lần bấm tại 890 ms, nhận sự kiện tại 931 ms. Mã b009be5 bỏ qua thời gian xếp hàng vì đồng hồ media đứng ở 699,312 ms rồi nhảy lên 835,729 ms. Bản sửa chỉ nội suy lại lịch sử **thao tác V3** khi đã nhận được bước tiến xác nhận tốc độ phát. Hai mốc thật cách nhau 145 ms ở đây. Giờ chấm trong ca mô phỏng được lùi 38,57 ms so với lúc nhận sự kiện. Không sửa nốt đã chấm hoặc tự tăng thời gian khi media còn đứng.
+
+Kiểm tra bằng `node --test tests/v3-game-clock.test.js tests/playback-session.test.js`. Chỉ xử lý đồng hồ đã có hai bước thô liên tiếp, còn cả hai đầu trong bộ đệm 32 mẫu, khoảng cách không quá 150 ms và tiến độ khớp tốc độ phát trong một khung 60 Hz. Giữ giới hạn tuổi phím 100 ms. Không đổi đồng hồ vẽ, âm thanh, offset, V1/V2 hoặc replay. Phép đo −92,2 ms và kết luận FAIL ở trên vẫn còn hiệu lực. Chưa có xác nhận của người chơi.
