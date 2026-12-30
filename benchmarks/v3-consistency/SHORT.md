@@ -17,3 +17,27 @@ Giữ **Experimental**, V2 mặc định. Phần bổ sung này dùng revision `
 ## Tái hiện
 
 Đọc dữ liệu đã lưu với `node scripts/audit-v3-clarity.mjs --short --verify`. Thêm `--reserved` để xem riêng sáu bài, trả mã 1 khi còn lỗi. Muốn sinh mới, dùng Node 22, FFmpeg và bản thu có đúng SHA-256. Đặt `RF_NUMERIC_OUTPUT` tới thư mục mới ngoài Git. Truyền danh sách bài rõ ràng, ví dụ `node scripts/benchmark-v3-short.mjs - volatile-reaction` cho bài có sẵn. Với đủ bản thu, thay dấu gạch bằng đường dẫn thư mục riêng và truyền tên từ `controls` trong `scripts/v3-audio-set.mjs`. Chạy riêng nhóm `reserve` sau khi chốt. Thêm `--dir "$RF_NUMERIC_OUTPUT"` khi chấm kết quả mới và `--out` kèm thư mục mới để lưu từng cửa sổ. Lệnh không có `--short` vẫn đánh giá mốc cũ.
+
+## Kiểm tra theo nguồn âm thanh
+
+Mã chạy `62eb024b74cc4fa3c81f7fd1e292d33588801c0d` gồm cả sửa [phím tới trễ](FIREFOX.md#chấm-thao-tác-bị-xếp-hàng-sau-khi-đồng-hồ-ngừng-cập-nhật) trong 60382c4. Bằng chứng ở [30 bài](verification/short/controls.json), [sáu bài](verification/short/reserve.json) và [fixture](verification/short/fixtures.json). Ở 30 bài, trung vị và p95 sai số tuyệt đối trên mốc đã khớp theo phổ từ 4,46 và 14,99 ms thành 4,46 và 14,98 ms. Mạng giữ 4 và 15 ms. Số mốc chung sớm và muộn giữ 381 và 229, thiếu tiếng từ 958 xuống 940. Cải thiện chính là nhận thêm một số tiếng ngắn.
+
+Đã chạy `node scripts/check-v3-short-captures.mjs "$CAPTURES" volatile-reaction galaxy` trên PCM 44.100 Hz mà trình duyệt đã giải mã ở lần kiểm tra cũ. Đối chiếu SHA-256 và vùng âm thanh với snapshot trước khi phân tích lại. Cả Chromium, Firefox và WebKit cho cùng kết quả trên hai đoạn. Đây là [12 phép so sánh trên dữ liệu đã lưu](verification/short/captures.jsonl). Không tính là lượt chơi trên thiết bị hoặc lượt mới chạy bộ giải mã.
+
+| Đoạn 1,00× | Mức | Mốc chung cũ → mới | Mốc phổ mới | Trung vị / p95 theo phổ (ms) |
+|---|---|---:|---:|---:|
+| Volatile Reaction 0:20–0:44 | Hard | 52 → 53/55 | 65/78 | 3,72 / 13,94 |
+| Volatile Reaction 0:20–0:44 | Expert | 52 → 53/55 | 65/78 | 3,76 / 15,90 |
+| Galaxy Collapse 3:20–3:40 | Hard | 137 → 137/137 | 164/170 | 2,98 / 7,12 |
+| Galaxy Collapse 3:20–3:40 | Expert | 137 → 137/137 | 164/170 | 3,02 / 7,16 |
+
+Hai tiếng quanh 30,38 và 43,21 giây ở Volatile vẫn chưa đủ bằng chứng, không gắn cứng theo tên bài. Sáu mốc phổ còn thiếu ở Galaxy cũng cần nghe thử. Kết quả ở bảng trên khác bản FFmpeg 22.050 Hz do nguồn giải mã khác nhau.
+
+Chạy lại `scripts/replay-v3-audio.mjs` và `scripts/score-v3-audio.mjs` trên 12 trích đoạn Onset_Leveau và 5 trích đoạn MAESTRO có sẵn. So [trước](verification/short/labels-prior.csv) và [sau](verification/short/labels.csv) ở ±25 ms. Trong 136 dòng có 6 dòng thay đổi, toàn bộ ở V3 Hard và Expert. Hai nốt thêm của techno2 đều khớp nhãn. Bảy nốt thêm ở validation và unseen-validation đều khớp mốc MIDI. Đây là bằng chứng đối chiếu thời điểm, chưa đánh giá được sở thích của người chơi.
+
+## Dựng từ 62eb024
+
+- PASS Node 22.24.0 và Python 3.13.5. Chạy `npm run typecheck` trên nhánh làm việc. Trong bản sao sạch từ Git chạy `npm ci`, `npm run release:local` và `npm test` với [354/354 test](verification/short/tests.txt).
+- PASS `python3 scripts/verify-release-artifact.py "$ZIP" --web dist`, kiểm tra CRC 177 mục và `node candidate/SDK/scripts/rfpack.mjs validate candidate/First-Signal.rfpack`. [SHA-256 và manifest](verification/short/build.json). Một lần dựng, vẫn dùng tên gói 0.5.0.
+- PASS [A/B tự động Volatile Hard](verification/short/firefox-ab.txt) qua giao diện thật của bảng ngoại tuyến với Firefox Linux và `RF_CHECK_SEEK_AUDIO=1`. Kiểm tra nguồn MP3 của V2, WAV stereo 44.100 Hz tạm của V3, xuất kết quả cục bộ. Điểm giả lập chỉ kiểm tra luồng giao diện.
+- NOT RUN lại toàn ma trận trình duyệt, giới hạn 9 giây WebKit Full, xác nhận MacBook, Redmi và đánh giá của người chơi trên ứng viên này. Không thay kết quả FAIL của các bộ đo đồng hồ cũ.
