@@ -27,9 +27,10 @@ import {
 } from './v3-clarity-metrics.mjs';
 
 const {
-  values: { dir, out, native, reserved, verify, short },
+  values: { dir, out, native, reserved, verify, short, refine },
 } = parseArgs({
   options: {
+    refine: { type: 'boolean' },
     short: { type: 'boolean' },
     native: { type: 'boolean' },
     reserved: { type: 'boolean' },
@@ -38,15 +39,16 @@ const {
     out: { type: 'string' },
   },
 });
-assert(!short || !native, 'Use --short only on reference PCM');
+assert([short, refine, native].filter(Boolean).length <= 1, 'Choose only one comparison');
 const group = native ? (reserved ? 'transfer' : 'development') : reserved ? 'reserve' : 'controls';
 const songs = { development: study, transfer, reserve, controls }[group];
-const base = dir ?? join(root, short ? 'short' : native ? 'native' : 'reference');
+const base = dir ?? join(root, refine ? 'refine' : short ? 'short' : native ? 'native' : 'reference');
 const backends = native ? engines : ['ff'];
 const versions = native
   ? ['legacy', 'oldFocus', 'nativeFocus', 'clarity']
   : ['v1', 'v2', 'reprise-1', 'focus-1', 'clarity-1'];
-if (short) versions.push('clarity-2');
+if (short || refine) versions.push('clarity-2');
+if (refine) versions.push('clarity-3');
 const pcmBaselines = versions.slice(2, -1);
 const [prior, candidate] = versions.slice(-2);
 const checks = [],
@@ -81,9 +83,10 @@ for (const song of songs) {
   for (const [i, backend] of backends.entries()) {
     const data = record[i];
     if (native) assert.equal(data.engine, backend);
-    if (short) {
+    if (short || refine) {
       const baseline = numeric(join(root, 'reference'), song);
-      data.sets = { ...baseline.sets, [candidate]: data.sets[candidate] };
+      const earlier = refine ? numeric(join(root, 'short'), song).sets : {};
+      data.sets = { ...baseline.sets, ...earlier, [candidate]: data.sets[candidate] };
     }
     const byRevision = {};
     shapes[backend] = byRevision;
@@ -106,6 +109,12 @@ for (const song of songs) {
         excerpts = {};
       const edit = changes(byRevision[prior][j], byRevision[candidate][j]);
       if (short) assert.equal(edit.moved.length, 0, 'Short attacks must preserve every existing gesture');
+      if (refine) {
+        assert.equal(edit.added.size, 0);
+        assert(edit.moved.every(([a, b]) => Math.abs(b - a) <= 24));
+        const fingers = chart => chart.keys.map(([, lane, end]) => [lane, end]);
+        assert.deepEqual(fingers(byRevision[prior][j]), fingers(byRevision[candidate][j]));
+      }
       if (j < 2) assert.deepEqual(data.sets[prior][j], data.sets[candidate][j]);
       for (const version of versions) {
         const chart = byRevision[version][j];
@@ -191,10 +200,19 @@ for (const k of ['flux', 'network']) {
         b + ' -> ' + candidate + ' ' + f,
       );
     if (!reserved) check(after[k + '25'] >= 0.9975 * before[k + '25'], k + ' raw');
-    // Flag weak support even on the extra six, independently of pooled F1.
-    check(added > 0 && 2 * after[k + 'AddedHits'] > added, k + ' additions');
-    check(2 * (after[k + '25'] - before[k + '25']) > added, k + ' net gain');
+    if (refine) {
+      check(after[k + '10'] > before[k + '10'], k + ' strict timing');
+      check(after[k + '25'] > before[k + '25'], k + ' timing');
+    } else {
+      // Flag weak support even on the extra six, independently of pooled F1.
+      check(added > 0 && 2 * after[k + 'AddedHits'] > added, k + ' additions');
+      check(2 * (after[k + '25'] - before[k + '25']) > added, k + ' net gain');
+    }
   }
+}
+if (refine) {
+  check(after.hit >= before.hit, 'joint timing');
+  check(after.unsupported <= before.unsupported, 'unsupported');
 }
 if (!native && !reserved) check(after.hit >= before.hit && after.hit >= totals['reprise-1'].hit, 'joint');
 if (native) {

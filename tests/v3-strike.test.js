@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { lockStrikes } from '../src/v3/strike.js';
+import { lockStrikes, refineStrikes } from '../src/v3/strike.js';
 import { generateV3Set } from '../src/v3/engine.js';
 import { analyzeV3 } from '../src/v3/timeline.js';
 
@@ -100,4 +100,47 @@ test('the bounded pass keeps both sides of a chord within twelve ms and checks t
   const tight = [tap(746, 0), tap(810, 2), tap(975, 1)];
   assert.equal(lockStrikes(peaks(842), tight, options, [], 12), tight);
   assert.equal(lockStrikes(peaks(842), tight, options, [], 42)[1].timeMs, 842);
+});
+
+const finalOptions = { ...options, favorAttacks: true };
+const paired = (a, b) => ({ ...peaks(a), contrasts: [{ timeMs: b }] });
+
+test('clarity-3 centres whole chords on agreeing clocks, bounded to three hops in either direction', () => {
+  const original = structuredClone(pair);
+  for (const [a, b, expected] of [[804, 802, 803], [824, 820, 822], [762, 764, 786], [858, 856, 834]]) {
+    const edits = [];
+    const result = refineStrikes(paired(a, b), pair, finalOptions, edits);
+    assert.deepEqual(result.map(n => n.timeMs), [600, expected, expected, 960]);
+    assert.deepEqual(result.map(n => n.lane), [0, 2, 3, 0]);
+    assert.deepEqual(edits, [{ note: result[1], drop: pair.slice(1, 3), strike: true }]);
+    assert.deepEqual(pair, original);
+  }
+});
+
+test('refinement leaves ambiguous clocks, measured edges, pulses, rests and sustain evidence intact', () => {
+  const hit = paired(830, 830);
+  for (const timeline of [
+    peaks(830), { contrasts: hit.contrasts }, paired(814, 814), paired(859, 859), paired(830, 835),
+    { ...hit, contrasts: [{ timeMs: 809 }, { timeMs: 830 }] },
+    { ...hit, pulseCues: [{ targetMs: 810 }] },
+    { ...paired(804, 802), events: [{ timeMs: 810, envelope: { acousticRise: true, timeMs: 808 } }] },
+    { ...hit, quietRanges: [{ startMs: 920, endMs: 930 }] },
+    { ...hit, lines: { sustained: [{ startMs: 700, endMs: 820 }] } },
+    ...['waveformEdge', 'trackedSustain', 'tonalHoldEvidence'].map(key => ({
+      ...hit, events: [{ timeMs: 802, [key]: true }, { timeMs: 810 }]
+    }))
+  ]) assert.equal(refineStrikes(timeline, pair, finalOptions), pair);
+  for (const extra of [{ favorAttacks: false }, { mode: 'relax' }, { difficulty: 'normal' },
+    { minConfidence: 0.2 }, { densityScale: 0.9 }])
+    assert.equal(refineStrikes(hit, pair, { ...finalOptions, ...extra }), pair);
+});
+
+test('refinement checks all chord fingers and releases on other lanes, including a distant hold head', () => {
+  const hit = paired(830, 830);
+  for (const notes of [
+    [hold(100, 900, 1), ...pair],
+    [tap(600, 0), hold(810, 1080, 2), tap(810, 3), tap(960, 0)],
+    [...pair.slice(0, 3), tap(1020, 3)],
+    [...pair.slice(0, 3), tap(900, 0)]
+  ]) assert.equal(refineStrikes(hit, notes, finalOptions), notes);
 });

@@ -100,7 +100,7 @@ test('quiet alternating pitches on sustained accompaniment survive cloning and p
   delete plain.recoveries;
   const prior = generateV3Set(plain, 'Legato', { compositionRevision: 'contour-1' });
   for (const [i, { chart, diagnostics }] of scores.entries()) {
-    assert.equal(chart.generator.compositionRevision, 'clarity-2');
+    assert.equal(chart.generator.compositionRevision, 'clarity-3');
     assert.equal(chart.generator.engine, 'rf-v3');
     assert.deepEqual(chart.notes, copy[i].chart.notes);
     assert.deepEqual(legacy[i].chart, prior[i].chart);

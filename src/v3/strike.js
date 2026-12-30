@@ -48,7 +48,29 @@ function fitsStrikeWindow(notes, start, end, t, limit) {
   return true;
 }
 
+function protectedStrike(events = [], time, refine = false) {
+  for (let j = firstStrikeAt(events, time - 16); events[j]?.timeMs <= time + 16; j++) {
+    const e = events[j];
+    if (e.waveformEdge || e.trackedSustain || e.tonalHoldEvidence) return true;
+    // Both spectral clocks can lead a pitched entrance. Prefer an
+    // acoustic rise already within half a hop of the existing gesture.
+    if (refine && e.envelope?.acousticRise && Math.abs(e.envelope.timeMs - time) <= 4) return true;
+  }
+  return false;
+}
+
 export function lockStrikes(timeline, notes, options, edits, bound = 42) {
+  return alignStrikes(timeline, notes, options, edits, bound, false);
+}
+
+// Keep the completed voicing. This second pass cannot influence which
+// accents were recovered, consume an insertion slot or add a key.
+export function refineStrikes(timeline, notes, options, edits) {
+  if (!options.favorAttacks || !timeline.contrasts?.length) return notes;
+  return alignStrikes(timeline, notes, options, edits, 24, true);
+}
+
+function alignStrikes(timeline, notes, options, edits, bound, refine) {
   const { difficulty, mode, densityScale = 1, minConfidence = 0.1 } = options;
   const hard = difficulty === 'hard';
   if (
@@ -63,6 +85,8 @@ export function lockStrikes(timeline, notes, options, edits, bound = 42) {
 
   const gap = hard ? 80 : 65;
   const pulse = (timeline.pulseCues ?? []).slice().sort((a, b) => a.targetMs - b.targetMs);
+  const releases = refine
+    ? notes.filter((n) => n.type === 'hold').sort((a, b) => a.endTimeMs - b.endTimeMs) : [];
   const previous = [null, null, null, null];
   const following = new Int32Array(notes.length);
   let maxKeys = 0,
@@ -84,18 +108,27 @@ export function lockStrikes(timeline, notes, options, edits, bound = 42) {
     const peak = nearestStrike(timeline.transients, time);
     const peakTime = Math.round(peak.timeMs);
     const delta = Math.abs(peakTime - time);
-    // The comparison window runs at an 8 ms hop. Sub-hop changes do
-    // not justify overriding an existing estimate or a measured pulse.
     const focus = options.favorAttacks;
-    const clear = focus && nearestStrike(timeline.isolated, peak.timeMs)?.timeMs === peak.timeMs;
-    if (delta <= 8 || delta > (clear ? 56 : 42)) return;
-    // The attack and its spectral peak can be distinct. Let evidence
-    // select the same nearby peak, but cap the correction itself before
-    // checking spacing, release clearance and the local burst limit.
-    // An isolated leading shoulder can justify up to three hops. Keep
-    // the earlier revision's cap for ambiguous and overlapping sounds.
-    const maxShift = clear ? 24 : bound;
-    const target = time + Math.sign(peakTime - time) * Math.min(delta, maxShift);
+    let target;
+    if (refine) {
+      // At most six 8 ms hops away, the nearest peaks on both clocks
+      // must agree to half a hop. Move towards their common centre.
+      if (delta <= 4 || delta > 48) return;
+      const slow = nearestStrike(timeline.contrasts, time);
+      if (Math.abs(slow.timeMs - peak.timeMs) > 4) return;
+      const shift = Math.round((peak.timeMs + slow.timeMs) / 2) - time;
+      target = time + Math.max(-bound, Math.min(bound, shift));
+      const release = nearestStrike(releases, target, 'endTimeMs');
+      if (release && Math.abs(release.endTimeMs - target) <= 80) return;
+      if (protectedStrike(timeline.events, time, true)) return;
+    } else {
+      // A single clock cannot justify a sub-hop adjustment. An isolated
+      // leading shoulder can justify up to three hops in focus and later.
+      const clear = focus && nearestStrike(timeline.isolated, peak.timeMs)?.timeMs === peak.timeMs;
+      if (delta <= 8 || delta > (clear ? 56 : 42)) return;
+      const maxShift = clear ? 24 : bound;
+      target = time + Math.sign(peakTime - time) * Math.min(delta, maxShift);
+    }
     const left = out[start - 1].timeMs,
       right = notes[end].timeMs;
     if (
@@ -112,6 +145,7 @@ export function lockStrikes(timeline, notes, options, edits, bound = 42) {
     if (event?.waveformEdge && event.confidence >= 0.5 && Math.abs(event.timeMs - time) <= 8) return;
     if (focus && event?.tonalHoldEvidence && Math.abs(event.timeMs - time) < 16) return;
     const cue = nearestStrike(pulse, time, 'targetMs');
+    if (refine && cue && Math.abs(cue.targetMs - time) <= 14 && Math.abs(cue.targetMs - target) > 14) return;
     if (cue && Math.abs(cue.targetMs - time) < 14 && Math.abs(cue.targetMs - peakTime) > 20) return;
     for (let k = start; k < end; k++) {
       const n = notes[k],
@@ -283,11 +317,7 @@ export function clarifyStrikes(timeline, notes, options, edits) {
     if (fast && Math.abs(fast.timeMs - time) <= 16) return false;
     const old = nearestStrike(peaks, time);
     if (old !== peak && Math.abs(old.timeMs - time) <= 20 && old.height >= 0.7 * peak.height) return false;
-    const events = timeline.events ?? [];
-    for (let j = firstStrikeAt(events, time - 16); events[j]?.timeMs <= time + 16; j++) {
-      const e = events[j];
-      if (e.waveformEdge || e.trackedSustain || e.tonalHoldEvidence) return false;
-    }
+    if (protectedStrike(timeline.events, time)) return false;
     for (let j = start; j < end; j++) {
       const n = notes[j],
         keys = lanes[n.lane];

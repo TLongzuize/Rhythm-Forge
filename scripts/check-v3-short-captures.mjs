@@ -8,7 +8,8 @@ import { analyzeMp3Signal } from '../src/v3/resample.js';
 import { engines, hash, levels, numeric, owners, references, root, settings, snapshot } from './v3-audio-set.mjs';
 import { changes, evaluate, geometry, shape, summarize } from './v3-clarity-metrics.mjs';
 
-const [directory, ...songs] = process.argv.slice(2);
+const refine = process.argv[2] === '--refine';
+const [directory, ...songs] = process.argv.slice(refine ? 3 : 2);
 assert(directory && songs.length, 'Pass the capture directory and volatile-reaction or galaxy');
 for (const song of songs) {
   assert(owners.includes(song));
@@ -21,17 +22,24 @@ for (const song of songs) {
     const { start, length } = base.region;
     const input = analyzeMp3Signal(pcm.subarray(start, start + length), 44100);
     assert.equal(input.length, base.frames);
-    const charts = generateV3Set(analyzeV3(input, 22050), song, settings);
-    const next = snapshot(charts, 'clarity-2', song);
-    assert.deepEqual(next.slice(0, 2), base.sets.clarity.slice(0, 2));
+    const analysis = analyzeV3(input, 22050);
+    const generate = compositionRevision =>
+      snapshot(generateV3Set(analysis, song, { ...settings, compositionRevision }), compositionRevision, song);
+    const previous = refine ? generate('clarity-2') : base.sets.clarity;
+    const next = generate(refine ? 'clarity-3' : 'clarity-2');
+    assert.deepEqual(next.slice(0, 2), previous.slice(0, 2));
     for (const i of [2, 3]) {
-      const before = shape(base.sets.clarity[i], base.shift);
+      const before = shape(previous[i], base.shift);
       const after = shape(next[i], base.shift);
       const { added, moved } = changes(before, after);
-      assert(!moved.length && geometry(after).closedPeak <= 18);
+      if (refine) {
+        assert.equal(added.size, 0);
+        assert(moved.every(([a, b]) => Math.abs(b - a) <= 24 + 1e-8));
+      } else assert(!moved.length);
+      assert(geometry(after).closedPeak <= 18);
       const score = chart => summarize(evaluate(chart.heads, excerpt, added));
       const old = score(before), current = score(after);
-      console.log(JSON.stringify({ song, engine, level: levels[i], old, current, added: [...added] }));
+      console.log(JSON.stringify({ song, engine, level: levels[i], old, current, ...(refine ? { moved: moved.length } : {}), added: [...added] }));
       assert(current.hit >= old.hit);
     }
   }

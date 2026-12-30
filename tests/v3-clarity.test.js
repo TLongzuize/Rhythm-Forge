@@ -106,7 +106,7 @@ test('one intervention per closed second, with deterministic priority and a hard
 
 test('explicit focus charts, simpler levels and protected settings survive the new default', () => {
   assert.equal(V3_FOCUS_REVISION, 'focus-1');
-  assert.equal(V3_ENGINE_REVISION, 'clarity-2');
+  assert.equal(V3_ENGINE_REVISION, 'clarity-3');
   const input = analyzeV3(new Float32Array(48000), 16000);
   input.quietRanges = [];
   input.events = [400, 800, 1200, 1600, 2000, 2400].map((timeMs, i) => ({
@@ -178,4 +178,31 @@ test('a short tap is lower priority than clarity-1 and cannot retime a key or fi
   assert.equal(fill(660, { quietRanges: [{ startMs: 650, endMs: 700 }] }), notes);
   assert.deepEqual(times(fill(760, { contrasts: [peak(1650)] })), [500, 900, 1500, 1650, 1900]);
   assert.equal(adjust(notes, [], { transients: [{ timeMs: 660, short: true, height: 5 }] }), notes);
+});
+
+test('clarity-3 refines after voicing, while explicit clarity-2 preserves the same taps and trace', () => {
+  const input = analyzeV3(new Float32Array(48000), 16000);
+  input.quietRanges = [];
+  input.events = [400, 800, 1200, 1600, 2000, 2400].map((timeMs, i) => ({
+    timeMs, confidence: 0.78, strength: 0.78, band: i % 3, bandSpread: 0.1,
+    coattack: 0, sustainEndMs: timeMs + 30,
+  }));
+  input.transients = [peak(806)];
+  input.contrasts = [peak(808)];
+  const generate = (opts) => generateV3Set(input, 'Two clocks', opts);
+  const old = generate({ compositionRevision: 'clarity-2' });
+  const current = generate({});
+  const traced = generate({ traceEvents: true });
+  for (const [i, { chart }] of current.entries()) {
+    assert.deepEqual(chart, traced[i].chart);
+    const before = old[i].chart.notes;
+    if (i < 2) assert.deepEqual(chart.notes, before);
+    else {
+      assert(times(before).includes(800));
+      assert.deepEqual(chart.notes, before.map(n => n.timeMs === 800 ? { ...n, timeMs: 807 } : n));
+      assert(traced[i].diagnostics.lineage.some(e =>
+        e.id === 'strike-807' && e.sourceMs === 800 && e.finalMs === 807));
+    }
+  }
+  assert.deepEqual(generate({ compositionRevision: 'clarity-2' }).map(x => x.chart), old.map(x => x.chart));
 });
