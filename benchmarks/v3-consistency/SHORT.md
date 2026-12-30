@@ -41,3 +41,32 @@ Chạy lại `scripts/replay-v3-audio.mjs` và `scripts/score-v3-audio.mjs` trê
 - PASS `python3 scripts/verify-release-artifact.py "$ZIP" --web dist`, kiểm tra CRC 177 mục và `node candidate/SDK/scripts/rfpack.mjs validate candidate/First-Signal.rfpack`. [SHA-256 và manifest](verification/short/build.json). Một lần dựng, vẫn dùng tên gói 0.5.0.
 - PASS [A/B tự động Volatile Hard](verification/short/firefox-ab.txt) qua giao diện thật của bảng ngoại tuyến với Firefox Linux và `RF_CHECK_SEEK_AUDIO=1`. Kiểm tra nguồn MP3 của V2, WAV stereo 44.100 Hz tạm của V3, xuất kết quả cục bộ. Điểm giả lập chỉ kiểm tra luồng giao diện.
 - NOT RUN lại toàn ma trận trình duyệt, giới hạn 9 giây WebKit Full, xác nhận MacBook, Redmi và đánh giá của người chơi trên ứng viên này. Không thay kết quả FAIL của các bộ đo đồng hồ cũ.
+
+## Chấm đuôi nốt và giới hạn đoạn luyện
+
+Mã game mới nhất trong lượt kiểm tra này là `61a266db840f08e488ba656d9fb58f60bb867d38`. Hai thay đổi bên dưới áp dụng cho người chơi V3. Không sinh lại chart cũ, không thay đổi thời gian nốt, bản nhạc, offset hay cửa sổ chấm phím. V1, V2 và lượt phát lại đã lưu giữ cách xử lý cũ.
+
+- `a7f5c87552b6f4fb921f252536fe5b98e7cf4c6b` sửa chấm đuôi nốt giữ. Trước đây game có thể kết thúc nốt từ 20 ms trước đuôi hoặc dùng thời gian của khung vẽ muộn. Với nốt kết thúc ở 2.000 ms, nếu người chơi vẫn giữ qua đuôi và nhả tại 2.255 ms trước khi vẽ lại, game cũ ghi +255 ms và MISS. Giờ tính lúc hoàn thành là 2.000 ms. Nhả sớm vẫn được chấm theo thời điểm nhả thực. Bấm lại sau khi thả tạm phải trong 145 ms tính từ lúc nhả, không phụ thuộc số khung hình xen giữa. Không tính công trước khi bấm lại sau tạm dừng.
+- `61a266d` dùng một phần của danh sách nốt khi luyện V3. Chỉ vẽ, tìm và chấm các đầu nốt trong khoảng từ đầu đoạn đến trước cuối đoạn. Đuôi nốt nằm ở hoặc sau cuối đoạn không tăng số lượt chấm. Chart nguồn vẫn giữ nguyên. Trước đây con trỏ MISS bắt đầu sớm 220 ms, cả tìm nốt và vẽ dùng toàn bộ chart. Vị trí cạnh đầu đoạn có thể bị chấm trượt dù người chơi không có cơ hội bấm.
+- Trên snapshot FFmpeg clarity-2 trong thư mục `short`, đếm số phím ngoài đoạn nhưng còn trong 220 ms mỗi bên. Cột trước và sau dưới đây chỉ đếm phím có thể bị chọn nhầm. Không suy ra mọi phím đó đã gây lỗi trong lần chơi của chủ dự án.
+
+| Đoạn | Mức | Trước đầu đoạn | Từ cuối đoạn trở đi | Còn ngoài đoạn sau sửa |
+|---|---|---:|---:|---:|
+| Volatile Reaction 20–44 giây | Hard | 1 | 2 | 0 |
+| Volatile Reaction 20–44 giây | Expert | 2 | 2 | 0 |
+| Galaxy Collapse 200–220 giây | Hard | 2 | 2 | 0 |
+| Galaxy Collapse 200–220 giây | Expert | 2 | 3 | 0 |
+
+Galaxy có hai đầu nốt ở 199.876 và 199.975 ms tính từ đầu bài trên cả hai mức. Tránh dùng điểm tổng ở hai mép đoạn để kết luận A/B về chất lượng chọn nốt, vì V2 vẫn dùng cách xử lý cũ. Số mốc âm thanh của clarity-2 giữ nguyên.
+
+Lệnh kiểm tra nhanh từ thư mục gốc dùng Bash và Node 22.
+
+```bash
+node --test --test-concurrency=2 tests/{v3-hold-clock,v3-game-clock,autoplay,playback-session,score-v2,rf-practice,standalone-bundle}.test.js
+npm run typecheck
+npm run release:local
+```
+
+Bốn tình huống về đuôi nốt đã tái hiện lỗi trước khi sửa. Sau sửa PASS 39/39 test liên quan, typecheck, [Web, Full, Lite và gói 177 mục](verification/short/practice-build.json), CRC và xác nhận First Signal bằng SDK giải nén. Không chạy lại toàn bộ unit, bộ chấm âm thanh hay ma trận trình duyệt ở hai commit này. 354/354 thuộc mốc 62eb024. Chưa có kiểm tra MacBook hoặc Redmi với bản này.
+
+PASS [Firefox Linux A/B Volatile Hard](verification/short/practice-firefox.txt) với `RF_CHECK_SEEK_AUDIO=1 node scripts/browser-v3-blind.cjs firefox "$WORK/AB.html"`. Trên bản giải mã thật trong trình duyệt, game giữ 144 phím trong đoạn, chart gốc còn đủ 946 phím. Đã kiểm tra danh sách ID và con trỏ MISS khởi tạo ở 0, phát hai nhánh và xuất điểm mô phỏng. Không dùng lượt tự động này làm điểm của người chơi.

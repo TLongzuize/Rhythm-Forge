@@ -1,0 +1,38 @@
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+Volatile Reaction · hard · 20–44 s · offset 0 ms · 1,00×
+V3 practice window { kept: 144, total: 946, same: true, cursor: 0 }
+Practice audio {
+  original: false,
+  wav: true,
+  sampleRate: 44100,
+  channels: 2,
+  playbackMs: 165355,
+  chartMs: 165355
+}
+A {
+  generator: 'rf-v3',
+  seed: 17175,
+  level: 'hard',
+  bounds: { start: 20000, end: 44000 },
+  practice: true,
+  offset: 0,
+  rate: 1
+}
+Practice audio {
+  original: true,
+  wav: false,
+  sampleRate: null,
+  channels: null,
+  playbackMs: 165355,
+  chartMs: 165355
+}
+B {
+  generator: 'rf-v2',
+  seed: 17175,
+  level: 'hard',
+  bounds: { start: 20000, end: 44000 },
+  practice: true,
+  offset: 0,
+  rate: 1
+}
+PASS automated A/B flow and local export. No human ratings recorded.
