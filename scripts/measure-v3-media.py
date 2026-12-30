@@ -88,20 +88,33 @@ def record(page, env):
                 time.sleep(.025)
             else:
                 raise RuntimeError('Virtual monitor returned no samples')
-            # A suspended document can stop both timers below. Bound the
-            # capture from the Playwright driver as well so we stop draining
-            # the monitor and retain a failed seek instead of losing the run.
-            # The async predicate resolves once to an array (always truthy).
-            log = page.wait_for_function("""async () => {
-                await Promise.race([a.play(), new Promise((_,fail)=>setTimeout(()=>fail(Error('play')),6000))]);
-                const points=[];
-                const read=window.clockReaders?.();
-                const timer=setInterval(()=>points.push([Date.now(),a.currentTime,a.readyState,...(read?.() || [])]),10);
-                await new Promise(r=>setTimeout(r,2200));
-                clearInterval(timer);
-                a.pause();
-                return points;
-            }""", timeout=9_000).json_value()
+            # Keep the sampling interval inside the page. A JSHandle round trip
+            # can stall on Firefox. Send a single numeric result over the page
+            # event channel so the host deadline is independent of page timers.
+            prefix = 'RF_CLOCK '
+            with page.expect_console_message(lambda m: m.text.startswith(prefix), timeout=9_000) as done:
+                page.evaluate("""() => {
+                    const send = data => console.log('RF_CLOCK ' + JSON.stringify(data));
+                    const fail = () => send({error:'play'});
+                    const deadline = setTimeout(fail, 6000);
+                    a.play().then(() => {
+                        clearTimeout(deadline);
+                        const points = [], read = window.clockReaders?.();
+                        const timer = setInterval(() =>
+                            points.push([Date.now(), a.currentTime, a.readyState, ...(read?.() || [])]), 10);
+                        setTimeout(() => {
+                            clearInterval(timer);
+                            a.pause();
+                            send(points);
+                        }, 2200);
+                    }, fail);
+                }""")
+            try:
+                log = json.loads(done.value.text[len(prefix):])
+            except ValueError as exc:
+                raise RuntimeError('Incomplete clock message') from exc
+            if not isinstance(log, list):
+                raise RuntimeError('Media playback failed or did not start within six seconds')
             time.sleep(.25)
         finally:
             reader.terminate()
@@ -273,7 +286,7 @@ def run(path, engine, points, pcm_control=False, gapless=False, game_clock=False
 
 def isolated_seeks(args):
     # A browser or the driver transport itself can hang outside any JS timer.
-    # Bound each isolated seek and bound the process group (GNU timeout).
+    # Bound the entire process group for each seek (GNU timeout).
     # Never replace or retry an unsuccessful observation with a passing one.
     flags = [flag for flag, enabled in (('--gapless', args.gapless),
                                        ('--game-clock', args.game_clock),
