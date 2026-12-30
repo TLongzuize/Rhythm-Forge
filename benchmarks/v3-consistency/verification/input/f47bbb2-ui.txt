@@ -1,0 +1,359 @@
+f47bbb2 on Linux. Elapsed wall seconds are included when captured.
+ANSI highlighting, local paths and ports removed. Exit codes and retries retained.
+Host checks skipped via PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS.
+
+--- ff-volatile   exit 0   84s
+Volatile Reaction · hard · 20–44 s · offset 0 ms · 1,00×
+Practice audio {
+  original: true,
+  wav: false,
+  sampleRate: null,
+  channels: null,
+  playbackMs: 165355,
+  chartMs: 165355
+}
+A {
+  generator: 'rf-v2',
+  seed: 17175,
+  level: 'hard',
+  bounds: { start: 20000, end: 44000 },
+  practice: true,
+  offset: 0,
+  rate: 1
+}
+Practice audio {
+  original: false,
+  wav: true,
+  sampleRate: 44100,
+  channels: 2,
+  playbackMs: 165355,
+  chartMs: 165355
+}
+B {
+  generator: 'rf-v3',
+  seed: 17175,
+  level: 'hard',
+  bounds: { start: 20000, end: 44000 },
+  practice: true,
+  offset: 0,
+  rate: 1
+}
+PASS automated A/B flow and local export. No human ratings recorded.
+
+--- firefox-Web   exit 0   62s
+corrupt.wav [
+  'V3 could not decode this audio. Check the file or re-export it as WAV.'
+]
+silence.wav [
+  'V3 detected no playable notes for easy. Check for silent audio or choose a song with clearer attacks. Existing charts are preserved.'
+]
+x1 ms 2703 progress [
+   0, 20, 26, 32, 38, 43, 48,
+  56, 71, 74, 75, 78, 83, 89,
+  94, 97, 98
+]
+cancelled at 78%
+PASS density and restoration
+PASS quiet source switch 2.3882653083466945
+Simulated stalled media clock {
+  position: 0.081859,
+  reads: 71,
+  before: 'READY',
+  after: 'READY',
+  paused: false
+}
+Score and accuracy matched in the first rest { score: '966', accuracy: '7.76%' }
+PASS firefox Web/ V2 default, V3 generation, cancel, save, reload, keyboard play and replay
+
+--- ff-galaxy-hard   exit 0   118s
+Galaxy Collapse · hard · 200–220 s · offset 0 ms · 1,00×
+Practice audio {
+  original: false,
+  wav: true,
+  sampleRate: 44100,
+  channels: 2,
+  playbackMs: 407093,
+  chartMs: 407093
+}
+A {
+  generator: 'rf-v3',
+  seed: 17175,
+  level: 'hard',
+  bounds: { start: 200000, end: 220000 },
+  practice: true,
+  offset: 0,
+  rate: 1
+}
+Practice audio {
+  original: true,
+  wav: false,
+  sampleRate: null,
+  channels: null,
+  playbackMs: 407093,
+  chartMs: 407093
+}
+B {
+  generator: 'rf-v2',
+  seed: 17175,
+  level: 'hard',
+  bounds: { start: 200000, end: 220000 },
+  practice: true,
+  offset: 0,
+  rate: 1
+}
+PASS automated A/B flow and local export. No human ratings recorded.
+
+--- firefox-Full   exit 0   69s
+corrupt.wav [
+  'V3 could not decode this audio. Check the file or re-export it as WAV.'
+]
+silence.wav [
+  'V3 detected no playable notes for easy. Check for silent audio or choose a song with clearer attacks. Existing charts are preserved.'
+]
+x1 ms 2224 progress [
+   0, 20, 26, 32, 38, 43, 48,
+  56, 71, 74, 75, 78, 83, 89,
+  94, 97, 98
+]
+cancelled at 78%
+PASS density and restoration
+PASS quiet source switch 2.3882653083466945
+PASS First Signal after V3 generation, both projects intact
+Score and accuracy matched in the first rest { score: '2,150', accuracy: '13.33%' }
+PASS firefox file/Rhythm-Forge-v0.5.0-FORGE-UNIVERSE-Full.html V2 default, V3 generation, cancel, save, reload, keyboard play and replay
+
+--- firefox-Lite   exit 0   66s
+corrupt.wav [
+  'V3 could not decode this audio. Check the file or re-export it as WAV.'
+]
+silence.wav [
+  'V3 detected no playable notes for easy. Check for silent audio or choose a song with clearer attacks. Existing charts are preserved.'
+]
+x1 ms 1775 progress [
+   0, 20, 26, 32, 38, 43, 48,
+  56, 71, 74, 75, 78, 83, 89,
+  94, 97, 98
+]
+cancelled at 78%
+PASS density and restoration
+PASS quiet source switch 2.3882653083466945
+PASS First Signal after V3 generation, both projects intact
+Score and accuracy matched in the first rest { score: '774', accuracy: '6.67%' }
+PASS firefox file/Rhythm-Forge-v0.5.0-FORGE-UNIVERSE-Lite.html V2 default, V3 generation, cancel, save, reload, keyboard play and replay
+
+--- ff-galaxy-expert   exit 0   136s
+Galaxy Collapse · expert · 200–220 s · offset 0 ms · 1,00×
+Practice audio {
+  original: true,
+  wav: false,
+  sampleRate: null,
+  channels: null,
+  playbackMs: 407093,
+  chartMs: 407093
+}
+A {
+  generator: 'rf-v2',
+  seed: 25094,
+  level: 'expert',
+  bounds: { start: 200000, end: 220000 },
+  practice: true,
+  offset: 0,
+  rate: 1
+}
+Practice audio {
+  original: false,
+  wav: true,
+  sampleRate: 44100,
+  channels: 2,
+  playbackMs: 407093,
+  chartMs: 407093
+}
+B {
+  generator: 'rf-v3',
+  seed: 25094,
+  level: 'expert',
+  bounds: { start: 200000, end: 220000 },
+  practice: true,
+  offset: 0,
+  rate: 1
+}
+PASS automated A/B flow and local export. No human ratings recorded.
+
+--- webkit-Web   exit 0   77s
+corrupt.wav [
+  'V3 could not decode this audio. Check the file or re-export it as WAV.'
+]
+silence.wav [
+  'V3 detected no playable notes for easy. Check for silent audio or choose a song with clearer attacks. Existing charts are preserved.'
+]
+x1 ms 3423 progress [
+   0, 20, 26, 32, 38, 43, 48,
+  56, 71, 74, 75, 78, 83, 89,
+  94, 97, 98
+]
+cancelled at 78%
+PASS density and restoration
+PASS quiet source switch 2.388338192419825
+Simulated stalled media clock {
+  position: 0.135807,
+  reads: 21,
+  before: 'READY',
+  after: 'READY',
+  paused: false
+}
+Score and accuracy matched in the first rest { score: '841', accuracy: '7.21%' }
+PASS webkit Web/ V2 default, V3 generation, cancel, save, reload, keyboard play and replay
+
+--- firefox-reuse   exit 0   53s
+{ temporary: true, reused: true, expired: true, cancelled: true }
+PASS Firefox Linux V3 source reuse, replacement and cancellation
+
+--- webkit-Full   exit 0   113s
+corrupt.wav [
+  'V3 could not decode this audio. Check the file or re-export it as WAV.'
+]
+silence.wav [
+  'V3 detected no playable notes for easy. Check for silent audio or choose a song with clearer attacks. Existing charts are preserved.'
+]
+x1 ms 5200 progress [
+   0, 20, 26, 32, 38, 43, 48,
+  56, 71, 74, 75, 78, 83, 89,
+  94, 97, 98
+]
+cancelled at 78%
+PASS density and restoration
+PASS quiet source switch 2.388338192419825
+PASS First Signal after V3 generation, both projects intact
+Score and accuracy matched in the first rest { score: '841', accuracy: '7.21%' }
+PASS webkit file/Rhythm-Forge-v0.5.0-FORGE-UNIVERSE-Full.html V2 default, V3 generation, cancel, save, reload, keyboard play and replay
+
+--- chromium-ab   exit 0   86s
+Volatile Reaction · hard · 20–44 s · offset 0 ms · 1,00×
+A {
+  generator: 'rf-v2',
+  seed: 17175,
+  level: 'hard',
+  bounds: { start: 20000, end: 44000 },
+  practice: true,
+  offset: 0,
+  rate: 1
+}
+B {
+  generator: 'rf-v3',
+  seed: 17175,
+  level: 'hard',
+  bounds: { start: 20000, end: 44000 },
+  practice: true,
+  offset: 0,
+  rate: 1
+}
+PASS automated A/B flow and local export. No human ratings recorded.
+
+--- webkit-Lite   exit 0   95s
+corrupt.wav [
+  'V3 could not decode this audio. Check the file or re-export it as WAV.'
+]
+silence.wav [
+  'V3 detected no playable notes for easy. Check for silent audio or choose a song with clearer attacks. Existing charts are preserved.'
+]
+x1 ms 4703 progress [
+   0, 20, 26, 32, 38, 43, 48,
+  56, 71, 74, 75, 78, 83, 89,
+  94, 97, 98
+]
+cancelled at 78%
+PASS density and restoration
+PASS quiet source switch 2.388338192419825
+PASS First Signal after V3 generation, both projects intact
+Score and accuracy matched in the first rest { score: '2,129', accuracy: '13.22%' }
+PASS webkit file/Rhythm-Forge-v0.5.0-FORGE-UNIVERSE-Lite.html V2 default, V3 generation, cancel, save, reload, keyboard play and replay
+
+--- chromium-Web   exit 0   60s
+corrupt.wav [
+  'V3 could not decode this audio. Check the file or re-export it as WAV.'
+]
+silence.wav [
+  'V3 detected no playable notes for easy. Check for silent audio or choose a song with clearer attacks. Existing charts are preserved.'
+]
+x1 ms 2191 progress [
+   0, 20, 26, 32, 38, 43, 48,
+  56, 71, 74, 75, 78, 83, 89,
+  94, 97, 98
+]
+cancelled at 78%
+PASS density and restoration
+PASS quiet source switch 2.3882653083466945
+Simulated stalled media clock {
+  position: 0.128903,
+  reads: 73,
+  before: 'READY',
+  after: 'READY',
+  paused: false
+}
+Score and accuracy matched in the first rest { score: '2,129', accuracy: '13.22%' }
+PASS chromium Web/ V2 default, V3 generation, cancel, save, reload, keyboard play and replay
+
+--- chromium-batch   exit 0   189s
+corrupt.wav [
+  'V3 could not decode this audio. Check the file or re-export it as WAV.'
+]
+silence.wav [
+  'V3 detected no playable notes for easy. Check for silent audio or choose a song with clearer attacks. Existing charts are preserved.'
+]
+x1 ms 2375 progress [
+   0, 20, 26, 32, 38, 43, 48,
+  56, 71, 74, 75, 78, 83, 89,
+  94, 97, 98
+]
+cancelled at 78%
+warm x10 13177 ms
+warm x100 111758 ms
+PASS density and restoration
+PASS quiet source switch 2.3882653083466945
+Score and accuracy matched in the first rest { score: '2,150', accuracy: '13.33%' }
+PASS chromium Web/ V2 default, V3 generation, cancel, save, reload, keyboard play and replay
+
+--- chromium-Full   exit 0   70s
+corrupt.wav [
+  'V3 could not decode this audio. Check the file or re-export it as WAV.'
+]
+silence.wav [
+  'V3 detected no playable notes for easy. Check for silent audio or choose a song with clearer attacks. Existing charts are preserved.'
+]
+x1 ms 2720 progress [
+   0, 20, 26, 32, 38, 43, 48,
+  56, 71, 74, 75, 78, 83, 89,
+  94, 97, 98
+]
+cancelled at 78%
+PASS density and restoration
+PASS quiet source switch 2.3882653083466945
+PASS First Signal after V3 generation, both projects intact
+Score and accuracy matched in the first rest { score: '2,150', accuracy: '13.33%' }
+PASS chromium file/Rhythm-Forge-v0.5.0-FORGE-UNIVERSE-Full.html V2 default, V3 generation, cancel, save, reload, keyboard play and replay
+
+--- chromium-Lite   exit 0   62s
+corrupt.wav [
+  'V3 could not decode this audio. Check the file or re-export it as WAV.'
+]
+silence.wav [
+  'V3 detected no playable notes for easy. Check for silent audio or choose a song with clearer attacks. Existing charts are preserved.'
+]
+x1 ms 2971 progress [
+   0, 20, 26, 32, 38, 43, 48,
+  56, 71, 74, 75, 78, 83, 89,
+  94, 97, 98
+]
+cancelled at 78%
+PASS density and restoration
+PASS quiet source switch 2.3882653083466945
+PASS First Signal after V3 generation, both projects intact
+Score and accuracy matched in the first rest { score: '2,129', accuracy: '13.22%' }
+PASS chromium file/Rhythm-Forge-v0.5.0-FORGE-UNIVERSE-Lite.html V2 default, V3 generation, cancel, save, reload, keyboard play and replay
+
+--- studio   exit 0   31s
+> rhythm-forge@0.5.0 browser:test
+> python3 scripts/browser_test.py
+
+First demo input and scheduling {'armedAt': 0, 'pollAt': 1.044415, 'code': 'KeyK', 'trusted': True, 'mediaTime': 1.072552, 'outputDelay': 0.04360997732426304, 'fromTargetMs': 28.942022675736865}
+BROWSER TESTS PASSED: isolated gameplay HUD, no landscape lock, gameplay controls, live judgement, pause/resume/exit, editor, export/import, real analysis + generation Web Workers, IndexedDB analysis/feature caches and repeat-analysis cache hit, persistent speed slider, portrait and landscape viewports, results screen.

@@ -1,0 +1,14 @@
+{
+  "archive": "Rhythm-Forge-v0.5.0-FORGE-UNIVERSE.zip",
+  "sha256": "4e166e9d72737b3b49a2afd704d8776fd02de394b03009c8f78fe2da30f4a61f",
+  "bytes": 132677819,
+  "members": 177,
+  "standalone": {
+    "Rhythm-Forge-v0.5.0-FORGE-UNIVERSE-Full.html": "b383ee9ee330d3e5bfde7b1fd7c3a287d26c057a5e93b02b952e3f07fbf1a84e",
+    "Rhythm-Forge-v0.5.0-FORGE-UNIVERSE-Lite.html": "6f392fb92c46e31dcf5994c657f5858dcf1d672deb23639c6dfacc075d1a3507"
+  },
+  "sample": {
+    "First-Signal.rfpack": "da84df620cffd1d12f4839e5a9573742629c5f7dbb5687898a68c3cc229034a3"
+  },
+  "webTreeSha256": "e84228cdb53b1dee3aeb59a3bfb42e146a868fefe34ec075a3c8fa556ebaed4b"
+}

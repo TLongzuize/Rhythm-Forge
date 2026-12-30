@@ -8,6 +8,7 @@ const plan = {
   transfer: { 'holiday-weasel': [0, 21], 'mountain-emperor': [0, 21], 'frozen-star': [0, 21] },
 };
 plan.repeat = plan.transfer;
+plan.events = plan.transfer;
 plan.actual = { 'carol-of-the-bells': [9, 60], 'hall-of-the-mountain-king': [9, 60] };
 plan.candidate = plan.development;
 const directory = new URL('../benchmarks/v3-consistency/verification/seek/', import.meta.url);

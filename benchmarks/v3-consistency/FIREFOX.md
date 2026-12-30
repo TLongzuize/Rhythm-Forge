@@ -55,3 +55,33 @@ Cùng tùy chọn đo như trên với `--production-only`. Chỉ khi mốc lớ
 [Cặp chính](verification/seek/candidate.jsonl) dùng lại dữ liệu MP3 từ lượt phát triển. Sau tua giảm 39,265 → 14,96 ms trên 12/12 cặp. Galaxy ở 0 giây giữ MP3, một cửa sổ mới có tương quan 0,7335 nên tổng chỉ còn 17/18. [Hai bài kiểm tra bổ sung](verification/seek/actual.jsonl) dùng 44.100 và 48.000 Hz. Chạy liên tiếp trước rồi sau tại 9 giây, đảo thứ tự tại 60 giây. Nhánh trước sửa của bài thứ hai mất một cửa sổ và hết 45 giây ở mốc 60. Chỉ 8/12 cặp hợp lệ, giảm 35,2 → 13,435 ms. Không dùng các bài bổ sung để thay bộ kiểm tra chéo. Tệp có arm before là mã cũ, lab là mã ứng viên. Lượt Carol ở 9 giây bắt đầu trên prototype trước khi bổ sung kiểm tra tín hiệu hủy trong hàng đợi và tần số giải mã. Cả hai điều kiện không phát sinh trong lượt này. Các lượt sau dùng mã đường phát của f47bbb2.
 
 Các số không đánh giá số nốt, độ tự nhiên, độ trễ loa, độ trễ thao tác hay độ khớp của cả bài. Các cửa sổ chồng lấn. **Giữ Experimental**. Không mở rộng sang nền tảng khác dựa trên Linux. Chưa biết chính xác nguyên nhân tất cả các lần Playwright không trả lời.
+
+## Kiểm tra chéo lần ba
+
+`node scripts/score-v3-seeks.mjs events` chấm [dữ liệu gửi theo sự kiện](verification/seek/events.jsonl) của nhánh trước sửa so với đối chứng PCM. **FAIL 9/18 cặp**. Ba lần chạm hạn 45 giây là Mountain Emperor ở 0 giây (PCM) và Frozen Star ở 0 và 21 giây (MP3). Sau tua ở giây 21, Holiday Weasel lùi 13,22 → 15,31 ms, Mountain Emperor cải thiện 37,63 → 15,76 ms. Chạy chung máy với kiểm thử giao diện. Thay kênh trả mẫu vẫn để mất ba lần đo. Không cộng các lượt để bù số liệu.
+
+## Kiểm tra tích hợp f47bbb2
+
+Mã game `f47bbb21f6d687bbe9b7b4f9d866120a61c4de73`, Linux x86-64, Node 22.24.0 và Python 3.13.5. Bản dựng nội bộ giữ tên phiên bản 0.5.0. Bắt đầu từ bản sao sạch của commit trên. Kịch bản kiểm tra dùng đầu nhánh có thêm bài thử dùng lại nguồn âm thanh.
+
+| Phạm vi | Kết quả |
+|---|---|
+| npm ci, npm run typecheck, npm test, npm run build, npm run release:local | PASS [349/349 test](verification/input/f47bbb2-tests.txt). Hai lần dựng trùng [manifest và SHA-256](verification/input/f47bbb2-build.json). ZIP 177 mục. Web giải nén trùng dist. SDK xác nhận First Signal hợp lệ. |
+| [16 lượt tự động](verification/input/f47bbb2-ui.txt) | PASS. Trong đó 9/9 tổ hợp Chromium, Firefox, WebKit × Web, Full, Lite qua tạo V3, mật độ, hủy, lưu, mở lại, chơi bằng phím và replay. V2 mặc định. Cả 6 lượt standalone cài First Signal sau tạo V3. Bài Studio trên Chromium cũng qua. |
+| Chromium Web, Signal Shift 24 giây | PASS x1 2.375 ms, x10 13.177 ms, x100 111.758 ms. Hai lô sau dùng lại nguồn. Hủy ở 78% giữ nguyên chart. Các tác vụ chạy đồng thời nên không thể suy ra mức hồi quy từ thời gian này. |
+| A/B ngoại tuyến | PASS Firefox Volatile Hard, Galaxy Hard và Expert, kiểm tra MP3 cho V2 và WAV 44.100 Hz stereo cho V3. PASS Chromium Volatile Hard. PASS Firefox dùng lại nguồn tạm, thu hồi khi thay nguồn và hủy chuẩn bị. Lượt thứ hai trong bài dùng lại nguồn gọi loader trực tiếp. Không ghi điểm người chơi. |
+| Ngoài phạm vi | NOT RUN trên MacBook và Redmi với bản này. Bộ pack riêng giới hạn 9 giây trên WebKit Full đã lỗi ở f805587, không coi là đã khắc phục từ luồng V3. Chưa kiểm tra lại toàn bộ các mùa và thiết bị. |
+
+Làm theo [lệnh tích hợp](CLARITY.md#kết-quả-tích-hợp-f805587) với `stall` cho Web và `with-pack` cho Full, Lite trên cả ba trình duyệt. Chạy thêm `batch` trên Chromium. Dùng Playwright 1.57.0 với trình duyệt tương ứng. Với A/B, đặt CANDIDATE trỏ tới thư mục giải nén, WORK trỏ tới thư mục làm việc mới và GALAXY tới bản thu hợp lệ nếu có. Tên HTML đích phải chưa tồn tại.
+
+```bash
+BASENAME=$(python3 scripts/build-local-release.py --basename)
+python3 scripts/verify-release-artifact.py "artifacts/v0.5.0/$BASENAME.zip" --web dist > "$WORK/verify.json"
+node "$CANDIDATE/SDK/scripts/rfpack.mjs" validate "$CANDIDATE/First-Signal.rfpack"
+node scripts/build-v3-blind.mjs "$CANDIDATE/$BASENAME-Lite.html" "$WORK/verify.json" "$WORK/AB.html"
+node scripts/browser-v3-blind.cjs chromium "$WORK/AB.html"
+RF_CHECK_SEEK_AUDIO=1 node scripts/browser-v3-blind.cjs firefox "$WORK/AB.html"
+RF_CHECK_SEEK_AUDIO=1 node scripts/browser-v3-blind.cjs firefox "$WORK/AB.html" "$GALAXY" hard
+RF_CHECK_SEEK_AUDIO=1 node scripts/browser-v3-blind.cjs firefox "$WORK/AB.html" "$GALAXY" expert
+node scripts/browser-v3-seek-reuse.cjs "$WORK/AB.html"
+```
