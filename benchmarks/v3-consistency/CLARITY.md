@@ -163,3 +163,11 @@ done
 Sai số tuyệt đối trung vị của 18 lần bấm và nhả là 36,75 → dưới 0,01 ms. Lúc ghi replay là 36,85 → dưới 0,01 ms. 17/18 → 0/18 vượt ngưỡng. Số đo này chỉ kiểm tra ánh xạ thời gian. Các lượt có thời gian chờ thực tế khác nhau. Không suy ra sai số tới tai hay ngón tay.
 
 [Build sạch](verification/input/f805587-build.json), [347/347 test](verification/input/f805587-tests.txt), Node 22.24.0, Python 3.13.5, typecheck, hai lần release:local, 177 mục cùng hash, SDK xác nhận First Signal. Web từ gói trùng từng byte với dist đang test. So với 0fb43aa chỉ đổi runtime trong app.js và playback-session.js. Không đổi âm thanh, worker hoặc thuật toán tạo chart.
+
+### Dấu thời gian khi phát WAV
+
+Dùng thêm các lựa chọn sau với cùng lệnh browser-v3-input. Lượt chuột và lượt chạm độc lập. Playwright Firefox với hasTouch gửi touch pointer nhưng nút chuột chỉ sinh mousedown và mouseup trên cả [trang trống](verification/input/firefox-events.jsonl). Thử trộn trước đó chỉ nhận 4/6 thao tác. Giữ ca LN bằng chuột ở cấu hình chuột trên cả ba trình duyệt. Ca cảm ứng dùng hai pad cho hai tap và bàn phím cho LN.
+
+- `--verify --touch` dùng đồng hồ tuyến tính. [15/15](verification/input/f805587-touch.jsonl) khớp trong 3 ms, gồm 6 tap lên pad cảm ứng giả lập.
+- `--media` và `--media --touch` giữ nguyên phần tử audio phát WAV. Lấy mẫu trên bản sao đồng hồ ở pha capture trước khi cố tình gây bận. Ghi vị trí đồng hồ khi xử lý, thời gian chấm và thời gian ghi replay. Mốc capture xảy ra sau lúc sự kiện ra đời một khoảng beforeCapture. Không coi nó là thời gian thật của phím. Các trường dispatchError và recordError ở chế độ này tính từ capture. Không áp ngưỡng 3 ms của đồng hồ tuyến tính cho phép đo khác này.
+- Chạy đồng thời nhiều trình duyệt trên Cloud, [chuột](verification/input/f805587-concurrent-pointer.jsonl) và [chạm](verification/input/f805587-concurrent-touch.jsonl) có 31/33 thao tác nhận thời điểm. Cả 31 có thời gian replay trùng lúc chấm. **FAIL** hai lượt. Khi vào capture, phím Firefox đầu tiên đã trễ 332 ms và lần chạm cuối WebKit trễ 319 ms so với nốt đích. Cả hai vượt vùng tìm 220 ms. Game ghi MISS. Dữ liệu lưu null ở các trường không có thời điểm, đã sửa công cụ để không trừ nhầm null như số 0. Không thể suy ra hai lần trượt này là lệch audio. Không xóa các lần lỗi khi đo lại.

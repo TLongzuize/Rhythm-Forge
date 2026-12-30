@@ -1,0 +1,2 @@
+{"tap":false,"log":["mousedown ","mouseup ","mousedown ","mouseup "]}
+{"tap":true,"log":["pointerdown touch","touchstart ","pointerup touch","touchend ","mousedown ","mouseup ","mousedown ","mouseup "]}
