@@ -36,6 +36,7 @@ async function check() {
       await page.locator('#game-canvas').waitFor({ timeout: 20000 });
       const info = await page.evaluate(() => ({
         generator: game.chart.generator.engine,
+        seed: game.chart.generator.seed,
         level: game.chart.metadata.difficulty,
         bounds: practiceBounds(),
         practice: game.settings.practiceMode,
@@ -45,6 +46,7 @@ async function check() {
       console.log(name, info);
       assert.deepEqual(info.bounds, bounds);
       assert.equal(info.level, difficulty);
+      assert.equal(info.seed, difficulty === 'hard' ? 17175 : 25094);
       assert(info.practice && info.rate === 1);
       seen.push(info);
       await page.waitForFunction(
@@ -71,6 +73,7 @@ async function check() {
     assert.equal(result.preferred, 'Hòa');
     assert.equal(result.recording, galaxy ? 'Galaxy Collapse' : 'Volatile Reaction');
     assert.equal(result.difficulty, difficulty);
+    assert.equal(result.levelSeed, seen[0].seed);
     assert.deepEqual([result.start, result.end], [bounds.start, bounds.end]);
     assert.deepEqual(
       result.order,

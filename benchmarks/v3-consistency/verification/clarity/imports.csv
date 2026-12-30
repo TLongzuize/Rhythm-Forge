@@ -1,0 +1,13 @@
+song,browser,resources,level,elapsedMs,mediaType,hit,joint,heads,flux25,flux10,fluxMedian,fluxP95,network25,network10,networkMedian,networkP95
+volatile-reaction,chromium,standard,hard,8256,audio/mpeg,52,55,113,64,57,3.72,13.94,57,44,6,19
+volatile-reaction,chromium,standard,expert,8256,audio/mpeg,52,55,135,64,56,3.76,15.9,57,44,6,19
+galaxy,chromium,compact,hard,12415,audio/wav,137,137,183,164,163,2.98,7.12,145,131,6,12
+galaxy,chromium,compact,expert,12415,audio/wav,137,137,190,164,162,3.02,7.16,146,131,6,12
+volatile-reaction,firefox,standard,hard,9932,audio/mpeg,52,55,113,64,57,3.72,13.94,57,44,6,19
+volatile-reaction,firefox,standard,expert,9932,audio/mpeg,52,55,135,64,56,3.76,15.9,57,44,6,19
+galaxy,firefox,compact,hard,19646,audio/mpeg,137,137,183,164,163,2.98,7.12,145,131,6,12
+galaxy,firefox,compact,expert,19646,audio/mpeg,137,137,190,164,162,3.02,7.16,146,131,6,12
+volatile-reaction,webkit,compact,hard,24015,audio/wav,52,55,113,64,57,3.72,13.94,57,44,6,19
+volatile-reaction,webkit,compact,expert,24015,audio/wav,52,55,135,64,56,3.76,15.9,57,44,6,19
+galaxy,webkit,compact,hard,60831,audio/wav,137,137,183,164,163,2.98,7.12,145,131,6,12
+galaxy,webkit,compact,expert,60831,audio/wav,137,137,190,164,162,3.02,7.16,146,131,6,12

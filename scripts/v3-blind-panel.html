@@ -244,6 +244,9 @@
       const end = start + (recording === 'Volatile Reaction' && start === 20000 ? 24000 : 20000);
       const difficulty = el('level').value;
       const options = { difficulty, seed: 1337, densityScale: 1, mode: 'balanced', minConfidence: 0.1 };
+      // Match each generator's normal four-level run. The single-level V2
+      // call takes the effective seed, while V3 applies the level step itself.
+      const levelSeed = options.seed + 7919 * ['easy', 'normal', 'hard', 'expert'].indexOf(difficulty);
       request = new AbortController();
       const charts = {};
       el('setup').hidden = true;
@@ -258,7 +261,7 @@
           const result = await executeGeneration(
             {
               engine,
-              options,
+              options: engine === 'v2' ? { ...options, seed: levelSeed } : options,
               audio: selection,
               audioHash: sourceDigest,
               sourceKey: selection,
@@ -274,6 +277,8 @@
             !chart.notes.some((n) => n.timeMs >= start && n.timeMs < end)
           )
             throw Error('Đoạn trống hoặc quá ngắn. Chọn mốc sớm hơn.');
+          if (chart.generator.seed !== levelSeed)
+            throw Error('Hai lượt dùng seed khác nhau. Hãy kiểm tra lại bản Lite.');
           charts[engine] = chart;
         }
         const order = crypto.getRandomValues(new Uint8Array(1))[0] % 2 ? ['v2', 'v3'] : ['v3', 'v2'];
@@ -289,7 +294,7 @@
           ' s · offset ' +
           offset +
           ' ms · 1,00×';
-        trial = { recording, difficulty, start, end, offset, order, played: {}, summary };
+        trial = { recording, difficulty, start, end, offset, order, levelSeed, played: {}, summary };
         message(summary);
         el('trial').hidden = false;
         for (const [i, name] of names.entries())
@@ -358,6 +363,7 @@
         end,
         offset,
         seed: 1337,
+        levelSeed: trial.levelSeed,
         density: 1,
         mode: 'balanced',
         order,

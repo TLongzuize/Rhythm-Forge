@@ -102,3 +102,21 @@ node scripts/browser-v3-blind.cjs chromium "$WORK/Thu-V3-AB.html" "$MP3" expert
 LITE là bản có tên gốc kết thúc bằng -Lite.html, PROOF là JSON từ verify-release-artifact.py của cùng gói. MP3 là bản Galaxy được phép. Lệnh thứ hai dùng Volatile trong repo, tự điền dữ liệu thử để kiểm tra luồng xuất file. Không lưu điểm tự động làm kết quả người chơi.
 
 Mở file bằng trình duyệt, chọn MP3 cục bộ một lần cho mỗi cặp. Dùng cùng thiết bị nghe, đặt offset như khi chơi thường. Chọn Hard với Volatile 0:20–0:44, sau đó Hard và Expert với Galaxy 3:20–3:40. Nếu hash khớp, mốc bắt đầu tự điền. Chơi A rồi B, chấm từng mặt, chọn A/B/Hòa và ghi giây bị sớm, muộn hoặc bỏ tiếng. Xem đáp án sau khi chấm. Tải JSON trước khi chọn lại. Chỉ chia sẻ điểm nếu muốn. Không có nhạc riêng trong công cụ hoặc trong file điểm. Game có thể dùng bộ nhớ cục bộ như khi mở Lite.
+
+## Nhập file thật bằng giao diện
+
+`node scripts/audit-v3-imports.mjs` đọc log [trước](verification/clarity/314b4d0/) và [sau](verification/clarity/0fb43aa/) khi sửa cache. Cả 24 hash của các mức đã lưu trùng nhau giữa hai bản, trên cùng file, trình duyệt và cấu hình tài nguyên. [CSV](verification/clarity/imports.csv) ghép mốc bằng thời gian chart đã lưu. Kết quả của một cấu hình không dùng thay cho cấu hình khác. Dùng lệnh sau để thu lại cùng định dạng cho từng trình duyệt, với thư mục OUT riêng cho từng build. Cần Web đã build và bộ giải mã thực sự hoạt động.
+
+```bash
+for engine in chromium firefox webkit; do
+  node scripts/browser-v3-decoding.cjs "$engine" "$URL" - volatile > "$OUT/$engine-volatile.json"
+  node scripts/browser-v3-decoding.cjs "$engine" "$URL" "$AUDIO" compact > "$OUT/$engine-compact.json"
+done
+node scripts/audit-v3-imports.mjs "$BEFORE" "$OUT"
+```
+
+Cả ba trình duyệt Linux đều nhập, lưu bốn độ khó, mở lại từ Library và phát được. Trên 0fb43aa, Galaxy 3:20–3:40 đạt 137/137 mốc chung, 164/170 flux ở mỗi mức Hard và Expert. Sai số flux tuyệt đối trên các mốc khớp có trung vị 2,98 / 3,02 ms và p95 7,12 / 7,16 ms. Volatile Reaction 0:20–0:44 đạt 52/55 chung, 64/78 flux. Trung vị 3,72 / 3,76 ms và p95 13,94 / 15,90 ms. Chưa có bằng chứng cải thiện rõ các tiếng còn thiếu của Volatile.
+
+Thời gian từ lệnh sinh đến khi thấy chart cho Volatile là 8,26 / 9,93 / 24,02 giây, Galaxy 12,42 / 19,65 / 60,83 giây trên Chromium / Firefox / WebKit. Máy Cloud chạy thêm tác vụ lúc đo. Galaxy báo bốn luồng CPU, Volatile lấy mặc định của trình duyệt. WebKit dùng compact cho cả hai. Số luồng do trình duyệt báo không phải tốc độ của điện thoại thật. Chỉ số Hard/Expert khớp theo thời gian không bảo đảm bố trí ngón giống hệt khi số lần tìm phương án khác nhau.
+
+**Lưu ý về seed trong bộ A/B**. Hai API chạy một mức có quy ước khác nhau. V3 tự cộng 7.919 lần chỉ số độ khó, V2 nhận trực tiếp seed hiệu dụng. Công cụ đã sửa lấy seed gốc 1.337, truyền seed hiệu dụng cho V2 như lúc tạo đủ bốn mức và kiểm tra metadata cả hai phía. Hard dùng 17.175 và Expert dùng 25.094. Không dùng bản thử công cụ đầu tiên ở 6321c6b để lấy đánh giá. Công cụ xuất cả seed gốc và seed hiệu dụng.
