@@ -10,6 +10,8 @@
 
 ## V3 candidate
 
+For a short Vietnamese handoff, start with [V3-START-HERE.md](V3-START-HERE.md).
+
 - Start with sections 1–3 of the [V3 handoff in Vietnamese](benchmarks/v3-consistency/HANDOFF.md). Current V3 revision is [`clarity-4`](benchmarks/v3-consistency/SUBDIVISION.md). Preserve [`clarity-3`](benchmarks/v3-consistency/REFINE.md), [`clarity-2`](benchmarks/v3-consistency/SHORT.md), `clarity-1`, `focus-1`, `reprise-1` and older explicit revisions. The six music and five decoder reserves were opened after d26416b. Do not use these scores for tuning. Check [Firefox seek evidence](benchmarks/v3-consistency/FIREFOX.md) before changing timing or offset. Keep the optional seek repair scoped to validated media, platforms and memory budgets. The v0.6 work remains on `codex/v060-generator-v3`.
 - Run `node scripts/score-v3-consistency.mjs galaxy volatile-reaction` to read the stored snapshots without audio. This does not run new code against MP3s. Keep new measurements outside the repository with `RF_NUMERIC_OUTPUT` and pass explicit track names to avoid opening reserved material.
 
