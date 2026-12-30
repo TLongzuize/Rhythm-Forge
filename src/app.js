@@ -85,10 +85,10 @@ const state = {
 };
 let dbPromise;
 let mediaObjectUrl = null;
-let correctedV3Url = null;
+let correctedV3Url = null, correctedV3Source = null;
 function releaseV3Playback(){
   if(correctedV3Url)URL.revokeObjectURL(correctedV3Url);
-  correctedV3Url=null;
+  correctedV3Url=null;correctedV3Source=null;
 }
 let songArtworkUrl = null;
 let backgroundMedia = null;
@@ -1821,10 +1821,21 @@ function startGame(chart=state.chart,reset=true,autoplay=null,extras={}){
   let source=extras.audioSrc||state.audioSrc;
   if(!source){showToast('The audio file is missing. Reselect it before playing.');return;}
   openLoader(chart,()=>startGameNow(chart,reset,autoplay,source,extras),extras);
-  prepareGameAudio(source);
   const file=state.audioFile;
   if(chart.generator?.engine!=='rf-v3'||source!==state.audioSrc||!file||
-     state.project?.packOrigin||!(chart.generator.audioClock||/\.mp3$/i.test(file.name)||file.type==='audio/mpeg'))return;
+     state.project?.packOrigin||!(chart.generator.audioClock||/\.mp3$/i.test(file.name)||file.type==='audio/mpeg')){
+    prepareGameAudio(source);return;
+  }
+  const clock=chart.generator.audioClock, duration=chart.metadata.audioDurationMs;
+  // Keep one verified source through a retry or replay of the same recording.
+  if(correctedV3Source?.file===file&&correctedV3Source.clock===clock&&correctedV3Source.duration===duration&&
+     audio.currentSrc===correctedV3Url&&audio.src===correctedV3Url&&!audio.error&&audio.readyState>=1){
+    source=correctedV3Url;
+    return;
+  }
+  prepareGameAudio(source);
+  const willSeek=!!autoplay||extras.focusBounds?.start>0||chart.notes?.[0]?.timeMs>6000||
+    (state.settings.practiceMode&&state.settings.practiceStartPct>0);
   const loader=state.loader;
   const controller=loader.preparing=new AbortController();
   const active=()=>state.loader===loader&&state.screen==='loader'&&!controller.signal.aborted;
@@ -1832,14 +1843,14 @@ function startGame(chart=state.chart,reset=true,autoplay=null,extras={}){
   controller.signal.addEventListener('abort',()=>{
     if(source!==originalSource&&source===correctedV3Url)releaseV3Playback();
   },{once:true});
-  void prepareV3Playback(audio,file,chart.metadata.audioDurationMs,controller.signal,wave=>{
+  void prepareV3Playback(audio,file,duration,controller.signal,wave=>{
     if(!active())return;
     const url=URL.createObjectURL(wave);
     releaseV3Playback();
     source=correctedV3Url=url;
     prepareGameAudio(source);
     return url;
-  },chart.generator.audioClock).catch(()=>{
+  },clock,willSeek).catch(()=>{
     if(!active())return;
     if(source!==originalSource&&source===correctedV3Url){
       releaseV3Playback();
@@ -1849,6 +1860,7 @@ function startGame(chart=state.chart,reset=true,autoplay=null,extras={}){
     showToast('Playback timing may be inaccurate. Try importing a WAV copy.');
   }).finally(()=>{
     if(!active())return;
+    if(source!==originalSource&&source===correctedV3Url)correctedV3Source={file,clock,duration};
     loader.preparing=null;
     if(loader.startRequested)launchLoader();
   });
@@ -2204,7 +2216,7 @@ function finishGame(failed=false){
     if(activeGoal?.enabled)state.result.personalGoal={accuracy:activeGoal.accuracy,combo:activeGoal.combo,
       reached:accuracy>=activeGoal.accuracy&&game.maxCombo>=activeGoal.combo};
     if(insight.weakest&&!game.extras.trainer){
-      lastPractice={chart:game.sourceChart,audio:game.audioSrc,bounds:insight.weakest,event:game.extras.eventStage};
+      lastPractice={chart:game.sourceChart,audio:game.audioSrc===correctedV3Url?state.audioSrc:game.audioSrc,bounds:insight.weakest,event:game.extras.eventStage};
       state.result.weakest=insight.weakest;
     }
     if(game.extras.setlist&&setRun?.id===game.extras.setlist)setRun.results[setRun.index]={title:game.chart.metadata.title,score:game.score,accuracy};

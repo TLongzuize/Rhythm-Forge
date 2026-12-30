@@ -231,7 +231,7 @@ def run(path, engine, points, pcm_control=False, gapless=False, game_clock=False
                         const wave=enabled==='pcm-control'
                             ? await playbackWave(audio,signal,region||undefined)
                             : enabled && await playbackCorrection(a,file,Math.round(expected*1000),
-                                signal, fn=>fn(), gapless ? V3_MP3_CLOCK : undefined);
+                                signal, fn=>fn(), gapless ? V3_MP3_CLOCK : undefined, seek > 0);
                         let attempts=0;
                         if(wave) await installPlaybackWave(a,wave,signal,blob=>{
                             const previous=a.src;

@@ -325,3 +325,69 @@ test('chunked import verifies frame offsets, joins and decoder lengths before tr
   }
   for (const action of ['ok', 'seam', 'short', 'inverted', 'cancel']) await attempt(action);
 });
+
+test('Firefox Linux seek repair keeps the source rate and verifies the decoder window', async (t) => {
+  const platform = {
+    platform: 'Linux x86_64', vendor: '', userAgent: 'Gecko/20100101 Firefox/144.0', hardwareConcurrency: 8
+  };
+  const simulated = { ...platform };
+  replace(t, 'navigator', simulated);
+  const rates = [];
+  let decoded;
+  replace(t, 'OfflineAudioContext', class {
+    constructor(_channels, _frames, rate) { rates.push(rate); }
+    async decodeAudioData() { return decoded; }
+  });
+  for (const rate of [44100, 48000]) {
+    const file = new Blob([stream({ rate }).bytes]);
+    const { length, lead, raw } = inspectV3Mp3(await file.arrayBuffer());
+    const left = new Float32Array(raw);
+    left[lead] = .5;
+    decoded = audio(rate, left, new Float32Array(raw));
+    const src = 'blob:input';
+    const media = Object.assign(new EventTarget(), {
+      src, currentSrc: src, duration: length / rate, readyState: 1
+    });
+    const call = (seek, clock = V3_MP3_CLOCK, install) => prepareV3Playback(
+      media, file, Math.round(length * 1000 / rate), new AbortController().signal, install, clock, seek
+    );
+    assert.equal(await call(false), null);
+    assert.equal(await call(true, 'legacy'), null);
+    for (const excluded of [
+      { platform: 'MacIntel' }, { platform: 'Win32' }, { userAgent: 'Android Firefox/144.0' },
+      { userAgent: 'Chrome/144.0' }, { platform: 'Linux armv8l' }
+    ]) {
+      Object.assign(simulated, platform, excluded);
+      assert.equal(await call(true), null);
+    }
+    Object.assign(simulated, platform);
+    const wave = await call(true);
+    const view = new DataView(await wave.arrayBuffer());
+    assert.equal(view.getUint32(24, true), rate);
+    assert.equal(wave.size, 44 + length * 4);
+    assert.equal(view.getInt16(44, true), 16384);
+    const original = decoded;
+    const half = new Float32Array(Math.round(length * 22050 / rate));
+    decoded = audio(22050, half, half);
+    await assert.rejects(call(true), /sample rate/);
+    decoded = original;
+    await assert.rejects(call(true, V3_MP3_CLOCK, () => {
+      media.error = { code: 4 };
+      return media.src = media.currentSrc = 'blob:replacement';
+    }), /temporary playback/);
+  }
+  assert.deepEqual(rates, [44100, 44100, 44100, 48000, 48000, 48000]);
+});
+
+test('optional seek repair skips oversize MP3s without reading or downsampling them', async (t) => {
+  replace(t, 'navigator', {
+    platform: 'Linux x86_64', vendor: '', userAgent: 'Firefox/144.0', hardwareConcurrency: 4
+  });
+  replace(t, 'OfflineAudioContext', class { constructor() { assert.fail('unexpected decode'); } });
+  for (const [duration, size] of [[407, 8000000], [90, 33554433]]) {
+    const file = { size, arrayBuffer: () => assert.fail('unexpected read') };
+    const media = Object.assign(new EventTarget(), { src: 'x', currentSrc: 'x', duration, readyState: 1 });
+    assert.equal(await prepareV3Playback(media, file, duration * 1000, new AbortController().signal,
+      undefined, V3_MP3_CLOCK, true), null);
+  }
+});

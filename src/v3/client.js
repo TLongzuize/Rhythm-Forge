@@ -14,8 +14,8 @@ function enqueueDecode(decode) {
   return task;
 }
 
-export async function prepareV3Playback(media, file, durationMs, signal, install, clock) {
-  const wave = await playbackCorrection(media, file, durationMs, signal, enqueueDecode, clock);
+export async function prepareV3Playback(media, file, durationMs, signal, install, clock, willSeek = false) {
+  const wave = await playbackCorrection(media, file, durationMs, signal, enqueueDecode, clock, willSeek);
   if (wave && install) await installPlaybackWave(media, wave, signal, install);
   return wave;
 }

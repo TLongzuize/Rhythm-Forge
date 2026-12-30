@@ -88,7 +88,15 @@ export function unreliableMp3Seeks(platform = globalThis.navigator) {
   return /^Linux\b/.test(platform?.platform ?? '') && platform?.vendor === 'Apple Computer, Inc.';
 }
 
-export async function playbackCorrection(media, file, durationMs, signal, enqueue, clock) {
+// In desktop Firefox on Linux, currentTime can agree with the gapless
+// duration but the audio runs ahead after seeking. Do not infer an offset.
+// Avoid the extra decode for ordinary starts and untested platforms.
+function firefoxSeekPlayback(platform = globalThis.navigator) {
+  return platform?.platform === 'Linux x86_64' && platform.vendor === '' &&
+    /\bFirefox\/\d+/.test(platform.userAgent || '') && !/Android/.test(platform.userAgent);
+}
+
+export async function playbackCorrection(media, file, durationMs, signal, enqueue, clock, willSeek = false) {
   signal.throwIfAborted();
   const observed = unreliableMp3Seeks() ? null : await mediaDuration(media, signal);
   signal.throwIfAborted();
@@ -98,22 +106,31 @@ export async function playbackCorrection(media, file, durationMs, signal, enqueu
   const gapless = clock === V3_MP3_CLOCK;
   // For a normalized chart even a frame of priming matters. Duration
   // disagreement requests a checked re-decode, never a timing offset.
-  if (observed && Math.abs(observed - durationMs) <= (gapless ? 2 : 150)) return null;
+  const aligned = observed != null && Math.abs(observed - durationMs) <= (gapless ? 2 : 150);
+  if (aligned && !(willSeek && gapless && firefoxSeekPlayback())) return null;
   return enqueue(async () => {
     signal.throwIfAborted();
     const Offline = globalThis.OfflineAudioContext || globalThis.webkitOfflineAudioContext;
     const compact =
       (globalThis.navigator?.deviceMemory ?? 8) <= 4 || (globalThis.navigator?.hardwareConcurrency ?? 8) <= 4;
     const budget = (compact ? 80 : 160) * MiB;
-    const rate = (durationMs / 1000) * 44100 * 8 <= budget ? 44100 : 22050;
+    let rate = (durationMs / 1000) * 44100 * 8 <= budget ? 44100 : 22050;
+    // An already playable MP3 is preferable to a downsampled repair.
+    // Preflight before reading the file, then check the source frame count.
+    if (aligned && (!Offline || rate !== 44100 || file.size > 32 * MiB)) return null;
     if (!Offline || !(durationMs > 0) || (durationMs / 1000) * rate * 8 > budget || file.size > 32 * MiB)
       throw Error('Playback conversion exceeds budget');
     const data = await file.arrayBuffer();
     signal.throwIfAborted();
     const meta = gapless ? inspectV3Mp3(data) : undefined;
+    if (aligned) {
+      if (!meta || meta.raw * meta.channels * 4 > budget) return null;
+      rate = meta.rate;
+    }
     if (gapless && !meta) throw Error('Original gapless recording required');
     const audio = await new Offline(1, 1, rate).decodeAudioData(data);
     signal.throwIfAborted();
+    if (aligned && audio.sampleRate !== rate) throw Error('Unexpected seek repair sample rate');
     const region = mp3Window(meta, audio);
     if (gapless && !region) throw Error('Unrecognized MP3 playback clock');
     const ms = region ? region.length * 1000 / audio.sampleRate : audio.duration * 1000;
@@ -130,7 +147,14 @@ export async function installPlaybackWave(media, wave, signal, install, platform
   for (let attempt = 0; attempt < 4; attempt++) {
     signal.throwIfAborted();
     const url = install(wave);
-    if (!url || !unreliableMp3Seeks(platform)) return;
+    if (!url) return;
+    if (firefoxSeekPlayback(platform)) {
+      const opened = await mediaDuration(media, signal, url);
+      signal.throwIfAborted();
+      if (media.src === url && !opened) throw Error('Unable to open temporary playback WAV');
+      return;
+    }
+    if (!unreliableMp3Seeks(platform)) return;
     const duration = await mediaDuration(media, signal);
     signal.throwIfAborted();
     if (media.src !== url || media.currentSrc !== url || duration || ![3, 4].includes(media.error?.code))

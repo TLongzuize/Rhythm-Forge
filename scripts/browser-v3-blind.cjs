@@ -43,6 +43,43 @@ async function check() {
         offset: game.settings.offset + game.chartOffset,
         rate: game.settings.rate,
       }));
+      if (process.env.RF_CHECK_SEEK_AUDIO === '1') {
+        // Read the actual media element, not the selected MP3 or generator output.
+        const loaded = await page.evaluate(async () => {
+          const element = document.querySelector('#global-audio');
+          const response = await fetch(element.src);
+          if (!response.ok) throw Error('Missing practice audio');
+          const reader = response.body.getReader();
+          const header = new Uint8Array(44);
+          let used = 0;
+          try {
+            while (used < header.length) {
+              const {value, done} = await reader.read();
+              if (done) throw Error('Short practice audio');
+              const chunk = value.subarray(0, header.length - used);
+              header.set(chunk, used);
+              used += chunk.length;
+            }
+          } finally { await reader.cancel(); }
+          const fields = new DataView(header.buffer);
+          const wav = fields.getUint32(0) === 0x52494646 && fields.getUint32(8) === 0x57415645;
+          return {
+            original: state.audioSrc === element.src,
+            wav, sampleRate: wav ? fields.getUint32(24, true) : null,
+            channels: wav ? fields.getUint16(22, true) : null,
+            playbackMs: Math.round(element.duration * 1000),
+            chartMs: game.chart.metadata.audioDurationMs,
+          };
+        });
+        console.log('Practice audio', loaded);
+        if (info.generator === 'rf-v3') {
+          assert.equal(loaded.original, false);
+          assert(loaded.wav && loaded.sampleRate === 44100 && loaded.channels === 2);
+          assert(Math.abs(loaded.playbackMs - loaded.chartMs) <= 2);
+        } else {
+          assert(loaded.original && !loaded.wav);
+        }
+      }
       console.log(name, info);
       assert.deepEqual(info.bounds, bounds);
       assert.equal(info.level, difficulty);
