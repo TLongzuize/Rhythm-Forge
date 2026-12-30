@@ -60,6 +60,32 @@ Các số không đánh giá số nốt, độ tự nhiên, độ trễ loa, đ�
 
 `node scripts/score-v3-seeks.mjs events` chấm [dữ liệu gửi theo sự kiện](verification/seek/events.jsonl) của nhánh trước sửa so với đối chứng PCM. **FAIL 9/18 cặp**. Ba lần chạm hạn 45 giây là Mountain Emperor ở 0 giây (PCM) và Frozen Star ở 0 và 21 giây (MP3). Sau tua ở giây 21, Holiday Weasel lùi 13,22 → 15,31 ms, Mountain Emperor cải thiện 37,63 → 15,76 ms. Chạy chung máy với kiểm thử giao diện. Thay kênh trả mẫu vẫn để mất ba lần đo. Không cộng các lượt để bù số liệu.
 
+## Đối chiếu trực tiếp hai phiên bản
+
+Khi chạy riêng lại [ba ca bị ngắt](verification/seek/solo.jsonl) bằng mã trước sửa với DEBUG=pw:api, cả ba trả đủ số liệu trong thời hạn cũ. Không thay thế dữ liệu của lần ba. Kết quả phù hợp với giả thuyết tải đồng thời làm tăng rủi ro quá hạn nhưng chưa xác định nguyên nhân.
+
+Tiếp đó, đo độc lập hai đường phát game trên cả ba bài. Lần này mở từ đầu ở cả hai bản đều dùng MP3. Ở giây 21 để mỗi bản tự quyết định theo mã game. Trước và sau lần lượt là `9fe4bc19b1ff94d747f8aef294ed52cfba637caa` và `f47bbb21f6d687bbe9b7b4f9d866120a61c4de73`. Đầu bài chạy mã cũ trước. Tại 21 giây chạy mã mới trước. Không chạy bộ giao diện đồng thời. Không thay ngưỡng. Đây là kiểm tra hồi quy trên ba bài đã xem, không tính là tập độc lập mới.
+
+| Bản thu và mốc (giây) | Cặp khớp | Cũ (ms) | Mới (ms) |
+|---|---:|---:|---:|
+| Holiday Weasel 0 | 3/3 | 10,03 | 16,24 |
+| Holiday Weasel 21 | 3/3 | 15,9 | 14,61 |
+| Mountain Emperor 0 | 3/3 | 24,41 | 17,7 |
+| Mountain Emperor 21 | 3/3 | 56,84 | 16,38 |
+| Frozen Star 0 | 1/3 | 14,69 | 11,1 |
+| Frozen Star 21 | 3/3 | 29,49 | 13,42 |
+
+**FAIL** trên [bộ đối chiếu](verification/seek/production.jsonl). Ghép được 16/18 cặp. Sau tua, 9/9 cặp có trung vị sai số tuyệt đối từ 29,49 xuống 16,19 ms. Riêng Holiday Weasel ở 0 giây tăng 6,21 ms, vượt giới hạn 5 ms dù cả hai lần đều dùng MP3. Chưa thể quy chênh lệch này cho WAV. Cần đo biến thiên giữa nhiều lượt phát cùng một mã khi thiết kế phép thử mới. Giữ nguyên kết quả FAIL hiện tại.
+
+Frozen Star thiếu hai cặp ở giây 0. Tương quan chỉ đạt 0,4391 và 0,8209. Cả hai cửa sổ đều chứa chuỗi mẫu im lặng dài 106,44 ms. Sau tua đến giây 21, cửa sổ thứ hai có tương quan 1 nhưng đồng hồ media lệch −125,06 ms, vượt giới hạn 100 ms. Đồng hồ game V3 lệch −92,2 ms. Đây là giá trị nội suy ở mốc 900 ms giữa hai lần đọc tại 816 và 921 ms. Cả hai lần, media báo cùng vị trí 699,312 ms tính từ điểm tua. Đến 931 ms mới nhảy lên 835,729 ms. Không suy ra một người chơi thực tế sẽ bị chấm trễ đúng 92,2 ms. Vẫn giữ cửa sổ đó trong trung vị và lỗi giới hạn trong kết luận.
+
+Chấm với `node scripts/score-v3-seeks.mjs --warnings production`. Dùng `--warnings` để hiện thêm trên stderr các lần thiếu kết quả, tương quan thấp, đồng hồ game lệch trên 45 ms, media lệch trên 100 ms hoặc khoảng giữa hai mẫu dùng để nội suy vượt 45 ms. Tùy chọn chỉ hỗ trợ điều tra, không lọc dữ liệu. Đã kiểm tra stdout và mã thoát giữ nguyên khi bật tùy chọn. Để thu lại, dùng lệnh sau cho từng mốc ở đúng checkout. Đổi tên tệp thành mountain-emperor rồi frozen-star, lần lượt dùng 0 và 21 cho mỗi bài, mỗi lần một tiến trình.
+
+```bash
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+python3 scripts/measure-v3-media.py firefox public/winter/holiday-weasel.mp3 0 --game-clock --gapless --isolate-seeks --trace --production-only
+```
+
 ## Kiểm tra tích hợp f47bbb2
 
 Mã game `f47bbb21f6d687bbe9b7b4f9d866120a61c4de73`, Linux x86-64, Node 22.24.0 và Python 3.13.5. Bản dựng nội bộ giữ tên phiên bản 0.5.0. Bắt đầu từ bản sao sạch của commit trên. Kịch bản kiểm tra dùng đầu nhánh có thêm bài thử dùng lại nguồn âm thanh.
@@ -70,7 +96,8 @@ Mã game `f47bbb21f6d687bbe9b7b4f9d866120a61c4de73`, Linux x86-64, Node 22.24.0 
 | [16 lượt tự động](verification/input/f47bbb2-ui.txt) | PASS. Trong đó 9/9 tổ hợp Chromium, Firefox, WebKit × Web, Full, Lite qua tạo V3, mật độ, hủy, lưu, mở lại, chơi bằng phím và replay. V2 mặc định. Cả 6 lượt standalone cài First Signal sau tạo V3. Bài Studio trên Chromium cũng qua. |
 | Chromium Web, Signal Shift 24 giây | PASS x1 2.375 ms, x10 13.177 ms, x100 111.758 ms. Hai lô sau dùng lại nguồn. Hủy ở 78% giữ nguyên chart. Các tác vụ chạy đồng thời nên không thể suy ra mức hồi quy từ thời gian này. |
 | A/B ngoại tuyến | PASS Firefox Volatile Hard, Galaxy Hard và Expert, kiểm tra MP3 cho V2 và WAV 44.100 Hz stereo cho V3. PASS Chromium Volatile Hard. PASS Firefox dùng lại nguồn tạm, thu hồi khi thay nguồn và hủy chuẩn bị. Lượt thứ hai trong bài dùng lại nguồn gọi loader trực tiếp. Không ghi điểm người chơi. |
-| Ngoài phạm vi | NOT RUN trên MacBook và Redmi với bản này. Bộ pack riêng giới hạn 9 giây trên WebKit Full đã lỗi ở f805587, không coi là đã khắc phục từ luồng V3. Chưa kiểm tra lại toàn bộ các mùa và thiết bị. |
+| Mở pack riêng trên WebKit Full | [FAIL ở f47bbb2](verification/input/f47bbb2-webkit-pack.txt) ngay cả khi chạy riêng. Trình duyệt đã nhận tài liệu sau 19 ms nhưng chưa phát DOMContentLoaded sau 9 giây. Luồng V3 dùng hồ sơ lưu trên đĩa và ngưỡng 20 giây. Hai kết quả đo hai điều kiện khác nhau. |
+| Ngoài phạm vi | NOT RUN trên MacBook và Redmi với bản này. Chưa kiểm tra lại toàn bộ các mùa và thiết bị. |
 
 Làm theo [lệnh tích hợp](CLARITY.md#kết-quả-tích-hợp-f805587) với `stall` cho Web và `with-pack` cho Full, Lite trên cả ba trình duyệt. Chạy thêm `batch` trên Chromium. Dùng Playwright 1.57.0 với trình duyệt tương ứng. Với A/B, đặt CANDIDATE trỏ tới thư mục giải nén, WORK trỏ tới thư mục làm việc mới và GALAXY tới bản thu hợp lệ nếu có. Tên HTML đích phải chưa tồn tại.
 
@@ -84,4 +111,5 @@ RF_CHECK_SEEK_AUDIO=1 node scripts/browser-v3-blind.cjs firefox "$WORK/AB.html"
 RF_CHECK_SEEK_AUDIO=1 node scripts/browser-v3-blind.cjs firefox "$WORK/AB.html" "$GALAXY" hard
 RF_CHECK_SEEK_AUDIO=1 node scripts/browser-v3-blind.cjs firefox "$WORK/AB.html" "$GALAXY" expert
 node scripts/browser-v3-seek-reuse.cjs "$WORK/AB.html"
+RF_QA_EDITION=full DEBUG=pw:api node scripts/browser-v050-packs.cjs webkit
 ```

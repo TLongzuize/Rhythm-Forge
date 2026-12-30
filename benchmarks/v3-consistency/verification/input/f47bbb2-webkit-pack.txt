@@ -1,0 +1,27 @@
+RF_QA_EDITION=full DEBUG=pw:api node scripts/browser-v050-packs.cjs webkit
+Exit 1. Local paths and ANSI colors removed.
+2026-12-30T06:52:08.899Z pw:api => browserType.launch started
+Skipping host requirements validation logic because `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS` env variable is set.
+2026-12-30T06:52:09.148Z pw:api <= browserType.launch succeeded
+2026-12-30T06:52:09.150Z pw:api => browser.newContext started
+2026-12-30T06:52:09.164Z pw:api <= browser.newContext succeeded
+2026-12-30T06:52:09.165Z pw:api => browserContext.newPage started
+2026-12-30T06:52:09.550Z pw:api <= browserContext.newPage succeeded
+2026-12-30T06:52:09.551Z pw:api => page.goto started
+2026-12-30T06:52:09.552Z pw:api navigating to "file/Rhythm-Forge-v0.5.0-FORGE-UNIVERSE-Full.html", waiting until "domcontentloaded"
+2026-12-30T06:52:09.570Z pw:api   "commit" event fired
+2026-12-30T06:52:09.570Z pw:api   navigated to "file/Rhythm-Forge-v0.5.0-FORGE-UNIVERSE-Full.html"
+2026-12-30T06:52:18.558Z pw:api <= page.goto failed
+2026-12-30T06:52:18.561Z pw:api => browserContext.close started
+2026-12-30T06:52:18.572Z pw:api <= browserContext.close succeeded
+FAIL webkit full page.goto: Timeout 9000ms exceeded.
+Call log:
+  - navigating to "file/Rhythm-Forge-v0.5.0-FORGE-UNIVERSE-Full.html", waiting until "domcontentloaded"
+
+    at enter (scripts/browser-v050-packs.cjs:66:14)
+    at testInteractions (scripts/browser-v050-packs.cjs:136:11)
+    at async scripts/browser-v050-packs.cjs:829:15 {
+  name: 'TimeoutError'
+}
+2026-12-30T06:52:18.578Z pw:api => browser.close started
+2026-12-30T06:52:19.437Z pw:api <= browser.close succeeded

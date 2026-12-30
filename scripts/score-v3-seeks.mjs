@@ -11,6 +11,7 @@ plan.repeat = plan.transfer;
 plan.events = plan.transfer;
 plan.actual = { 'carol-of-the-bells': [9, 60], 'hall-of-the-mountain-king': [9, 60] };
 plan.candidate = plan.development;
+plan.production = plan.transfer;
 const directory = new URL('../benchmarks/v3-consistency/verification/seek/', import.meta.url);
 const median = list => {
   const a = list.map(Math.abs).sort((a, b) => a - b);
@@ -24,13 +25,38 @@ function describe(pairs) {
 
 const readSet = set => readFileSync(new URL(set + '.jsonl', directory), 'utf8')
   .trim().split(/\r?\n/).map(s => JSON.parse(s));
-const selection = process.argv.slice(2);
+// Diagnostics only. Keep the paired sets, denominators and exit codes fixed.
+function warnAboutWindows(set, row) {
+  const { track, seek, arm, error, frames, samples } = row;
+  if (error) {
+    console.error(JSON.stringify({ set, track, seek, arm, error }));
+    return;
+  }
+  const times = frames.map(frame => frame[0]);
+  for (const [k, sample] of samples.entries()) {
+    const at = 500 + 400 * k;
+    const from = times.findLast(t => t <= at);
+    const to = times.find(t => t >= at);
+    assert(from != null && to != null, 'Trace does not bracket the measured window');
+    const { v3MinusSignalMs: v3, clockMinusSignalMs: media, correlation } = sample;
+    if (correlation < .95 || !Number.isFinite(v3) || !Number.isFinite(media) ||
+        Math.abs(v3) > 45 || Math.abs(media) > 100 || to - from > 45) {
+      console.error(JSON.stringify({ set, track, seek, arm, windowMs: at, from, to,
+        spanMs: to - from, v3, media, correlation }));
+    }
+  }
+}
+
+const args = process.argv.slice(2);
+const warnings = args.includes('--warnings');
+const selection = args.filter(arg => arg !== '--warnings');
 for (const key of selection) assert(Object.hasOwn(plan, key), 'Unknown series ' + key);
 for (const [set, tracks] of Object.entries(plan)) {
   if (selection.length && !selection.includes(set)) continue;
-  const runtime = set === 'actual' || set === 'candidate';
+  const consecutive = set === 'actual' || set === 'production';
+  const runtime = consecutive || set === 'candidate';
   // The two original recordings reuse the fixed development baseline.
-  // The additional two compare runs made in immediate succession.
+  // Other runtime comparisons alternate the order of consecutive runs.
   const rows = set === 'candidate'
     ? [...readSet('development').filter(r => r.arm === 'native'), ...readSet('candidate')]
     : readSet(set);
@@ -39,10 +65,11 @@ for (const [set, tracks] of Object.entries(plan)) {
   for (const [track, points] of Object.entries(tracks)) {
     for (const seek of points) {
       const pair = rows.filter(r => r.track === track && r.seek === seek);
-      const native = pair.find(r => r.arm === (set === 'actual' ? 'before' : 'native'));
+      const native = pair.find(r => r.arm === (consecutive ? 'before' : 'native'));
       const wave = pair.find(r => runtime ? r.arm === 'lab' : r.enabled === 'pcm-control');
       assert(pair.length === 2 && native && wave, 'Expected two distinct playback arms');
       for (const row of pair) {
+        if (warnings) warnAboutWindows(set, row);
         if (row.error || row.exitCode || row.samples?.some(s => !(s.correlation >= .95) ||
           !Number.isFinite(s.v3MinusSignalMs) || Math.abs(s.v3MinusSignalMs) > 100 ||
           !Number.isFinite(s.clockMinusSignalMs) || Math.abs(s.clockMinusSignalMs) > 100)) failures++;
