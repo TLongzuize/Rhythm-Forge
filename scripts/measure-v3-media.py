@@ -166,7 +166,8 @@ def run(path, engine, points, pcm_control=False, gapless=False, game_clock=False
     source = Path('src/v3/mp3.js').read_text() + '\n'.join(playback[1:])
     if game_clock:
         source += '\n' + clock_source()
-    data = subprocess.check_output(['ffmpeg', '-v', 'error', '-i', str(path),
+    # Leave the next row of a shell-driven input list untouched.
+    data = subprocess.check_output(['ffmpeg', '-nostdin', '-v', 'error', '-i', str(path),
                                     '-ar', str(RATE), '-ac', '1', '-f', 'f32le', '-'])
     ref = np.frombuffer(data, '<f4')
     rows = []
