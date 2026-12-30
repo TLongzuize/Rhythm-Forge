@@ -249,9 +249,13 @@ test('native import, cache, explicit older revision, decoder fallback and cancel
   assert(Math.abs(first.chart.notes[0].timeMs - 400) < 15);
   assert.equal(progress[0], 12);
   assert(progress.every((p, i) => !i || p >= progress[i - 1]));
-  const [same] = await run({ compositionRevision: 'focus-1' });
+  const [same] = await run({ compositionRevision: 'clarity-1' });
   assert.deepEqual(same.chart, first.chart);
   assert(jobs[1].analysis);
+  const [focus] = await run({ compositionRevision: 'focus-1' });
+  assert.equal(focus.chart.generator.audioClock, V3_MP3_CLOCK);
+  assert.equal(focus.chart.generator.compositionRevision, 'focus-1');
+  assert(jobs[2].analysis);
   const [older] = await run({ compositionRevision: 'reprise-1' });
   assert.equal(older.chart.generator.audioClock, undefined);
   assert.equal(older.chart.generator.compositionRevision, 'reprise-1');
@@ -261,7 +265,7 @@ test('native import, cache, explicit older revision, decoder fallback and cancel
   assert.deepEqual(rates, [rate, 22050, rate, 22050]);
   cancel = new AbortController();
   await assert.rejects(run({}, {}), { name: 'AbortError' });
-  assert.equal(jobs.length, 4);
+  assert.equal(jobs.length, 5);
 });
 
 test('long imports can use indexed MPEG blocks without increasing the old PCM or playback budgets', () => {

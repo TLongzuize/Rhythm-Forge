@@ -237,3 +237,38 @@ export function recoverAccents(timeline, notes, options, edits) {
     ? notes
     : [...notes.filter((n) => !dropped.has(n)), ...chosen].sort((a, b) => a.timeMs - b.timeMs);
 }
+
+// Reuse the short spectrum's 16 ms comparison. Only count energy that
+// survives a one-bin frequency shift of the older sound. This suppresses
+// vibrato that can look like a fresh attack in the single-bin 8 ms rise.
+export function contrastPeaks(curve, hop) {
+  const out = [];
+  for (let i = 8; i < curve.length - 8; i++) {
+    const level = curve[i];
+    if (level < 10 || level <= curve[i - 1] || level < curve[i + 1]) continue;
+    let shoulder = 0,
+      tail = 0;
+    for (let j = 2; j <= 5; j++) {
+      shoulder = Math.max(shoulder, curve[i - j]);
+      tail = Math.max(tail, curve[i + j]);
+    }
+    if (level < 1.5 * shoulder || level <= tail) continue;
+    let sum = 0,
+      power = 0;
+    const left = Math.max(2, i - 32),
+      right = Math.min(curve.length, i + 33);
+    for (let j = left; j < right; j++) {
+      sum += curve[j];
+      power += curve[j] ** 2;
+    }
+    const mean = sum / (right - left),
+      rms = Math.sqrt(power / (right - left));
+    // Strong entrances can stand alone. In an already busy mix allow
+    // weaker shoulders only when the faster detector also agrees.
+    const strong = level >= 2.6 * mean;
+    if (mean < 2 || (!strong && level < 1.6 * rms)) continue;
+    const fraction = (0.5 * (curve[i - 1] - curve[i + 1])) / (curve[i - 1] + curve[i + 1] - 2 * level);
+    out.push({ timeMs: (i - 1 + fraction) * hop, strong, height: level / rms });
+  }
+  return out;
+}

@@ -1,4 +1,4 @@
-import { transientRise, transientPeaks } from './groove.js';
+import { transientRise, transientPeaks, contrastPeaks } from './groove.js';
 import { pulseEvidence } from './pulse.js';
 import { tonalChanges, maskedAttacks, pulseDetails, simultaneousPitches } from './recovery.js';
 import { spectralEnvelopeTracker, attributeLayers, collectEnvelopeAttacks, recurringEnvelopes } from './attack-spectrum.js';
@@ -220,6 +220,7 @@ function findSpectralAttacks(brief, tonal, durationMs, events, waveform, progres
   const hop = 8;
   const frames = Math.ceil(durationMs / hop);
   const rise = new Float32Array(frames);
+  const contrast = new Float32Array(frames);
   const novelty = Array.from({ length: 3 }, () => new Float32Array(frames));
   const envelopes = spectralEnvelopeTracker(brief.binHz, brief.bins, frames, waveform.analysisGain);
   const bandEnds = [350, 1700, 7600].map(hz => Math.ceil(hz / brief.binHz));
@@ -236,14 +237,19 @@ function findSpectralAttacks(brief, tonal, durationMs, events, waveform, progres
       if (impact >= 0.035 || event.components)
         event.components = { pitched: 0, ...event.components, impact };
     }
-    let band = 0;
+    let band = 0, change = 0;
     for (let k = 2; k < Math.min(after.length - 1, bandEnds[2]); k++) {
       if (k === bandEnds[band]) band++;
       const background = Math.max(prior[k - 1], prior[k], prior[k + 1]);
+      // Accumulate one extra curve while the local frequency maximum
+      // is available. Never retain or transform a second spectrogram.
+      if (after[k] > background)
+        change += Math.log((1 + 800 * Math.sqrt(after[k])) / (1 + 800 * Math.sqrt(background)));
       const increase = after[k] - background * 1.35;
       if (increase > MIN_POWER / 8)
         novelty[band][i] += Math.log1p(increase / (MIN_POWER + background));
     }
+    contrast[i] = change;
     if (i % 2048 === 0) progress(i / frames);
   }
   const peaks = [];
@@ -363,7 +369,7 @@ function findSpectralAttacks(brief, tonal, durationMs, events, waveform, progres
     }
   }
   const isolated = [];
-  return { additional, isolated, transients:transientPeaks(rise, hop, isolated), envelopes:extra, recoveries, lines:envelopes.lines(hop), pulseCues:pulseEvidence(peaksByTime, novelty, hop, waveform) };
+  return { additional, isolated, contrasts:contrastPeaks(contrast, hop), transients:transientPeaks(rise, hop, isolated), envelopes:extra, recoveries, lines:envelopes.lines(hop), pulseCues:pulseEvidence(peaksByTime, novelty, hop, waveform) };
 }
 
 // A weak broadband rise can be a new pitched note over steady accompaniment.

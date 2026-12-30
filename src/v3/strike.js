@@ -156,7 +156,7 @@ function fitsExtraKey(notes, i, time) {
   return true;
 }
 
-function freeFinger(lanes, t, gap) {
+function freeFinger(lanes, t, gap, left, right) {
   const space = lanes.map((keys) => {
     let lo = 0,
       hi = keys.length;
@@ -175,7 +175,15 @@ function freeFinger(lanes, t, gap) {
     const [before, after] = space[k ^ 1];
     // One quick two-finger roll is fine. Don't turn it into a one-hand
     // trill or ask a player to strike alongside an occupied finger.
-    if (own <= 200 || Math.min(before, after) < gap || before + after <= 200) continue;
+    // In a running figure a non-adjacent return can follow another
+    // finger. Keep the full recovery window for adjacent strikes.
+    const adjacent = t - space[k][0] === left || t + space[k][1] === right;
+    if (
+      own <= (left === undefined || adjacent ? 200 : 180) ||
+      Math.min(before, after) < gap ||
+      before + after <= 200
+    )
+      continue;
     const slack = Math.min(220, before, after) + Math.min(400, own) / 2;
     if (slack > best) {
       lane = k;
@@ -247,4 +255,108 @@ export function recoverStrikes(timeline, notes, options, edits) {
     last = t;
   }
   return additions.length ? [...notes, ...additions].sort((a, b) => a.timeMs - b.timeMs) : notes;
+}
+
+// Reconsider the final layout on a separate spectral comparison. Move an
+// unsupported tap (or a whole chord) intact before considering extra keys.
+// Choose against a fixed chart so an insertion cannot certify the next one.
+export function clarifyStrikes(timeline, notes, options, edits) {
+  const peaks = timeline.contrasts;
+  if (!options.favorAttacks || !peaks?.length || notes.length < 2) return notes;
+  const gap = options.difficulty === 'hard' ? 80 : 65;
+  const lanes = [0, 1, 2, 3].map((lane) => notes.filter((n) => n.lane === lane));
+  const pulse = (timeline.pulseCues ?? []).slice().sort((a, b) => a.targetMs - b.targetMs);
+  const choices = [];
+  const releases = notes.filter((n) => n.type === 'hold').sort((a, b) => a.endTimeMs - b.endTimeMs);
+  function canShift(start, end, t, peak) {
+    const time = notes[start].timeMs;
+    const delta = t - time;
+    if (Math.abs(delta) > 56 || Math.abs(nearestStrike(pulse, time, 'targetMs')?.targetMs - time) <= 14)
+      return false;
+    const fast = nearestStrike(timeline.transients, time);
+    if (fast && Math.abs(fast.timeMs - time) <= 16) return false;
+    const old = nearestStrike(peaks, time);
+    if (old !== peak && Math.abs(old.timeMs - time) <= 20 && old.height >= 0.7 * peak.height) return false;
+    const events = timeline.events ?? [];
+    for (let j = firstStrikeAt(events, time - 16); events[j]?.timeMs <= time + 16; j++) {
+      const e = events[j];
+      if (e.waveformEdge || e.trackedSustain || e.tonalHoldEvidence) return false;
+    }
+    for (let j = start; j < end; j++) {
+      const n = notes[j],
+        keys = lanes[n.lane];
+      if (n.type !== 'tap') return false;
+      const i = firstStrikeAt(keys, time);
+      const neighbor = keys[i + (delta > 0 ? 1 : -1)];
+      if (
+        neighbor &&
+        Math.abs(t - (delta < 0 ? (neighbor.endTimeMs ?? neighbor.timeMs) : neighbor.timeMs)) <= 200
+      )
+        return false;
+    }
+    return fitsStrikeWindow(notes, start, end, t, 18);
+  }
+  let rest = 0,
+    bend = 0;
+  for (const peak of peaks) {
+    const t = Math.round(peak.timeMs);
+    const fast = nearestStrike(timeline.transients, t);
+    if (!peak.strong && !(fast?.height >= 1.6 && Math.abs(fast.timeMs - t) <= 12)) continue;
+    const i = firstStrikeAt(notes, t);
+    if (!i || i === notes.length || Math.abs(nearestStrike(releases, t, 'endTimeMs')?.endTimeMs - t) <= 80)
+      continue;
+    const a = t - notes[i - 1].timeMs,
+      b = notes[i].timeMs - t;
+    if (Math.min(a, b) <= 16 || Math.max(a, b) >= 600) continue;
+    let start = i,
+      end = i;
+    if (Math.min(a, b) < gap) {
+      const time = notes[a < b ? i - 1 : i].timeMs;
+      while (notes[start - 1]?.timeMs === time) start--;
+      while (notes[end]?.timeMs === time) end++;
+    }
+    const left = notes[start - 1]?.timeMs,
+      right = notes[end]?.timeMs;
+    if (
+      left === undefined ||
+      right === undefined ||
+      Math.min(t - left, right - t) < gap ||
+      Math.max(t - left, right - t) > 420
+    )
+      continue;
+    // A weaker contrast needs both clocks and the surrounding rhythm.
+    // Never invent a note from the midpoint itself.
+    if (start === end && (right - left >= 600 || (!peak.strong && Math.abs(a - b) > 20))) continue;
+    while (timeline.quietRanges?.[rest]?.endMs < left) rest++;
+    while (timeline.lines?.sustained?.[bend]?.endMs < left) bend++;
+    if (timeline.quietRanges?.[rest]?.startMs <= right || timeline.lines?.sustained?.[bend]?.startMs <= right)
+      continue;
+    if (start !== end) {
+      if (!canShift(start, end, t, peak)) continue;
+      choices.push({ t, peak, drop: notes.slice(start, end) });
+    } else {
+      const lane = freeFinger(lanes, t, gap, notes[i - 1].timeMs, notes[i].timeMs);
+      if (lane < 0 || !fitsExtraKey(notes, i, t)) continue;
+      choices.push({ t, peak, lane, drop: [] });
+    }
+  }
+  // Only one change can affect any closed second. Adjacent buckets
+  // cover both boundaries even for long, densely accented songs.
+  const dropSet = new Set(),
+    added = [],
+    buckets = new Map();
+  for (const { t, lane, drop } of choices.sort((a, b) => b.peak.height - a.peak.height || a.t - b.t)) {
+    const bin = Math.floor(t / 1000);
+    if (buckets.has(bin) || t - buckets.get(bin - 1) <= 1000 || buckets.get(bin + 1) - t <= 1000) continue;
+    buckets.set(bin, t);
+    const changed = drop.length
+      ? drop.map((n) => ({ ...n, timeMs: t }))
+      : [{ id: 'v3-clarity-' + t, type: 'tap', lane, timeMs: t }];
+    for (const n of drop) dropSet.add(n);
+    added.push(...changed);
+    edits?.push({ note: changed[0], drop, strike: !!drop.length, contrast: true });
+  }
+  return added.length
+    ? [...notes.filter((n) => !dropSet.has(n)), ...added].sort((a, b) => a.timeMs - b.timeMs)
+    : notes;
 }

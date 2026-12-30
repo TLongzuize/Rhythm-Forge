@@ -128,7 +128,7 @@ async function run() {
     });
     const results = [];
     for (const chart of charts.slice(2)) {
-      assert.equal(chart.generator.compositionRevision, 'focus-1');
+      assert.equal(chart.generator.compositionRevision, 'clarity-1');
       const heads = [...new Set(chart.notes.map((n) => n.timeMs).filter((t) => t >= startMs && t < endMs))];
       for (const [source, targets] of [...(first ? [] : [['network', ref.agreement]]), ['flux', flux]]) {
         results.push({
