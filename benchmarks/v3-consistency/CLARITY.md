@@ -213,3 +213,43 @@ node scripts/browser-v040-playback.cjs "$CANDIDATE/$BASENAME-Lite.html" regressi
 ```
 
 BASENAME lấy từ `python3 scripts/build-local-release.py --basename`. Xem [workflow](../../.github/workflows/verify-release.yml) cho cách dựng pack và các bài kiểm tra theo mùa. Lượt Cloud dùng từng lệnh riêng để không bỏ qua các ca sau khi một ca thất bại. Không có bản phát hành mới.
+
+## Đo tín hiệu phát của f805587
+
+Dùng lại đúng [giao thức đo trên Linux](HANDOFF.md#bản-chạy-e450f4d). So hai quy tắc tính giờ cùng lúc trên một lần phát. Dấu âm là game chạy sau tín hiệu ở đầu thu ảo, dấu dương là chạy trước. Chỉ tính sai số nếu tương quan ≥0,95. Giữ cả số cửa sổ không đo được. Các cửa sổ gần nhau có chồng lấn. Đây là phép đo đường phát và đồng hồ `songMs()` tại offset 0, không có thao tác phím. Không suy ra độ trễ loa, tai nghe hay V3 làm người chơi giỏi hơn. Chênh lệch giữa hai quy tắc đã có trước bản sửa thao tác.
+
+### Khi chạy đồng thời với các kiểm tra giao diện
+
+**FAIL** [lượt đầu](verification/sync/). Trong 54 cửa sổ có 48 cửa sổ khớp. Trên 48 cặp hợp lệ, trung vị sai số tuyệt đối là 32,42 → 9,26 ms, p95 là 72,05 → 43,04 ms. Có 22 → 1 cửa sổ lệch quá 45 ms. Một cửa sổ Volatile trên Chromium có sai số lớn hơn khi dùng đồng hồ V3. Không gộp với lượt e450f4d trước đó hoặc chọn số đẹp nhất giữa các lần thử.
+
+| Trình duyệt | Bài | Đo được | Trung vị tuyệt đối cũ → V3 (ms) | Khoảng có dấu V3 (ms) |
+|---|---|---:|---:|---:|
+| Chromium | Galaxy | 9/9 | 48,62 → 5,25 | −6,20 … −2,79 |
+| Chromium | Volatile | 7/9 | 27,22 → 16,71 | +14,24 … +25,50 |
+| Firefox | Galaxy | 9/9 | 69,96 → 40,95 | −43,63 … −34,26 |
+| Firefox | Volatile | 5/9 | 69,45 → 40,71 | −46,70 … −39,73 |
+| WebKit | Galaxy | 9/9 | 10,91 → 7,83 | −9,31 … −5,81 |
+| WebKit | Volatile | 9/9 | 11,85 → 8,58 | −9,80 … −5,11 |
+
+Ba cửa sổ Volatile có tương quan thấp và đoạn toàn số 0 từ 15,33 đến 30,39 ms. Không đủ bằng chứng xác định đoạn trống bắt đầu ở bộ phát hay đầu thu. Ba cửa sổ khác thiếu do lượt tua đến 80 giây trên Firefox không trả kết quả trước giới hạn 145 giây cho cả lệnh. Hai hàng đầu giữ nguyên. Hàng cuối [tệp Firefox](verification/sync/f805587-firefox-volatile.jsonl) được đánh dấu lỗi lúc gom dữ liệu, không điền số giả.
+
+Đồng hồ trong trang có thể ngừng ngay cả khi tiến trình thu vẫn chạy. Từ `47aff04`, Playwright còn giới hạn riêng đoạn thu ở 9 giây (chờ play tối đa 6 giây, thu 2,2 giây). Không đổi ngưỡng chấp nhận. Thử ngăn hẹn giờ 2.200 ms trong một trang thử trên Chromium làm Playwright trả TimeoutError và kết thúc luồng đọc. Lượt kế tiếp thu bình thường được 220 mẫu thời gian. Chưa xác nhận nguyên nhân gốc của lần treo Firefox. Hai bài Firefox chạy trước khi thêm bảo vệ, bốn lượt còn lại chạy sau đó.
+
+Chấm số liệu lưu trữ bằng Node. Lệnh đầu trả mã 0 và tái hiện 54/54 mốc trước đây, lệnh thứ hai trả mã 1 do thiếu sáu mốc. Thử bỏ một hàng, đổi vị trí tua, thay đổi thời lượng, giả lập lỗi, hạ tương quan và đưa vào sai số 101 ms đều bị từ chối. Giá trị 46 ms chỉ tăng số cảnh báo.
+
+```bash
+node scripts/score-v3-media.mjs benchmarks/v3-consistency/verification/sync/e450f4d
+node scripts/score-v3-media.mjs benchmarks/v3-consistency/verification/sync/f805587
+```
+
+Để đo mới, dùng Linux có PulseAudio với module null sink, parec, FFmpeg, Python Playwright, NumPy và SciPy. Dùng thư mục ngoài Git, chỉ định đường dẫn đến bản Galaxy được phép dùng. Không thu âm thiết bị của người chơi. Biến CHECK trỏ đến thư mục trống có quyền ghi. Thay mã phiên vào tên tệp trước khi lưu.
+
+```bash
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
+for engine in firefox chromium webkit
+do
+  timeout 145 python3 scripts/measure-v3-media.py "$engine" "$GALAXY" 200 216 330 --gapless --game-clock --production-only --trace > "$CHECK/run-$engine-galaxy.jsonl"
+  timeout 145 python3 scripts/measure-v3-media.py "$engine" public/winter/volatile-reaction.mp3 20 40 80 --gapless --game-clock --production-only --trace > "$CHECK/run-$engine-volatile.jsonl"
+done
+node scripts/score-v3-media.mjs "$CHECK/run"
+```
