@@ -47,3 +47,25 @@ Các nhánh đo gồm `legacy` (22.050 Hz, reprise-1), `oldFocus` (22.050 Hz, fo
 ### Chẩn đoán đọc lại WAV
 
 Phép thử UI Galaxy Chromium lần đầu dừng ở `response.blob()` sau khi vào chơi. Cùng hiện tượng xảy ra bên ngoài game với WAV im lặng stereo 22.050 Hz tạo bằng `playbackWave`, 407 giây. Phản hồi 200 nhưng không tạo được bản sao Blob 35.897.444 byte trong cả hai lượt, trong khi `arrayBuffer()` đọc đủ và Range đọc được 44 byte đầu. Đối chứng 100 giây thành công cả ba cách. [Log đối chứng](verification/clarity/chromium-blob.txt). Chưa xác định giới hạn nội bộ của trình duyệt. Đường phát của game không gọi hàm lỗi này. Test hiện đọc hết luồng, kiểm tra kích thước và cấu trúc WAV, giữ các kiểm tra phát và thời lượng cũ. Lượt Chromium compact lặp lại PASS.
+
+## Đối chứng trên 30 bản thu
+
+`node scripts/audit-v3-clarity.mjs --verify` kiểm tra lại các chart đã lưu, độc lập với phát nhạc. [Tổng](verification/clarity/controls.json) và [chi tiết](verification/clarity/controls.json.gz) gồm 30 bài, bốn mức, năm engine hoặc revision. Bắt đầu bằng `node scripts/score-v3-consistency.mjs galaxy volatile-reaction` nếu cần xem nhanh. Để kiểm tra lại mã nguồn, chạy `RF_NUMERIC_OUTPUT="$OUT" node scripts/benchmark-v3-consistency.mjs "$AUDIO"` trước rồi truyền `--dir "$OUT"` cho lệnh chấm. Dùng thư mục mới mỗi lần. Nguồn và PCM phải khớp hash.
+
+PASS. Trước khi bổ sung clarity-1, so sánh sâu mọi trường cũ của 30 snapshot với dữ liệu trên nhánh trước đó. Cả 480 chart cũ trùng hash và mọi phím. Easy và Normal trùng focus-1 trên cả 36 bài (72/72). Sinh kèm trace cho cùng kết quả với sinh thường. Không cộng lại hai đoạn chủ dự án vào các cửa sổ 24 giây.
+
+| Hard + Expert | focus-1 | clarity-1 |
+|---|---:|---:|
+| Mốc khớp chung / 30.468 | 28.561 | 28.706 |
+| Sớm / muộn / trống / tranh chấp | 393 / 236 / 1.070 / 208 | 381 / 229 / 958 / 194 |
+| Flux 25 ms / 10 ms, F1 25 ms | 35.337 / 31.294, 71,239% | 35.542 / 31.547, 71,522% |
+| Mạng 25 ms / 10 ms, F1 25 ms | 31.986 / 27.441, 73,705% | 32.136 / 27.589, 73,896% |
+| Lệch tuyệt đối trung vị / p95 của flux, ms | 4,50 / 15,22 | 4,46 / 14,99 |
+| Lệch tuyệt đối trung vị / p95 của mạng, ms | 4 / 15 | 4 / 15 |
+| Lần bấm xa cả hai tập hơn 40 ms | 12.097 | 12.088 |
+| Số phím / stream / đổi tay | 64.846 / 5.987 / 20.385 | 65.027 / 6.055 / 20.526 |
+
+- Thêm 181 tap và dịch nguyên 115 lần bấm. Trong số mới, 166 khớp flux và 124 khớp mạng. Tổng chưa ghép với flux giảm 24, chưa ghép với mạng tăng 31. Ca giảm F1 lớn nhất là Krampus Workshop Hard −0,159 điểm flux và Sigma Hard −0,265 điểm mạng. Malvado Hard mất một mốc mạng ở ngưỡng 10 ms. Không có bài/mức nào mất ròng mốc chung.
+- 13.269 chord, 2.772 LN, 1.550 jack liền nhau, 1.184 khoảng nghỉ và 3 cửa sổ handstream giữ nguyên, đỉnh 18 phím mỗi giây kín. Hard và Expert có F1 trung vị trùng đầu nốt 93,09% và trùng phím 33,59% so với 93,08% và 33,97% trước. Có khác về ngón nhưng phần nhịp vẫn khá giống. Số liệu này chưa đánh giá được độ vui hoặc độ mỏi.
+- Thử nghiệm trước khi chốt trên 30 bài cho thấy lấy mọi đỉnh đủ chỗ có thể thêm 1.576 lần bấm mà chỉ thêm ròng 523 khớp flux và 403 khớp mạng. Chỉ nhận đỉnh rõ hoặc có bằng chứng bổ sung và bảo vệ ngón. Những số thử nghiệm này dùng để loại hướng, không tính là điểm của sản phẩm.
+- [Build 314b4d0](verification/clarity/314b4d0-build.json) từ bản sao Git sạch, Node 22.24.0, Python 3.13.5. PASS npm ci, typecheck, [339/339 test](verification/clarity/314b4d0-tests.txt), build, hai lượt release:local và kiểm tra gói cho hash giống nhau, SDK xác nhận First Signal. Bộ chấm bổ sung sau build có 3 test riêng. Phiên bản gói vẫn theo v0.5.0, đây là ứng viên nội bộ.
