@@ -2,7 +2,7 @@
 
 ## 1. Đọc trước khi làm việc
 
-**Trạng thái NO-GO cho Stable.** Dùng repo [TLongzuize/Rhythm-Forge trên nhánh codex/v060-generator-v3](https://github.com/TLongzuize/Rhythm-Forge/tree/codex/v060-generator-v3). Bản chạy mới nhất đã kiểm tra là `e450f4ddd8850428e55968adc073ba09c5141f62`. Phần tạo nốt giữ nguyên từ `f9fc8243bb9bd3059590e250398158fbff02329d`. Các commit công cụ và tài liệu có thể nằm sau mốc này. Tiếp tục từ đầu nhánh đã xác minh. Giữ công việc chưa commit của người dùng.
+**Trạng thái NO-GO cho Stable.** Dùng repo [TLongzuize/Rhythm-Forge trên nhánh codex/v060-generator-v3](https://github.com/TLongzuize/Rhythm-Forge/tree/codex/v060-generator-v3). Mốc chốt engine `clarity-1` là `d26416bbdb50f22cba41884555fd2b8b13216043`. Phần đồng hồ gameplay giữ nguyên từ `e450f4ddd8850428e55968adc073ba09c5141f62`. Xem [thay đổi và cách kiểm tra](CLARITY.md) trước khi đọc các mốc cũ dưới đây. Các commit công cụ và tài liệu có thể nằm sau mốc này. Tiếp tục từ đầu nhánh đã xác minh. Giữ công việc chưa commit của người dùng.
 
 Mục tiêu duy nhất của v0.6.0 là tạo chart hay, đúng nhạc và đáng tin cậy từ nhạc của người chơi. Chủ dự án muốn V3 đủ tốt để thay V2 lâu dài. **Hiện giữ V2 mặc định, V3 Experimental, ID `rf-v3`, V1 Legacy.** Vẫn dùng metadata 0.5.0. Chưa có bản phát hành 0.6.0.
 
@@ -23,7 +23,7 @@ git clone --branch codex/v060-generator-v3 --single-branch https://github.com/TL
 cd Rhythm-Forge
 git status -sb
 git log -3 --oneline
-git merge-base --is-ancestor f9fc8243bb9bd3059590e250398158fbff02329d HEAD && echo "Có mốc bàn giao"
+git merge-base --is-ancestor d26416bbdb50f22cba41884555fd2b8b13216043 HEAD && echo "Có mốc bàn giao"
 node --version
 python3 --version
 ```
@@ -32,10 +32,10 @@ Nếu thiếu mốc, kiểm tra remote, nhánh và lịch sử clone nông trư�
 
 ```bash
 node scripts/score-v3-consistency.mjs galaxy volatile-reaction
-node --test --test-concurrency=2 tests/v3-mp3.test.js tests/v3-playback.test.js tests/v3-worker.test.js tests/v3-focus.test.js tests/v3-event-evidence.test.js tests/standalone-bundle.test.js
+node --test --test-concurrency=2 tests/v3-mp3.test.js tests/v3-playback.test.js tests/v3-worker.test.js tests/v3-clarity.test.js tests/v3-focus.test.js tests/v3-event-evidence.test.js tests/standalone-bundle.test.js
 ```
 
-Lệnh đầu **chỉ đọc chart cũ**. Lệnh sau chạy mã đang checkout, mốc hiện tại 30/30. Khi đổi engine cần sinh lại chart theo mục 5.
+Lệnh đầu **chỉ đọc chart cũ**. Lệnh sau chạy mã đang checkout, gồm cả kiểm tra riêng cho clarity-1. Khi đổi engine cần sinh lại chart theo mục 5.
 
 ## 2. Bằng chứng đã có và giới hạn
 
@@ -201,7 +201,7 @@ node scripts/score-v3-consistency.mjs --dir "$WORK/all"
 
 **Tránh bẫy** — nếu bỏ tên bài, script sinh chart sẽ thử cả nhóm dự trữ, trong khi nhãn cho nhóm đó chưa có sẵn. `r2safe.json` với `arm=ff` lưu thử nghiệm trên PCM chuẩn. `screen.json` lưu mẫu thử sáu bài, `compact` trong file này là thử nghiệm bị loại. Không dùng nó làm kết quả bộ giải mã theo khối hiện hành.
 
-**Chỉ sau khi chốt mã** — đọc [quy tắc audio](PROTOCOL.md), [tiêu chí âm nhạc](MUSICAL-CRITERIA.md), [kiểm tra chuỗi nốt](CONTINUITY.md) và [chọn nốt trong câu nhạc](PHRASES.md). Danh sách chính xác ở [v3-audio-set.mjs](../../scripts/v3-audio-set.mjs). Giữ riêng nhóm `transfer` gồm 5 phép thử giải mã và `reserve` gồm 6 bài kiểm tra sáng tác. Không tinh chỉnh bằng kết quả dự trữ. Nếu mở tập này, ghi nhận từ thời điểm đó nó trở thành tập hồi quy.
+**Các tập dự trữ đã mở sau d26416b. Chỉ dùng kiểm tra hồi quy.** — đọc [quy tắc audio](PROTOCOL.md), [tiêu chí âm nhạc](MUSICAL-CRITERIA.md), [kiểm tra chuỗi nốt](CONTINUITY.md) và [chọn nốt trong câu nhạc](PHRASES.md). Danh sách chính xác ở [v3-audio-set.mjs](../../scripts/v3-audio-set.mjs). Giữ riêng nhóm `transfer` gồm 5 phép thử giải mã và `reserve` gồm 6 bài kiểm tra sáng tác. Không tinh chỉnh bằng kết quả dự trữ. Nếu mở tập này, ghi nhận từ thời điểm đó nó trở thành tập hồi quy.
 
 - Để kiểm tra giải mã trên bài phát triển, dùng `node scripts/capture-v3-decoders.cjs - "$WORK/decoded" volatile-reaction` rồi `python3 scripts/measure-v3-decoders.py "$WORK/decoded"`. Cần Playwright Core, 3 trình duyệt, FFmpeg, ffprobe và NumPy. Thư mục phải ở ngoài repo. Đừng bỏ tên bài khi còn giữ nhóm dự trữ.
 - Để tạo nhãn cho 6 bài sau khi chốt, chạy `python3 scripts/reference-v3-accents.py flux benchmarks/v3-consistency/references --focus-reserve`, sau đó thay `flux` bằng `network` trong môi trường nghiên cứu có madmom. Cần NumPy, SciPy và FFmpeg. Nếu thiếu model, ghi BLOCKED. Sau khi sinh lại chart cho đúng 6 tên, chấm bằng `--reserve --dir` trỏ tới kết quả mới. Không đưa các thư viện này vào game.
