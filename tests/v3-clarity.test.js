@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { contrastPeaks } from '../src/v3/groove.js';
+import { contrastPeaks, transientPeaks } from '../src/v3/groove.js';
 import { clarifyStrikes } from '../src/v3/strike.js';
 import { analyzeV3 } from '../src/v3/timeline.js';
 import { generateV3Set, V3_ENGINE_REVISION, V3_FOCUS_REVISION } from '../src/v3/engine.js';
@@ -106,7 +106,7 @@ test('one intervention per closed second, with deterministic priority and a hard
 
 test('explicit focus charts, simpler levels and protected settings survive the new default', () => {
   assert.equal(V3_FOCUS_REVISION, 'focus-1');
-  assert.equal(V3_ENGINE_REVISION, 'clarity-1');
+  assert.equal(V3_ENGINE_REVISION, 'clarity-2');
   const input = analyzeV3(new Float32Array(48000), 16000);
   input.quietRanges = [];
   input.events = [400, 800, 1200, 1600, 2000, 2400].map((timeMs, i) => ({
@@ -147,4 +147,35 @@ test('explicit focus charts, simpler levels and protected settings survive the n
     }
   }
   assert.deepEqual(input, original);
+});
+
+test('short attacks need matching peaks and a clean decay on both analysis clocks', () => {
+  const rise = new Float32Array(96).fill(15);
+  const contrast = new Float32Array(96).fill(10);
+  rise[48] = 30;
+  contrast[49] = 25;
+  const detected = () => transientPeaks(rise, 8, [], contrast).some(p => p.short);
+  assert.equal(detected(), true);
+  contrast[53] = 15;
+  assert.equal(detected(), false, 'ringing contrast');
+  contrast[53] = 10;
+  rise[51] = 22;
+  assert.equal(detected(), false, 'ringing transient');
+  rise[51] = 15;
+  contrast[49] = 10;
+  contrast[50] = 25;
+  assert.equal(detected(), false, 'different attacks');
+});
+
+test('a short tap is lower priority than clarity-1 and cannot retime a key or fill a rest', () => {
+  const notes = [500, 900, 1500, 1900].map((t, i) => tap(t, i));
+  const fill = (t, more = {}) => clarifyStrikes({
+    transients: [{ timeMs: t, short: true, height: 5 }], ...more,
+  }, notes, { ...options, shortAttacks: true });
+  assert.deepEqual(times(fill(660)), [500, 660, 900, 1500, 1900]);
+  assert.equal(fill(860), notes);
+  assert.equal(fill(1200), notes);
+  assert.equal(fill(660, { quietRanges: [{ startMs: 650, endMs: 700 }] }), notes);
+  assert.deepEqual(times(fill(760, { contrasts: [peak(1650)] })), [500, 900, 1500, 1650, 1900]);
+  assert.equal(adjust(notes, [], { transients: [{ timeMs: 660, short: true, height: 5 }] }), notes);
 });

@@ -23,7 +23,7 @@ import {
 const [folder, ...selected] = process.argv.slice(2);
 const getPath = recordings(folder === '-' ? undefined : folder);
 const prior = 'reprise-1';
-const versions = [...new Set([prior, 'focus-1', V3_ENGINE_REVISION])];
+const versions = [...new Set([prior, 'focus-1', 'clarity-1', V3_ENGINE_REVISION])];
 const out = process.env.RF_NUMERIC_OUTPUT || root + '/reference';
 for (const song of selected.length ? selected : [...controls, ...reserve]) {
   const { source, pcm } = references(song);

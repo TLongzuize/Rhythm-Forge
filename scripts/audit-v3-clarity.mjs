@@ -27,9 +27,10 @@ import {
 } from './v3-clarity-metrics.mjs';
 
 const {
-  values: { dir, out, native, reserved, verify },
+  values: { dir, out, native, reserved, verify, short },
 } = parseArgs({
   options: {
+    short: { type: 'boolean' },
     native: { type: 'boolean' },
     reserved: { type: 'boolean' },
     verify: { type: 'boolean' },
@@ -37,13 +38,16 @@ const {
     out: { type: 'string' },
   },
 });
+assert(!short || !native, 'Use --short only on reference PCM');
 const group = native ? (reserved ? 'transfer' : 'development') : reserved ? 'reserve' : 'controls';
 const songs = { development: study, transfer, reserve, controls }[group];
-const base = dir ?? join(root, native ? 'native' : 'reference');
+const base = dir ?? join(root, short ? 'short' : native ? 'native' : 'reference');
 const backends = native ? engines : ['ff'];
 const versions = native
   ? ['legacy', 'oldFocus', 'nativeFocus', 'clarity']
   : ['v1', 'v2', 'reprise-1', 'focus-1', 'clarity-1'];
+if (short) versions.push('clarity-2');
+const pcmBaselines = versions.slice(2, -1);
 const [prior, candidate] = versions.slice(-2);
 const checks = [],
   rows = [],
@@ -77,6 +81,10 @@ for (const song of songs) {
   for (const [i, backend] of backends.entries()) {
     const data = record[i];
     if (native) assert.equal(data.engine, backend);
+    if (short) {
+      const baseline = numeric(join(root, 'reference'), song);
+      data.sets = { ...baseline.sets, [candidate]: data.sets[candidate] };
+    }
     const byRevision = {};
     shapes[backend] = byRevision;
     for (const version of versions) {
@@ -97,6 +105,7 @@ for (const song of songs) {
       const current = {},
         excerpts = {};
       const edit = changes(byRevision[prior][j], byRevision[candidate][j]);
+      if (short) assert.equal(edit.moved.length, 0, 'Short attacks must preserve every existing gesture');
       if (j < 2) assert.deepEqual(data.sets[prior][j], data.sets[candidate][j]);
       for (const version of versions) {
         const chart = byRevision[version][j];
@@ -136,7 +145,7 @@ for (const song of songs) {
       check(after.closedPeak <= 18 && after.closedPeak <= before.closedPeak + 1, name + ' peak');
       for (const k of ['jacks', 'rests', 'holds', 'chords'])
         check(after[k] === before[k] || (k === 'jacks' && after[k] < before[k]), name + ' ' + k);
-      const baselines = native ? ['legacy', 'oldFocus', 'nativeFocus'] : ['reprise-1', 'focus-1'];
+      const baselines = native ? ['legacy', 'oldFocus', 'nativeFocus'] : pcmBaselines;
       for (const b of baselines) {
         scoreChange(current[b], after, name + ' ' + b + ' -> ' + candidate);
         if (excerpt) check(excerpts[candidate].hit >= excerpts[b].hit, name + ' excerpt vs ' + b);
@@ -176,7 +185,7 @@ for (const k of ['flux', 'network']) {
       for (const v of [prior, candidate])
         check(totals[v][f] >= totals[b][f] - 0.25, b + ' -> ' + v + ' ' + f);
   } else {
-    for (const b of ['reprise-1', 'focus-1'])
+    for (const b of pcmBaselines)
       check(
         reserved ? after[f] >= totals[b][f] - 0.25 : after[f] > totals[b][f],
         b + ' -> ' + candidate + ' ' + f,

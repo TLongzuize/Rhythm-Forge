@@ -250,7 +250,13 @@ test('native import, cache, explicit older revision, decoder fallback and cancel
   assert.equal(progress[0], 12);
   assert(progress.every((p, i) => !i || p >= progress[i - 1]));
   const [same] = await run({ compositionRevision: 'clarity-1' });
-  assert.deepEqual(same.chart, first.chart);
+  assert.deepEqual(same.chart, {
+    ...first.chart,
+    generator: { ...first.chart.generator, compositionRevision: 'clarity-1' },
+  });
+  assert.equal(same.chart.generator.compositionRevision, 'clarity-1');
+  assert.equal(first.chart.generator.compositionRevision, 'clarity-2');
+  assert.equal(same.chart.generator.audioClock, V3_MP3_CLOCK);
   assert(jobs[1].analysis);
   const [focus] = await run({ compositionRevision: 'focus-1' });
   assert.equal(focus.chart.generator.audioClock, V3_MP3_CLOCK);

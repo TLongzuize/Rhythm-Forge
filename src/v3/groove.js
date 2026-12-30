@@ -10,7 +10,25 @@ export function transientRise(after, prior) {
   return sum;
 }
 
-export function transientPeaks(rise, hop, isolated) {
+// A short attack can be obscured by a louder neighbour in the RMS
+// detector. Require a distinct entrance *and* a clean decay on both
+// existing curves. The 16 ms comparison can crest one frame later.
+function shortAttack(rise, contrast, i) {
+  let j = i;
+  for (let k = i - 1; k <= i + 2; k++) if (contrast[k] > contrast[j]) j = k;
+  if (j < i || j > i + 1 || contrast[j] < 10) return false;
+  for (let k = 2; k <= 5; k++) {
+    if (rise[i] < 1.4 * rise[i - k] || rise[i] < 1.5 * rise[i + k] ||
+        contrast[j] < 1.4 * contrast[j - k] || contrast[j] < 2 * contrast[j + k])
+      return false;
+  }
+  const left = Math.max(2, j - 32), right = Math.min(contrast.length, j + 33);
+  let sum = 0;
+  for (let k = left; k < right; k++) sum += contrast[k];
+  return contrast[j] >= 2 * sum / (right - left);
+}
+
+export function transientPeaks(rise, hop, isolated, contrast) {
   const out = [];
   for (let i = 6; i < rise.length - 6; i++) {
     const level = rise[i];
@@ -37,7 +55,9 @@ export function transientPeaks(rise, hop, isolated) {
     // This clock is for mixed sound with a continuous background. Leave
     // clean entrances and quieter solo voices to the existing detectors.
     if (floor < 8 || level < 1.5 * floor) continue;
-    out.push({ timeMs, height: level / floor });
+    const attack = { timeMs, height: level / floor };
+    if (contrast && shortAttack(rise, contrast, i)) attack.short = true;
+    out.push(attack);
   }
   return out;
 }

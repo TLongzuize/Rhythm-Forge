@@ -261,8 +261,14 @@ export function recoverStrikes(timeline, notes, options, edits) {
 // unsupported tap (or a whole chord) intact before considering extra keys.
 // Choose against a fixed chart so an insertion cannot certify the next one.
 export function clarifyStrikes(timeline, notes, options, edits) {
-  const peaks = timeline.contrasts;
-  if (!options.favorAttacks || !peaks?.length || notes.length < 2) return notes;
+  if (!options.favorAttacks || notes.length < 2) return notes;
+  const peaks = timeline.contrasts ?? [];
+  const extra = options.shortAttacks ? timeline.transients?.filter(p => p.short) : null;
+  if (!peaks.length && !extra?.length) return notes;
+  // Keep the original peaks intact for retiming. A short attack can only
+  // fill a gap after every prior contrast decision has had first choice.
+  const candidates = extra?.length
+    ? [...peaks, ...extra].sort((a, b) => a.timeMs - b.timeMs) : peaks;
   const gap = options.difficulty === 'hard' ? 80 : 65;
   const lanes = [0, 1, 2, 3].map((lane) => notes.filter((n) => n.lane === lane));
   const pulse = (timeline.pulseCues ?? []).slice().sort((a, b) => a.targetMs - b.targetMs);
@@ -298,10 +304,10 @@ export function clarifyStrikes(timeline, notes, options, edits) {
   }
   let rest = 0,
     bend = 0;
-  for (const peak of peaks) {
+  for (const peak of candidates) {
     const t = Math.round(peak.timeMs);
     const fast = nearestStrike(timeline.transients, t);
-    if (!peak.strong && !(fast?.height >= 1.6 && Math.abs(fast.timeMs - t) <= 12)) continue;
+    if (!peak.short && !peak.strong && !(fast?.height >= 1.6 && Math.abs(fast.timeMs - t) <= 12)) continue;
     const i = firstStrikeAt(notes, t);
     if (!i || i === notes.length || Math.abs(nearestStrike(releases, t, 'endTimeMs')?.endTimeMs - t) <= 80)
       continue;
@@ -311,6 +317,7 @@ export function clarifyStrikes(timeline, notes, options, edits) {
     let start = i,
       end = i;
     if (Math.min(a, b) < gap) {
+      if (peak.short) continue;
       const time = notes[a < b ? i - 1 : i].timeMs;
       while (notes[start - 1]?.timeMs === time) start--;
       while (notes[end]?.timeMs === time) end++;
@@ -326,7 +333,7 @@ export function clarifyStrikes(timeline, notes, options, edits) {
       continue;
     // A weaker contrast needs both clocks and the surrounding rhythm.
     // Never invent a note from the midpoint itself.
-    if (start === end && (right - left >= 600 || (!peak.strong && Math.abs(a - b) > 20))) continue;
+    if (start === end && (right - left >= 600 || (!peak.strong && !peak.short && Math.abs(a - b) > 20))) continue;
     while (timeline.quietRanges?.[rest]?.endMs < left) rest++;
     while (timeline.lines?.sustained?.[bend]?.endMs < left) bend++;
     if (timeline.quietRanges?.[rest]?.startMs <= right || timeline.lines?.sustained?.[bend]?.startMs <= right)
@@ -345,7 +352,8 @@ export function clarifyStrikes(timeline, notes, options, edits) {
   const dropSet = new Set(),
     added = [],
     buckets = new Map();
-  for (const { t, lane, drop } of choices.sort((a, b) => b.peak.height - a.peak.height || a.t - b.t)) {
+  for (const { t, lane, drop } of choices.sort((a, b) =>
+    Number(!!a.peak.short) - Number(!!b.peak.short) || b.peak.height - a.peak.height || a.t - b.t)) {
     const bin = Math.floor(t / 1000);
     if (buckets.has(bin) || t - buckets.get(bin - 1) <= 1000 || buckets.get(bin + 1) - t <= 1000) continue;
     buckets.set(bin, t);

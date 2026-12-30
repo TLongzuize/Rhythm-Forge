@@ -91,7 +91,7 @@ test('the strongest supported intervention wins, respecting closed and rolling l
   assert.equal(recoverAccents(cues, input, { ...hard, difficulty: 'expert' }), input);
 });
 test('groove-1 stays explicit, accent-1 keeps earlier low levels and preserves higher-density detail', () => {
-  assert.equal(V3_ENGINE_REVISION, 'clarity-1');
+  assert.equal(V3_ENGINE_REVISION, 'clarity-2');
   const sr = 22050;
   const a = analyzeV3(
     Float32Array.from({ length: sr * 4 }, (_, i) => {

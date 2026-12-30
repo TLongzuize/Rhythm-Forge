@@ -13,7 +13,8 @@ export const V3_STRIKE_REVISION = 'strike-2';
 export const V3_REPRISE_REVISION = 'reprise-1';
 export const V3_FOCUS_REVISION = 'focus-1';
 export const V3_CLARITY_REVISION = 'clarity-1';
-export const V3_ENGINE_REVISION = V3_CLARITY_REVISION;
+const V3_SHORT_REVISION = 'clarity-2';
+export const V3_ENGINE_REVISION = V3_SHORT_REVISION;
 
 export function generateV3(timeline, title, opts = {}) {
   const {
@@ -26,9 +27,10 @@ export function generateV3(timeline, title, opts = {}) {
   const compositionRevision = opts.compositionRevision ??
     (effort === undefined ? V3_ENGINE_REVISION : 'event-1');
   if (!['event-1', 'articulation-1', 'articulation-2', 'articulation-3',
-    V3_COMPOSITION_REVISION, 'context-1', V3_PHRASE_REVISION, V3_SPECTRAL_REVISION, V3_CONTOUR_REVISION, V3_RECOVERY_REVISION, V3_PULSE_REVISION, V3_LINE_REVISION, V3_GROOVE_REVISION, V3_ACCENT_REVISION, V3_FULL_STRIKE_REVISION, V3_STRIKE_REVISION, V3_REPRISE_REVISION, V3_FOCUS_REVISION, V3_CLARITY_REVISION].includes(compositionRevision))
+    V3_COMPOSITION_REVISION, 'context-1', V3_PHRASE_REVISION, V3_SPECTRAL_REVISION, V3_CONTOUR_REVISION, V3_RECOVERY_REVISION, V3_PULSE_REVISION, V3_LINE_REVISION, V3_GROOVE_REVISION, V3_ACCENT_REVISION, V3_FULL_STRIKE_REVISION, V3_STRIKE_REVISION, V3_REPRISE_REVISION, V3_FOCUS_REVISION, V3_CLARITY_REVISION, V3_SHORT_REVISION].includes(compositionRevision))
     throw Error('Unknown V3 composition revision.');
-  const clarity = compositionRevision === V3_CLARITY_REVISION;
+  const shortAttacks = compositionRevision === V3_SHORT_REVISION;
+  const clarity = shortAttacks || compositionRevision === V3_CLARITY_REVISION;
   const focus = clarity || compositionRevision === V3_FOCUS_REVISION;
   const reprise = focus || compositionRevision === V3_REPRISE_REVISION;
   const bounded = reprise || compositionRevision === V3_STRIKE_REVISION;
@@ -70,7 +72,7 @@ export function generateV3(timeline, title, opts = {}) {
     (mode === 'balanced' || mode === 'technical') && (difficulty === 'hard' || difficulty === 'expert');
   const coreOptions = {
     ...opts, difficulty, mode, compositionRevision: coreRevision,
-    densityScale: addDetail ? 1 : densityScale, favorAttacks
+    densityScale: addDetail ? 1 : densityScale, favorAttacks, shortAttacks
   };
   // Keep the established fingering search stable. A better release estimate
   // can change a local grip without choosing a different song-wide layout.

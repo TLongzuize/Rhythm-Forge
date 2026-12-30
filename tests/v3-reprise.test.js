@@ -11,7 +11,7 @@ const trial = (t, notes, fields = {}, opts = {}) =>
   recoverStrikes({ isolated: [{ timeMs: t, cleanTail: true }], ...fields }, notes, { ...options, ...opts });
 
 test('reprise uses separated leading shoulders in quiet mixes without changing the strike clock', () => {
-  assert.equal(V3_ENGINE_REVISION, 'clarity-1');
+  assert.equal(V3_ENGINE_REVISION, 'clarity-2');
   assert.equal(V3_STRIKE_REVISION, 'strike-2');
   const rise = new Float32Array(160).fill(6);
   rise[50] = 18;
