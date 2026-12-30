@@ -1,10 +1,10 @@
 import { inspectV3Mp3, mp3Window, nativeDecodeMode, decodeMp3Blocks, V3_MP3_CLOCK } from './mp3.js';
 import { playbackCorrection, installPlaybackWave } from './playback.js';
 
-let cachedSource = null,
-  cachedAnalysis = null,
-  cachedPolicy = null,
-  decodeQueue = Promise.resolve();
+// Keep just the most recent analysis. A discarded File must not keep the
+// recording or its features alive. The built-in demo uses a stable string.
+let analysisCache = new WeakMap();
+let decodeQueue = Promise.resolve();
 
 // Both generation and the exceptional playback repair can require a full
 // native decode. Keep at most one of those operations live at a time.
@@ -103,6 +103,7 @@ export async function runV3(file, title, opts, signal, onProgress = () => {}, so
     (globalThis.navigator?.deviceMemory ?? 8) <= 4 || (globalThis.navigator?.hardwareConcurrency ?? 8) <= 4;
   const native = !opts?.compositionRevision || ['focus-1', 'clarity-1'].includes(opts.compositionRevision);
   const policy = (native ? V3_MP3_CLOCK : 'legacy') + (compact ? '.compact' : '.standard');
+  const key = sourceKey ?? file;
   const worker = makeV3Worker();
   return new Promise((resolve, reject) => {
     let finished = false;
@@ -129,15 +130,16 @@ export async function runV3(file, title, opts, signal, onProgress = () => {}, so
         return;
       }
       if (data.analysis) {
-        cachedSource = sourceKey;
-        cachedAnalysis = data.analysis;
-        cachedPolicy = policy;
+        const store = key && typeof key === 'object' ? new WeakMap() : new Map();
+        store.set(key, { policy, analysis: data.analysis });
+        analysisCache = store;
       }
       finish(data.results);
     };
     (async () => {
       const job = { title, opts: { ...opts, resourceClass: compact ? 'compact' : 'standard' } };
-      if (cachedSource === sourceKey && cachedPolicy === policy && cachedAnalysis) job.analysis = cachedAnalysis;
+      const cached = analysisCache.get(key);
+      if (cached?.policy === policy) job.analysis = cached.analysis;
       else {
         // Native decode cannot be interrupted. Serialize retries and discard a
         // cancelled decode before any features are extracted or results applied.

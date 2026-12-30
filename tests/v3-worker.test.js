@@ -63,6 +63,33 @@ test('cancellation terminates the worker and a queued stale reply cannot overwri
   await assert.rejects(repeated, /worker crashed/);
   assert.equal(workers[2].stopped, true);
   assert.deepEqual(progress, [82]);
+
+  // A cancelled replacement leaves the live source reusable. A completed
+  // demo replaces the single entry without pinning the previous File.
+  const replacement = new AbortController();
+  const pending = runV3(new Blob(['replacement']), '', {}, replacement.signal);
+  replacement.abort();
+  await assert.rejects(pending, { name: 'AbortError' });
+  const reuse = runV3(file, '', {}, second.signal);
+  assert.deepEqual(workers[4].job.analysis, { id: 'new' });
+  workers[4].reply({ results: ['same'] });
+  await reuse;
+
+  const demo = () => runV3(new Blob(['demo']), '', {}, second.signal, undefined, 'demo');
+  const firstDemo = demo();
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.ok(workers[5].job.samples);
+  workers[5].reply({ analysis: { id: 'demo' }, results: ['demo'] });
+  await firstDemo;
+  const nextDemo = demo();
+  assert.deepEqual(workers[6].job.analysis, { id: 'demo' });
+  workers[6].reply({ results: ['demo'] });
+  await nextDemo;
+  const evicted = runV3(file, '', {}, second.signal);
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.ok(workers[7].job.samples);
+  workers[7].reply({ analysis: { id: 'restored' }, results: ['restored'] });
+  await evicted;
 });
 
 test('missing worker capability is an actionable error before decoding', async () => {

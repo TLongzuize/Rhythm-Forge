@@ -1,0 +1,30 @@
+{
+  "sourceBytes": 6675206,
+  "before": {
+    "usedSize": 631988,
+    "backingStorageSize": 20335,
+    "alive": false
+  },
+  "cold": {
+    "ms": 11779,
+    "first": 0,
+    "notes": 3229,
+    "hash": "eb0ad8592dc761c412250161d396652f2f34d827e26f7d14e38f5fb826f4b8a1"
+  },
+  "live": {
+    "usedSize": 3791424,
+    "backingStorageSize": 20679,
+    "alive": true
+  },
+  "warm": {
+    "ms": 493,
+    "first": 78,
+    "notes": 3229,
+    "hash": "eb0ad8592dc761c412250161d396652f2f34d827e26f7d14e38f5fb826f4b8a1"
+  },
+  "dropped": {
+    "usedSize": 3807200,
+    "backingStorageSize": 20679,
+    "alive": true
+  }
+}
