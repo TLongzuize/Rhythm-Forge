@@ -1,0 +1,65 @@
+Chromium · companion created from the verified Lite with scripts at 688c49c.
+SHA-256 a5a50cf6de4162a7a32f5c46dd2636ebfdb10c84984e8e4c60ac8cb6af20f108
+
+Volatile Reaction · hard · 20–44 s · offset 0 ms · 1,00×
+A {
+  generator: 'rf-v2',
+  seed: 17175,
+  level: 'hard',
+  bounds: { start: 20000, end: 44000 },
+  practice: true,
+  offset: 0,
+  rate: 1
+}
+B {
+  generator: 'rf-v3',
+  seed: 17175,
+  level: 'hard',
+  bounds: { start: 20000, end: 44000 },
+  practice: true,
+  offset: 0,
+  rate: 1
+}
+PASS automated A/B flow and local export. No human ratings recorded.
+
+Galaxy Collapse · hard · 200–220 s · offset 0 ms · 1,00×
+A {
+  generator: 'rf-v3',
+  seed: 17175,
+  level: 'hard',
+  bounds: { start: 200000, end: 220000 },
+  practice: true,
+  offset: 0,
+  rate: 1
+}
+B {
+  generator: 'rf-v2',
+  seed: 17175,
+  level: 'hard',
+  bounds: { start: 200000, end: 220000 },
+  practice: true,
+  offset: 0,
+  rate: 1
+}
+PASS automated A/B flow and local export. No human ratings recorded.
+
+Galaxy Collapse · expert · 200–220 s · offset 0 ms · 1,00×
+A {
+  generator: 'rf-v3',
+  seed: 25094,
+  level: 'expert',
+  bounds: { start: 200000, end: 220000 },
+  practice: true,
+  offset: 0,
+  rate: 1
+}
+B {
+  generator: 'rf-v2',
+  seed: 25094,
+  level: 'expert',
+  bounds: { start: 200000, end: 220000 },
+  practice: true,
+  offset: 0,
+  rate: 1
+}
+PASS automated A/B flow and local export. No human ratings recorded.

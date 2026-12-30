@@ -1,0 +1,12 @@
+{"engine":"e450f4d-chromium-galaxy.jsonl","adaptive":false,"matches":9,"medianAbsoluteMs":5.89,"worstAbsoluteMs":9.54,"p95StepErrorMs":1.24,"flat":0,"steps":472,"maxAheadMs":10}
+{"engine":"e450f4d-chromium-galaxy.jsonl","adaptive":true,"matches":9,"medianAbsoluteMs":5.89,"worstAbsoluteMs":9.54,"p95StepErrorMs":1.24,"flat":0,"steps":472,"maxAheadMs":10}
+{"engine":"e450f4d-chromium-volatile.jsonl","adaptive":false,"matches":9,"medianAbsoluteMs":20.29,"worstAbsoluteMs":21.65,"p95StepErrorMs":1.17,"flat":0,"steps":467,"maxAheadMs":11}
+{"engine":"e450f4d-chromium-volatile.jsonl","adaptive":true,"matches":9,"medianAbsoluteMs":20.29,"worstAbsoluteMs":21.65,"p95StepErrorMs":1.17,"flat":0,"steps":467,"maxAheadMs":11}
+{"engine":"e450f4d-firefox-galaxy.jsonl","adaptive":false,"matches":9,"medianAbsoluteMs":40.16,"worstAbsoluteMs":67.29,"p95StepErrorMs":15.53,"flat":101,"steps":435,"maxAheadMs":16.67}
+{"engine":"e450f4d-firefox-galaxy.jsonl","adaptive":true,"matches":9,"medianAbsoluteMs":40.16,"worstAbsoluteMs":50.62,"p95StepErrorMs":11.7,"flat":10,"steps":435,"maxAheadMs":33.33}
+{"engine":"e450f4d-firefox-volatile.jsonl","adaptive":false,"matches":9,"medianAbsoluteMs":43.14,"worstAbsoluteMs":50.45,"p95StepErrorMs":16.46,"flat":113,"steps":449,"maxAheadMs":16.67}
+{"engine":"e450f4d-firefox-volatile.jsonl","adaptive":true,"matches":9,"medianAbsoluteMs":42.47,"worstAbsoluteMs":45.08,"p95StepErrorMs":9.48,"flat":7,"steps":449,"maxAheadMs":33.33}
+{"engine":"e450f4d-webkit-galaxy.jsonl","adaptive":false,"matches":9,"medianAbsoluteMs":6.42,"worstAbsoluteMs":9.24,"p95StepErrorMs":0.8,"flat":0,"steps":373,"maxAheadMs":0}
+{"engine":"e450f4d-webkit-galaxy.jsonl","adaptive":true,"matches":9,"medianAbsoluteMs":6.42,"worstAbsoluteMs":9.24,"p95StepErrorMs":0.8,"flat":0,"steps":373,"maxAheadMs":0}
+{"engine":"e450f4d-webkit-volatile.jsonl","adaptive":false,"matches":9,"medianAbsoluteMs":8.73,"worstAbsoluteMs":8.94,"p95StepErrorMs":0.81,"flat":0,"steps":368,"maxAheadMs":0}
+{"engine":"e450f4d-webkit-volatile.jsonl","adaptive":true,"matches":9,"medianAbsoluteMs":8.73,"worstAbsoluteMs":8.94,"p95StepErrorMs":0.81,"flat":0,"steps":368,"maxAheadMs":0}
