@@ -1,0 +1,16 @@
+corrupt.wav [
+  'V3 could not decode this audio. Check the file or re-export it as WAV.'
+]
+silence.wav [
+  'V3 detected no playable notes for easy. Check for silent audio or choose a song with clearer attacks. Existing charts are preserved.'
+]
+x1 ms 2962 progress [
+   0, 20, 26, 32, 38, 43, 48,
+  56, 71, 74, 75, 78, 83, 89,
+  94, 97, 98
+]
+cancelled at 78%
+PASS density and restoration
+PASS quiet source switch 2.3882653083466945
+Score and accuracy matched in the first rest { score: '1,172', accuracy: '8.85%' }
+PASS chromium <web> V2 default, V3 generation, cancel, save, reload, keyboard play and replay

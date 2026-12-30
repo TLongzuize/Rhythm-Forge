@@ -2,11 +2,13 @@
 
 ## 1. Đọc trước khi làm việc
 
-**Trạng thái NO-GO cho Stable.** Dùng repo [TLongzuize/Rhythm-Forge trên nhánh codex/v060-generator-v3](https://github.com/TLongzuize/Rhythm-Forge/tree/codex/v060-generator-v3). Bản chạy mới nhất là [clarity-3](REFINE.md) tại `77169a742fde3e447acd49ea224bda7711a8072b`. Mốc trước [61a266d](SHORT.md#chấm-đuôi-nốt-và-giới-hạn-đoạn-luyện), có sửa đuôi nốt giữ và giới hạn đoạn luyện. Mốc chọn nốt [clarity-2](SHORT.md) tại `62eb024b74cc4fa3c81f7fd1e292d33588801c0d`. Bản sửa chấm phím trễ sau đồng hồ đứng là `60382c49265b9496552cae73ba4cde788ed27476`. Mốc phát trước đó là `f47bbb21f6d687bbe9b7b4f9d866120a61c4de73` ([đồng bộ sau khi tua trên Firefox Linux](FIREFOX.md)). Bản sửa chấm lúc bấm và nhả là `f805587a0f8aa025fb34bd75fe3e494d776beeb6`. Bản sửa bộ nhớ là `0fb43aa1bcec912734f00fde53ba8a666921a778`. Mốc trước `clarity-1` là `d26416bbdb50f22cba41884555fd2b8b13216043`. Cách nội suy vị trí nhạc giữ từ `e450f4ddd8850428e55968adc073ba09c5141f62`. Xem [thay đổi và cách kiểm tra](CLARITY.md) trước khi đọc các mốc cũ dưới đây. Các commit công cụ và tài liệu có thể nằm sau mốc này. Tiếp tục từ đầu nhánh đã xác minh. Giữ công việc chưa commit của người dùng.
+**Trạng thái NO-GO cho Stable.** Dùng repo [TLongzuize/Rhythm-Forge trên nhánh codex/v060-generator-v3](https://github.com/TLongzuize/Rhythm-Forge/tree/codex/v060-generator-v3). Bản chạy mới nhất là [clarity-4](SUBDIVISION.md) tại `f95f4634ca3d9d58ac963cbd5b07b0cc76195058`. Bản căn thời điểm [clarity-3](REFINE.md) tại `77169a742fde3e447acd49ea224bda7711a8072b`. Mốc trước [61a266d](SHORT.md#chấm-đuôi-nốt-và-giới-hạn-đoạn-luyện), có sửa đuôi nốt giữ và giới hạn đoạn luyện. Mốc chọn nốt [clarity-2](SHORT.md) tại `62eb024b74cc4fa3c81f7fd1e292d33588801c0d`. Bản sửa chấm phím trễ sau đồng hồ đứng là `60382c49265b9496552cae73ba4cde788ed27476`. Mốc phát trước đó là `f47bbb21f6d687bbe9b7b4f9d866120a61c4de73` ([đồng bộ sau khi tua trên Firefox Linux](FIREFOX.md)). Bản sửa chấm lúc bấm và nhả là `f805587a0f8aa025fb34bd75fe3e494d776beeb6`. Bản sửa bộ nhớ là `0fb43aa1bcec912734f00fde53ba8a666921a778`. Mốc trước `clarity-1` là `d26416bbdb50f22cba41884555fd2b8b13216043`. Cách nội suy vị trí nhạc giữ từ `e450f4ddd8850428e55968adc073ba09c5141f62`. Xem [thay đổi và cách kiểm tra](CLARITY.md) trước khi đọc các mốc cũ dưới đây. Các commit công cụ và tài liệu có thể nằm sau mốc này. Tiếp tục từ đầu nhánh đã xác minh. Giữ công việc chưa commit của người dùng.
 
 Mục tiêu duy nhất của v0.6.0 là tạo chart hay, đúng nhạc và đáng tin cậy từ nhạc của người chơi. Chủ dự án muốn V3 đủ tốt để thay V2 lâu dài. **Hiện giữ V2 mặc định, V3 Experimental, ID `rf-v3`, V1 Legacy.** Vẫn dùng metadata 0.5.0. Chưa có bản phát hành 0.6.0.
 
-**Các cổng còn đỏ** gồm mức lùi từng bài khi thay đổi cách giải mã, độ tin cậy của nốt thêm và số khớp mạng ±25 ms chưa tăng trên sáu bài dự trữ, mở Full WebKit trong 9 giây và xác nhận chơi thật. Trên 30 bài, V3 khớp chung 28.739/30.468 mốc, tăng 15 so với clarity-2. Trên dữ liệu giải mã đã lưu của ba trình duyệt, Galaxy 3:20–3:40 vẫn đạt 137/137 ở Hard và Expert. Volatile Reaction giữ 53/55. Còn thiếu khoảng 30,38 và 43,21 giây. Chấm riêng bằng `node scripts/audit-v3-clarity.mjs --refine --verify` và thêm `--reserved` cho sáu bài. Cờ `--short` chỉ chấm clarity-2. Xem [SHORT.md](SHORT.md) và các thử nghiệm đã loại ở [CLARITY.md](CLARITY.md).
+**Các cổng còn đỏ** gồm mức lùi từng bài khi thay đổi cách giải mã, độ tin cậy của nốt thêm và số khớp mạng ±25 ms chưa tăng trên sáu bài dự trữ, mở Full WebKit trong 9 giây và xác nhận chơi thật. Trên 30 bài, V3 khớp chung 28.751/30.468 mốc, tăng 12 so với clarity-3. Trên dữ liệu giải mã đã lưu của ba trình duyệt, Galaxy 3:20–3:40 vẫn đạt 137/137 ở Hard và Expert. Volatile Reaction giữ 53/55. Còn thiếu khoảng 30,38 và 43,21 giây. Chấm riêng bằng `node scripts/audit-v3-clarity.mjs --subdivide --verify` và thêm `--reserved` cho sáu bài. Cờ `--short` chỉ chấm clarity-2. Cờ `--refine` chấm clarity-3. Xem [SHORT.md](SHORT.md) và các thử nghiệm đã loại ở [CLARITY.md](CLARITY.md).
+
+[Kiểm tra f95f463](SUBDIVISION.md) PASS 368/368, dựng gói và Chromium Web. 15 nốt mới, không dịch các nốt cũ ở 1×. Sáu bài dự trữ giữ nguyên hoàn toàn, chưa đạt cổng tăng ròng. Mốc 217,075 giây ở Galaxy là ca hồi quy của thử nghiệm đã loại. Khi chấm đừng cộng số liệu PCM trình duyệt vào số của FFmpeg.
 
 [Kiểm tra 77169a7](REFINE.md#tích-hợp-trên-cloud-linux) PASS 365/365, dựng gói, Chromium Web, WebKit Full và Firefox Lite ở bộ Generator. Bộ pack Full WebKit vẫn FAIL trước khi vào game. Bước căn nốt sau khi chốt thế tay không chèn thêm phím. Đọc [các tiếng còn thiếu](REFINE.md#tiếng-còn-thiếu) trước khi thêm luật mới.
 
@@ -22,7 +24,7 @@ Mục tiêu duy nhất của v0.6.0 là tạo chart hay, đúng nhạc và đán
 
 ### Lời nhắn có thể dán vào phiên AI mới
 
-> Tiếp quản Rhythm Forge v0.6.0, repo TLongzuize/Rhythm-Forge, nhánh codex/v060-generator-v3. Trả lời bằng tiếng Việt. Đọc AGENTS.md, benchmarks/v3-consistency/REFINE.md, SHORT.md và mục 1–3 của HANDOFF.md cùng thư mục. Kiểm tra SHA và thay đổi chưa lưu. Tập trung vào một lỗi lệch nhịp hoặc thiếu tiếng có thể tái hiện, ưu tiên Volatile Reaction. Giữ V2 mặc định, V3 Experimental và tương thích bản cũ. Báo kết quả thực chạy, phần bị chặn và bước tiếp theo. Không push hay phát hành nếu chưa có phép cho phiên này.
+> Tiếp quản Rhythm Forge v0.6.0, repo TLongzuize/Rhythm-Forge, nhánh codex/v060-generator-v3. Trả lời bằng tiếng Việt. Đọc AGENTS.md, benchmarks/v3-consistency/SUBDIVISION.md, REFINE.md và mục 1–3 của HANDOFF.md cùng thư mục. Kiểm tra SHA và thay đổi chưa lưu. Tập trung vào một lỗi lệch nhịp hoặc thiếu tiếng có thể tái hiện, ưu tiên Volatile Reaction. Giữ V2 mặc định, V3 Experimental và tương thích bản cũ. Báo kết quả thực chạy, phần bị chặn và bước tiếp theo. Không push hay phát hành nếu chưa có phép cho phiên này.
 
 ### Cách bắt đầu khi AI có ít ngữ cảnh
 
@@ -47,7 +49,7 @@ node scripts/score-v3-consistency.mjs galaxy volatile-reaction
 node --test --test-concurrency=2 tests/v3-mp3.test.js tests/v3-playback.test.js tests/v3-worker.test.js tests/v3-strike.test.js tests/v3-clarity.test.js tests/v3-focus.test.js tests/v3-event-evidence.test.js tests/standalone-bundle.test.js
 ```
 
-Lệnh đầu **chỉ đọc chart cũ**. Lệnh sau chạy mã đang checkout, gồm cả kiểm tra riêng cho clarity-1, clarity-2 và clarity-3. Khi đổi engine cần sinh lại chart theo mục 5.
+Lệnh đầu **chỉ đọc chart cũ**. Lệnh sau chạy mã đang checkout, gồm cả kiểm tra riêng cho các bản clarity-1 đến clarity-4. Khi đổi engine cần sinh lại chart theo mục 5.
 
 ## 2. Bằng chứng đã có và giới hạn
 

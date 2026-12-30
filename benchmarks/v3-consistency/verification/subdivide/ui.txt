@@ -1,0 +1,37 @@
+Galaxy Collapse · hard · 200–220 s · offset 0 ms · 1,00×
+Practice audio {
+  original: true,
+  wav: false,
+  sampleRate: null,
+  channels: null,
+  playbackMs: 407093,
+  chartMs: 407093
+}
+A {
+  generator: 'rf-v2',
+  seed: 17175,
+  level: 'hard',
+  bounds: { start: 200000, end: 220000 },
+  practice: true,
+  offset: 0,
+  rate: 1
+}
+V3 practice window { kept: 196, total: 3235, same: true, cursor: 0 }
+Practice audio {
+  original: false,
+  wav: true,
+  sampleRate: 44100,
+  channels: 2,
+  playbackMs: 407093,
+  chartMs: 407093
+}
+B {
+  generator: 'rf-v3',
+  seed: 17175,
+  level: 'hard',
+  bounds: { start: 200000, end: 220000 },
+  practice: true,
+  offset: 0,
+  rate: 1
+}
+PASS automated A/B flow and local export. No human ratings recorded.

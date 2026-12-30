@@ -31,3 +31,11 @@ Thêm `--out` và đường dẫn thư mục trống để xuất từng cửa s
 - Trên 30 bài, thêm 15 lần bấm ở 7 bài, không dịch nốt. Mốc chung tăng 28.739 lên 28.751 trên 30.468. Số mốc thiếu giảm 939 xuống 927. Mốc sớm 380, muộn 225, tranh chấp 185 và số lần bấm xa cả hai bộ dò hơn 40 ms giữ 12.084. Khớp ±25 ms theo phổ tăng 13 và theo mạng tăng 14. Ở ±10 ms lần lượt tăng 11 và 12. Trung vị và p95 giữ 4,30 và 14,95 ms theo phổ, 4 và 15 ms theo mạng. F1 giảm cục bộ nhiều nhất ở Krampus Workshop Hard (0,079 điểm theo phổ) và Drums Wake the City Hard (0,031 điểm theo mạng).
 - Trên sáu bài dự trữ không thêm được nốt nào, giữ 4.940/5.202. Audit trả mã 1 vì không chứng minh được độ tin cậy và mức tăng của nốt mới. Không nới điều kiện hay chỉnh theo sáu bài này.
 - Thử nghiệm đầu thêm 30 tap ở 30 bài và 12 tap ở sáu bài dự trữ. Hai tap ở Unity cách cả hai bộ dò hơn 40 ms. Quan trọng hơn, ở Galaxy trên PCM trình duyệt có hai nốt thiếu hỗ trợ tại 217,075 s Hard và 330,126 s Expert. Điều kiện mới chặn cả hai. Giữ số liệu thử nghiệm đầu với tiền tố `pilot-` trong [thư mục bằng chứng](verification/subdivide).
+
+## Kiểm tra f95f463
+
+Từ `06321e2679a329db362cc50c250036558556e836` tới `f95f4634ca3d9d58ac963cbd5b07b0cc76195058`. PASS typecheck, 368/368 unit test, release:local và kiểm tra gói. [Fixture](verification/subdivide/fixtures.json) giữ 388/388 cho V3, 239/388 cho V2. [136 hàng có nhãn](verification/subdivide/labels.csv) giống hệt clarity-3.
+
+PASS [Chromium Web](verification/subdivide/web.txt) với tạo, hủy, lưu, mở lại, chơi và replay. PASS [Firefox Lite A/B tự động](verification/subdivide/ui.txt) trên Galaxy Hard 200–220 giây, offset 0, 1×, giữ 196/3.235 phím trong đoạn V3, xuất được kết quả. Không có đánh giá người chơi. NOT RUN lại ma trận đầy đủ, WebKit Full và thiết bị thật. Giữ kết quả FAIL của giới hạn 9 giây từ lần trước.
+
+Ở FFmpeg, Galaxy thêm 3 tap Hard và 2 Expert trong toàn bài. Trên PCM của cả ba trình duyệt chỉ thêm 2 tap Hard ở 174,060 và 222,372 giây, mốc chung toàn bài tăng một. Đoạn 200–220 giây vẫn 137/137. Volatile giữ 53/55 ở đoạn 20–44 giây của ba trình duyệt, còn thiếu tiếng ở khoảng 30,38 và 43,21 giây. Không suy rộng mức tăng toàn bộ 30 bài cho hai đoạn này.
