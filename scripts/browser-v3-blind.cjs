@@ -1,0 +1,97 @@
+const assert = require('node:assert/strict');
+const { pathToFileURL } = require('node:url');
+const { readFileSync } = require('node:fs');
+const { resolve } = require('node:path');
+const [browserName, html, galaxy, difficulty = galaxy ? 'expert' : 'hard'] = process.argv.slice(2);
+async function check() {
+  const context = await require('playwright-core')[browserName].launchPersistentContext('', {
+    reducedMotion: 'reduce',
+    viewport: { width: 1140, height: 790 },
+  });
+  const errors = [];
+  const page = await context.newPage();
+  page.on('pageerror', (err) => errors.push(err.message));
+  try {
+    await page.goto(pathToFileURL(resolve(html)).href);
+    const pick = (id) => page.locator('#ab-' + id);
+    const bounds = galaxy ? { start: 200000, end: 220000 } : { start: 20000, end: 44000 };
+    const after = bounds.start / 1000 + 0.1;
+    await pick('file').setInputFiles(galaxy || 'public/winter/volatile-reaction.mp3');
+    await pick('level').selectOption(difficulty);
+    await pick('generate').click();
+    await page.waitForFunction(
+      () =>
+        !document.querySelector('#ab-trial').hidden ||
+        !document.querySelector('#ab-status').textContent.includes('Đang'),
+      null,
+      { timeout: 90000 },
+    );
+    console.log(await pick('status').innerText());
+    assert(await pick('trial').isVisible());
+    await pick('reveal').click();
+    assert(!(await pick('export').isVisible()));
+    const seen = [];
+    for (const name of ['A', 'B']) {
+      await pick(name).click();
+      await page.locator('#game-canvas').waitFor({ timeout: 20000 });
+      const info = await page.evaluate(() => ({
+        generator: game.chart.generator.engine,
+        level: game.chart.metadata.difficulty,
+        bounds: practiceBounds(),
+        practice: game.settings.practiceMode,
+        offset: game.settings.offset + game.chartOffset,
+        rate: game.settings.rate,
+      }));
+      console.log(name, info);
+      assert.deepEqual(info.bounds, bounds);
+      assert.equal(info.level, difficulty);
+      assert(info.practice && info.rate === 1);
+      seen.push(info);
+      await page.waitForFunction(
+        (t) =>
+          document.querySelector('#global-audio').currentTime > t ||
+          document.querySelector('#initial-audio-banner')?.hidden === false,
+        after,
+      );
+      const resume = page.locator('[data-action="resume-audio"]:visible').first();
+      if (await resume.isVisible()) await resume.click();
+      await page.waitForFunction((t) => document.querySelector('#global-audio').currentTime > t, after);
+      for (const key of ['d', 'f', 'j', 'k']) await page.keyboard.press(key);
+      await page.locator('#rf-ab').waitFor({ timeout: 40000 });
+      assert.equal(await pick(name).innerText(), 'Chơi lại ' + name);
+      for (let i = 0; i < 4; i++) await pick(name + i).selectOption(i === 3 ? 'N/A' : '3');
+    }
+    assert.equal(seen[0].offset, seen[1].offset);
+    assert.deepEqual(seen.map((s) => s.generator).sort(), ['rf-v2', 'rf-v3']);
+    await pick('vote').selectOption('Hòa');
+    await pick('reveal').click();
+    const download = page.waitForEvent('download');
+    await pick('export').click();
+    const result = JSON.parse(readFileSync(await (await download).path(), 'utf8'));
+    assert.equal(result.preferred, 'Hòa');
+    assert.equal(result.recording, galaxy ? 'Galaxy Collapse' : 'Volatile Reaction');
+    assert.equal(result.difficulty, difficulty);
+    assert.deepEqual([result.start, result.end], [bounds.start, bounds.end]);
+    assert.deepEqual(
+      result.order,
+      seen.map((x) => (x.generator === 'rf-v3' ? 'v3' : 'v2')),
+    );
+    assert.deepEqual(errors, []);
+    console.log('PASS automated A/B flow and local export. No human ratings recorded.');
+  } catch (e) {
+    console.error(
+      errors,
+      await page
+        .locator('#ab-status')
+        .textContent({ timeout: 1500 })
+        .catch(() => 'Missing panel'),
+    );
+    throw e;
+  } finally {
+    await context.close();
+  }
+}
+check().catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});

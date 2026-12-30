@@ -1,0 +1,386 @@
+<!-- Companion only. Appended after the verified classic Lite bundle. -->
+<style>
+  html.rf-ab-preparing #root::after {
+    content: 'Đang chuẩn bị âm thanh…';
+    position: fixed;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: #0e1019;
+    color: white;
+    font: 18px system-ui;
+    z-index: 2147483647;
+  }
+  #rf-ab {
+    position: fixed;
+    inset: 0;
+    z-index: 2147483647;
+    background: #0e1019;
+    color: #f4f4ff;
+    padding: clamp(12px, 4vw, 42px);
+    overflow: auto;
+    text-align: left;
+    font:
+      16px/1.5 system-ui,
+      sans-serif;
+    overscroll-behavior: contain;
+  }
+  #rf-ab [hidden],
+  #rf-ab[hidden] {
+    display: none !important;
+  }
+  #rf-ab article {
+    max-width: 700px;
+    margin: auto;
+  }
+  #rf-ab h1 {
+    font-size: clamp(26px, 5vw, 40px);
+    line-height: 1.12;
+    letter-spacing: -0.03em;
+    margin: 10px 0;
+  }
+  #rf-ab p {
+    color: #c8cce0;
+    margin: 10px 0;
+  }
+  #rf-ab small {
+    color: #7deddd;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+  }
+  #rf-ab .ab-row {
+    display: flex;
+    gap: 12px;
+    align-items: end;
+    flex-wrap: wrap;
+    margin: 14px 0;
+  }
+  #rf-ab button,
+  #rf-ab input,
+  #rf-ab select {
+    font: inherit;
+    color: inherit;
+    background: #202435;
+    border: 1px solid #454966;
+    border-radius: 10px;
+    min-height: 44px;
+    padding: 8px 12px;
+    max-width: 100%;
+    cursor: pointer;
+    box-sizing: border-box;
+  }
+  #rf-ab button {
+    font-weight: 700;
+    color: #121626;
+    background: #7deddd;
+    border-color: transparent;
+  }
+  #rf-ab .secondary {
+    background: #363d5e;
+    color: white;
+  }
+  #rf-ab button:disabled {
+    opacity: 0.52;
+    cursor: default;
+  }
+  #rf-ab button:focus-visible,
+  #rf-ab input:focus-visible,
+  #rf-ab select:focus-visible {
+    outline: 3px solid #fbc46b;
+  }
+  #rf-ab label {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+    color: #dedff4;
+  }
+  #rf-ab #ab-status {
+    color: #f9cb88;
+    margin-top: 14px;
+  }
+  #rf-ab table {
+    width: 100%;
+    table-layout: fixed;
+    margin: 12px 0;
+    border-collapse: collapse;
+  }
+  #rf-ab th,
+  #rf-ab td {
+    padding: 6px 1px;
+    text-align: left;
+    border-bottom: 1px solid #32384b;
+  }
+  #rf-ab th:first-child {
+    width: 42%;
+  }
+  #rf-ab td select {
+    width: 100%;
+  }
+</style>
+<section id="rf-ab" lang="vi" aria-label="Chơi thử hai bản">
+  <article>
+    <small>RHYTHM FORGE　/　A + B</small>
+    <h1>Đoạn nào bám nhạc hơn?</h1>
+    <p>
+      Chọn một bài trên máy. Hai lượt dùng cùng đoạn, độ khó, offset và tốc độ 1×. Thứ tự V2 và V3 được xáo
+      ngẫu nhiên. File âm thanh ở lại máy.
+    </p>
+    <div id="ab-setup">
+      <label>Nhạc của bạn<input type="file" id="ab-file" accept="audio/*,.mp3,.wav" /></label>
+      <p id="ab-source">
+        Volatile Reaction dùng giây 20–44. Galaxy Collapse dùng giây 200–220. Với bản thu khác, chọn điểm bắt
+        đầu cho đoạn 20 giây.
+      </p>
+      <div class="ab-row">
+        <label
+          >Độ khó<select id="ab-level">
+            <option value="hard">Hard</option>
+            <option value="expert">Expert</option>
+          </select></label
+        >
+        <label
+          >Bắt đầu (giây)<input type="number" id="ab-start" min="0" max="1750" step="1" value="20"
+        /></label>
+        <button id="ab-generate" disabled>Tạo cặp A/B</button>
+      </div>
+    </div>
+    <div id="ab-status" role="status" aria-live="polite"></div>
+    <div id="ab-trial" hidden>
+      <p>
+        Chơi cả hai lượt. Chấm từ 1 đến 5, 5 là tốt nhất. Chọn N/A nếu không có nốt giữ. Có thể chơi lại trước
+        khi chốt.
+      </p>
+      <div class="ab-row"><button id="ab-A">Chơi A</button><button id="ab-B">Chơi B</button></div>
+      <table>
+        <thead>
+          <tr>
+            <th>Tiêu chí</th>
+            <th>A</th>
+            <th>B</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <label
+        >Ghi chú tùy chọn<input
+          id="ab-notes"
+          maxlength="400"
+          placeholder="Thiết bị, giây bị lệch, sớm, muộn, thiếu tiếng…"
+      /></label>
+      <div class="ab-row">
+        <label
+          >Thích hơn<select id="ab-vote">
+            <option value="">Chọn</option>
+            <option>A</option>
+            <option>B</option>
+            <option>Hòa</option>
+          </select></label
+        >
+        <button id="ab-reveal">Xem đáp án</button>
+        <button id="ab-export" hidden>Tải điểm JSON</button>
+      </div>
+    </div>
+    <button class="secondary" id="ab-reset" hidden>Chọn lại</button>
+  </article>
+</section>
+<script>
+  (() => {
+    'use strict';
+    const panel = document.getElementById('rf-ab');
+    const el = (id) => panel.querySelector('#ab-' + id);
+    const message = (text) => {
+      el('status').textContent = text;
+    };
+    const names = ['A', 'B'];
+    const metrics = ['Đúng nhịp', 'Đủ tiếng nhấn', 'Thế tay tự nhiên', 'Nốt giữ'];
+    let selection, sourceDigest, recording, trial, active, request;
+    for (const event of ['keydown', 'keyup']) panel.addEventListener(event, (e) => e.stopPropagation());
+    for (const [i, label] of metrics.entries()) {
+      const row = panel.querySelector('tbody').insertRow();
+      row.insertCell().textContent = label;
+      for (const name of names) {
+        const box = document.createElement('select');
+        box.setAttribute('aria-label', name + ' · ' + label);
+        box.id = 'ab-' + name + i;
+        box.add(new Option('—', ''));
+        for (const option of ['5', '4', '3', '2', '1', ...(i === 3 ? ['N/A'] : [])])
+          box.add(new Option(option));
+        row.insertCell().append(box);
+      }
+    }
+    el('file').onchange = async () => {
+      const file = el('file').files[0];
+      selection = file;
+      el('generate').disabled = true;
+      if (!file) return;
+      if (!file.size || file.size > 64 * 1024 * 1024)
+        return message('Chọn file có dữ liệu, tối đa 64 MB cho bài thử.');
+      message('Đang kiểm tra phiên bản nhạc…');
+      try {
+        const digest = await hashGenerationAudio(file);
+        if (selection !== file) return;
+        sourceDigest = digest;
+        const galaxy = digest === 'GALAXY_DIGEST',
+          first = digest === 'VOLATILE_DIGEST';
+        recording = galaxy ? 'Galaxy Collapse' : first ? 'Volatile Reaction' : 'Bản thu khác';
+        el('start').value = galaxy ? 200 : 20;
+        el('source').textContent =
+          recording + (galaxy || first ? ' · Đúng file đối chứng.' : ' · Kiểm tra lại vị trí bắt đầu.');
+        message('');
+        el('generate').disabled = false;
+      } catch (error) {
+        message(error.message);
+      }
+    };
+    el('reset').onclick = () => {
+      request?.abort();
+      location.reload();
+    };
+    el('generate').onclick = async () => {
+      const start = el('start').valueAsNumber * 1000;
+      if (!el('start').checkValidity() || !Number.isFinite(start))
+        return message('Vị trí bắt đầu không hợp lệ.');
+      const end = start + (recording === 'Volatile Reaction' && start === 20000 ? 24000 : 20000);
+      const difficulty = el('level').value;
+      const options = { difficulty, seed: 1337, densityScale: 1, mode: 'balanced', minConfidence: 0.1 };
+      request = new AbortController();
+      const charts = {};
+      el('setup').hidden = true;
+      el('reset').hidden = false;
+      try {
+        if (document.querySelector('#rf-splash')) document.querySelector('.rf-splash-skip')?.click();
+        pauseMenuBgm();
+        for (const engine of ['v2', 'v3']) {
+          const progress = (_, v) =>
+            message('Đang tạo ' + (engine === 'v2' ? 1 : 2) + '/2　' + Math.round(v) + '%');
+          progress('', 0);
+          const result = await executeGeneration(
+            {
+              engine,
+              options,
+              audio: selection,
+              audioHash: sourceDigest,
+              sourceKey: selection,
+              title: 'Rhythm Forge A/B',
+            },
+            request.signal,
+            progress,
+          );
+          const chart = result.entries.find((e) => e.chart.metadata.difficulty === difficulty)?.chart;
+          if (
+            !chart ||
+            chart.metadata.audioDurationMs < end ||
+            !chart.notes.some((n) => n.timeMs >= start && n.timeMs < end)
+          )
+            throw Error('Đoạn trống hoặc quá ngắn. Chọn mốc sớm hơn.');
+          charts[engine] = chart;
+        }
+        const order = crypto.getRandomValues(new Uint8Array(1))[0] % 2 ? ['v2', 'v3'] : ['v3', 'v2'];
+        const offset = state.settings.offset;
+        const summary =
+          recording +
+          ' · ' +
+          difficulty +
+          ' · ' +
+          start / 1000 +
+          '–' +
+          end / 1000 +
+          ' s · offset ' +
+          offset +
+          ' ms · 1,00×';
+        trial = { recording, difficulty, start, end, offset, order, played: {}, summary };
+        message(summary);
+        el('trial').hidden = false;
+        for (const [i, name] of names.entries())
+          el(name).onclick = () => {
+            if (active) return;
+            const chart = { ...charts[order[i]], chartId: 'ab-' + newId() };
+            loadProjectChart(
+              {
+                title: 'Lượt ' + name,
+                artist: 'Rhythm Forge',
+                audioBlob: selection,
+                audioName: selection.name,
+                charts: [chart],
+              },
+              chart,
+            );
+            active = name;
+            panel.hidden = true;
+            document.documentElement.classList.add('rf-ab-preparing');
+            startGame(chart, true, null, {
+              title: 'Lượt ' + name,
+              rate: 1,
+              focusBounds: { start, end },
+              adaptive: false,
+            });
+            launchLoader();
+          };
+      } catch (error) {
+        message(error.message || 'Không thể tạo cặp. Chọn lại file.');
+      }
+    };
+    setInterval(() => {
+      if (!active || state.screen === 'loader') return;
+      document.documentElement.classList.remove('rf-ab-preparing');
+      if (state.screen === 'game') return;
+      message(trial.summary);
+      if (
+        game?.finished &&
+        game.settings.practiceMode &&
+        state.screen === 'results' &&
+        game.settings.offset + game.chartOffset === trial.offset &&
+        game.settings.rate === 1
+      ) {
+        trial.played[active] = true;
+        el(active).textContent = 'Chơi lại ' + active;
+      } else {
+        message('Lượt chưa hết đoạn hoặc thiết lập đã thay đổi. Chơi lại để so sánh cùng điều kiện.');
+      }
+      active = null;
+      panel.hidden = false;
+      pauseMenuBgm();
+    }, 150);
+    el('reveal').onclick = () => {
+      if (!trial || names.some((n) => !trial.played[n]))
+        return message('Hãy hoàn thành cả hai đoạn trước khi xem đáp án.');
+      const ratings = names.map((n) => metrics.map((_, i) => el(n + i).value));
+      const preferred = el('vote').value;
+      if (!preferred || ratings.flat().includes(''))
+        return message('Điền điểm và chọn A, B hoặc Hòa trước khi xem đáp án.');
+      const { order, recording, difficulty, start, end, offset } = trial;
+      const report = {
+        build: 'LITE_DIGEST',
+        recording,
+        difficulty,
+        start,
+        end,
+        offset,
+        seed: 1337,
+        density: 1,
+        mode: 'balanced',
+        order,
+        metrics,
+        ratings,
+        preferred,
+        comment: el('notes').value,
+      };
+      message(
+        'A = ' + order[0].toUpperCase() + '　·　B = ' + order[1].toUpperCase() + '　·　Bạn chọn ' + preferred,
+      );
+      for (const element of el('trial').querySelectorAll('button,select,input')) element.disabled = true;
+      const button = el('export');
+      button.hidden = button.disabled = false;
+      button.onclick = () => {
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(
+          new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' }),
+        );
+        link.download = 'Rhythm-Forge-AB-' + difficulty + '.json';
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 1500);
+      };
+    };
+  })();
+</script>

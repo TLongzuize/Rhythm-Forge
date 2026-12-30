@@ -69,3 +69,36 @@ PASS. Trước khi bổ sung clarity-1, so sánh sâu mọi trường cũ của 
 - 13.269 chord, 2.772 LN, 1.550 jack liền nhau, 1.184 khoảng nghỉ và 3 cửa sổ handstream giữ nguyên, đỉnh 18 phím mỗi giây kín. Hard và Expert có F1 trung vị trùng đầu nốt 93,09% và trùng phím 33,59% so với 93,08% và 33,97% trước. Có khác về ngón nhưng phần nhịp vẫn khá giống. Số liệu này chưa đánh giá được độ vui hoặc độ mỏi.
 - Thử nghiệm trước khi chốt trên 30 bài cho thấy lấy mọi đỉnh đủ chỗ có thể thêm 1.576 lần bấm mà chỉ thêm ròng 523 khớp flux và 403 khớp mạng. Chỉ nhận đỉnh rõ hoặc có bằng chứng bổ sung và bảo vệ ngón. Những số thử nghiệm này dùng để loại hướng, không tính là điểm của sản phẩm.
 - [Build 314b4d0](verification/clarity/314b4d0-build.json) từ bản sao Git sạch, Node 22.24.0, Python 3.13.5. PASS npm ci, typecheck, [339/339 test](verification/clarity/314b4d0-tests.txt), build, hai lượt release:local và kiểm tra gói cho hash giống nhau, SDK xác nhận First Signal. Bộ chấm bổ sung sau build có 3 test riêng. Phiên bản gói vẫn theo v0.5.0, đây là ứng viên nội bộ.
+
+## Bộ nhớ và bản ứng viên 0fb43aa
+
+`src/v3/client.js` từng giữ File và kết quả phân tích kể cả sau khi thả tham chiếu cuối của ứng dụng. Thử Worker Chromium với Galaxy Hard, công bố bốn luồng CPU, hai lượt thu gom rác chủ động mỗi lần đo. [Trước](verification/clarity/before-cache.json) còn tham chiếu và 3.807.200 byte heap JavaScript. [Sau](verification/clarity/after-cache.json) tham chiếu đã biến mất và còn 1.334.680 byte. Không suy từ con số này ra tổng RAM trình duyệt. Cache mới có đúng một mục, dùng WeakMap cho File và Map cho khóa chuỗi của demo. Khi nguồn còn mở, điểm tiến độ đầu tiên của lượt lặp là 78 và cả hai bản đều cho cùng hash 3.229 nốt. Đổi nguồn thành công mới thay cache. Test có cả hủy, đổi demo và phản hồi muộn.
+
+```bash
+node scripts/profile-v3-cache.cjs "$URL" "$MP3" --verify
+```
+
+Dùng URL gốc của Web đã build và đường dẫn MP3 riêng. Số thời gian thu trên máy Cloud dùng chung phụ thuộc tải. Lệnh này tách Worker và vòng đời File khỏi lưu trữ và giao diện. [Build sạch](verification/clarity/0fb43aa-build.json) từ `0fb43aa1bcec912734f00fde53ba8a666921a778`, npm ci, typecheck, [342/342 test](verification/clarity/0fb43aa-tests.txt), build, hai lượt release:local và xác minh gói cùng SHA-256, SDK xác nhận First Signal.
+
+### Thử nghiệm đã loại sau khi chốt
+
+Không thay đổi runtime dựa vào nhóm dự trữ. Thử trên 30 bản thu FFmpeg, sau bước clarity-1, xét ứng viên còn đủ chỗ và ngón bấm, cách đích đã sửa hơn 1.020 ms. Các số sau là thăm dò khả năng ghép một ứng viên gần mốc trong 25 ms, chưa sinh cả chart và chưa trừ tranh chấp mốc.
+
+- Trong 10.182 vị trí sự kiện còn yếu, chỉ khoảng 7% gần flux và 3% gần mốc mạng. Lọc bằng tính đều của dãy nốt hay số dải tần cùng nổi lên vẫn có quá nhiều vị trí thiếu bằng chứng.
+- Thử 10 đường biến đổi phổ với cửa sổ 512 và 1.024 mẫu, gồm trừ nền theo thời gian và giảm phần còn ngân. Đòi ít nhất 12/20 đường có cực đại cục bộ mạnh chỉ còn 28 ứng viên, 23 gần flux và 18 gần mốc mạng, chưa phục hồi được các tiếng cần xem ở Volatile.
+- So 1.060 ứng viên có tiếng khởi phát hoặc đường bao với 24 lần bấm tương tự trong bài. Trong 199 trường hợp tương quan đạo hàm dạng sóng đạt 0,70 trở lên, chỉ 12 gần mốc mạng. Một âm lặp lại có thể đã vang từ trước. Không đưa phép dò tốn tài nguyên này vào trình duyệt.
+- Trong Volatile, nghe lại quanh 30,38 s, 41,84 s và 43,21 s. Không tự động biến cả ba thành nốt. Các âm còn thiếu trong đoạn Galaxy có thể quá gần nốt đã chọn, cần cân nhắc thay thế hoặc giữ nốt, tránh chèn dồn dập.
+
+## Thử A/B bằng một file HTML
+
+Công cụ thử riêng ghép bảng hướng dẫn vào cuối bản Lite đã xác minh. Không thay nguồn hay mặc định trong gói phát hành. Tạo cả hai chart bằng executeGeneration rồi vào Practice qua loader và đường phát của từng engine. Bài so sánh cả cách tạo chart lẫn đồng hồ phát. Không dùng nó để quy mọi sai khác cho một thuật toán bắt tiếng.
+
+```bash
+node scripts/build-v3-blind.mjs "$LITE" "$PROOF" "$WORK/Thu-V3-AB.html"
+node scripts/browser-v3-blind.cjs chromium "$WORK/Thu-V3-AB.html"
+node scripts/browser-v3-blind.cjs chromium "$WORK/Thu-V3-AB.html" "$MP3" expert
+```
+
+LITE là bản có tên gốc kết thúc bằng -Lite.html, PROOF là JSON từ verify-release-artifact.py của cùng gói. MP3 là bản Galaxy được phép. Lệnh thứ hai dùng Volatile trong repo, tự điền dữ liệu thử để kiểm tra luồng xuất file. Không lưu điểm tự động làm kết quả người chơi.
+
+Mở file bằng trình duyệt, chọn MP3 cục bộ một lần cho mỗi cặp. Dùng cùng thiết bị nghe, đặt offset như khi chơi thường. Chọn Hard với Volatile 0:20–0:44, sau đó Hard và Expert với Galaxy 3:20–3:40. Nếu hash khớp, mốc bắt đầu tự điền. Chơi A rồi B, chấm từng mặt, chọn A/B/Hòa và ghi giây bị sớm, muộn hoặc bỏ tiếng. Xem đáp án sau khi chấm. Tải JSON trước khi chọn lại. Chỉ chia sẻ điểm nếu muốn. Không có nhạc riêng trong công cụ hoặc trong file điểm. Game có thể dùng bộ nhớ cục bộ như khi mở Lite.

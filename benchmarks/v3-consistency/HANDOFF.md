@@ -2,15 +2,17 @@
 
 ## 1. Đọc trước khi làm việc
 
-**Trạng thái NO-GO cho Stable.** Dùng repo [TLongzuize/Rhythm-Forge trên nhánh codex/v060-generator-v3](https://github.com/TLongzuize/Rhythm-Forge/tree/codex/v060-generator-v3). Mốc chốt engine `clarity-1` là `d26416bbdb50f22cba41884555fd2b8b13216043`. Phần đồng hồ gameplay giữ nguyên từ `e450f4ddd8850428e55968adc073ba09c5141f62`. Xem [thay đổi và cách kiểm tra](CLARITY.md) trước khi đọc các mốc cũ dưới đây. Các commit công cụ và tài liệu có thể nằm sau mốc này. Tiếp tục từ đầu nhánh đã xác minh. Giữ công việc chưa commit của người dùng.
+**Trạng thái NO-GO cho Stable.** Dùng repo [TLongzuize/Rhythm-Forge trên nhánh codex/v060-generator-v3](https://github.com/TLongzuize/Rhythm-Forge/tree/codex/v060-generator-v3). Bản chạy mới nhất là `0fb43aa1bcec912734f00fde53ba8a666921a778`. Mốc chốt engine `clarity-1` là `d26416bbdb50f22cba41884555fd2b8b13216043`. Phần đồng hồ gameplay giữ nguyên từ `e450f4ddd8850428e55968adc073ba09c5141f62`. Xem [thay đổi và cách kiểm tra](CLARITY.md) trước khi đọc các mốc cũ dưới đây. Các commit công cụ và tài liệu có thể nằm sau mốc này. Tiếp tục từ đầu nhánh đã xác minh. Giữ công việc chưa commit của người dùng.
 
 Mục tiêu duy nhất của v0.6.0 là tạo chart hay, đúng nhạc và đáng tin cậy từ nhạc của người chơi. Chủ dự án muốn V3 đủ tốt để thay V2 lâu dài. **Hiện giữ V2 mặc định, V3 Experimental, ID `rf-v3`, V1 Legacy.** Vẫn dùng metadata 0.5.0. Chưa có bản phát hành 0.6.0.
 
-**Ưu tiên** là kiểm tra độ lệch còn lại của đồng hồ chấm nốt trên Firefox và khi chơi trên máy thật. Bắt đầu bằng dữ liệu đã lưu, rồi dùng Volatile Reaction có sẵn trong Git. Xem mục 3. Đừng bù offset toàn cục, đổi ngưỡng hay sửa V1/V2 để cải thiện điểm V3. Không làm V4, editor, trình tạo pack, campaign. Không đụng repo phân phối Lite. Không tự push, tạo PR, merge, tag, deploy hay publish khi chưa được chủ dự án cho phép cụ thể. Không tải nhạc để thay thế bản thu riêng.
+**Các cổng còn đỏ** gồm mức lùi từng bài khi thay đổi cách giải mã, độ tin cậy của nốt thêm trên sáu bài dự trữ và xác nhận chơi thật. Trên 30 bài, V3 khớp chung 28.706/30.468 mốc, tăng 145 so với focus-1. Galaxy 3:20–3:40 từ UI đạt 137/137 ở Hard và Expert. Volatile Reaction vẫn 52/55. Chi tiết, cách tái hiện và những hướng đã loại ở [CLARITY.md](CLARITY.md).
+
+**Ưu tiên** kiểm tra độ lệch còn lại của đồng hồ chấm nốt trên Firefox và khi chơi trên máy thật. Bắt đầu bằng dữ liệu đã lưu, rồi dùng Volatile Reaction có sẵn trong Git. Xem mục 3. Đừng bù offset toàn cục, đổi ngưỡng hay sửa V1/V2 để cải thiện điểm V3. Không làm V4, editor, trình tạo pack, campaign. Không đụng repo phân phối Lite. Không tự push, tạo PR, merge, tag, deploy hay publish khi chưa được chủ dự án cho phép cụ thể. Không tải nhạc để thay thế bản thu riêng.
 
 ### Lời nhắn có thể dán vào phiên AI mới
 
-> Tiếp quản Rhythm Forge v0.6.0, repo TLongzuize/Rhythm-Forge, nhánh codex/v060-generator-v3. Trả lời bằng tiếng Việt. Đọc AGENTS.md và mục 1–3 của benchmarks/v3-consistency/HANDOFF.md. Kiểm tra SHA và thay đổi chưa lưu. Tập trung vào đúng một lỗi playback có thể tái hiện, ưu tiên Volatile Reaction. Giữ V2 mặc định, V3 Experimental và tương thích bản cũ. Báo kết quả thực chạy, phần bị chặn và bước tiếp theo. Không push hay phát hành nếu chưa có phép cho phiên này.
+> Tiếp quản Rhythm Forge v0.6.0, repo TLongzuize/Rhythm-Forge, nhánh codex/v060-generator-v3. Trả lời bằng tiếng Việt. Đọc AGENTS.md, benchmarks/v3-consistency/CLARITY.md và mục 1–3 của HANDOFF.md cùng thư mục. Kiểm tra SHA và thay đổi chưa lưu. Tập trung vào đúng một lỗi playback có thể tái hiện, ưu tiên Volatile Reaction. Giữ V2 mặc định, V3 Experimental và tương thích bản cũ. Báo kết quả thực chạy, phần bị chặn và bước tiếp theo. Không push hay phát hành nếu chưa có phép cho phiên này.
 
 ### Cách bắt đầu khi AI có ít ngữ cảnh
 
@@ -165,6 +167,7 @@ Các file V3 trong bảng nằm ở [src/v3/](../../src/v3/). Đọc đúng hàn
 **Những điều dễ làm hỏng**
 
 - `focus-1` ưu tiên tiếng có điểm bắt đầu rõ khi các nốt tranh cùng khoảng chơi, bảo vệ giai điệu ngân. Phần ưu tiên này chỉ áp dụng Hard/Expert, balanced hoặc technical, confidence 0,1, density ≥ 1. Đường giải mã MP3 mới có thể ảnh hưởng cả bốn mức.
+- `clarity-1` dùng độ nổi của tiếng mới trên phổ ngắn để thêm tap hoặc dịch cả nhóm tap khi ngón tay còn đủ thời gian. Giữ `focus-1` làm đối chứng trên cùng đường giải mã.
 - `V3_ENGINE_REVISION` chọn bản V3 hiện hành. Mặc định của ứng dụng vẫn là V2. Nếu thêm revision, giữ đường gọi rõ tên của mọi bản cũ, so hash, kiểm tra `client.js` có chọn cùng chính sách giải mã cho mặc định và revision mới hay không. Test cả trace bật/tắt. Tìm `focus-1` trong test trình duyệt trước khi sửa nhãn.
 - Chỉ dùng `mpeg-gapless-1` khi có bằng chứng. Thiếu thông tin hoặc không khớp thì quay về đường giải mã cũ. Máy yếu đọc từng khối có phần chồng lấn nếu cần. Không xóa khoảng lặng có chủ ý, không áp dụng độ trễ đo được của một trình duyệt cho tất cả. Bộ lọc giảm bass chỉ chạy trên bản dành cho phân tích. Giữ nguyên file gốc, save, replay, chart cũ, offset, điều khiển chạm, RP và RF-USP.
 - Đã thử thêm nốt ở giữa mọi khoảng trống, đẩy nốt sang đỉnh gần nhất, loại hàng loạt tiếng yếu và tăng gain đồng loạt. Có trường hợp sinh nốt thừa, mất nhấn thật, mất LN hoặc tăng khoảng nghỉ. Chỉ thử lại khi có giả thuyết và dữ liệu mới. Không thêm logic nhận diện tên bài, hash hay đáp án vào runtime.
@@ -199,12 +202,12 @@ RF_NUMERIC_OUTPUT="$WORK/all" node scripts/benchmark-v3-consistency.mjs "$AUDIO"
 node scripts/score-v3-consistency.mjs --dir "$WORK/all"
 ```
 
-**Tránh bẫy** — nếu bỏ tên bài, script sinh chart sẽ thử cả nhóm dự trữ, trong khi nhãn cho nhóm đó chưa có sẵn. `r2safe.json` với `arm=ff` lưu thử nghiệm trên PCM chuẩn. `screen.json` lưu mẫu thử sáu bài, `compact` trong file này là thử nghiệm bị loại. Không dùng nó làm kết quả bộ giải mã theo khối hiện hành.
+**Tránh bẫy** — nếu bỏ tên bài, script sinh chart sẽ thử cả nhóm dự trữ, nhãn của nhóm đó đã có trong Git. Chỉ định rõ tên nếu không đủ nguồn. `r2safe.json` với `arm=ff` lưu thử nghiệm trên PCM chuẩn. `screen.json` lưu mẫu thử sáu bài, `compact` trong file này là thử nghiệm bị loại. Không dùng nó làm kết quả bộ giải mã theo khối hiện hành.
 
-**Các tập dự trữ đã mở sau d26416b. Chỉ dùng kiểm tra hồi quy.** — đọc [quy tắc audio](PROTOCOL.md), [tiêu chí âm nhạc](MUSICAL-CRITERIA.md), [kiểm tra chuỗi nốt](CONTINUITY.md) và [chọn nốt trong câu nhạc](PHRASES.md). Danh sách chính xác ở [v3-audio-set.mjs](../../scripts/v3-audio-set.mjs). Giữ riêng nhóm `transfer` gồm 5 phép thử giải mã và `reserve` gồm 6 bài kiểm tra sáng tác. Không tinh chỉnh bằng kết quả dự trữ. Nếu mở tập này, ghi nhận từ thời điểm đó nó trở thành tập hồi quy.
+**Các tập dự trữ đã mở sau d26416b. Chỉ dùng kiểm tra hồi quy.** — đọc [quy tắc audio](PROTOCOL.md), [tiêu chí âm nhạc](MUSICAL-CRITERIA.md), [kiểm tra chuỗi nốt](CONTINUITY.md) và [chọn nốt trong câu nhạc](PHRASES.md). Danh sách chính xác ở [v3-audio-set.mjs](../../scripts/v3-audio-set.mjs). Giữ riêng nhóm `transfer` gồm 5 phép thử giải mã và `reserve` gồm 6 bài kiểm tra sáng tác. Không tinh chỉnh bằng kết quả dự trữ. Chọn tập mới trước khi nghiên cứu thay đổi tiếp theo.
 
 - Để kiểm tra giải mã trên bài phát triển, dùng `node scripts/capture-v3-decoders.cjs - "$WORK/decoded" volatile-reaction` rồi `python3 scripts/measure-v3-decoders.py "$WORK/decoded"`. Cần Playwright Core, 3 trình duyệt, FFmpeg, ffprobe và NumPy. Thư mục phải ở ngoài repo. Đừng bỏ tên bài khi còn giữ nhóm dự trữ.
-- Để tạo nhãn cho 6 bài sau khi chốt, chạy `python3 scripts/reference-v3-accents.py flux benchmarks/v3-consistency/references --focus-reserve`, sau đó thay `flux` bằng `network` trong môi trường nghiên cứu có madmom. Cần NumPy, SciPy và FFmpeg. Nếu thiếu model, ghi BLOCKED. Sau khi sinh lại chart cho đúng 6 tên, chấm bằng `--reserve --dir` trỏ tới kết quả mới. Không đưa các thư viện này vào game.
+- Nếu cần tái tạo nhãn 6 bài để đối chiếu với bản đã lưu, thay thư mục đích bằng thư mục tạm khi chạy `python3 scripts/reference-v3-accents.py flux benchmarks/v3-consistency/references --focus-reserve`, sau đó thay `flux` bằng `network` trong môi trường nghiên cứu có madmom. Cần NumPy, SciPy và FFmpeg. Nếu thiếu model, ghi BLOCKED. Sau khi sinh lại chart cho đúng 6 tên, chấm bằng `--reserve --dir` trỏ tới kết quả mới. Không đưa các thư viện này vào game.
 - Báo từng bài và mức, hai mốc ±10/25 ms, median/p95 trên các cặp khớp, F1, mốc bỏ sót và nốt ngoài mốc. Lệnh đọc điểm gọn chưa tính median/p95. Dùng `compareAttacks` trong [onset-matching.mjs](../../scripts/onset-matching.mjs) khi cần. Phân biệt đầu nốt, chord, jack, stream, handstream, đổi tay, LN, khoảng nghỉ. Xem cả điểm tệ nhất. Không lấy tổng nốt làm tiêu chí thắng.
 
 ## 6. Build và chạy thử
