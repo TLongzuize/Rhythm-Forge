@@ -87,7 +87,11 @@ def record(page, env):
                 time.sleep(.025)
             else:
                 raise RuntimeError('Virtual monitor returned no samples')
-            log = page.evaluate("""async () => {
+            # A suspended document can stop both timers below. Bound the
+            # capture from the Playwright driver as well so we stop draining
+            # the monitor and retain a failed seek instead of losing the run.
+            # The async predicate resolves once to an array (always truthy).
+            log = page.wait_for_function("""async () => {
                 await Promise.race([a.play(), new Promise((_,fail)=>setTimeout(()=>fail(Error('play')),6000))]);
                 const points=[];
                 const read=window.clockReaders?.();
@@ -96,7 +100,7 @@ def record(page, env):
                 clearInterval(timer);
                 a.pause();
                 return points;
-            }""")
+            }""", timeout=9_000).json_value()
             time.sleep(.25)
         finally:
             reader.terminate()
