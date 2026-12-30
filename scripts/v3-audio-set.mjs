@@ -11,6 +11,19 @@ const baseline = 'benchmarks/v3-reprise';
 export const settings = { seed: 1337, densityScale: 1, mode: 'balanced', minConfidence: 0.1 };
 export const levels = ['easy', 'normal', 'hard', 'expert'];
 export const engines = ['chromium', 'firefox', 'webkit'];
+// The unflagged short benchmark is archival. Name later revisions explicitly.
+export const clarityRuns = [
+  { key: 'short', revision: 'clarity-2', prior: 'clarity-1', folder: 'reference' },
+  { key: 'refine', revision: 'clarity-3', prior: 'clarity-2', folder: 'short' },
+  { key: 'subdivide', revision: 'clarity-4', prior: 'clarity-3', folder: 'refine' },
+];
+export function clarityRun(args) {
+  const explicit = args[0]?.startsWith('--');
+  const run = explicit ? clarityRuns.find(r => '--' + r.key === args[0]) : clarityRuns[0];
+  assert(run, 'Unknown V3 comparison ' + args[0]);
+  const [directory, ...songs] = args.slice(explicit ? 1 : 0);
+  return { ...run, directory, songs };
+}
 export const owners = ['volatile-reaction', 'galaxy'];
 export const study = [...owners, 'deck-the-halls', 'the-machine-thinks', 'little-town', 'mutilator'];
 export const transfer = ['the-ice-giants', 'unity', 'mirror-current', 'hollow-lan', 'we-wish-you'];

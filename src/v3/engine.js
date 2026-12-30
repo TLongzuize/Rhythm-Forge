@@ -1,4 +1,4 @@
-import { clarifyStrikes, lockStrikes, recoverStrikes, refineStrikes } from './strike.js';
+import { clarifyStrikes, lockStrikes, recoverStrikes, recoverSubdivisions, refineStrikes } from './strike.js';
 import { recoverAccents } from './groove.js';
 import { interpretTimeline } from './timeline.js';
 import { composeV3, addV3DensityDetail, prepareV3Composition, technicalRhythm,
@@ -15,7 +15,8 @@ export const V3_FOCUS_REVISION = 'focus-1';
 export const V3_CLARITY_REVISION = 'clarity-1';
 const V3_SHORT_REVISION = 'clarity-2';
 const V3_REFINED_REVISION = 'clarity-3';
-export const V3_ENGINE_REVISION = V3_REFINED_REVISION;
+const V3_SUBDIVISION_REVISION = 'clarity-4';
+export const V3_ENGINE_REVISION = V3_SUBDIVISION_REVISION;
 
 export function generateV3(timeline, title, opts = {}) {
   const {
@@ -28,9 +29,10 @@ export function generateV3(timeline, title, opts = {}) {
   const compositionRevision = opts.compositionRevision ??
     (effort === undefined ? V3_ENGINE_REVISION : 'event-1');
   if (!['event-1', 'articulation-1', 'articulation-2', 'articulation-3',
-    V3_COMPOSITION_REVISION, 'context-1', V3_PHRASE_REVISION, V3_SPECTRAL_REVISION, V3_CONTOUR_REVISION, V3_RECOVERY_REVISION, V3_PULSE_REVISION, V3_LINE_REVISION, V3_GROOVE_REVISION, V3_ACCENT_REVISION, V3_FULL_STRIKE_REVISION, V3_STRIKE_REVISION, V3_REPRISE_REVISION, V3_FOCUS_REVISION, V3_CLARITY_REVISION, V3_SHORT_REVISION, V3_REFINED_REVISION].includes(compositionRevision))
+    V3_COMPOSITION_REVISION, 'context-1', V3_PHRASE_REVISION, V3_SPECTRAL_REVISION, V3_CONTOUR_REVISION, V3_RECOVERY_REVISION, V3_PULSE_REVISION, V3_LINE_REVISION, V3_GROOVE_REVISION, V3_ACCENT_REVISION, V3_FULL_STRIKE_REVISION, V3_STRIKE_REVISION, V3_REPRISE_REVISION, V3_FOCUS_REVISION, V3_CLARITY_REVISION, V3_SHORT_REVISION, V3_REFINED_REVISION, V3_SUBDIVISION_REVISION].includes(compositionRevision))
     throw Error('Unknown V3 composition revision.');
-  const refined = compositionRevision === V3_REFINED_REVISION;
+  const subdivisions = compositionRevision === V3_SUBDIVISION_REVISION;
+  const refined = subdivisions || compositionRevision === V3_REFINED_REVISION;
   const shortAttacks = refined || compositionRevision === V3_SHORT_REVISION;
   const clarity = shortAttacks || compositionRevision === V3_CLARITY_REVISION;
   const focus = clarity || compositionRevision === V3_FOCUS_REVISION;
@@ -116,7 +118,8 @@ export function generateV3(timeline, title, opts = {}) {
   const locked = strike ? lockStrikes(timeline, recovered, coreOptions, edits, bounded ? 12 : 42) : recovered;
   const restored = reprise ? recoverStrikes(timeline, locked, coreOptions, edits) : locked;
   const voiced = clarity ? clarifyStrikes(timeline, restored, coreOptions, edits) : restored;
-  const base = refined ? refineStrikes(timeline, voiced, coreOptions, edits) : voiced;
+  const aligned = refined ? refineStrikes(timeline, voiced, coreOptions, edits) : voiced;
+  const base = subdivisions ? recoverSubdivisions(timeline, aligned, coreOptions, edits) : aligned;
   const notes = addDetail
     ? addV3DensityDetail(timeline, base, {...opts, difficulty, mode, densityScale}, rhythmEvidence) : base;
   const report = notes === best.notes ? best.report : assessV3(notes, timeline, profile);
@@ -146,10 +149,10 @@ export function generateV3(timeline, title, opts = {}) {
       byTime.get(note.timeMs).push(note);
     }
     const displaced = new Map();
-    for (const { note, drop, strike: shifted, inserted, contrast } of edits ?? []) {
+    for (const { note, drop, strike: shifted, inserted, contrast, subdivision } of edits ?? []) {
       for (const prior of drop) displaced.set(prior.timeMs, shifted ? 'retimed' : 'replaced-by-accent');
       eventTrace.set(note, {
-        id: (contrast ? 'clarity-' : inserted ? 'reprise-' : shifted ? 'strike-' : 'accent-') + note.timeMs,
+        id: (subdivision ? 'subdivision-' : contrast ? 'clarity-' : inserted ? 'reprise-' : shifted ? 'strike-' : 'accent-') + note.timeMs,
         sourceMs: shifted ? drop[0].timeMs : note.timeMs, refinedMs: note.timeMs,
         decision: 'selected', replacedTimes: drop.map(n => n.timeMs), plannedWidth: shifted ? drop.length : 1
       });

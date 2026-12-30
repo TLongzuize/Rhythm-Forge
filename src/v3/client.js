@@ -101,7 +101,7 @@ export async function runV3(file, title, opts, signal, onProgress = () => {}, so
   if (typeof Worker === 'undefined') throw Error('V3 requires Web Workers. Choose V1 or V2 in this browser.');
   const compact =
     (globalThis.navigator?.deviceMemory ?? 8) <= 4 || (globalThis.navigator?.hardwareConcurrency ?? 8) <= 4;
-  const native = !opts?.compositionRevision || ['focus-1', 'clarity-1', 'clarity-2', 'clarity-3'].includes(opts.compositionRevision);
+  const native = !opts?.compositionRevision || ['focus-1', 'clarity-1', 'clarity-2', 'clarity-3', 'clarity-4'].includes(opts.compositionRevision);
   const policy = (native ? V3_MP3_CLOCK : 'legacy') + (compact ? '.compact' : '.standard');
   const key = sourceKey ?? file;
   const worker = makeV3Worker();

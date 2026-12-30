@@ -5,15 +5,15 @@ import assert from 'node:assert/strict';
 import { analyzeV3 } from '../src/v3/timeline.js';
 import { generateV3Set } from '../src/v3/engine.js';
 import { analyzeMp3Signal } from '../src/v3/resample.js';
-import { engines, hash, levels, numeric, owners, references, root, settings, snapshot } from './v3-audio-set.mjs';
-import { changes, evaluate, geometry, shape, summarize } from './v3-clarity-metrics.mjs';
+import { clarityRun, engines, hash, levels, numeric, owners, references, root, settings, snapshot } from './v3-audio-set.mjs';
+import { changes, evaluate, geometry, pool, shape, summarize } from './v3-clarity-metrics.mjs';
 
-const refine = process.argv[2] === '--refine';
-const [directory, ...songs] = process.argv.slice(refine ? 3 : 2);
+const { key, directory, songs, prior, revision } = clarityRun(process.argv.slice(2));
+const refine = key === 'refine';
 assert(directory && songs.length, 'Pass the capture directory and volatile-reaction or galaxy');
 for (const song of songs) {
   assert(owners.includes(song));
-  const { excerpt } = references(song);
+  const { excerpt, windows } = references(song);
   for (const engine of engines) {
     const base = numeric(join(root, 'native', engine), song);
     const bytes = readFileSync(join(directory, [song, engine, 44100].join('-') + '.f32'));
@@ -25,8 +25,8 @@ for (const song of songs) {
     const analysis = analyzeV3(input, 22050);
     const generate = compositionRevision =>
       snapshot(generateV3Set(analysis, song, { ...settings, compositionRevision }), compositionRevision, song);
-    const previous = refine ? generate('clarity-2') : base.sets.clarity;
-    const next = generate(refine ? 'clarity-3' : 'clarity-2');
+    const previous = key === 'short' ? base.sets.clarity : generate(prior);
+    const next = generate(revision);
     assert.deepEqual(next.slice(0, 2), previous.slice(0, 2));
     for (const i of [2, 3]) {
       const before = shape(previous[i], base.shift);
@@ -39,7 +39,12 @@ for (const song of songs) {
       assert(geometry(after).closedPeak <= 18);
       const score = chart => summarize(evaluate(chart.heads, excerpt, added));
       const old = score(before), current = score(after);
-      console.log(JSON.stringify({ song, engine, level: levels[i], old, current, ...(refine ? { moved: moved.length } : {}), added: [...added] }));
+      const whole = chart => summarize(pool(windows.map(w => evaluate(chart.heads, w, added))));
+      const detail = key === 'subdivide' ? { before: whole(before), after: whole(after) } : {};
+      console.log(JSON.stringify({
+        song, engine, level: levels[i], old, current,
+        ...(refine ? { moved: moved.length } : {}), added: [...added], ...detail,
+      }));
       assert(current.hit >= old.hit);
     }
   }

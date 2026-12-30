@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { parseArgs } from 'node:util';
 import {
+  clarityRuns,
   controls,
   reserve,
   study,
@@ -27,9 +28,10 @@ import {
 } from './v3-clarity-metrics.mjs';
 
 const {
-  values: { dir, out, native, reserved, verify, short, refine },
+  values: { dir, out, native, reserved, verify, short, refine, subdivide },
 } = parseArgs({
   options: {
+    subdivide: { type: 'boolean' },
     refine: { type: 'boolean' },
     short: { type: 'boolean' },
     native: { type: 'boolean' },
@@ -39,16 +41,18 @@ const {
     out: { type: 'string' },
   },
 });
-assert([short, refine, native].filter(Boolean).length <= 1, 'Choose only one comparison');
+const choice = { short, refine, subdivide };
+assert([short, refine, subdivide, native].filter(Boolean).length <= 1, 'Choose only one comparison');
+const index = clarityRuns.findIndex(run => choice[run.key]);
+const runs = clarityRuns.slice(0, index + 1);
 const group = native ? (reserved ? 'transfer' : 'development') : reserved ? 'reserve' : 'controls';
 const songs = { development: study, transfer, reserve, controls }[group];
-const base = dir ?? join(root, refine ? 'refine' : short ? 'short' : native ? 'native' : 'reference');
+const base = dir ?? join(root, runs.at(-1)?.key ?? (native ? 'native' : 'reference'));
 const backends = native ? engines : ['ff'];
 const versions = native
   ? ['legacy', 'oldFocus', 'nativeFocus', 'clarity']
   : ['v1', 'v2', 'reprise-1', 'focus-1', 'clarity-1'];
-if (short || refine) versions.push('clarity-2');
-if (refine) versions.push('clarity-3');
+versions.push(...runs.map(run => run.revision));
 const pcmBaselines = versions.slice(2, -1);
 const [prior, candidate] = versions.slice(-2);
 const checks = [],
@@ -83,10 +87,9 @@ for (const song of songs) {
   for (const [i, backend] of backends.entries()) {
     const data = record[i];
     if (native) assert.equal(data.engine, backend);
-    if (short || refine) {
-      const baseline = numeric(join(root, 'reference'), song);
-      const earlier = refine ? numeric(join(root, 'short'), song).sets : {};
-      data.sets = { ...baseline.sets, ...earlier, [candidate]: data.sets[candidate] };
+    if (runs.length) {
+      const earlier = runs.map(run => numeric(join(root, run.folder), song).sets);
+      data.sets = Object.assign({}, ...earlier, { [candidate]: data.sets[candidate] });
     }
     const byRevision = {};
     shapes[backend] = byRevision;
@@ -108,7 +111,19 @@ for (const song of songs) {
       const current = {},
         excerpts = {};
       const edit = changes(byRevision[prior][j], byRevision[candidate][j]);
-      if (short) assert.equal(edit.moved.length, 0, 'Short attacks must preserve every existing gesture');
+      if (short || subdivide) assert.equal(edit.moved.length, 0, 'Preserve every existing gesture');
+      if (subdivide) {
+        const chart = byRevision[candidate][j];
+        const times = [...edit.added];
+        assert(times.every((t, i) => !i || t - times[i - 1] > 1000));
+        for (const t of times) {
+          const k = chart.heads.indexOf(t);
+          const a = t - chart.heads[k - 1], b = chart.heads[k + 1] - t;
+          assert(a >= 80 && b >= 80 && a + b < 600);
+          assert(Math.min(Math.abs(a - b), Math.abs(2 * a - b), Math.abs(a - 2 * b)) <= 16);
+          assert(!chart.keys.some(([, , end]) => end && Math.abs(t - end) <= 80));
+        }
+      }
       if (refine) {
         assert.equal(edit.added.size, 0);
         assert(edit.moved.every(([a, b]) => Math.abs(b - a) <= 24));
@@ -204,6 +219,7 @@ for (const k of ['flux', 'network']) {
       check(after[k + '10'] > before[k + '10'], k + ' strict timing');
       check(after[k + '25'] > before[k + '25'], k + ' timing');
     } else {
+      if (subdivide) check(after[k + '10'] >= before[k + '10'], k + ' strict timing');
       // Flag weak support even on the extra six, independently of pooled F1.
       check(added > 0 && 2 * after[k + 'AddedHits'] > added, k + ' additions');
       check(2 * (after[k + '25'] - before[k + '25']) > added, k + ' net gain');
@@ -214,6 +230,7 @@ if (refine) {
   check(after.hit >= before.hit, 'joint timing');
   check(after.unsupported <= before.unsupported, 'unsupported');
 }
+if (subdivide) check(after.hit > before.hit, 'joint subdivisions');
 if (!native && !reserved) check(after.hit >= before.hit && after.hit >= totals['reprise-1'].hit, 'joint');
 if (native) {
   for (const b of ['legacy', 'oldFocus']) check(after.headF1 > totals[b].headF1, 'backend agreement vs ' + b);

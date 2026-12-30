@@ -28,7 +28,7 @@ test('focus favors the clearer attack before lane planning and explains the winn
   const input = phrase(),
     original = structuredClone(input);
   assert.equal(V3_REPRISE_REVISION, 'reprise-1');
-  assert.equal(V3_ENGINE_REVISION, 'clarity-3');
+  assert.equal(V3_ENGINE_REVISION, 'clarity-4');
   const old = run(input, { compositionRevision: V3_REPRISE_REVISION });
   const now = run(input);
   const traced = run(input, { traceEvents: true });

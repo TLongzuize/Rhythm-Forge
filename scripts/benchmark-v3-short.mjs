@@ -5,19 +5,16 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { analyzeV3 } from '../src/v3/timeline.js';
 import { generateV3Set, V3_ENGINE_REVISION } from '../src/v3/engine.js';
-import { hash, settings, numeric, owners, recordings, root, saveNumeric, snapshot } from './v3-audio-set.mjs';
+import { clarityRun, hash, settings, numeric, owners, recordings, root, saveNumeric, snapshot } from './v3-audio-set.mjs';
 
-const refine = process.argv[2] === '--refine';
-const [folder, ...songs] = process.argv.slice(refine ? 3 : 2);
-const previous = refine ? 'clarity-2' : 'clarity-1';
-const revision = refine ? 'clarity-3' : 'clarity-2';
+const { directory: folder, songs, prior: previous, revision, folder: baseline } = clarityRun(process.argv.slice(2));
 const options = revision === V3_ENGINE_REVISION ? settings : { ...settings, compositionRevision: revision };
 const output = process.env.RF_NUMERIC_OUTPUT;
 assert(output && songs.length, 'Set RF_NUMERIC_OUTPUT to a new directory and pass a folder or - and explicit tracks');
 const getPath = recordings(folder === '-' ? undefined : folder);
 for (const song of songs) {
   assert(!existsSync(join(output, song + '.json.gz')), 'Choose a new output for ' + song);
-  const { source, pcm, sets } = numeric(join(root, refine ? 'short' : 'reference'), song);
+  const { source, pcm, sets } = numeric(join(root, baseline), song);
   const bytes = execFileSync('ffmpeg', [
     '-nostdin', '-v', 'error', '-i', getPath(song), '-ac', '1', '-ar', '22050', '-f', 'f32le', '-',
   ], { maxBuffer: 128e6 });

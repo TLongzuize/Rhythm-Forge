@@ -255,16 +255,42 @@ export function recoverStrikes(timeline, notes, options, edits) {
     )
       candidates.push({ timeMs, backed: true });
   }
+  candidates.sort((a, b) => a.timeMs - b.timeMs);
+  return placeStrikes(timeline, notes, candidates, hard ? 80 : 65, edits, false);
+}
+
+// Only fill a subdivision at a measured attack. The ratio is a veto,
+// never a source of new times. Allow full 80 ms clearance even on Expert.
+export function recoverSubdivisions(timeline, notes, options, edits) {
+  if (!options.favorAttacks || !timeline.contrasts?.length || !timeline.events?.length || notes.length < 2)
+    return notes;
+  const candidates = (timeline.transients ?? []).filter(({ timeMs }) => {
+    const contrast = nearestStrike(timeline.contrasts, timeMs);
+    if (Math.abs(contrast.timeMs - timeMs) > 8) return false;
+    const event = nearestStrike(timeline.events, timeMs);
+    if (Math.abs(event.timeMs - timeMs) > 16 || !(event.confidence >= (options.minConfidence ?? 0.1)))
+      return false;
+    // A spectral-only event can reflect the same rise as both clocks.
+    // Require a clean leading shoulder before counting it a third time.
+    return !event.spectralOnly || nearestStrike(timeline.isolated, timeMs)?.timeMs === timeMs;
+  });
+  return placeStrikes(timeline, notes, candidates, 80, edits, true);
+}
+
+// All candidates are in time order. Use only the fixed input voicing
+// for both rhythmic context and finger occupancy.
+function placeStrikes(timeline, notes, candidates, gap, edits, subdivision) {
   if (!candidates.length) return notes;
   const lanes = [0, 1, 2, 3].map((lane) => notes.filter((n) => n.lane === lane));
-  const gap = hard ? 80 : 65;
+  const releases = subdivision
+    ? notes.filter(n => n.type === 'hold').sort((a, b) => a.endTimeMs - b.endTimeMs) : [];
   const sustained = timeline.lines?.sustained;
   const additions = [];
   let i = 0,
     rest = 0,
     bend = 0,
     last = -Infinity;
-  for (const peak of candidates.sort((a, b) => a.timeMs - b.timeMs)) {
+  for (const peak of candidates) {
     const t = Math.round(peak.timeMs);
     if (t - last <= 1000) continue;
     while (notes[i]?.timeMs < t) i++;
@@ -277,15 +303,21 @@ export function recoverStrikes(timeline, notes, options, edits) {
     while (timeline.quietRanges?.[rest]?.endMs < left) rest++;
     while (sustained?.[bend]?.endMs < left) bend++;
     if (timeline.quietRanges?.[rest]?.startMs <= right || sustained?.[bend]?.startMs <= right) continue;
-    // A balanced subdivision can ring into the next attack. A syncopated
-    // entrance without a second detector needs a clean trailing shoulder.
-    const regular = Math.abs(a - b) <= Math.max(16, (0.12 * (a + b)) / 2);
-    if (!peak.backed && !regular && !(peak.cleanTail && Math.max(a, b) <= 225)) continue;
-    const lane = freeFinger(lanes, t, gap);
+    if (subdivision) {
+      if (Math.min(Math.abs(a - b), Math.abs(2 * a - b), Math.abs(a - 2 * b)) > 16) continue;
+      const release = nearestStrike(releases, t, 'endTimeMs');
+      if (release && Math.abs(release.endTimeMs - t) <= 80) continue;
+    } else {
+      // A balanced subdivision can ring into the next attack. A syncopated
+      // entrance without a second detector needs a clean trailing shoulder.
+      const regular = Math.abs(a - b) <= Math.max(16, (0.12 * (a + b)) / 2);
+      if (!peak.backed && !regular && !(peak.cleanTail && Math.max(a, b) <= 225)) continue;
+    }
+    const lane = subdivision ? freeFinger(lanes, t, gap, left, right) : freeFinger(lanes, t, gap);
     if (lane < 0 || !fitsExtraKey(notes, i, t)) continue;
-    const note = { id: 'v3-reprise-' + t, timeMs: t, lane, type: 'tap' };
+    const note = { id: (subdivision ? 'v3-subdivision-' : 'v3-reprise-') + t, timeMs: t, lane, type: 'tap' };
     additions.push(note);
-    edits?.push({ note, drop: [], inserted: true });
+    edits?.push({ note, drop: [], inserted: true, ...(subdivision ? { subdivision: true } : {}) });
     last = t;
   }
   return additions.length ? [...notes, ...additions].sort((a, b) => a.timeMs - b.timeMs) : notes;

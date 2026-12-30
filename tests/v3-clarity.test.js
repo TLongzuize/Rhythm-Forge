@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { contrastPeaks, transientPeaks } from '../src/v3/groove.js';
-import { clarifyStrikes } from '../src/v3/strike.js';
+import { clarifyStrikes, recoverSubdivisions } from '../src/v3/strike.js';
 import { analyzeV3 } from '../src/v3/timeline.js';
 import { generateV3Set, V3_ENGINE_REVISION, V3_FOCUS_REVISION } from '../src/v3/engine.js';
 
@@ -106,7 +106,7 @@ test('one intervention per closed second, with deterministic priority and a hard
 
 test('explicit focus charts, simpler levels and protected settings survive the new default', () => {
   assert.equal(V3_FOCUS_REVISION, 'focus-1');
-  assert.equal(V3_ENGINE_REVISION, 'clarity-3');
+  assert.equal(V3_ENGINE_REVISION, 'clarity-4');
   const input = analyzeV3(new Float32Array(48000), 16000);
   input.quietRanges = [];
   input.events = [400, 800, 1200, 1600, 2000, 2400].map((timeMs, i) => ({
@@ -189,7 +189,7 @@ test('clarity-3 refines after voicing, while explicit clarity-2 preserves the sa
   }));
   input.transients = [peak(806)];
   input.contrasts = [peak(808)];
-  const generate = (opts) => generateV3Set(input, 'Two clocks', opts);
+  const generate = (opts) => generateV3Set(input, 'Two clocks', { compositionRevision: 'clarity-3', ...opts });
   const old = generate({ compositionRevision: 'clarity-2' });
   const current = generate({});
   const traced = generate({ traceEvents: true });
@@ -205,4 +205,80 @@ test('clarity-3 refines after voicing, while explicit clarity-2 preserves the sa
     }
   }
   assert.deepEqual(generate({ compositionRevision: 'clarity-2' }).map(x => x.chart), old.map(x => x.chart));
+});
+
+const fillBeat = (notes, at, more = {}, edits) => recoverSubdivisions({
+  events: [{ timeMs: at, confidence: 0.2 }], transients: [peak(at)], contrasts: [peak(at + 3, false)], ...more
+}, notes, options, edits);
+
+test('measured half and third subdivisions preserve the voicing and never snap to a grid', () => {
+  const notes = [500, 860, 1080].map((t, i) => tap(t, i));
+  for (const t of [620.6, 681.8, 739.1]) {
+    const edits = [];
+    const next = fillBeat(notes, t, {}, edits);
+    assert.deepEqual(times(next), [500, Math.round(t), 860, 1080]);
+    assert.deepEqual(next.filter(n => n !== edits[0].note), notes);
+    assert(edits[0].subdivision && edits[0].inserted);
+    assert.notEqual(next[1].lane, notes[0].lane);
+  }
+  assert.deepEqual(times(notes), [500, 860, 1080]);
+  const spectral = { timeMs: 681, confidence: 0.24, spectralOnly: true };
+  const isolated = [peak(680)];
+  assert.deepEqual(times(fillBeat(notes, 680, { events: [spectral], isolated })), [500, 680, 860, 1080]);
+  for (const extra of [
+    { events: [] }, { transients: [] }, { contrasts: [] }, { events: [{ timeMs: 697, confidence: 0.2 }] },
+    { events: [{ timeMs: 681, confidence: 0.02 }] },
+    { events: [{ timeMs: 681, confidence: 0.24, spectralOnly: true }] },
+    { contrasts: [peak(671)] }, { quietRanges: [{ startMs: 505, endMs: 560 }] },
+    { lines: { sustained: [{ startMs: 730, endMs: 750 }] } }
+  ]) assert.equal(fillBeat(notes, 680, extra), notes);
+  for (const t of [380, 580, 650, 930, 1270]) assert.equal(fillBeat(notes, t), notes);
+  assert.equal(recoverSubdivisions({
+    events: [peak(680)], transients: [peak(680)], contrasts: [peak(680)]
+  }, notes, { ...options, favorAttacks: false }), notes);
+});
+
+test('subdivisions keep the full rest, finger and release margins, including closed seconds', () => {
+  const short = [500, 658].map((t, i) => tap(t, i));
+  const rest = [500, 1100].map((t, i) => tap(t, i));
+  const hold = { ...tap(100, 3), type: 'hold', endTimeMs: 760 };
+  const held = [hold, tap(500, 0), tap(860, 1)];
+  assert.equal(fillBeat(short, 579), short);
+  assert.equal(fillBeat(rest, 800), rest);
+  assert.equal(fillBeat(held, 680), held);
+  const notes = [500, 860, 1500, 1860].map((t, i) => tap(t, i));
+  const pulses = [680, 1680].map(timeMs => ({ ...peak(timeMs), confidence: 0.2 }));
+  assert.deepEqual(times(recoverSubdivisions({
+    events: pulses, transients: pulses, contrasts: pulses
+  }, notes, options)), [500, 680, 860, 1500, 1860]);
+});
+
+test('clarity-4 fills a skipped third after clarity-3 and keeps old charts and trace reproducible', () => {
+  const input = analyzeV3(new Float32Array(48000), 16000);
+  input.quietRanges = [];
+  input.events = [400, 800, 935, 1200, 1600, 2000, 2400].map((timeMs, i) => ({
+    timeMs, confidence: timeMs === 935 ? 0.12 : 0.78, strength: timeMs === 935 ? 0.08 : 0.78,
+    band: i % 3, bandSpread: 0.1, coattack: 0, sustainEndMs: timeMs + 30,
+  }));
+  input.transients = [peak(934)];
+  input.contrasts = [peak(936, false)];
+  for (const opts of [{}, { mode: 'technical' }, { densityScale: 1.45 }, { densityScale: 0.99 },
+    { mode: 'beat' }, { minConfidence: 0.2 }]) {
+    const make = more => generateV3Set(input, 'Third', { ...opts, ...more });
+    const before = make({ compositionRevision: 'clarity-3' });
+    const next = make({});
+    const traced = make({ traceEvents: true });
+    for (const [i, { chart }] of next.entries()) {
+      assert.deepEqual(chart, traced[i].chart);
+      const previous = before[i].chart.notes;
+      if (i < 2 || opts.mode === 'beat' || opts.densityScale < 1 || opts.minConfidence) {
+        assert.deepEqual(chart.notes, previous);
+      } else {
+        assert(!times(previous).includes(934));
+        assert(times(chart.notes).includes(934));
+        if (!opts.densityScale) assert.deepEqual(chart.notes.filter(n => n.timeMs !== 934), previous);
+        assert(traced[i].diagnostics.lineage.some(e => e.id === 'subdivision-934' && e.finalMs === 934));
+      }
+    }
+  }
 });
