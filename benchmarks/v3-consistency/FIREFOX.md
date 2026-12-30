@@ -20,3 +20,9 @@ Tại `f3e6baf`, chạy lại phép tính bằng `node scripts/score-v3-seeks.mj
 
 - PASS hai bài phát triển, ghép đủ 18/18 cửa sổ. Sau khi tua, 12 cặp có trung vị sai số tuyệt đối từ 39,265 xuống 13,99 ms. Khi mở từ đầu, Galaxy từ 10,77 lên 13,45 ms, Volatile từ 15,96 xuống 15,34 ms. Chưa có lý do chuyển mọi lượt phát thành WAV.
 - FAIL kiểm tra chéo, chỉ ghép 9/18. Ba lệnh chạm giới hạn 45 giây, luồng điều khiển không trả kết quả. Holiday Weasel ở giây 21 từ 17,34 xuống 10,88 ms. Không dùng ba cửa sổ này để kết luận cho toàn bộ tập. Lệnh chấm trả mã 1 khi thiếu dữ liệu hoặc không qua ngưỡng.
+
+## Khi phiên đo ngừng trả dữ liệu
+
+Đo lại trọn bộ kiểm tra chéo, thay đổi duy nhất ở đường trả mẫu là gói các mảng số thành một chuỗi JSON qua JSHandle. [Lượt thứ hai](verification/seek/repeat.jsonl) vẫn FAIL. Mountain Emperor tại giây 0 không có kết quả cho nhánh thường. Frozen Star tại giây 21 có một cửa sổ WAV tương quan thấp. Ghép được 14/18 cặp, trong đó tám cặp sau tua có trung vị 35,60 → 13,055 ms. Holiday Weasel có hai lần lùi 4,82 và 2,35 ms. Không ghép dữ liệu từ lượt này để bù phần thiếu ở lần trước.
+
+Luồng Python khi bị treo vẫn đọc đầu thu và chờ Playwright. Chưa có bằng chứng kết luận lỗi ở codec. Từ `9fe4bc1`, phép đo truyền một chuỗi JSON số qua sự kiện console trong trang đo riêng. Giữ chu kỳ 10 ms, chờ phát 6 giây, lấy mẫu 2,2 giây, thời hạn 9 giây phía điều khiển và 45 giây cho toàn tiến trình. Trên trang thử cố ý ngừng hẹn giờ 2.200 ms, bộ điều khiển đã thoát bằng TimeoutError và ngừng đọc. Lần kế tiếp thu được 220 mẫu. Có thể chấm riêng từng lượt bằng cách truyền `development`, `transfer` hoặc `repeat` cho script chấm. Không có tham số sẽ chấm tất cả.

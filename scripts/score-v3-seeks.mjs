@@ -7,6 +7,7 @@ const plan = {
   development: { volatile: [20, 0, 80], galaxy: [200, 0, 216] },
   transfer: { 'holiday-weasel': [0, 21], 'mountain-emperor': [0, 21], 'frozen-star': [0, 21] },
 };
+plan.repeat = plan.transfer;
 const directory = new URL('../benchmarks/v3-consistency/verification/seek/', import.meta.url);
 const median = list => {
   const a = list.map(Math.abs).sort((a, b) => a - b);
@@ -18,7 +19,10 @@ function describe(pairs) {
   return { matched: pairs.length, before, after, gain: pairs.length ? +(before - after).toFixed(3) : null };
 }
 
+const selection = process.argv.slice(2);
+for (const key of selection) assert(Object.hasOwn(plan, key), 'Unknown series ' + key);
 for (const [set, tracks] of Object.entries(plan)) {
+  if (selection.length && !selection.includes(set)) continue;
   const rows = readFileSync(new URL(set + '.jsonl', directory), 'utf8').trim().split(/\r?\n/).map(s => JSON.parse(s));
   const seeks = [];
   let failures = 0, total = 0, pass = true;
@@ -29,7 +33,9 @@ for (const [set, tracks] of Object.entries(plan)) {
       const wave = pair.find(r => r.enabled === 'pcm-control');
       assert(pair.length === 2 && native && wave, 'Expected two distinct playback arms');
       for (const row of pair) {
-        if (row.error || row.exitCode) failures++;
+        if (row.error || row.exitCode || row.samples?.some(s => !(s.correlation >= .95) ||
+          !Number.isFinite(s.v3MinusSignalMs) || Math.abs(s.v3MinusSignalMs) > 100 ||
+          !Number.isFinite(s.clockMinusSignalMs) || Math.abs(s.clockMinusSignalMs) > 100)) failures++;
         if (row.error) continue;
         assert(row.gapless && row.samples.length === 3);
         assert(Math.abs(row.duration - row.expected) <= .003);
@@ -57,7 +63,7 @@ for (const [set, tracks] of Object.entries(plan)) {
   assert.equal(rows.length, 2 * Object.values(tracks).flat().length);
   const afterSeek = describe(seeks);
   pass &&= afterSeek.gain >= 10;
-  console.log(JSON.stringify({ set, total, failures, afterSeek, pass }));
+  console.log(JSON.stringify({ set, total, failures, afterSeek, pairGate: pass, pass: pass && !failures }));
   // The comparison threshold and the original per-run checks are separate.
   if (!pass || failures) process.exitCode = 1;
 }
