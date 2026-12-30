@@ -2183,6 +2183,8 @@ function finishGame(failed=false){
     advanceAutoplay(Infinity);
     game.silentSpectator=false;
   }
+  // A practice boundary or media end may precede the next animation frame.
+  if(!failed&&manualV3Holds()&&game.activeHolds.size)updateActiveHolds(Math.min(songMs(),practiceBounds().end));
   game.finished=true;game.failed=failed;if(!game.autoplay)savePrevPlay();if(game.hudAnimRaf){cancelAnimationFrame(game.hudAnimRaf);game.hudAnimRaf=0;}
   for(const hold of [...game.activeHolds.values()])breakHold(hold.note.id);
   const range=practiceBounds();
@@ -2294,9 +2296,15 @@ function prepareLanePress(position,event){
   const note=findNearestNote(null,now,220,position);
   return { lane:note?.lane??wardenInputLane(position,now), note, now, position };
 }
-function completeHold(noteId,recordedJudgement){
+function completeHold(noteId,recordedJudgement,heldUntil){
   if(!game)return;const hold=game.activeHolds.get(noteId);if(!hold)return;game.activeHolds.delete(noteId);game.tailJudged.add(noteId);
-  const actualTail=Number.isFinite(hold.releasedAt)?hold.releasedAt:songMs(),tailDelta=actualTail-hold.note.endTimeMs,judgement=recordedJudgement??judgeDelta(tailDelta);
+  const observed=Number.isFinite(hold.releasedAt)?hold.releasedAt:heldUntil??songMs();
+  // Crossing a tail while held completes it on the song clock, even when
+  // the next frame or keyup arrives late. Never credit time before a regrab.
+  const actualTail=manualV3Holds()
+    ? Math.min(observed,Math.max(hold.note.endTimeMs,hold.heldSince??hold.startedAt))
+    : observed;
+  const tailDelta=actualTail-hold.note.endTimeMs,judgement=recordedJudgement??judgeDelta(tailDelta);
   game.counts[judgement]=(game.counts[judgement]||0)+1;applyHealth(judgement);if(judgement==='miss'||judgement==='bad')game.combo=0;else{game.combo++;game.maxCombo=Math.max(game.maxCombo,game.combo);}
   recordPerformanceEvent(hold.note,'hold-tail',judgement,tailDelta,actualTail,hold.note.endTimeMs);game.holdsCompleted=(game.holdsCompleted||0)+1;if(game.silentSpectator)return;scoreGameNow();game.flash={lane:hold.lane,judgement,at:performance.now()};playHitSound(judgement,hold.lane);onJudge(judgement,tailDelta);updateGameHud(judgement);
 }
@@ -2312,6 +2320,36 @@ function releaseHoldsForLane(lane,event){
     if(hold.awaitingRegrab)continue;
     if(now>=hold.note.endTimeMs-HOLD_TAIL_LENIENCY_MS){hold.releasedAt=now;completeHold(hold.note.id);}
     else hold.releasedAt=now;
+  }
+}
+function manualV3Holds(){
+  return !game.autoplay&&game.chart.generator?.engine==='rf-v3';
+}
+function updateActiveHolds(current){
+  const v3=manualV3Holds();
+  for(const hold of game.activeHolds.values()){
+    const heldNow=isLaneHeld(hold.lane);
+    const released=v3&&Number.isFinite(hold.releasedAt);
+    const releaseGap=current-(released?hold.releasedAt:hold.lastHeldAt??hold.startedAt??current);
+    if(hold.awaitingRegrab){
+      if(heldNow){
+        hold.awaitingRegrab=false;
+        if(v3)hold.heldSince=current;
+      }
+      else {
+        if(releaseGap>HOLD_RELEASE_GRACE_MS)breakHold(hold.note.id);
+        continue;
+      }
+    }
+    if(heldNow&&released){
+      if(releaseGap>HOLD_RELEASE_GRACE_MS){breakHold(hold.note.id);continue;}
+      hold.heldSince=current;
+    }
+    if(heldNow){hold.lastHeldAt=current;hold.releasedAt=null;}
+    if(current>=hold.note.endTimeMs-(v3?0:20)){
+      if(heldNow||releaseGap<=HOLD_TAIL_LENIENCY_MS)completeHold(hold.note.id,undefined,v3?current:undefined);
+      else breakHold(hold.note.id);
+    }else if(!heldNow&&releaseGap>HOLD_RELEASE_GRACE_MS){breakHold(hold.note.id);}
   }
 }
 function advanceAutoplay(time){
@@ -2683,23 +2721,7 @@ function mountGame(){
       }
     }
     ctx.globalAlpha=1;
-    // Keep active hold progress in sync with audio rather than animation-frame time.
-    if(judging&&!game.autoplay)for(const hold of game.activeHolds.values()){
-      const heldNow=isLaneHeld(hold.lane);
-      const releaseGap=current-(hold.lastHeldAt??hold.startedAt??current);
-      if(hold.awaitingRegrab){
-        if(heldNow)hold.awaitingRegrab=false;
-        else {
-          if(releaseGap>HOLD_RELEASE_GRACE_MS)breakHold(hold.note.id);
-          continue;
-        }
-      }
-      if(heldNow){hold.lastHeldAt=current;hold.releasedAt=null;}
-      if(current>=hold.note.endTimeMs-20){
-        if(heldNow||releaseGap<=HOLD_TAIL_LENIENCY_MS)completeHold(hold.note.id);
-        else breakHold(hold.note.id);
-      }else if(!heldNow&&releaseGap>HOLD_RELEASE_GRACE_MS){breakHold(hold.note.id);}
-    }
+    if(judging&&!game.autoplay)updateActiveHolds(current);
 
     const recR=Math.min(Math.max(8,S.receptorSize/100*h)*clamp(Number(S.receptorScale)||1,.5,2),w/3.1,sp*1.3)/2;
     for(let lane=0;lane<4;lane++){
@@ -3222,12 +3244,19 @@ function onGlobalKeyDown(event){if(state.captureKey!==undefined&&state.captureKe
 function pressGameLane({lane,note,now,position}){
   if(!game||game.finished||state.paused||lead.on||audio.paused||state.autoplayBlocked)return;
   for(const hold of game.activeHolds.values()){
-    if(hold.lane===lane&&hold.awaitingRegrab&&now-hold.lastHeldAt<=HOLD_RELEASE_GRACE_MS){
-      hold.awaitingRegrab=false;
-      hold.lastHeldAt=now;
-      hold.releasedAt=null;
-      return;
+    if(hold.lane!==lane)continue;
+    const v3=manualV3Holds();
+    const liftedAt=hold.awaitingRegrab?hold.lastHeldAt:v3?hold.releasedAt:null;
+    if(!Number.isFinite(liftedAt))continue;
+    if(now-liftedAt>HOLD_RELEASE_GRACE_MS){
+      if(v3)breakHold(hold.note.id);
+      continue;
     }
+    if(v3)hold.heldSince=now;
+    hold.awaitingRegrab=false;
+    hold.lastHeldAt=now;
+    hold.releasedAt=null;
+    return;
   }
   recordGamePress(lane);
   if(note){
