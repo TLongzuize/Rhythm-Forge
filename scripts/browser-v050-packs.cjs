@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict');
 const http = require('node:http');
 const { createReadStream } = require('node:fs');
-const { mkdir, readFile, stat, writeFile } = require('node:fs/promises');
+const { mkdir, mkdtemp, readFile, stat, writeFile } = require('node:fs/promises');
 const { extname, resolve, sep } = require('node:path');
 const { pathToFileURL } = require('node:url');
 const playwright = require('playwright-core');
@@ -90,7 +90,7 @@ async function checkBounds(page, label) {
   assert.ok(sizes.left >= -1 && sizes.right <= sizes.width + 1 && sizes.content <= sizes.client + 1, label + ': ' + JSON.stringify(sizes));
 }
 
-async function variants() {
+async function variants(directory) {
   const { inspectPack, writePackArchive, slicePackAsset, packDigest } = await import('../src/packs/format.js');
   const original = new Blob([await readFile(sample)]), template = await inspectPack(original);
   async function variant(label, changes, changeNotes = false) {
@@ -104,7 +104,7 @@ async function variants() {
       blobs[i]=new Blob([JSON.stringify(chart)]);
       manifest.assets[i]={path:entries[i].path,size:blobs[i].size,sha256:await packDigest(blobs[i])};
     }
-    const path=resolve(evidence,label+'.rfpack');
+    const path=resolve(directory,label+'.rfpack');
     await writeFile(path,new Uint8Array(await writePackArchive(manifest,blobs).arrayBuffer()));
     return path;
   }
@@ -280,7 +280,7 @@ async function testRecovery(browser, url, fixtures) {
   } finally{await context.close();}
 }
 
-async function testChunkRanges(browser, url) {
+async function testChunkRanges(browser, url, directory) {
   const { inspectPack, packDigest, slicePackAsset, writePackArchive } = await import('../src/packs/format.js');
   const sampleBytes = await readFile(sample);
   const original = new Blob([sampleBytes]);
@@ -299,7 +299,7 @@ async function testChunkRanges(browser, url) {
   indexed.sha256 = await packDigest(recording);
   const archive = writePackArchive(manifest, manifest.assets.map(asset => asset.path === song.audio ?
     recording : slicePackAsset(original, entries[asset.path])));
-  const name=resolve(evidence,'test-multichunk.rfpack');
+  const name=resolve(directory,'test-multichunk.rfpack');
   await writeFile(name,new Uint8Array(await archive.arrayBuffer()));
   const context=await browser.newContext({reducedMotion:'reduce',acceptDownloads:true});
   const page=await context.newPage();
@@ -813,7 +813,10 @@ async function testExistingScreens(browser, url) {
 module.exports = { serving, packs, install, openScreen, sample };
 if (require.main === module) (async()=>{
   await mkdir(evidence,{recursive:true});
-  const fixtures=await variants();
+  // Concurrent browsers may share the screenshot directory. Rewriting even
+  // identical bytes invalidates a File already selected by another process.
+  const directory=await mkdtemp(resolve(evidence,'pack-fixtures-'));
+  const fixtures=await variants(directory);
   const server=await serving();
   let failed=false;
   try{
@@ -835,7 +838,7 @@ if (require.main === module) (async()=>{
           catch(error){failed=true;console.error('FAIL screen sweep',error);}
         }
         if(engine==='webkit'&&process.env.RF_QA_MULTICHUNK==='1'){
-          try{await testChunkRanges(browser,server.base);}
+          try{await testChunkRanges(browser,server.base,directory);}
           catch(error){failed=true;console.error('FAIL WebKit range reads',error);}
         }
         if(engine==='chromium'&&process.env.RF_QA_PRACTICE==='1'){
