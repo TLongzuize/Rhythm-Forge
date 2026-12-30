@@ -1,0 +1,217 @@
+{
+  "node": "v22.24.0",
+  "source": "fixture",
+  "pcm": "c7c78b6a4de4bf6f17bada53a8aaeda750b893a9609a121234fae685662765b9",
+  "settings": {
+    "seed": 1337,
+    "densityScale": 1,
+    "mode": "balanced",
+    "minConfidence": 0.1
+  },
+  "fingerprints": {
+    "clarity-2": "a6d38317af7cabfce046d29fd62634e483505029a44d883c8150a0a5c10deeed",
+    "clarity-3": "a6d38317af7cabfce046d29fd62634e483505029a44d883c8150a0a5c10deeed"
+  },
+  "rows": [
+    {
+      "i": 0,
+      "compositionRevision": "clarity-2",
+      "ms": 22.897
+    },
+    {
+      "i": 0,
+      "compositionRevision": "clarity-3",
+      "ms": 16.664
+    },
+    {
+      "i": 1,
+      "compositionRevision": "clarity-3",
+      "ms": 14.591
+    },
+    {
+      "i": 1,
+      "compositionRevision": "clarity-2",
+      "ms": 17.5
+    },
+    {
+      "i": 2,
+      "compositionRevision": "clarity-2",
+      "ms": 15.977
+    },
+    {
+      "i": 2,
+      "compositionRevision": "clarity-3",
+      "ms": 21.889
+    },
+    {
+      "i": 3,
+      "compositionRevision": "clarity-3",
+      "ms": 16.959
+    },
+    {
+      "i": 3,
+      "compositionRevision": "clarity-2",
+      "ms": 15.226
+    },
+    {
+      "i": 4,
+      "compositionRevision": "clarity-2",
+      "ms": 16.846
+    },
+    {
+      "i": 4,
+      "compositionRevision": "clarity-3",
+      "ms": 34.806
+    },
+    {
+      "i": 5,
+      "compositionRevision": "clarity-3",
+      "ms": 15.866
+    },
+    {
+      "i": 5,
+      "compositionRevision": "clarity-2",
+      "ms": 22.945
+    },
+    {
+      "i": 6,
+      "compositionRevision": "clarity-2",
+      "ms": 17.266
+    },
+    {
+      "i": 6,
+      "compositionRevision": "clarity-3",
+      "ms": 33.46
+    },
+    {
+      "i": 7,
+      "compositionRevision": "clarity-3",
+      "ms": 24.017
+    },
+    {
+      "i": 7,
+      "compositionRevision": "clarity-2",
+      "ms": 31.533
+    },
+    {
+      "i": 8,
+      "compositionRevision": "clarity-2",
+      "ms": 26.961
+    },
+    {
+      "i": 8,
+      "compositionRevision": "clarity-3",
+      "ms": 92.326
+    },
+    {
+      "i": 9,
+      "compositionRevision": "clarity-3",
+      "ms": 25.622
+    },
+    {
+      "i": 9,
+      "compositionRevision": "clarity-2",
+      "ms": 29.517
+    },
+    {
+      "i": 10,
+      "compositionRevision": "clarity-2",
+      "ms": 26.717
+    },
+    {
+      "i": 10,
+      "compositionRevision": "clarity-3",
+      "ms": 36.979
+    },
+    {
+      "i": 11,
+      "compositionRevision": "clarity-3",
+      "ms": 14.416
+    },
+    {
+      "i": 11,
+      "compositionRevision": "clarity-2",
+      "ms": 17.107
+    },
+    {
+      "i": 12,
+      "compositionRevision": "clarity-2",
+      "ms": 17.007
+    },
+    {
+      "i": 12,
+      "compositionRevision": "clarity-3",
+      "ms": 20.255
+    },
+    {
+      "i": 13,
+      "compositionRevision": "clarity-3",
+      "ms": 26.833
+    },
+    {
+      "i": 13,
+      "compositionRevision": "clarity-2",
+      "ms": 19.568
+    },
+    {
+      "i": 14,
+      "compositionRevision": "clarity-2",
+      "ms": 15.631
+    },
+    {
+      "i": 14,
+      "compositionRevision": "clarity-3",
+      "ms": 12.104
+    },
+    {
+      "i": 15,
+      "compositionRevision": "clarity-3",
+      "ms": 10.264
+    },
+    {
+      "i": 15,
+      "compositionRevision": "clarity-2",
+      "ms": 13.63
+    },
+    {
+      "i": 16,
+      "compositionRevision": "clarity-2",
+      "ms": 19.94
+    },
+    {
+      "i": 16,
+      "compositionRevision": "clarity-3",
+      "ms": 9.83
+    },
+    {
+      "i": 17,
+      "compositionRevision": "clarity-3",
+      "ms": 17.996
+    },
+    {
+      "i": 17,
+      "compositionRevision": "clarity-2",
+      "ms": 9.298
+    },
+    {
+      "i": 18,
+      "compositionRevision": "clarity-2",
+      "ms": 9.352
+    },
+    {
+      "i": 18,
+      "compositionRevision": "clarity-3",
+      "ms": 9.314
+    },
+    {
+      "i": 19,
+      "compositionRevision": "clarity-3",
+      "ms": 9.714
+    },
+    {
+      "i": 19,
+      "compositionRevision": "clarity-2",
+      "ms": 13.781
+    }
+  ]
+}

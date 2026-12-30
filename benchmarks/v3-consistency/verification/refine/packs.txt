@@ -1,0 +1,9 @@
+FAIL webkit full page.goto: Timeout 9000ms exceeded.
+Call log:
+  - navigating to "file://<build>/artifacts/v0.5.0/Rhythm-Forge-v0.5.0-FORGE-UNIVERSE-Full.html", waiting until "domcontentloaded"
+
+    at enter (scripts/browser-v050-packs.cjs:66:14)
+    at testInteractions (scripts/browser-v050-packs.cjs:136:11)
+    at async scripts/browser-v050-packs.cjs:829:15 {
+  name: 'TimeoutError'
+}

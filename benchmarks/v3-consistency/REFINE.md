@@ -42,3 +42,42 @@ Giữ **Experimental**, V2 mặc định. PASS 30 bài. So với clarity-2, dị
 Ở FFmpeg, Galaxy 200–220 giây vẫn đạt 137/137 cả hai mức, mất một khớp mạng ±10 ms mỗi mức trong chính đoạn này. Volatile 20–44 giây vẫn 52/55 Hard và 53/55 Expert. Không thể suy từ điểm toàn bài rằng đã khắc phục trải nghiệm chủ dự án phản ánh. Không tự cộng điểm giữa hai bộ dò, hai độ khó hoặc hai backend.
 
 **FAIL trên sáu bài dự trữ cũ** theo yêu cầu tăng ròng. Dịch 150 lần, mốc chung giữ 4.940/5.202. Khớp ±10 ms tăng 10 theo phổ và 25 theo mạng, ±25 ms tăng 2 theo phổ nhưng mạng giữ 5.222. Lỗi về độ tin cậy của nốt bổ sung trong SHORT.md vẫn còn. Dữ liệu của lần thử đầu có tiền tố `pilot-` trong thư mục [verification/refine](verification/refine).
+
+## Đối chứng ngoài bộ đo
+
+Engine chạy ở `77169a742fde3e447acd49ea224bda7711a8072b`, trước sửa là `e171288a7cad362f271be5c13a661eac1a4da933`. [Kết quả fixture](verification/refine/fixtures.json) giữ 388/388 mốc ở V3 và 239/388 ở V2. Các mốc này thuộc Signal Shift và Neon Circuit. Không dùng chúng để suy ra tỉ lệ bắt nhạc thật.
+
+Chạy lại [136 hàng có nhãn](verification/refine/labels.csv) theo SHORT.md, so với [lần trước](verification/short/labels.csv). Tổng khớp của V3 Hard và Expert giữ 3.300. Có 11 hàng đổi số liệu. Sai số trung vị trên đoạn piano validation Hard tăng từ 7,42 lên 7,96 ms, còn distguit1 Hard giảm từ 3,91 xuống 3,27 ms. Đây là đối chiếu thời điểm, chưa đánh giá cảm giác chơi.
+
+[PCM lưu từ Chromium, Firefox và WebKit](verification/refine/captures.jsonl) cho cùng số khớp trên từng đoạn. Đều chạy lại V3 cũ và mới, không chạy bộ giải mã ở phép thử này. Số mốc chung và số ghép ±25 ms giữ nguyên. Bảng ghi thống kê mạng của bản mới. Số trong ngoặc là chênh lệch so với clarity-2.
+
+| Bài và đoạn | Mức | Mốc chung | Mạng ±10 ms | Trung vị / p95 mạng (ms) |
+|---|---|---:|---:|---:|
+| Volatile 20–44 s | Hard | 53/55 | 46 (+1) | 5 / 19 |
+| Volatile 20–44 s | Expert | 53/55 | 46 (+1) | 6 / 19 |
+| Galaxy 200–220 s | Hard | 137/137 | 130 (−1) | 6 / 12 |
+| Galaxy 200–220 s | Expert | 137/137 | 131 (0) | 6 / 12 |
+
+### Tiếng còn thiếu
+
+Ở Volatile trên FFmpeg, hai mốc 30,379 và 43,208 s có sự kiện nền gần đó nhưng không có đỉnh đủ rõ ở cả hai đường phổ. Mốc 42,439 s trên Hard lại cách nốt đã chọn khoảng 70 ms, dưới giới hạn 80 ms. Không hạ giới hạn để nhét thêm nốt. Trên sáu bài nghiên cứu, 690 ứng viên nền chia đôi khoảng trống với chênh lệch hai bên tối đa 16 ms, nhưng chỉ 18 gần cả hai mốc trong ±25 ms, 594 xa cả hai hơn 40 ms. Số liệu thăm dò này chỉ đếm độ gần, chưa trừ tranh chấp ghép. Loại cách tự lấp theo nhịp đều. Khi thử hướng khác, kiểm tra cả mốc đã có và nốt phát sinh không được ủng hộ, kể cả khi tổng số khớp tăng.
+
+## Tích hợp trên Cloud Linux
+
+Bản chạy 77169a7. PASS `npm run typecheck`, `npm test` (365/365), `npm run release:local` và `python3 scripts/verify-release-artifact.py "$ZIP" --web dist`. [Mã băm gói thử nghiệm](verification/refine/build.json) gồm Web, Full, Lite và First Signal trong gói chứa SDK. Giữ metadata v0.5.0, chưa phát hành v0.6.0.
+
+- PASS [Chromium Web](verification/refine/chromium-web.txt), [Firefox Lite](verification/refine/firefox-lite.txt) và [WebKit Full](verification/refine/webkit-full.txt) với `scripts/browser-v3-acceptance.cjs` và Playwright 1.57.0. Bao gồm tập tin hỏng, âm thanh im lặng, chuyển nguồn yếu, bốn độ khó, mật độ, báo tiến độ, hủy ở 78%, lưu, mở lại, chơi tự động bằng phím và đối chiếu replay ở đoạn nghỉ đầu. Hoàn thành một lượt lần lượt mất 4.768, 1.616 và 2.545 ms. Chromium Web chạy tiếp 10 và 100 lần trong 17.840 và 89.536 ms, nốt không đổi. Các lượt có mức tải Cloud khác nhau.
+- PASS [Firefox A/B Volatile Hard](verification/refine/ui.txt) trên bản Lite gắn bảng thử, cùng offset 0, 1×, 20–44 giây. Giữ 144/946 phím trong đoạn V3, xác nhận đoạn luyện dùng WAV và xuất được kết quả. Máy tự bấm, không có đánh giá của con người.
+- FAIL riêng [Full WebKit với bộ pack](verification/refine/packs.txt), `RF_QA_EDITION=full node scripts/browser-v050-packs.cjs webkit`. Hết 9 giây chờ DOMContentLoaded, trước khi vào Generator. Xem [phép đo tài nguyên nhúng](CLARITY.md). Giữ nguyên thời hạn. Chưa có dữ liệu tương đương trên Safari máy thật.
+- NOT RUN sáu kết hợp trình duyệt và bản phân phối còn lại ở revision này, máy thật MacBook và Redmi. Không dùng bài chơi cũ để chứng nhận bản vừa sửa.
+
+### Đo chi phí riêng của bước tạo chart
+
+Dùng `node scripts/benchmark-v3-acceptance.mjs "$OUT"`, sau đó `node scripts/benchmark-v3-refine-cost.mjs "$OUT" fixture` và thay `fixture` bằng `volatile-reaction`. Node 22 dùng lại cùng phân tích, đảo thứ tự cũ và mới sau bốn cặp chạy làm nóng, kiểm tra hash mỗi lần. Mỗi lượt sinh đủ bốn mức, không đo mở worker, đọc MP3, lưu, render hoặc độ trễ tín hiệu ra loa.
+
+| 20 cặp, trung vị / p95 (ms) | clarity-2 | clarity-3 |
+|---|---:|---:|
+| [Signal Shift](verification/refine/warm-fixture.json), nốt giống nhau | 17,19 / 29,52 | 17,48 / 36,98 |
+| [Volatile Reaction](verification/refine/warm-volatile-reaction.json), nốt khác nhau | 112,44 / 236,10 | 113,35 / 192,01 |
+
+Trung vị chênh lệch theo cặp ở Volatile là +0,39 ms. Các lượt này không cho thấy bước sửa nốt làm chậm đáng kể khi thuật toán chạy riêng. Chưa tách hết chi phí của UI và tải máy ảo, không thể quy toàn bộ thời gian batch cho riêng một nguyên nhân.
