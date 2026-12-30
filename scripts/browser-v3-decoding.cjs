@@ -275,11 +275,37 @@ async function run() {
     }
     const playback = await page.evaluate(async () => {
       const a = document.querySelector('#global-audio');
-      const file = await fetch(a.currentSrc).then((r) => r.blob());
+      // Re-materializing this URL as another Blob can fail on Chromium
+      // with large WAVs even when playback and raw reads succeed. Consume
+      // every byte once and verify the PCM header without duplicating it.
+      const response = await fetch(a.currentSrc);
+      if (!response.ok) throw Error('Failed to read playback media ' + response.status);
+      const reader = response.body.getReader();
+      const header = new Uint8Array(44);
+      let bytes = 0;
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        if (bytes < header.length) header.set(value.subarray(0, header.length - bytes), bytes);
+        bytes += value.byteLength;
+      }
+      const mediaType = response.headers.get('content-type')?.split(';')[0];
+      const length = response.headers.get('content-length');
+      if (length !== null && bytes !== Number(length)) throw Error('Incomplete playback media');
+      if (mediaType === 'audio/wav') {
+        const h = new DataView(header.buffer);
+        if (
+          h.getUint32(0) !== 0x52494646 ||
+          h.getUint32(8) !== 0x57415645 ||
+          h.getUint32(36) !== 0x64617461 ||
+          h.getUint32(4, true) + 8 !== bytes ||
+          h.getUint32(40, true) + 44 !== bytes
+        ) throw Error('Invalid playback WAV header or length');
+      }
       return {
         duration: a.duration,
-        mediaType: file.type,
-        bytes: file.size,
+        mediaType,
+        bytes,
         originalSize: window.testInput.size
       };
     });

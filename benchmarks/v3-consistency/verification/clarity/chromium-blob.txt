@@ -1,0 +1,22 @@
+CHECK response blob 200 35897444 0.016714
+CHECK failed TypeError Failed to fetch TypeError: Failed to fetch
+fetch { errorText: 'net::ERR_ABORTED' }
+CHECK response arrayBuffer 200 35897444 0.111056
+CHECK body 35897444
+CHECK response range 206 44 0.497667
+CHECK body 44
+CHECK response blob 200 8820044 0.004354
+CHECK body 8820044
+CHECK response arrayBuffer 200 8820044 0.015073
+CHECK body 8820044
+CHECK response range 206 44 0.166634
+CHECK body 44
+media { errorText: 'net::ERR_ABORTED' }
+CHECK response blob 200 35897444 0.006202
+CHECK failed TypeError Failed to fetch TypeError: Failed to fetch
+fetch { errorText: 'net::ERR_ABORTED' }
+CHECK response arrayBuffer 200 35897444 0.058446
+CHECK body 35897444
+media { errorText: 'net::ERR_ABORTED' }
+CHECK response range 206 44 0.474181
+CHECK body 44
