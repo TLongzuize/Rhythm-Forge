@@ -10,6 +10,8 @@ Mục tiêu duy nhất của v0.6.0 là tạo chart hay, đúng nhạc và đán
 
 [Kết quả f805587](CLARITY.md#kết-quả-tích-hợp-f805587) gồm 347/347 unit test và đủ Web, Full, Lite trên Chromium, Firefox, WebKit cho luồng V3. Bộ pack trên Full WebKit vẫn lỗi riêng. Muốn xem số liệu không cần chạy game, dùng `node scripts/report-v3-clarity.mjs /tmp/v3.html`. File đích phải mới. Bảng A/B ghép từ Lite chạy cả ba cặp Volatile Hard, Galaxy Hard và Expert bằng trình duyệt tự động.
 
+[Đo tín hiệu mới](CLARITY.md#đo-tín-hiệu-phát-của-f805587) không qua đủ 54 cửa sổ ở hai lượt. Đọc cả hai bằng `node scripts/score-v3-media.mjs benchmarks/v3-consistency/verification/sync/f805587` và cùng lệnh đổi đuôi thành `f805587-solo`. Lệnh trả mã 1 có chủ ý khi thiếu dữ liệu. Nếu Firefox treo, xem [cách tách lần tua](CLARITY.md#trường-hợp-firefox-cần-tách-riêng). Trên đầu thu ảo Linux, khi đã tách lần tua, đồng hồ V3 chậm trung vị 38,57 ms ở Galaxy và 40,14 ms ở Volatile. Thử WAV 44.100 Hz làm đối chứng trước khi kết luận.
+
 **Ưu tiên** kiểm tra độ lệch còn lại của đồng hồ chấm nốt trên Firefox và khi chơi trên máy thật. Bắt đầu bằng dữ liệu đã lưu, rồi dùng Volatile Reaction có sẵn trong Git. Xem mục 3. Đừng bù offset toàn cục, đổi ngưỡng hay sửa V1/V2 để cải thiện điểm V3. Không làm V4, editor, trình tạo pack, campaign. Không đụng repo phân phối Lite. Không tự push, tạo PR, merge, tag, deploy hay publish khi chưa được chủ dự án cho phép cụ thể. Không tải nhạc để thay thế bản thu riêng.
 
 ### Lời nhắn có thể dán vào phiên AI mới
