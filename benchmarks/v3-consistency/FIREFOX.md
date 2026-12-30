@@ -13,3 +13,10 @@ export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 python3 scripts/measure-v3-media.py firefox public/winter/volatile-reaction.mp3 20 0 80 --gapless --game-clock --isolate-seeks --trace --production-only
 python3 scripts/measure-v3-media.py firefox public/winter/volatile-reaction.mp3 20 0 80 --gapless --game-clock --isolate-seeks --trace --pcm-only 44100
 ```
+
+## Lượt đo đầu tiên
+
+Tại `f3e6baf`, chạy lại phép tính bằng `node scripts/score-v3-seeks.mjs`. Số liệu từng cửa sổ trong [nhóm phát triển](verification/seek/development.jsonl) và [kiểm tra chéo](verification/seek/transfer.jsonl). Dòng có enabled bằng true dùng đường phát game, pcm-control là đối chứng. Mỗi ca FF chạy riêng, không chép nhạc hay URL vào tệp. Cùng một bài và mốc được phát hai lần, không phải hai đồng hồ trên một lần phát.
+
+- PASS hai bài phát triển, ghép đủ 18/18 cửa sổ. Sau khi tua, 12 cặp có trung vị sai số tuyệt đối từ 39,265 xuống 13,99 ms. Khi mở từ đầu, Galaxy từ 10,77 lên 13,45 ms, Volatile từ 15,96 xuống 15,34 ms. Chưa có lý do chuyển mọi lượt phát thành WAV.
+- FAIL kiểm tra chéo, chỉ ghép 9/18. Ba lệnh chạm giới hạn 45 giây, luồng điều khiển không trả kết quả. Holiday Weasel ở giây 21 từ 17,34 xuống 10,88 ms. Không dùng ba cửa sổ này để kết luận cho toàn bộ tập. Lệnh chấm trả mã 1 khi thiếu dữ liệu hoặc không qua ngưỡng.

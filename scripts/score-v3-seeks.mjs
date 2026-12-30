@@ -1,0 +1,63 @@
+// Numeric loopback observations only. See benchmarks/v3-consistency/FIREFOX.md.
+// Keep each seek separate, match only the same measurement windows.
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const plan = {
+  development: { volatile: [20, 0, 80], galaxy: [200, 0, 216] },
+  transfer: { 'holiday-weasel': [0, 21], 'mountain-emperor': [0, 21], 'frozen-star': [0, 21] },
+};
+const directory = new URL('../benchmarks/v3-consistency/verification/seek/', import.meta.url);
+const median = list => {
+  const a = list.map(Math.abs).sort((a, b) => a - b);
+  return a.length ? +((a[(a.length - 1) >> 1] + a[a.length >> 1]) / 2).toFixed(3) : null;
+};
+function describe(pairs) {
+  const before = median(pairs.map(x => x[0]));
+  const after = median(pairs.map(x => x[1]));
+  return { matched: pairs.length, before, after, gain: pairs.length ? +(before - after).toFixed(3) : null };
+}
+
+for (const [set, tracks] of Object.entries(plan)) {
+  const rows = readFileSync(new URL(set + '.jsonl', directory), 'utf8').trim().split(/\r?\n/).map(s => JSON.parse(s));
+  const seeks = [];
+  let failures = 0, total = 0, pass = true;
+  for (const [track, points] of Object.entries(tracks)) {
+    for (const seek of points) {
+      const pair = rows.filter(r => r.track === track && r.seek === seek);
+      const native = pair.find(r => r.enabled === true);
+      const wave = pair.find(r => r.enabled === 'pcm-control');
+      assert(pair.length === 2 && native && wave, 'Expected two distinct playback arms');
+      for (const row of pair) {
+        if (row.error || row.exitCode) failures++;
+        if (row.error) continue;
+        assert(row.gapless && row.samples.length === 3);
+        assert(Math.abs(row.duration - row.expected) <= .003);
+        if (row === native) assert.equal(row.waveBytes, 0);
+        else {
+          assert(row.waveBytes > 44);
+          assert.equal(row.pcmRate, track === 'frozen-star' ? 48000 : 44100);
+        }
+      }
+      if (!native.error && !wave.error) assert.equal(native.expected, wave.expected);
+      const samples = [];
+      for (let k = 0; k < 3; k++) {
+        const window = pair.map(row => row.samples?.[k]);
+        if (window.every(s => s?.correlation >= .95 && Number.isFinite(s.v3MinusSignalMs))) {
+          samples.push([native.samples[k].v3MinusSignalMs, wave.samples[k].v3MinusSignalMs]);
+        }
+      }
+      total += samples.length;
+      if (seek > 0) seeks.push(...samples);
+      const result = describe(samples);
+      if (result.matched < 2 || result.gain < -5) pass = false;
+      console.log(JSON.stringify({ track, seek, ...result }));
+    }
+  }
+  assert.equal(rows.length, 2 * Object.values(tracks).flat().length);
+  const afterSeek = describe(seeks);
+  pass &&= afterSeek.gain >= 10;
+  console.log(JSON.stringify({ set, total, failures, afterSeek, pass }));
+  // The comparison threshold and the original per-run checks are separate.
+  if (!pass || failures) process.exitCode = 1;
+}
