@@ -160,7 +160,7 @@ def measure(ref, samples, chunks, log):
     return results
 
 
-def run(path, engine, points, pcm_control=False, gapless=False, game_clock=False, production_only=False, trace=False):
+def run(path, engine, points, pcm_control=False, gapless=False, game_clock=False, production_only=False, trace=False, pcm_rate=None):
     playback = Path('src/v3/playback.js').read_text().splitlines()
     assert playback[0].endswith("from './mp3.js';")
     source = Path('src/v3/mp3.js').read_text() + '\n'.join(playback[1:])
@@ -178,18 +178,22 @@ def run(path, engine, points, pcm_control=False, gapless=False, game_clock=False
                 # Isolate seek behavior from the live MP3 demuxer. This extra
                 # diagnostic does not replace either production condition.
                 arms = (False, True, 'pcm-control') if pcm_control else (False, True)
-                for enabled in ((True,) if production_only else arms):
+                if pcm_rate:
+                    arms = ('pcm-control',)
+                elif production_only:
+                    arms = (True,)
+                for enabled in arms:
                     page = browser.new_page()
                     page.set_content('<input type="file">')
                     page.locator('input').set_input_files(path)
                     try:
-                        result = page.evaluate("""async ({enabled,seek,source,gapless})=>{
+                        result = page.evaluate("""async ({enabled,seek,source,gapless,rate})=>{
                         const url=URL.createObjectURL(new Blob([source],{type:'text/javascript'}));
                         const {reader,playbackCorrection,playbackWave,installPlaybackWave,
                             inspectV3Mp3,mp3Window,V3_MP3_CLOCK}=await import(url);
                         const input=document.querySelector('input').files[0];
                         const file=new Blob([await input.arrayBuffer()],{type:'audio/mpeg'});
-                        const audio=await new OfflineAudioContext(1,1,22050).decodeAudioData(await file.arrayBuffer());
+                        const audio=await new OfflineAudioContext(1,1,rate).decodeAudioData(await file.arrayBuffer());
                         const meta=gapless && inspectV3Mp3(await file.arrayBuffer());
                         const region=gapless && mp3Window(meta,audio);
                         if(gapless && !region) throw Error('No verified MP3 window');
@@ -245,7 +249,9 @@ def run(path, engine, points, pcm_control=False, gapless=False, game_clock=False
                         if(Math.abs(seek-a.currentTime)>.25) throw Error('seek to wrong time');
                         return {enabled,seek,elapsedMs,attempts,waveBytes:wave?.size||0,duration:a.duration,
                             decoded:audio.duration, expected, gapless};
-                        }""", dict(enabled=enabled, seek=seek, source=source, gapless=gapless))
+                        }""", dict(enabled=enabled, seek=seek, source=source, gapless=gapless, rate=pcm_rate or 22050))
+                        if pcm_rate:
+                            result["pcmRate"] = pcm_rate
                         samples, chunks, log = record(page, env)
                         if len(log) < 2 or log[-1, 0] - log[0, 0] < 1300:
                             raise RuntimeError('Insufficient clock samples')
@@ -267,23 +273,25 @@ def run(path, engine, points, pcm_control=False, gapless=False, game_clock=False
 
 def isolated_seeks(args):
     # A browser or the driver transport itself can hang outside any JS timer.
-    # Isolate each production seek and bound the process group (GNU timeout).
+    # Bound each isolated seek and bound the process group (GNU timeout).
     # Never replace or retry an unsuccessful observation with a passing one.
     flags = [flag for flag, enabled in (('--gapless', args.gapless),
                                        ('--game-clock', args.game_clock),
                                        ('--trace', args.trace)) if enabled]
+    mode = ['--pcm-only', str(args.pcm_only)] if args.pcm_only else ['--production-only']
+    branch = 'pcm-control' if args.pcm_only else True
     failed = False
     for seek in args.seconds:
         probe = subprocess.run([
             'timeout', '--kill-after=3s', '45s', sys.executable, __file__,
-            args.engine, str(args.file), str(seek), '--production-only', *flags
+            args.engine, str(args.file), str(seek), *mode, *flags
         ], stdout=subprocess.PIPE, text=True)
         try:
             row = json.loads(probe.stdout)
-            if not isinstance(row, dict) or row.get('seek') != seek or row.get('enabled') is not True:
+            if not isinstance(row, dict) or row.get('seek') != seek or row.get('enabled') != branch:
                 raise ValueError
         except ValueError:
-            row = dict(enabled=True, seek=seek, error='Missing or invalid probe result')
+            row = dict(enabled=branch, seek=seek, error='Missing or invalid probe result')
         if probe.returncode:
             row['exitCode'] = probe.returncode
             # Code 1 with a valid row is also used for low correlation.
@@ -307,17 +315,19 @@ if __name__ == '__main__':
     arms.add_argument('--production-only', action='store_true', help='Only measure the production playback path')
     arms.add_argument('--pcm-control', action='store_true',
                       help='Also play the decoded 22050 Hz PCM as WAV for comparison')
+    arms.add_argument('--pcm-only', type=int, choices=(22050, 44100, 48000),
+                      help='Measure only a temporary WAV at the specified rate, bypassing the runtime choice')
     parser.add_argument('--gapless', action='store_true',
                         help='Use the verified MPEG clock for the V3 arm and PCM control')
     parser.add_argument('--isolate-seeks', action='store_true',
-                        help='Start a fresh browser and sink for each production seek, with a 45 s process limit')
+                        help='Start a fresh browser and sink for each single-arm seek, with a 45 s process limit')
     args = parser.parse_args()
     if args.isolate_seeks:
-        if not args.production_only:
-            parser.error('--isolate-seeks requires --production-only')
+        if not (args.production_only or args.pcm_only):
+            parser.error('--isolate-seeks requires --production-only or --pcm-only')
         raise SystemExit(isolated_seeks(args))
     rows = run(args.file, args.engine, args.seconds, args.pcm_control, args.gapless,
-               args.game_clock, args.production_only, args.trace)
+               args.game_clock, args.production_only, args.trace, args.pcm_only)
     if any(row['enabled'] and ('error' in row or abs(row['duration']-row['expected']) > (.003 if args.gapless else .15) or
            any(s['clockMinusSignalMs'] is None or abs(s['clockMinusSignalMs']) > 100 or
                (args.game_clock and (s.get('v3MinusSignalMs') is None or abs(s['v3MinusSignalMs']) > 100))
