@@ -269,3 +269,16 @@ do
 done
 node scripts/score-v3-media.mjs "$CHECK/run"
 ```
+
+### Trường hợp Firefox cần tách riêng
+
+Với Volatile, chạy lại cùng trình duyệt qua cả ba mốc có lần không nhận được kết quả từ mốc thứ hai. Giới hạn 9 giây ở cấp Playwright xử lý được hẹn giờ hỏng trong trang thử nhưng **không đủ khi chính lệnh điều khiển không trả về**. Chưa biết điểm treo chính xác. Khi điều tra, dùng thêm `--isolate-seeks` với `--production-only` trên Linux. Mỗi mốc có trình duyệt và PulseAudio riêng, giới hạn 45 giây ở cấp tiến trình bằng GNU timeout. Nếu tiến trình lỗi, có hàng lỗi và lệnh trả mã 1, vẫn đo tiếp mốc kế tiếp. Đã thử logic thu kết quả với mã 0, 1, 124, 137, đầu ra trống và sai mốc. Không thay số của lần lỗi bằng số đo bằng chế độ khác.
+
+```bash
+python3 scripts/measure-v3-media.py firefox public/winter/volatile-reaction.mp3 20 40 80 --gapless --production-only --game-clock --trace --isolate-seeks
+python3 scripts/measure-v3-media.py firefox public/winter/volatile-reaction.mp3 20 --gapless --game-clock --trace --pcm-control
+```
+
+- [Tách ba tiến trình](verification/sync/f805587-firefox-isolated-volatile.jsonl) PASS 9/9 cửa sổ. Game vẫn chậm 36,84–43,89 ms, trung vị 40,14 ms. Không thể giải thích hết độ lệch bằng một lượt treo.
+- [Đối chứng cùng mốc 20 giây](verification/sync/f805587-volatile-20-control.jsonl) FAIL lượt đầy đủ. Ba nhánh phát lần lượt. MP3 trực tiếp có trung vị −36,61 ms. Game cũng dùng MP3, có hai mẫu −40,52 và −44,72 ms, một mẫu tương quan 0,8413 kèm 19,32 ms toàn số 0. WAV tạo từ PCM 22.050 Hz có ba mẫu −11,36, −18,43 và −9,77 ms.
+- Số cũ cùng chiều khi đọc trực tiếp currentTime trên Firefox, trước nội suy. [Galaxy](verification/firefox-galaxy-1.jsonl) có trung vị −53,30 ms với nhánh game (7/9) và −28,14 ms với WAV (9/9). [Volatile](verification/firefox-volatile-1.jsonl) là −59,98 và −31,91 ms (đều 9/9). Không so trực tiếp các số này với songMs(). Mẫu còn ít, đường giải mã và tần số lấy mẫu thay đổi cùng lúc. Cần kiểm tra PCM 44.100 Hz ở cùng độ khó, trạng thái chưa tua và sau tua, trước khi thay chính sách phát. Không ép hạ chất lượng âm thanh hay cộng 40 ms cho Firefox.

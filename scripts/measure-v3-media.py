@@ -11,6 +11,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import threading
 import time
@@ -263,6 +264,35 @@ def run(path, engine, points, pcm_control=False, gapless=False, game_clock=False
     return rows
 
 
+def isolated_seeks(args):
+    # A browser or the driver transport itself can hang outside any JS timer.
+    # Isolate each production seek and bound the process group (GNU timeout).
+    # Never replace or retry an unsuccessful observation with a passing one.
+    flags = [flag for flag, enabled in (('--gapless', args.gapless),
+                                       ('--game-clock', args.game_clock),
+                                       ('--trace', args.trace)) if enabled]
+    failed = False
+    for seek in args.seconds:
+        probe = subprocess.run([
+            'timeout', '--kill-after=3s', '45s', sys.executable, __file__,
+            args.engine, str(args.file), str(seek), '--production-only', *flags
+        ], stdout=subprocess.PIPE, text=True)
+        try:
+            row = json.loads(probe.stdout)
+            if not isinstance(row, dict) or row.get('seek') != seek or row.get('enabled') is not True:
+                raise ValueError
+        except ValueError:
+            row = dict(enabled=True, seek=seek, error='Missing or invalid probe result')
+        if probe.returncode:
+            row['exitCode'] = probe.returncode
+            # Code 1 with a valid row is also used for low correlation.
+            if probe.returncode != 1:
+                row['error'] = f'Isolated seek exited with code {probe.returncode}'
+        print(json.dumps(row), flush=True)
+        failed |= bool(probe.returncode or 'error' in row or len(row.get('samples', [])) != 3)
+    return int(failed)
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('engine', choices=('chromium', 'firefox', 'webkit'))
@@ -278,7 +308,13 @@ if __name__ == '__main__':
                       help='Also play the decoded 22050 Hz PCM as WAV for comparison')
     parser.add_argument('--gapless', action='store_true',
                         help='Use the verified MPEG clock for the V3 arm and PCM control')
+    parser.add_argument('--isolate-seeks', action='store_true',
+                        help='Start a fresh browser and sink for each production seek, with a 45 s process limit')
     args = parser.parse_args()
+    if args.isolate_seeks:
+        if not args.production_only:
+            parser.error('--isolate-seeks requires --production-only')
+        raise SystemExit(isolated_seeks(args))
     rows = run(args.file, args.engine, args.seconds, args.pcm_control, args.gapless,
                args.game_clock, args.production_only, args.trace)
     if any(row['enabled'] and ('error' in row or abs(row['duration']-row['expected']) > (.003 if args.gapless else .15) or
