@@ -8,6 +8,8 @@ const plan = {
   transfer: { 'holiday-weasel': [0, 21], 'mountain-emperor': [0, 21], 'frozen-star': [0, 21] },
 };
 plan.repeat = plan.transfer;
+plan.actual = { 'carol-of-the-bells': [9, 60], 'hall-of-the-mountain-king': [9, 60] };
+plan.candidate = plan.development;
 const directory = new URL('../benchmarks/v3-consistency/verification/seek/', import.meta.url);
 const median = list => {
   const a = list.map(Math.abs).sort((a, b) => a - b);
@@ -19,18 +21,25 @@ function describe(pairs) {
   return { matched: pairs.length, before, after, gain: pairs.length ? +(before - after).toFixed(3) : null };
 }
 
+const readSet = set => readFileSync(new URL(set + '.jsonl', directory), 'utf8')
+  .trim().split(/\r?\n/).map(s => JSON.parse(s));
 const selection = process.argv.slice(2);
 for (const key of selection) assert(Object.hasOwn(plan, key), 'Unknown series ' + key);
 for (const [set, tracks] of Object.entries(plan)) {
   if (selection.length && !selection.includes(set)) continue;
-  const rows = readFileSync(new URL(set + '.jsonl', directory), 'utf8').trim().split(/\r?\n/).map(s => JSON.parse(s));
+  const runtime = set === 'actual' || set === 'candidate';
+  // The two original recordings reuse the fixed development baseline.
+  // The additional two compare runs made in immediate succession.
+  const rows = set === 'candidate'
+    ? [...readSet('development').filter(r => r.arm === 'native'), ...readSet('candidate')]
+    : readSet(set);
   const seeks = [];
   let failures = 0, total = 0, pass = true;
   for (const [track, points] of Object.entries(tracks)) {
     for (const seek of points) {
       const pair = rows.filter(r => r.track === track && r.seek === seek);
-      const native = pair.find(r => r.enabled === true);
-      const wave = pair.find(r => r.enabled === 'pcm-control');
+      const native = pair.find(r => r.arm === (set === 'actual' ? 'before' : 'native'));
+      const wave = pair.find(r => runtime ? r.arm === 'lab' : r.enabled === 'pcm-control');
       assert(pair.length === 2 && native && wave, 'Expected two distinct playback arms');
       for (const row of pair) {
         if (row.error || row.exitCode || row.samples?.some(s => !(s.correlation >= .95) ||
@@ -39,10 +48,13 @@ for (const [set, tracks] of Object.entries(plan)) {
         if (row.error) continue;
         assert(row.gapless && row.samples.length === 3);
         assert(Math.abs(row.duration - row.expected) <= .003);
-        if (row === native) assert.equal(row.waveBytes, 0);
+        if (runtime || row === native) assert.equal(row.enabled, true);
+        if (row === native || (runtime && !seek)) assert.equal(row.waveBytes, 0);
         else {
-          assert(row.waveBytes > 44);
-          assert.equal(row.pcmRate, track === 'frozen-star' ? 48000 : 44100);
+          const rate = ['frozen-star', 'hall-of-the-mountain-king'].includes(track) ? 48000 : 44100;
+          if (!runtime) assert.equal(row.pcmRate, rate);
+          // All reference recordings in this test are stereo.
+          assert(Math.abs((row.waveBytes - 44) / 4 - row.expected * rate) < 1, 'PCM rate or frame count');
         }
       }
       if (!native.error && !wave.error) assert.equal(native.expected, wave.expected);
@@ -57,7 +69,7 @@ for (const [set, tracks] of Object.entries(plan)) {
       if (seek > 0) seeks.push(...samples);
       const result = describe(samples);
       if (result.matched < 2 || result.gain < -5) pass = false;
-      console.log(JSON.stringify({ track, seek, ...result }));
+      console.log(JSON.stringify({ set, track, seek, ...result }));
     }
   }
   assert.equal(rows.length, 2 * Object.values(tracks).flat().length);

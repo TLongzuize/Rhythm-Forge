@@ -26,3 +26,32 @@ Tại `f3e6baf`, chạy lại phép tính bằng `node scripts/score-v3-seeks.mj
 Đo lại trọn bộ kiểm tra chéo, thay đổi duy nhất ở đường trả mẫu là gói các mảng số thành một chuỗi JSON qua JSHandle. [Lượt thứ hai](verification/seek/repeat.jsonl) vẫn FAIL. Mountain Emperor tại giây 0 không có kết quả cho nhánh thường. Frozen Star tại giây 21 có một cửa sổ WAV tương quan thấp. Ghép được 14/18 cặp, trong đó tám cặp sau tua có trung vị 35,60 → 13,055 ms. Holiday Weasel có hai lần lùi 4,82 và 2,35 ms. Không ghép dữ liệu từ lượt này để bù phần thiếu ở lần trước.
 
 Luồng Python khi bị treo vẫn đọc đầu thu và chờ Playwright. Chưa có bằng chứng kết luận lỗi ở codec. Từ `9fe4bc1`, phép đo truyền một chuỗi JSON số qua sự kiện console trong trang đo riêng. Giữ chu kỳ 10 ms, chờ phát 6 giây, lấy mẫu 2,2 giây, thời hạn 9 giây phía điều khiển và 45 giây cho toàn tiến trình. Trên trang thử cố ý ngừng hẹn giờ 2.200 ms, bộ điều khiển đã thoát bằng TimeoutError và ngừng đọc. Lần kế tiếp thu được 220 mẫu. Có thể chấm riêng từng lượt bằng cách truyền `development`, `transfer` hoặc `repeat` cho script chấm. Không có tham số sẽ chấm tất cả.
+
+## Quyết định trong f47bbb2
+
+Chỉ xét V3 dùng đồng hồ `mpeg-gapless-1` trên Firefox Linux x86-64. Không suy ra lỗi từ tên trình duyệt rồi dịch giờ chart. Khi metadata đã đúng, chỉ chuẩn bị một WAV cục bộ nếu loader dự báo có tua, gồm luyện đoạn giữa bài, autoplay hoặc replay, và bài có thể bỏ qua phần đầu dài. Nếu phát bình thường từ đầu thì tiếp tục dùng MP3, trừ khi phần sửa thời lượng có sẵn cần hoạt động hoặc đã có WAV hợp lệ cho cùng nguồn. Không đổi xử lý các pack, V1, V2, offset, điểm đánh giá, dữ liệu chart hay replay.
+
+- `src/app.js` chuyển dự báo tua vào `prepareV3Playback`. Để dùng lại URL hiện có cần khớp File, đồng hồ, thời lượng, src, currentSrc, trạng thái sẵn sàng và không có lỗi. Khi chọn nguồn mới hoặc hủy chuẩn bị, thu hồi URL. Phần luyện đoạn yếu giữ URL gốc để có thể chuẩn bị lại.
+- `src/v3/client.js` giữ hàng đợi giải mã. `src/v3/playback.js` chỉ chuyển khi có thể dùng 44.100 hoặc 48.000 Hz đúng với tệp, theo giới hạn 32 MiB cho MP3 và 80 hoặc 160 MiB cho dữ liệu giải mã. Với tệp đã phát được, không hạ tần số để ép chuyển. Từ chối kết quả không khớp số mẫu. Nếu WAV mới không mở được thì loader trở về tệp gốc. WAV 16 bit tạm không được ghi vào tài khoản hoặc dự án. Không thay nhánh sửa thời lượng gốc của WebKit.
+- Chi phí đáng kể. Đo trong lúc có tác vụ khác, Volatile cần khoảng 2,30–2,46 giây, tạo 29.168.684 byte. Galaxy cần 5,89–6,08 giây và 71.811.304 byte. Đây là khoảng chờ phần chuẩn bị của công cụ. Kích thước WAV không phải đỉnh RAM. Nếu máy báo ≤4 luồng xử lý, Galaxy vượt giới hạn giải mã của nhánh mới và giữ MP3. Kiểm tra chấp nhận dùng máy Linux báo 5 luồng. Chưa đo trên MacBook hoặc Redmi.
+
+## Chạy lại đường phát của game
+
+Cùng tùy chọn đo như trên với `--production-only`. Chỉ khi mốc lớn hơn 0 thì công cụ truyền dự báo tua. Bài thử giao diện kiểm tra đường đi từ thao tác người dùng riêng. Lệnh `node scripts/score-v3-seeks.mjs candidate actual` chấm lại dữ liệu cục bộ. Chấm từng tệp đều trả mã 1 vì còn cửa sổ thiếu. Các số là trung vị sai số tuyệt đối (ms) trên cặp có thể so được.
+
+| Bản thu và mốc (giây) | Cặp khớp | Cũ | Mới |
+|---|---:|---:|---:|
+| Volatile 0 | 3/3 | 15,96 | 12,06 |
+| Volatile 20 | 3/3 | 39,31 | 10,71 |
+| Volatile 80 | 3/3 | 38,65 | 17,29 |
+| Galaxy 0 | 2/3 | 10,30 | 10,57 |
+| Galaxy 200 | 3/3 | 39,17 | 18,12 |
+| Galaxy 216 | 3/3 | 39,30 | 13,79 |
+| Carol of the Bells 9 | 3/3 | 37,19 | 15,03 |
+| Carol of the Bells 60 | 3/3 | 34,30 | 9,13 |
+| Hall of the Mountain King 9 | 2/3 | 30,235 | 19,235 |
+| Hall of the Mountain King 60 | 0/3 | — | — |
+
+[Cặp chính](verification/seek/candidate.jsonl) dùng lại dữ liệu MP3 từ lượt phát triển. Sau tua giảm 39,265 → 14,96 ms trên 12/12 cặp. Galaxy ở 0 giây giữ MP3, một cửa sổ mới có tương quan 0,7335 nên tổng chỉ còn 17/18. [Hai bài kiểm tra bổ sung](verification/seek/actual.jsonl) dùng 44.100 và 48.000 Hz. Chạy liên tiếp trước rồi sau tại 9 giây, đảo thứ tự tại 60 giây. Nhánh trước sửa của bài thứ hai mất một cửa sổ và hết 45 giây ở mốc 60. Chỉ 8/12 cặp hợp lệ, giảm 35,2 → 13,435 ms. Không dùng các bài bổ sung để thay bộ kiểm tra chéo. Tệp có arm before là mã cũ, lab là mã ứng viên. Lượt Carol ở 9 giây bắt đầu trên prototype trước khi bổ sung kiểm tra tín hiệu hủy trong hàng đợi và tần số giải mã. Cả hai điều kiện không phát sinh trong lượt này. Các lượt sau dùng mã đường phát của f47bbb2.
+
+Các số không đánh giá số nốt, độ tự nhiên, độ trễ loa, độ trễ thao tác hay độ khớp của cả bài. Các cửa sổ chồng lấn. **Giữ Experimental**. Không mở rộng sang nền tảng khác dựa trên Linux. Chưa biết chính xác nguyên nhân tất cả các lần Playwright không trả lời.
