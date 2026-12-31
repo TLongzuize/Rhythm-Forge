@@ -8,21 +8,16 @@
 
 **A four-lane rhythm game, chart generator, and editor that runs in your browser.**
 
-<div align="center">
-
-![Update Status](https://img.shields.io/badge/v0.6.0-Delayed-f59e0b?style=flat-square)
-![Patches](https://img.shields.io/badge/v0.5.x-Coming%20Soon-7a5cff?style=flat-square)
-
-</div>
-
-> **Development Update:**  
-> **v0.6.0 has been delayed** as the development of **RF Generator V3** is taking longer than expected. In the meantime, **v0.5.x patches** will be released soon.
->
-> Thank you for supporting **Rhythm Forge**!
->
-> *Best regards,*  
-> **Forge404 Studio™**
-
+<table>
+  <tr>
+    <td width="6" bgcolor="#f59e0b"></td>
+    <td>
+      <sub><b>RELEASE NOTICE · v0.6.0 DELAYED</b></sub><br/>
+      <sub><strong>RF Generator V3</strong> is taking longer than expected, so <strong>v0.6.0</strong> is pushed back. In the meantime, <strong>v0.5.x</strong> patches are coming soon. Thanks for sticking with <strong>Rhythm Forge</strong>.</sub><br/>
+      <sub><em>Best regards,</em><br/><b>Forge404 Studio™</b></sub>
+    </td>
+  </tr>
+</table>
 ![Version 0.5.0](https://img.shields.io/badge/version-v0.5.0-7a5cff?style=flat-square)
 ![Status Alpha](https://img.shields.io/badge/status-Alpha-f59e0b?style=flat-square)
 ![License MIT](https://img.shields.io/badge/license-MIT-2563eb?style=flat-square)
