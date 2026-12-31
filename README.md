@@ -13,7 +13,7 @@
 
 **RF Generator V3** is taking longer than expected, so **v0.6.0** is pushed back. **v0.5.x** patches will roll out soon. Thanks for sticking with **Rhythm Forge**.
 
-— *Forge404 Studio™*
+— *Forge404 Studios™*
 
 ![Version 0.5.0](https://img.shields.io/badge/version-v0.5.0-7a5cff?style=flat-square)
 ![Status Alpha](https://img.shields.io/badge/status-Alpha-f59e0b?style=flat-square)
