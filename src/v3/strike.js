@@ -70,14 +70,20 @@ export function refineStrikes(timeline, notes, options, edits) {
   return alignStrikes(timeline, notes, options, edits, 24, true);
 }
 
+function strikeOptionsUnsupported(difficulty, mode, densityScale, minConfidence) {
+  return (
+    (difficulty !== 'hard' && difficulty !== 'expert') ||
+    (mode !== 'balanced' && mode !== 'technical') ||
+    densityScale < 1 ||
+    minConfidence !== 0.1
+  );
+}
+
 function alignStrikes(timeline, notes, options, edits, bound, refine) {
   const { difficulty, mode, densityScale = 1, minConfidence = 0.1 } = options;
   const hard = difficulty === 'hard';
   if (
-    (!hard && difficulty !== 'expert') ||
-    (mode !== 'balanced' && mode !== 'technical') ||
-    densityScale < 1 ||
-    minConfidence !== 0.1 ||
+    strikeOptionsUnsupported(difficulty, mode, densityScale, minConfidence) ||
     !timeline.transients?.length ||
     notes.length < 3
   )
@@ -234,10 +240,7 @@ export function recoverStrikes(timeline, notes, options, edits) {
   const { difficulty, mode, densityScale = 1, minConfidence = 0.1 } = options;
   const hard = difficulty === 'hard';
   if (
-    (!hard && difficulty !== 'expert') ||
-    (mode !== 'balanced' && mode !== 'technical') ||
-    densityScale < 1 ||
-    minConfidence !== 0.1 ||
+    strikeOptionsUnsupported(difficulty, mode, densityScale, minConfidence) ||
     !timeline.isolated ||
     notes.length < 2
   )
