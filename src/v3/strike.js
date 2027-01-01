@@ -19,6 +19,10 @@ function nearestStrike(rows, timeMs, field = 'timeMs') {
   return rows[lo - 1];
 }
 
+function strikeReleases(notes) {
+  return notes.filter((n) => n.type === 'hold').sort((a, b) => a.endTimeMs - b.endTimeMs);
+}
+
 // A spectral rise with a distinct leading shoulder can identify the main
 // strike in a short roll. It can favor one eligible path over another, but
 // cannot make a new attack, bypass confidence or shorten finger recovery.
@@ -91,8 +95,7 @@ function alignStrikes(timeline, notes, options, edits, bound, refine) {
 
   const gap = hard ? 80 : 65;
   const pulse = (timeline.pulseCues ?? []).slice().sort((a, b) => a.targetMs - b.targetMs);
-  const releases = refine
-    ? notes.filter((n) => n.type === 'hold').sort((a, b) => a.endTimeMs - b.endTimeMs) : [];
+  const releases = refine ? strikeReleases(notes) : [];
   const previous = [null, null, null, null];
   const following = new Int32Array(notes.length);
   let maxKeys = 0,
@@ -285,8 +288,7 @@ export function recoverSubdivisions(timeline, notes, options, edits) {
 function placeStrikes(timeline, notes, candidates, gap, edits, subdivision) {
   if (!candidates.length) return notes;
   const lanes = [0, 1, 2, 3].map((lane) => notes.filter((n) => n.lane === lane));
-  const releases = subdivision
-    ? notes.filter(n => n.type === 'hold').sort((a, b) => a.endTimeMs - b.endTimeMs) : [];
+  const releases = subdivision ? strikeReleases(notes) : [];
   const sustained = timeline.lines?.sustained;
   const additions = [];
   let i = 0,
