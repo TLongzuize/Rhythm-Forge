@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { lockStrikes, refineStrikes } from '../src/v3/strike.js';
+import { lockStrikes, refineStrikes, recoverSubdivisions } from '../src/v3/strike.js';
 import { generateV3Set } from '../src/v3/engine.js';
 import { analyzeV3 } from '../src/v3/timeline.js';
 
@@ -143,4 +143,38 @@ test('refinement checks all chord fingers and releases on other lanes, including
     [...pair.slice(0, 3), tap(1020, 3)],
     [...pair.slice(0, 3), tap(900, 0)]
   ]) assert.equal(refineStrikes(hit, notes, finalOptions), notes);
+});
+
+test('subdivision recovery enforces the 80 ms tap and LN release margins', () => {
+  const subdivisionOptions = { ...options, favorAttacks: true };
+  const evidence = {
+    events: [{ timeMs: 1000, confidence: 0.2 }],
+    transients: [{ timeMs: 1000, height: 2 }],
+    contrasts: [{ timeMs: 1000, strong: false, height: 2 }],
+  };
+
+  const tight = [tap(920, 0), tap(1070, 2)];
+  const rejectedEdits = [];
+  assert.equal(recoverSubdivisions(evidence, tight, subdivisionOptions, rejectedEdits), tight);
+  assert.deepEqual(rejectedEdits, []);
+
+  const clear = [tap(720, 0), tap(1280, 2)];
+  const acceptedEdits = [];
+  const recovered = recoverSubdivisions(evidence, clear, subdivisionOptions, acceptedEdits);
+  assert.deepEqual(recovered.map(note => note.timeMs), [720, 1000, 1280]);
+  assert.equal(acceptedEdits.length, 1);
+  assert.equal(acceptedEdits[0].subdivision, true);
+
+  for (let lane = 0; lane < 4; lane++) {
+    for (const endTimeMs of [1070, 1080]) {
+      const notes = [
+        hold(500, endTimeMs, lane),
+        tap(720, (lane + 1) % 4),
+        tap(1280, (lane + 2) % 4),
+      ];
+      const edits = [];
+      assert.equal(recoverSubdivisions(evidence, notes, subdivisionOptions, edits), notes);
+      assert.deepEqual(edits, []);
+    }
+  }
 });
