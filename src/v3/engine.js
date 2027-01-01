@@ -17,6 +17,14 @@ const V3_SHORT_REVISION = 'clarity-2';
 const V3_REFINED_REVISION = 'clarity-3';
 const V3_SUBDIVISION_REVISION = 'clarity-4';
 export const V3_ENGINE_REVISION = V3_SUBDIVISION_REVISION;
+export const V3_COMPOSITION_REVISIONS = [
+  'event-1', 'articulation-1', 'articulation-2', 'articulation-3',
+  V3_COMPOSITION_REVISION, 'context-1', V3_PHRASE_REVISION, V3_SPECTRAL_REVISION,
+  V3_CONTOUR_REVISION, V3_RECOVERY_REVISION, V3_PULSE_REVISION, V3_LINE_REVISION,
+  V3_GROOVE_REVISION, V3_ACCENT_REVISION, V3_FULL_STRIKE_REVISION, V3_STRIKE_REVISION,
+  V3_REPRISE_REVISION, V3_FOCUS_REVISION, V3_CLARITY_REVISION, V3_SHORT_REVISION,
+  V3_REFINED_REVISION, V3_SUBDIVISION_REVISION
+];
 
 export function generateV3(timeline, title, opts = {}) {
   const {
@@ -28,8 +36,7 @@ export function generateV3(timeline, title, opts = {}) {
   } = opts;
   const compositionRevision = opts.compositionRevision ??
     (effort === undefined ? V3_ENGINE_REVISION : 'event-1');
-  if (!['event-1', 'articulation-1', 'articulation-2', 'articulation-3',
-    V3_COMPOSITION_REVISION, 'context-1', V3_PHRASE_REVISION, V3_SPECTRAL_REVISION, V3_CONTOUR_REVISION, V3_RECOVERY_REVISION, V3_PULSE_REVISION, V3_LINE_REVISION, V3_GROOVE_REVISION, V3_ACCENT_REVISION, V3_FULL_STRIKE_REVISION, V3_STRIKE_REVISION, V3_REPRISE_REVISION, V3_FOCUS_REVISION, V3_CLARITY_REVISION, V3_SHORT_REVISION, V3_REFINED_REVISION, V3_SUBDIVISION_REVISION].includes(compositionRevision))
+  if (!V3_COMPOSITION_REVISIONS.includes(compositionRevision))
     throw Error('Unknown V3 composition revision.');
   const subdivisions = compositionRevision === V3_SUBDIVISION_REVISION;
   const refined = subdivisions || compositionRevision === V3_REFINED_REVISION;
