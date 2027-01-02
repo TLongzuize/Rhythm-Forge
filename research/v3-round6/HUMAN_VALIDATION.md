@@ -283,3 +283,29 @@ Cách đếm: mỗi mốc lỗi proxy Round 5 (`early`/`late`) được dóng v�
 - Ba ảnh có đồng hồ góc trên: 15:44:07 (`mutilator` Hard), 15:44:32 (`the-first-dawn` Hard), 15:44:53 (`lionheart-parade` Expert); ảnh 1 và 5 không hiện giờ/điểm.
 - **Thiếu ảnh Results của 3 lượt Expert:** `the-first-dawn` Expert, `mutilator` Expert, `the-snow-queen` Expert.
 - **Đọc số liệu:** cả 5 ảnh đều có `Mean hit error` âm (`Early`, −5,54…−14,81 ms), `Timing spread` 23,45–38,84 ms, `Miss` 4–7. Đây là thống kê **thời điểm bấm của người chơi so với đồng hồ chart**, không phải độ lệch nốt chart so với tâm nhạc (P2). Xu hướng Early xuất hiện cả ở bài đối chứng sạch `lionheart-parade` (−5,54 / −14,81 ms) và `the-snow-queen` (−6,57 ms), không phải ngoại lệ riêng của `the-first-dawn` (−7,07 ms) hay `mutilator` (−8,36 ms); vì vậy **không quy trực tiếp cho lỗi chart V3** — có thể do offset thiết bị/người chơi/thói quen bấm sớm, và cần A/B V2–V3 cùng điều kiện để tách. Không thay đổi P1/P2; P5 cập nhật: có Results cho 5/8 lượt.
+
+## 11. A/B V2–V3 trên MacBook (Hard) — báo cáo sơ bộ 2027-01-02
+
+**Nguồn:** tin nhắn owner trong chat ngày 2027-01-02 (chưa kèm ảnh Results hay chart JSON).
+
+**Cấu hình owner nêu:** máy **MacBook Pro 2018**, trình duyệt **Cốc Cốc**, tất cả lượt chơi ở **Hard**. Chưa nêu lại `Global timing offset`, seed, Balanced, 1.00×, 1×, phím, loa/tai nghe cho riêng phiên A/B (theo phiên trước §10: Cốc Cốc 162.0.102 (x86_64), macOS 14 Sonoma, loa mặc định, offset mặc định 0 ms).
+
+**Kết quả sơ bộ (nguyên văn ý owner):** *“chơi qua 2 mình thấy V3 mạnh hơn rõ rệt so với V2, nhưng ở bài Volatile Reaction 28,1–44,6 s, có nhiều đoạn nên có long note nhưng không có, tất cả mình đều chơi ở Hard, macbook và trình duyệt cốc cốc.”*
+
+| Bài / đoạn | V2 | V3 | Ghi chú |
+|---|---|---|---|
+| Volatile Reaction **28,1–44,6 s** (Hard) | chưa báo riêng | **có nhiều đoạn nên có long note nhưng không có** | Chưa rõ thiếu ở V3, V2 hay cả hai; chưa rõ mức độ theo thang `nhẹ / rõ / chặn`; chưa có mốc giây cụ thể |
+| Galaxy Collapse 200–220 s (Hard) | chưa báo | chưa báo | Cần xác nhận đã chơi A/B chưa |
+| Ấn tượng chung | — | **V3 mạnh hơn rõ rệt so với V2** | “chơi qua 2” chưa rõ là cả 2 bài hay 2 lượt V2+V3 |
+
+**Điểm cần làm rõ trước khi chấm P4:**
+1. Thiếu long note ở Volatile 28,1–44,6 s là của **V3**, **V2** hay **cả hai**? (Nếu V3 thiếu còn V2 có → khác biệt trực tiếp giữa hai bản.)
+2. Mức độ theo thang `HUMAN_VALIDATION.md` §5: **nhẹ / rõ / chặn**? (Đây là lỗi chất lượng chart — hụt long note — không phải lỗi timing.)
+3. Có mốc giây nào không; hai mốc lịch sử **30,379 s** và **43,208 s** có nằm trong các chỗ thiếu long note không?
+4. Lượt đó chơi **từ đầu** hay **Practice loop 17–27%** (khoảng 28,1–44,6 s của Volatile đúng bằng Practice bounds 17–27%)?
+5. Galaxy Collapse 200–220 s đã chơi A/B chưa? Có ảnh Results `Mean hit error`/`Timing spread` cho V2 và V3 không?
+
+**Chấm sơ bộ P4: PARTIAL.** Điểm cộng: V3 được owner đánh giá **mạnh hơn rõ rệt V2** (không kém V2). Điểm chưa đạt: có báo cáo **thiếu long note ở đúng đoạn bắt buộc của Volatile Reaction**, chưa phân loại mức độ, chưa xác định thuộc V3 hay V2; chưa có kết quả Galaxy; chưa có Results cho phiên A/B.
+- Nếu thiếu long note **chỉ ở V3** và owner xếp **`rõ`/`chặn`** → theo `STABLE_CRITERIA.md` §1.2, **P4 = FAIL** → dừng, xin quyết định owner (không tự sửa thuật toán, không tạo revision mới).
+- Nếu chỉ mức **`nhẹ`** → ghi giới hạn đã biết (P3), kèm mốc giây nếu có.
+- Nếu **V2 cũng thiếu tương tự** → không phải chênh lệch V3 vs V2; vẫn ghi nhận vào P4/known limitations.
