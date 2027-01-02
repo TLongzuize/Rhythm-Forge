@@ -1,6 +1,6 @@
 # Kiểm chứng người chơi · Rhythm Forge V3 (`clarity-4`) — Giai đoạn 6A
 
-**Trạng thái:** Sẵn sàng cho owner / người chơi chạy thử. **Chưa sửa `src/`, `tests/`, snapshot hay revision; V3 vẫn là Experimental / NO-GO, V2 mặc định, V1 Legacy.**
+**Trạng thái:** Đã có phản hồi owner và 8 chart JSON export (xem §9); kết quả Gate 0 vẫn đang chờ owner xác nhận. **Chưa sửa `src/`, `tests/`, snapshot hay revision; V3 vẫn là Experimental / NO-GO, V2 mặc định, V1 Legacy.**
 
 ## 1. Mục tiêu
 
@@ -208,3 +208,49 @@ Gửi lại cho Rùa một bản ngắn gọn (trực tiếp trong chat hoặc �
 3. **Danh sách timestamp/đoạn lỗi chắc chắn** (ưu tiên các đoạn lặp lại ổn định khi chơi `Practice mode`, ghi rõ `m:ss` và `nhẹ / rõ / chặn`).
 4. **Đánh giá ngắn so với Round 5**: các mốc `the-first-dawn` late (`1:50`, `2:11–2:16`, `4:05–4:32`, `5:20–5:25`), `mutilator` dày hai phía (`0:00–1:12`), và `the-snow-queen` `hold-early` có trùng với cảm nhận thật hay không?
 5. **(Nếu có)** đường dẫn **ngoài Git** tới các file chart JSON đã `Export JSON` từ Editor (để Round 6 kiểm tra lệch decode trình duyệt ↔ FFmpeg). **Không gửi hoặc commit file MP3/PCM.**
+
+## 9. Kết quả kiểm chứng người chơi & phân tích 8 JSON export (2027-01-02)
+
+**Phản hồi owner (gửi kèm 8 JSON):** “Nói chung thì chart tốt rồi, tiến triển tốt”.
+
+- Đây là tín hiệu cảm nhận **chung, tích cực**; owner **chưa nêu timestamp/lỗi cụ thể**, chưa kèm thiết bị/trình duyệt/loa tai nghe, `Mean hit error` hay `Timing spread`.
+- Vì vậy **chưa đáp ứng điều kiện 1 của Gate 0** (người chơi xác nhận mốc mục tiêu thực sự nghe/cảm thấy lệch rõ, vượt quá `lionheart-parade`). Cần owner xác nhận một câu trước khi chốt Gate 0 hoặc tiêu chí stable.
+
+### 9.1. 8 chart JSON export
+
+Cả 8 file owner gửi (`~/Downloads/`, tên `multilator-*` là biện pháp đặt tên cho bài `mutilator`) đều là chart export từ trình duyệt: `schemaVersion: 1`, `generator.engine: rf-v3`, `version: 3.0.0-experimental`, `compositionRevision: clarity-4`, `mode: balanced`, `densityScale: 1`, `minConfidence: 0.1`. Seed hiển thị `17175` (Hard) / `25094` (Expert) chính là seed dẫn xuất từ seed UI `1337` theo quy ước `1337 + i × 7919` của app (Easy `1337`, Normal `9256`, Hard `17175`, Expert `25094`), không phải seed lạ.
+
+Kiểm tra cấu trúc: cả 8 chart `sorted`, `0` collision, `0` nốt trùng thời điểm–cùng lane, `0` hold ngắn hơn 150 ms (hold ngắn nhất 245–308 ms), thời lượng khớp metadata.
+
+Đối chiếu với chart snapshot FFmpeg của Round 5 (`clarity-4`, balanced, seed 1337):
+
+| Bài | Mức | notes / heads / holds (Chromium export) | notes / heads / holds (FFmpeg snapshot) | Lệch notes / heads | Mốc lỗi proxy R5 (E+L) | Còn lệch >16 ms trên chart người chơi (E/L) | Đã khớp ≤16 ms | Không còn nốt tương ứng |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| `lionheart-parade` | Hard | 1.094 / 793 / 28 | 1.108 / 799 / 30 | −14 / −6 | 1 (0+1) | 1 (0/1) | 0 | 0 |
+| `lionheart-parade` | Expert | 1.183 / 827 / 25 | 1.195 / 840 / 30 | −12 / −13 | 1 (0+1) | 0 | 1 | 0 |
+| `the-first-dawn` | Hard | 2.174 / 1.812 / 31 | 2.215 / 1.886 / 39 | −41 / −74 | 21 (6+15) | 11 (4/7) | 5 | 5 |
+| `the-first-dawn` | Expert | 2.593 / 2.144 / 33 | 2.669 / 2.240 / 38 | −76 / −96 | 22 (6+16) | 14 (5/9) | 4 | 4 |
+| `mutilator` | Hard | 1.318 / 1.042 / 29 | 1.312 / 1.037 / 27 | +6 / +5 | 57 (27+30) | 27 (14/13) | 24 | 6 |
+| `mutilator` | Expert | 1.717 / 1.372 / 24 | 1.733 / 1.372 / 29 | −16 / 0 | 50 (26+24) | 27 (15/12) | 20 | 3 |
+| `the-snow-queen` | Hard | 864 / 692 / 90 | 906 / 740 / 91 | −42 / −48 | 61 (53+8) | 38 (34/4) | 8 | 15 |
+| `the-snow-queen` | Expert | 984 / 777 / 85 | 1.062 / 860 / 91 | −78 / −83 | 53 (45+8) | 30 (26/4) | 9 | 14 |
+
+Cách đếm: mỗi mốc lỗi proxy Round 5 (`early`/`late`) được dóng vào chart Chromium export — nếu chart trình duyệt có head cùng timestamp `±5 ms` thì mới coi là cùng sự kiện; nếu còn lệch `>16 ms` so với tâm Flux/Network thì ghi “còn lệch”, còn nằm trong `±16 ms` thì ghi “đã khớp”. “Không còn nốt tương ứng” là không có nốt nào trong `±16 ms` của tâm Flux/Network lẫn cùng timestamp head cũ.
+
+### 9.2. Phát hiện chính
+
+1. **Chart người chơi thực sự chơi khác đáng kể chart snapshot FFmpeg của Round 4/5.** Số notes lệch từ −78 đến +6, heads lệch tới −96 (`the-first-dawn` Expert), holds lệch tới 8. Do đó các số proxy Round 5 không mô tả trọn vẹn chart đã phát cho người chơi.
+2. **Phần lớn mốc lỗi proxy R5 hoặc đã khớp, hoặc không còn trên chart trình duyệt:**
+   - `the-first-dawn` Hard: 21 mốc lỗi R5 → còn đúng 11 mốc lệch `>16 ms` (4 early / 7 late; 27–56 ms); 5 mốc đã khớp `≤16 ms`; 5 mốc không còn nốt tương ứng. Expert: 22 → 14 còn lệch.
+   - `mutilator`: 57 → 27 còn lệch (Hard); 24 mốc đã khớp.
+   - `the-snow-queen`: 61 → 38 còn lệch (Hard), chủ yếu vẫn là `early` + hold; 15 mốc không còn nốt tương ứng.
+   - `lionheart-parade` đối chứng: Hard giữ 1 late (`0:35.316`, +54 ms trên FFmpeg) nhưng Expert trên chart trình duyệt lại đặt nốt ở `0:35.264` (cách tâm `2,4 ms`).
+3. **Trên `the-first-dawn` vẫn còn 11 mốc lệch chung cả Hard lẫn Expert** (toàn bộ 11 mốc Hard còn lệch đều có mặt trên Expert): 7 mốc `late` `+32…+51 ms` (`2:15.971→2:16.006`, `2:16.286→2:16.318`, `3:09.118→3:09.160`, `4:23.448→4:23.481`, `5:20.451→5:20.502`, `5:24.946→5:24.994`, `5:48.451→5:48.493`) và 4 mốc `early` `−27…−39 ms`. Đây là phần lỗi proxy **vẫn tồn tại thật trên chart người chơi**, nhưng người chơi vẫn nhận xét chung là chart tốt.
+4. **Ngưỡng đánh giá của game rộng hơn các lệch còn lại:** `JUDGEMENT_TIERS` (`src/core.js`) có `MARVELOUS ±45 ms`, `PERFECT ±70 ms`, `GREAT ±100 ms`… nên các lệch dư `27–56 ms` vẫn nằm trong `MARVELOUS`/`PERFECT` nếu người chơi bấm theo tiếng nhạc. Đây mới là suy luận từ ngưỡng cửa sổ; **chưa có `Mean hit error`/`Timing spread`** để xác nhận.
+5. **Hệ quả cho Gate 0:** điều kiện 1 **không đạt** (không có báo cáo lỗi cảm nhận cụ thể) → theo `PROTOCOL_DRAFT.md` §6, kích hoạt nhánh **STOP**: không mở Round 6B trace-only, không thử biến thể mới, giữ nguyên `clarity-4`/detector/runtime/tests; nếu có nghi ngờ timing thì chỉ kiểm tra offset/playback.
+
+### 9.3. Giới hạn
+
+- Chỉ có 1 câu phản hồi chung của owner; không có timestamp lỗi cảm nhận, thiết bị/trình duyệt/loa-tai nghe, hay `Results` (`Mean hit error`, `Timing spread`, đã chơi hết cả 4 bài × 2 mức hay chưa).
+- 8 JSON được export từ trình duyệt của owner (không ghi lại user-agent/phiên bản); phân tích không chạy lại được đúng bản PCM trình duyệt đó trong môi trường nghiên cứu, nên “còn lệch/đã khớp” là đối chiếu timestamp với tâm Flux/Network của snapshot FFmpeg.
+- **Khuyến nghị cho mọi phân tích chất lượng sau này:** dùng chart trình duyệt (hoặc đối chiếu song song cả hai bộ giải mã) thay vì chỉ snapshot FFmpeg; không dùng audio `reserve`/`transfer` cho đến khi có giao thức mới.

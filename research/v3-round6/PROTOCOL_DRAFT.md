@@ -1,6 +1,6 @@
 # Bản nháp giao thức nghiên cứu ngoại tuyến · V3 Round 6 (Trace-only)
 
-**Trạng thái: DRAFT — CHƯA KHÓA, CHƯA CHẠY, CHƯA SỬA `src/` / `tests/` / snapshot / revision.**
+**Trạng thái: DRAFT — CHƯA KHÓA, CHƯA CHẠY, CHƯA SỬA `src/` / `tests/` / snapshot / revision.** Sau phản hồi owner ngày 2027-01-02 và phân tích 8 JSON trong [`HUMAN_VALIDATION.md`](HUMAN_VALIDATION.md) §9: **Gate 0 chưa đạt điều kiện 1 → nhánh STOP được kích hoạt (§9 bên dưới), Round 6B không mở.**
 
 Giao thức này **chưa được phép kích hoạt** bước thử biến thể mới. Theo quyết định của owner sau Round 5 (FAIL cổng khóa), bước bắt buộc trước tiên là kiểm chứng cảm nhận người chơi theo [`HUMAN_VALIDATION.md`](HUMAN_VALIDATION.md), sau đó mới duyệt khóa một giả thuyết cơ chế duy nhất.
 
@@ -94,3 +94,10 @@ Trước khi mở lại cổng detector, **bắt buộc trình owner duyệt b�
 - Chưa chạy script trace Round 6 trên `the-first-dawn` hay `mutilator`.
 - Chưa khóa ngưỡng số chính thức hay ngày/tập holdout mới (chờ kết quả `HUMAN_VALIDATION.md` và review của owner/Rùa).
 - Chưa chạm `src/`, `tests/`, snapshot, `clarity-4`, không ghi PCM/numeric vào Git, không tự commit.
+
+## 9. Cập nhật Gate 0 sau kiểm chứng người chơi (2027-01-02)
+
+- **Điều kiện 1 (tín hiệu người chơi thật) — CHƯA ĐẠT:** owner gửi 8 chart JSON Hard/Expert và phản hồi chung “Nói chung thì chart tốt rồi, tiến triển tốt”, không nêu timestamp/lỗi cảm nhận cụ thể, chưa có `Mean hit error`/`Timing spread` hay thông tin thiết bị. Chưa thể coi là tín hiệu lỗi cảm nhận được để mở Round 6B; cũng chưa thể tự gọi là “PASS stable” khi chưa xác nhận.
+- **Phân tích 8 JSON (chi tiết trong [`HUMAN_VALIDATION.md`](HUMAN_VALIDATION.md) §9):** chart trình duyệt người chơi thực sự chơi khác snapshot FFmpeg Round 5 (−78…+6 notes; heads lệch tới −96). Trên chart này, nhiều mốc lỗi proxy Round 5 đã khớp `≤16 ms` hoặc không còn nốt tương ứng; nhưng vẫn còn cụm lệch (ví dụ `the-first-dawn` Hard còn 11/21 mốc lệch `27–56 ms`, toàn bộ 11 mốc này cũng có trên Expert). Các lệch còn lại vẫn nằm trong cửa sổ `MARVELOUS ±45` / `PERFECT ±70 ms` của game.
+- **Quyết định tạm thời theo §6 (STOP):** **không mở Round 6B trace-only, không thử biến thể, không sửa generator/detector/`clarity-4`.** Nếu owner xác nhận không có lỗi cảm nhận cụ thể, giữ STOP và chuyển sang chốt tiêu chí stable (dựa trên cảm nhận người chơi + chart trình duyệt thực tế). Nếu owner nêu lỗi/timestamp cụ thể, mới mở lại Gate 0 theo §5–§7; khi đó mọi phân tích chất lượng phải dùng chart trình duyệt (hoặc đối chiếu song song cả hai bộ giải mã), không chỉ snapshot FFmpeg.
+- **Việc còn thiếu để khóa:** owner xác nhận (i) có cảm nhận lỗi lệch/hụt/muộn cụ thể nào không, và (ii) đã chơi đủ 4 bài × Hard/Expert hay mới thử một phần. Sau đó mới chốt tiêu chí PASS/FAIL stable và phạm vi tập đánh giá độc lập.
