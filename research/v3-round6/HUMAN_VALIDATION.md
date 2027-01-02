@@ -333,3 +333,10 @@ Diễn giải:
 - **Giữ `clarity-4` đóng băng** — không mở lại phát triển, không sửa `src/`, không tạo revision mới.
 - Ghi **giới hạn đã biết** vào release notes (P3): bản V3 có ít long note hơn V2 ở đoạn Volatile Reaction 28,1–44,6 s (V2 2 hold vs V3 1 hold trên chart Chromium Hard), mức `nhẹ`, không ảnh hưởng trải nghiệm chơi; kèm ghi chú chart Chromium khác snapshot `clarity-4` của `volatile-reaction` (946 vs 918 keys, chỉ 197 tuple trùng; khác decoder).
 - Hồ sơ A/B còn thiếu để đủ trường P4/P5: cảm nhận chi tiết Galaxy Collapse 200–220 s (V2 vs V3), xác nhận cùng loa / offset 0 / seed 1337 / Balanced / 1.00× / thứ tự / từ đầu & sau tua, ảnh Results; thiết bị thứ hai (Redmi Note 14 4G) **NOT RUN** do giao diện mobile lỗi — ghi giới hạn nếu chưa patch kịp.
+
+### 11.3. Xác nhận bổ sung của owner (2027-01-02, qua item 2)
+
+- **Cấu hình phiên A/B Hard trên MacBook/Cốc Cốc:** owner xác nhận **“Đúng tất cả”** — cùng loa, `Global timing offset` 0, seed 1337, Balanced, 1.00×, chơi cả **từ đầu** lẫn **sau tua**.
+- **Galaxy Collapse 200–220 s:** owner xác nhận **V3 tốt hơn hoặc không kém V2**.
+- **B3:** owner hỏi lại “là sao, chưa hiểu lắm” → chưa quyết (đã giải thích lại bằng ngôn ngữ đơn giản trên item).
+- **Chốt hồ sơ P4:** đủ điều kiện **PASS phần cảm nhận với giới hạn đã biết** (giới hạn: lỗi **nhẹ** V3 thiếu long note ở Volatile 28,1–44,6 s đã được owner chốt chấp nhận; thiết bị thứ hai **NOT RUN** do lỗi giao diện mobile → ghi giới hạn một thiết bị vào release notes). P5 vẫn còn thiếu 3 ảnh Results Expert và scroll speed/phím.
