@@ -309,3 +309,14 @@ Cách đếm: mỗi mốc lỗi proxy Round 5 (`early`/`late`) được dóng v�
 - Nếu thiếu long note **chỉ ở V3** và owner xếp **`rõ`/`chặn`** → theo `STABLE_CRITERIA.md` §1.2, **P4 = FAIL** → dừng, xin quyết định owner (không tự sửa thuật toán, không tạo revision mới).
 - Nếu chỉ mức **`nhẹ`** → ghi giới hạn đã biết (P3), kèm mốc giây nếu có.
 - Nếu **V2 cũng thiếu tương tự** → không phải chênh lệch V3 vs V2; vẫn ghi nhận vào P4/known limitations.
+
+### 11.1. Owner trả lời qua item 2 (2027-01-02)
+
+- Thiếu long note ở Volatile Reaction 28,1–44,6 s (Hard): **chỉ ở V3** (V2 không bị nêu).
+- Mức độ: **`rõ`**, kèm ghi chú của owner **“nhưng không ảnh hưởng trải nghiệm chơi”**.
+- Galaxy Collapse 200–220 s: **đã chơi cả V2 và V3** (chưa nêu cảm nhận chi tiết từng bên).
+- Vẫn chưa có: mốc giây cụ thể của các chỗ thiếu long note (kể cả 30,379 s / 43,208 s có bị hay không), cảm nhận Galaxy V2 vs V3, ảnh Results `Mean hit error`/`Timing spread` cho phiên A/B, xác nhận lại offset/seed/Balanced/1.00×/1×/phím.
+
+**Đọc theo thang §5:** `rõ` = “làm khựng tay / lệch nhịp rõ ràng”. Đây là lỗi **chất lượng chart** (hụt long note ở nhiều đoạn nên có), không phải lỗi thời điểm (sớm/muộn), và nằm ở **đúng đoạn bắt buộc** của P4 (Volatile 28,1–44,6 s) trên **bản V3**. Ghi chú “không ảnh hưởng trải nghiệm chơi” là ngữ cảnh giảm nhẹ nhưng theo `STABLE_CRITERIA.md` §1.2 / P4, lỗi `rõ` ở cổng bắt buộc = **FAIL** trừ khi owner ra **quyết định ngoại lệ bằng văn bản**.
+
+**Chấm P4: FAIL (theo tiêu chí đã khóa).** Cần owner quyết định: (a) ra quyết định ngoại lệ bằng văn bản, chấp nhận lỗi `rõ` này làm giới hạn đã biết (ghi release notes P3), hoặc (b) giữ FAIL và mở lại hướng xử lý hụt long note (cần owner cho phép mở lại phát triển — `clarity-4` đang đóng băng, không tự sửa `src/`). Đồng thời cần bổ sung cảm nhận Galaxy V2 vs V3 và Results A/B nếu có.
