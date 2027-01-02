@@ -1,0 +1,210 @@
+# Kiểm chứng người chơi · Rhythm Forge V3 (`clarity-4`) — Giai đoạn 6A
+
+**Trạng thái:** Sẵn sàng cho owner / người chơi chạy thử. **Chưa sửa `src/`, `tests/`, snapshot hay revision; V3 vẫn là Experimental / NO-GO, V2 mặc định, V1 Legacy.**
+
+## 1. Mục tiêu
+
+Round 5 đã mở khóa đủ 24 bài exact-SHA + Galaxy Collapse 200–220 s nhưng ba giả thuyết `H1_hold`, `H2_prot`, `H1H2_both` đều **FAIL** cổng khóa. Hai cụm lỗi mới lộ ra từ proxy Flux/Network (`the-first-dawn` và `mutilator`) khác với cơ chế `hold-early` / swell cũ ở `the-snow-queen`.
+
+Trước khi mở thêm bất kỳ giả thuyết cơ chế nào ở Round 6, bước này nhằm kiểm chứng trên **người chơi và thiết bị âm thanh thật**:
+
+1. Các mốc `early`/`late` trên proxy round 5 có thực sự *nghe và cảm thấy* lệch khi chơi không?
+2. Người chơi gặp **hụt (missing)**, **sớm (early)** hay **muộn (late)** rõ nhất ở bài nào, đoạn nào?
+3. Có sự khác biệt rõ giữa bài nhiều lỗi proxy (`the-first-dawn`, `mutilator`, `the-snow-queen`) và bài đối chứng sạch (`lionheart-parade`) không?
+
+> **Quan trọng:** Không dùng 6 bài `reserve` và 5 bản thu `transfer` (danh sách trong `scripts/v3-audio-set.mjs`) cho lượt kiểm chứng này. Không tải thêm audio, không ghi PCM/audio và không commit audio hay file export JSON vào Git.
+
+## 2. Bộ 4 bài đại diện & lý do chọn
+
+Tất cả 4 tệp local đều **đã xác minh tồn tại và khớp exact SHA-256** với reference snapshot (`benchmarks/v3-consistency/`). Không bài nào trong 4 bài nằm ở dạng **chart V3 dựng sẵn** trong ứng dụng:
+
+- `the-snow-queen` có sẵn trong Winter Forge nhưng là **chart V2 (`rf-v2`) dựng sẵn** (`src/winter-charts.js`).
+- `the-first-dawn` và `lionheart-parade` có trong dữ liệu Lunar Forge nhưng là **chart sự kiện riêng** (UI chặn sinh lại trên `project.packOrigin`).
+- `mutilator` không có trong catalog mặc định.
+
+→ Vì vậy, **cả 4 bài đều bắt buộc phải import MP3 local trực tiếp trong màn `Generate` với `RF Generator V3`.**
+
+| Bài | Vai trò | Tệp MP3 local (chỉ đọc, không commit) | Thời lượng | SHA-256 (khớp snapshot) | Lý do chọn từ Round 5 |
+|---|---|---|---:|---|---|
+| `lionheart-parade` | **Đối chứng ít lỗi** | `content/lunar-forge-2027/audio/lionheart-parade.mp3` | `2:24.8` (144,8 s) | `3078a3ecac26af0b284d6b20d3e2efc2551620048ed434ffc6bafc5042047bfb` | Chỉ 1 `late` proxy mỗi mức Hard/Expert; dùng làm mốc cảm giác timing của thiết bị/tai nghe. |
+| `the-first-dawn` | **Trọng tâm ưu tiên** | `content/lunar-forge-2027/audio/the-first-dawn.mp3` | `6:21.5` (381,5 s) | `6ef4efc9f515c50a362a1fbd02b8cda80390acacad6c525d6cf9bd15498e01c8` | Chủ yếu **non-hold late, spacing ≥100 ms**, phần lớn `noTransientAtHead`; **14/15 mốc late Hard trùng hệt Expert**. |
+| `mutilator` | **Tham chiếu phụ** | `validation/audio_file_to_test/𝙕𝙈𝘼𝙅𝙊𝙍 & 𝙇𝙐𝙍𝙆 - 𝙈𝙐𝙏𝙄𝙇𝘼𝙏𝙊𝙍 (𝙐𝙇𝙏𝙍𝘼 𝙎𝙇𝙊𝙒𝙀𝘿 + 𝙍𝙀𝙑𝙀𝙍𝘽).mp3` | `2:31.9` (151,9 s) | `e43ec35fd606b937d99d8e2a99ef94c760f3e65d4f3ebee5dc1844ddcbd9b6f3` | **Dày lỗi non-hold hai phía (early lẫn late), 0 lỗi hold**; Hard chia đôi ≥100 / <100 ms, Expert chủ yếu <100 ms. |
+| `the-snow-queen` | **Đối chứng hold/swell cũ** | `public/winter/the-snow-queen.mp3` | `3:40.1` (220,1 s) | `8aa66f0298f1f6c982969ea8029a07f58145f7df0aa0500d9aed624fe4a2ba17` | Mẫu cũ của Round 4: nhiều **hold-early spacing ≥100 ms** và swell/attack kép ~40–58 ms. |
+
+> **Lưu ý tên file `mutilator`:** tên file chứa ký tự Unicode kiểu math-bold (`𝙕𝙈𝘼𝙅𝙊𝙍 & 𝙇𝙐𝙍𝙆 ...`). Đã kiểm chứng chọn và sinh chart bình thường trên Chromium headless.
+
+## 3. Các bước khởi chạy chính xác (không xâm lấn)
+
+### Bước 1 — Mở bản Web đã build từ `dist/`
+
+Thư mục `dist/` hiện tại đã được build từ commit `44bbc48` (commit `42f3cfe` chỉ thêm tài liệu Round 5, không đổi mã runtime). Nếu về sau cần build lại sau khi code đổi, chạy `npm run build`.
+
+Từ gốc repo Rhythm Forge:
+
+```bash
+python3 -m http.server 4173 --bind 127.0.0.1 --directory dist
+```
+
+Mở trình duyệt thật (ghi rõ tên & phiên bản, ví dụ Chrome, Firefox hoặc Safari) tới:
+
+```text
+http://127.0.0.1:4173/
+```
+
+*(Tùy chọn khác: `npm run preview` phục vụ `dist/` tại cổng `4174` và lắng nghe `0.0.0.0` để thử từ điện thoại trong cùng mạng LAN tin cậy; hoặc mở file standalone `artifacts/v0.5.0/Rhythm-Forge-v0.5.0-FORGE-UNIVERSE-Lite.html` nếu cần chơi cục bộ trên máy không chạy server — lưu ý chưa kiểm chứng riêng 4 MP3 này trên bản Lite/Android.)*
+
+### Bước 2 — Thiết lập đồng nhất trước khi sinh & chơi
+
+1. Nhấn **`Skip intro`**. Nếu banner Winter Forge hiện lên, có thể đóng lại.
+2. Vào **`Settings`** → **`Input & timing`**:
+   - Kiểm tra **`Global timing offset`** (mặc định `0 ms`; **không đổi offset giữa 4 bài** để so sánh công bằng).
+   - Lưu ý: V3 bám đồng hồ native của thẻ `<audio>`, không áp bù độ trễ AudioContext menu như V1/V2.
+   - Ghi lại `Note scroll speed` và phím bấm (mặc định `D F J K`).
+3. Vào **`Generate`** (`Generate charts`).
+
+### Bước 3 — Sinh chart V3 (`clarity-4`) cho từng bài
+
+Lặp lại cho cả 4 bài theo thứ tự khuyến nghị **`lionheart-parade` → `the-first-dawn` → `mutilator` → `the-snow-queen`**:
+
+1. Nhấn thẻ chọn nhạc (**`CHOOSE ↗`** / **`CHANGE ↗`**) và chọn đúng file MP3 theo bảng §2.
+2. Trong khung **`Generator`**, nhấn **`RF Generator V3`** (có nhãn **`Experimental`**; mặc định app đang là `RF Generator V2`).
+3. Giữ **`Balanced`** ở phần `Choose your rhythm`.
+4. Mở **`Advanced ▾`** và xác nhận:
+   - `Seed`: **`1337`**
+   - `BPM override`: **để trống** (Auto)
+   - `Beat offset (ms)`: **để trống** (Auto)
+   - `Density`: **`1.00×`**
+   - *(`minConfidence` cố định `0.1` trong UI, không cần chỉnh.)*
+5. Nhấn **`Generate all difficulties`**. Chờ sinh đủ 4 mức (`easy`, `normal`, `hard`, `expert`). Trên máy dev (Chromium headless), thời gian sinh khoảng 3–7 giây/bài.
+6. **(Bắt buộc cho lượt kiểm chứng)** Sau khi sinh xong, nhấn **`Edit`** → **`Export JSON`** cho mức **`hard`** và **`expert`**, lưu vào thư mục **ngoài Git** (ví dụ `~/Downloads/rf-v3-human-check/`). Lý do: bộ giải mã trình duyệt tạo số head lệch đáng kể so với snapshot FFmpeg (§7), nên cần JSON gốc để đối chiếu chính xác từng timestamp lỗi cảm nhận trên đúng chart đã chơi.
+
+### Bước 4 — Chơi lượt mù trước, soi đoạn nóng sau
+
+1. Nhấn **`Play`**, chọn **`hard`** trước rồi **`expert`** (khuyến nghị giữ cố định thứ tự).
+2. Mở **`Song options`**:
+   - **`Adaptive practice`**: **TẮT**
+   - **`Music rate`**: **`1.00×`**
+   - **`No fail`**: **BẬT** (để không đứt bài giữa chừng)
+   - Các modifier `Mirror` / `Hidden` / `Sudden`: **TẮT**
+3. **Lượt 1 (chơi liền, chưa xem bảng §6):** tắt `Practice mode`, chơi từ đầu tới cuối **không tua** (đặc biệt trên Firefox do bằng chứng seek trong `benchmarks/v3-consistency/FIREFOX.md`). Nếu `the-first-dawn` quá dài (6:21), ghi rõ bạn chơi hết bài hay chỉ tới phút mấy.
+4. Ngay sau khi xong (màn **`Results`**):
+   - Ghi lại từ **`Post-play insights`**: **`Mean hit error`**, **`Timing spread`**, và mô tả ngắn **`Timing distribution`** (thiên sớm / cân / thiên muộn).
+   - Dùng **`Watch replay`** (hoặc **`Inspect`** mở Editor) để xác nhận lại các đoạn nghi ngờ và lấy timestamp `m:ss` (hoặc `m:ss.ms`).
+5. **Lượt 2 (tùy chọn, sau khi đã ghi cảm nhận lượt 1):** bật **`Practice mode`** trong `Song options`, chỉnh **`Practice start` / `Practice end` (%)** theo bảng §6 để lặp đúng các vùng nóng và xác nhận lỗi lặp lại có nhất quán không.
+
+*(Để tách lỗi chart khỏi lỗi thiết bị/tai nghe, nên chơi `lionheart-parade` trước; không chỉnh offset theo từng bài.)*
+
+## 4. Cách ghi nhận lỗi cảm nhận
+
+Không xem trước timestamp chi tiết ở §6 khi chơi lượt 1 để tránh thiên kiến xác nhận. Với mỗi lỗi nhận thấy, ghi đúng **một nhãn chính**:
+
+| Nhãn | Định nghĩa cảm nhận khi chơi | Cách kiểm tra chéo nhanh |
+|---|---|---|
+| **`hụt`** | Nghe rõ tiếng nhạc/nhịp chính nhưng **không có nốt** rơi xuống. | Xem lại bằng `Watch replay` / `Inspect` để chắc chắn không phải bấm trượt. |
+| **`sớm`** | Nốt rơi xuống **trước** tiếng nhạc nghe được (phải bấm đón trước âm thanh). | So hướng lệch trên hit error bar / histogram `Results`; nghe lặp lại bằng `Practice mode`. |
+| **`muộn`** | Nốt rơi xuống **sau** tiếng nhạc nghe được (âm thanh vang rồi nốt mới tới). | Tương tự: kiểm tra lệch có cục bộ tại đúng câu đó hay đều khắp cả bài. |
+| **`thừa`** | Có nốt rơi xuống nhưng không nghe rõ tiếng tương ứng trong nhạc. | Đánh dấu nếu nốt thừa gây rối tay rõ rệt. |
+| **`hold`** | Đầu hoặc đuôi nốt giữ (LN) vào sai nhịp hoặc kéo/nhả gượng so với âm thanh. | Ghi riêng đầu LN sớm/muộn hay đuôi LN dài/ngắn. |
+| **`swell`** | Âm thanh vào dần (string/brass/pad) nên khó xác định một điểm bấm chuẩn duy nhất. | Ghi rõ nếu cả nốt hiện tại lẫn điểm bạn tưởng là đúng đều nghe chấp nhận được. |
+
+Mức độ nghiêm trọng: **`nhẹ`** (soi kỹ mới thấy), **`rõ`** (làm khựng tay / lệch nhịp rõ ràng), **`chặn`** (đứt flow lặp lại hoặc chơi khó chịu).
+
+## 5. Mẫu ghi chép (copy ra ngoài Git để điền)
+
+```markdown
+### Thông tin phiên test
+- Ngày: YYYY-MM-DD
+- Người chơi:
+- Thiết bị / OS: (ví dụ: MacBook Pro 2018 macOS ... / Redmi Note 14 4G Android ...)
+- Trình duyệt & phiên bản: (ví dụ: Chrome 143 / Firefox 144 / Safari ...)
+- Bản app: dist (commit 44bbc48/42f3cfe) | Lite HTML
+- Thiết bị âm thanh: loa ngoài / tai nghe dây / Bluetooth (ghi rõ model)
+- Global timing offset: 0 ms (nếu khác, ghi rõ & lý do)
+- Scroll speed / Phím: ___× / D F J K
+- Cấu hình V3: clarity-4, Balanced, 1.00×, Seed 1337, rate 1.00×, Adaptive OFF, No fail ON
+- Đã Export JSON chart (lưu ngoài Git): Có / Không (tên thư mục ngoài repo)
+
+### Tóm tắt theo bài
+| Bài | Mức | Chơi hết / tua? | Mean hit error | Spread (SD) | Cảm nhận chung (ổn / hơi lệch / lệch rõ) | Lỗi chính nghe thấy |
+|---|---|---|---:|---:|---|---|
+| `lionheart-parade` | hard | | | | | |
+| `lionheart-parade` | expert | | | | | |
+| `the-first-dawn` | hard | | | | | |
+| `the-first-dawn` | expert | | | | | |
+| `mutilator` | hard | | | | | |
+| `mutilator` | expert | | | | | |
+| `the-snow-queen` | hard | | | | | |
+| `the-snow-queen` | expert | | | | | |
+
+### Danh sách timestamp / đoạn lỗi cảm nhận
+| Bài | Mức | Lượt (1=mù / 2=practice) | Thời điểm / đoạn (`m:ss`–`m:ss`) | Nhãn (`hụt`/`sớm`/`muộn`/`thừa`/`hold`/`swell`) | Mức độ (`nhẹ`/`rõ`/`chặn`) | Lặp lại ổn định? | Nghe thấy nhạc cụ / ghi chú |
+|---|---|---|---|---|---|---|---|
+| | | | | | | | |
+```
+
+## 6. Đối chiếu với số proxy Round 5 (**chỉ mở sau khi xong lượt 1**)
+
+Các số dưới đây trích trực tiếp từ snapshot FFmpeg mono 22.050 Hz (`benchmarks/v3-consistency/subdivide/`, `clarity-4`, Balanced, `1.00×`, seed 1337, `minConfidence=0,1`) và `research/v3-round5/REPORT.md`.
+
+| Bài | Mức | `heads` | `joint` | `hit` | `early` | `late` | `gap` | `disputed` | `unsup` | F1 Flux / Net (±25 ms) | Nhóm cơ chế chính (trace FFmpeg) |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|---|
+| `lionheart-parade` | Hard | 799 | 617 | 616 | 0 | 1 | 0 | 0 | 117 | 85,64% / 89,12% | Chỉ 1 non-hold late spacing ≥100 (`0:35.316`, +54 ms, sp=128) |
+| `lionheart-parade` | Expert | 840 | 617 | 616 | 0 | 1 | 0 | 0 | 156 | 83,39% / 86,67% | Trùng đúng 1 non-hold late (`0:35.316`, +54 ms, sp=128) |
+| `the-first-dawn` | Hard | 1.886 | 885 | 806 | 6 | 15 | 54 | 4 | 765 | 65,63% / 61,76% | **Non-hold late sp≥100** (15/15 late, 14/15 `noTransientAtHead`), 1 `hold-early` |
+| `the-first-dawn` | Expert | 2.240 | 885 | 812 | 6 | 16 | 42 | 9 | 1.082 | 59,94% / 55,83% | **Non-hold late sp≥100** (13/16 late, 12/13 `noTransientAtHead`), 1 `hold-early` |
+| `mutilator` | Hard | 1.037 | 587 | 504 | 27 | 30 | 20 | 6 | 179 | 70,63% / 63,30% | **Non-hold dày 2 phía, 0 hold** (early ≥100: 12/27; late ≥100: 14/30) |
+| `mutilator` | Expert | 1.372 | 587 | 525 | 26 | 24 | 6 | 6 | 365 | 66,35% / 58,76% | **Non-hold dày 2 phía, 0 hold** (early <100: 25/26; late <100: 21/24) |
+| `the-snow-queen` | Hard | 740 | 364 | 251 | 53 | 8 | 46 | 6 | 216 | 52,99% / 57,00% | **Hold-early sp≥100** (20) + non-hold early (33), swell/attack kép |
+| `the-snow-queen` | Expert | 860 | 364 | 272 | 45 | 8 | 32 | 7 | 284 | 53,38% / 56,38% | **Hold-early sp≥100** (17) + non-hold early (28), swell/attack kép |
+
+### Các đoạn nóng để kiểm tra ở Lượt 2 (`Practice mode`)
+
+- **`the-first-dawn` (`381,5 s`):**
+  - `1:48–2:25` (**28% – 38%**): Hard `3E / 4L`, Expert `1E / 5L` (gồm `1:50.160`, `2:11.162`, `2:16.006`, `2:16.318`).
+  - `4:00–4:48` (**63% – 75%**): Hard `0E / 5L`, Expert `1E / 5L` (gồm `4:05.826`, `4:23.481`, `4:23.830`, `4:30.810`, `4:31.982`).
+  - `5:12–5:36` (**82% – 88%**): Hard `1E / 2L`, Expert `1E / 2L` (gồm `5:20.502`, `5:24.994`).
+  - *Đặc điểm đáng chú ý:* **14/15 mốc late Hard** trùng hệt timestamp trên Expert (median khoảng **`+42 ms`**); riêng `3:21.163` chỉ Hard, `2:23.649` & `2:40.839` chỉ Expert.
+- **`mutilator` (`151,9 s`):**
+  - `0:00–1:12` (**0% – 48%**): lỗi rải dày hai phía — Hard `17E / 19L`, Expert `17E / 12L` (median khoảng `−48/+48 ms` Hard, `−44/+45 ms` Expert).
+  - `2:00–2:24` (**79% – 95%**): Hard `2E / 5L`, Expert `4E / 5L`.
+- **`the-snow-queen` (`220,1 s`):**
+  - `0:00–0:24` (**0% – 11%**): Hard `8E (4 hold)`, Expert `4E (3 hold)` (mốc `0:01.278`, `0:06.278`, `0:09.415`).
+  - `1:36–2:00` (**44% – 55%**): Hard `9E (4 hold) / 2L`, Expert `10E (3 hold) / 1L` (`1:38.754`, `1:41.280`, `1:48.775`, `1:56.919`).
+  - `2:48–3:12` (**76% – 87%**): Hard `14E (3 hold) / 1L`, Expert `12E (3 hold) / 1L` (`2:49.405`, `2:53.161`, `3:00.030`).
+- **`lionheart-parade` (`144,8 s`):**
+  - Chơi cả bài (`0% – 100%`). Chỉ có một mốc proxy ở `0:35.316` (`+54 ms`, ~**24%**).
+
+> **Lưu ý:** Hai proxy Flux/Network có độ nhạy riêng (đặc biệt với attack kép/swell và reverb). Một mốc ghi `early`/`late` ở đây **không tự động có nghĩa** là người chơi sẽ thấy lệch — chính vì vậy mới cần lượt 1 chơi mù trước khi đối chiếu.
+
+## 7. Kết quả tự kiểm chứng công cụ (Giai đoạn 6A) & giới hạn
+
+Đã tự chạy kiểm tra trên máy dev macOS (HEAD `42f3cfe`, `dist/` build từ `44bbc48`, server `python3 -m http.server` loopback + Playwright Core 1.57.0 từ `/tmp/rf-round3/pw/node_modules`, Chromium headless, profile IndexedDB tạm, không sửa repo, không ghi audio ra đĩa):
+
+- `V2` mặc định (`aria-pressed="true"`), chuyển sang `V3` thành công.
+- **Cả 4 MP3 local** import thành công (kể cả tên Unicode của `mutilator` và tệp 8,7 MB của `the-first-dawn`), đều sinh đủ 4 chart `engine=rf-v3`, `compositionRevision=clarity-4`, `mode=balanced`, `densityScale=1`, 0 lỗi JS (`pageerror=[]`):
+
+| Bài | Thời gian sinh (Chromium) | Hard (Chromium: `notes / heads / holds`) | Expert (Chromium: `notes / heads / holds`) | So số `heads` với snapshot FFmpeg (H / E) |
+|---|---:|---|---|---|
+| `lionheart-parade` | 3,3 s | `1.094 / 793 / 28` | `1.183 / 827 / 25` | `793 vs 799` (−6) / `827 vs 840` (−13) |
+| `mutilator` | 3,2 s | `1.318 / 1.042 / 29` | `1.717 / 1.372 / 24` | `1.042 vs 1.037` (+5) / `1.372 vs 1.372` (0) |
+| `the-snow-queen` | 4,7 s | `865 / 695 / 90` | `985 / 778 / 86` | `695 vs 740` (−45) / `778 vs 860` (−82) |
+| `the-first-dawn` | 6,8 s | `2.174 / 1.811 / 31` | `2.593 / 2.144 / 34` | `1.811 vs 1.886` (−75) / `2.144 vs 2.240` (−96) |
+
+- Mở màn `Play` cho `the-first-dawn`: `#game-canvas` đã gắn, `#global-audio` đạt `readyState=4`, `duration=381.542812 s`.
+
+### Giới hạn của lượt tự kiểm chứng này
+
+- **Phát hiện quan trọng:** bộ giải mã trình duyệt Chromium cho số `heads` khác đáng kể snapshot FFmpeg ở `the-first-dawn` (−75 / −96) và `the-snow-queen` (−45 / −82). Vì vậy **rất nên Export JSON chart đã chơi** để đối chiếu Round 6 chính xác trên đúng chart người chơi nghe.
+- Chưa xác nhận phát âm thanh thật qua loa/tai nghe; ở headless Chromium lúc mới bấm `loader-start`, `#global-audio` vẫn `paused: true, currentTime: 0` (trong khoảng countdown / chưa có audio output thật).
+- Chưa kiểm chứng import trực tiếp 4 MP3 này trên Firefox, WebKit, bản Full/Lite standalone hay điện thoại Redmi Note 14 4G / MacBook Pro 2018.
+- Không đo độ trễ phím/màn hình/loa của thiết bị thật.
+
+## 8. Cách báo kết quả lại cho Rùa
+
+Gửi lại cho Rùa một bản ngắn gọn (trực tiếp trong chat hoặc đường dẫn file markdown **nằm ngoài Git**) gồm:
+
+1. **Thông tin cấu hình** (thiết bị, trình duyệt, loa/tai nghe, offset toàn cục, `rate`, bản Web hay Lite).
+2. **Kết luận 1 dòng cho từng bài** (có cảm thấy lệch rõ hơn `lionheart-parade` không? Loại lỗi chính là `hụt` / `sớm` / `muộn` / `swell`?).
+3. **Danh sách timestamp/đoạn lỗi chắc chắn** (ưu tiên các đoạn lặp lại ổn định khi chơi `Practice mode`, ghi rõ `m:ss` và `nhẹ / rõ / chặn`).
+4. **Đánh giá ngắn so với Round 5**: các mốc `the-first-dawn` late (`1:50`, `2:11–2:16`, `4:05–4:32`, `5:20–5:25`), `mutilator` dày hai phía (`0:00–1:12`), và `the-snow-queen` `hold-early` có trùng với cảm nhận thật hay không?
+5. **(Nếu có)** đường dẫn **ngoài Git** tới các file chart JSON đã `Export JSON` từ Editor (để Round 6 kiểm tra lệch decode trình duyệt ↔ FFmpeg). **Không gửi hoặc commit file MP3/PCM.**
