@@ -1,6 +1,6 @@
 # Kiểm chứng người chơi · Rhythm Forge V3 (`clarity-4`) — Giai đoạn 6A
 
-**Trạng thái:** Đã có phản hồi owner và 8 chart JSON export (xem §9); kết quả Gate 0 vẫn đang chờ owner xác nhận. **Chưa sửa `src/`, `tests/`, snapshot hay revision; V3 vẫn là Experimental / NO-GO, V2 mặc định, V1 Legacy.**
+**Trạng thái:** Đã có phản hồi owner (chơi đủ 8 lượt, lỗi nhẹ ở `the-first-dawn` + `mutilator`) và 8 chart JSON export (xem §9). Round 6B trace-only đã hoàn tất — xem [`TRACE_REPORT.md`](TRACE_REPORT.md); khuyến nghị **STOP**, giữ `clarity-4`. **Chưa sửa `src/`, `tests/`, snapshot hay revision; V3 vẫn là Experimental / NO-GO, V2 mặc định, V1 Legacy.**
 
 ## 1. Mục tiêu
 
