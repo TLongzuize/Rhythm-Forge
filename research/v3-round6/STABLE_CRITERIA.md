@@ -1,0 +1,73 @@
+# Tiêu chí PASS/FAIL cho V3 Stable (`clarity-4`) — khóa 2027-01-02
+
+**Phạm vi:** V3 `clarity-4` (`rf-v3`) đóng băng theo quyết định owner “dừng sửa thuật toán, chốt tiêu chí stable”. Từ đây **không mở giả thuyết cơ chế mới, không sửa `src/`, `tests/`, snapshot hay revision** cho tới khi có quyết định khác của owner. Tài liệu này thay thế các cổng “tạo revision mới phải tăng F1 so với `clarity-4`” (không còn áp dụng vì không tạo revision mới).
+
+**Trạng thái hiện tại: CHƯA ĐẠT STABLE — `clarity-4` là ứng viên Stable đã đóng băng.** Còn các cổng trình duyệt/thiết bị và bằng chứng người chơi bị thiếu; xem §4.
+
+## 1. Nguyên tắc
+
+1. **Nguồn sự thật về chất lượng chơi:** chart Hard/Expert do **trình duyệt thật export** (JSON export) + **người chơi thật** trên thiết bị thật. Snapshot FFmpeg chỉ là chẩn đoán kỹ thuật; **không trộn số liệu hai bộ giải mã** (khi so chéo phải ghi rõ là so sánh chéo).
+2. **Một lỗi `rõ` hoặc `chặn`** theo thang `HUMAN_VALIDATION.md` (`nhẹ / rõ / chặn`) ở bất kỳ bài/mức kiểm tra bắt buộc nào là **FAIL** cho tới khi có quyết định khác bằng văn bản của owner.
+3. Lỗi `nhẹ` được chấp nhận như **giới hạn đã biết** chỉ khi: nằm ở bài đã có cụm lệch proxy tương ứng trên chart trình duyệt, vẫn trong cửa sổ đánh giá của game, và được ghi rõ trong release notes.
+4. Không gắn cứng tên bài/hash, không lưới giả tạo, không offset toàn cục; giữ `V2` mặc định, `V1` Legacy, `V3` Experimental cho tới khi mọi cổng PASS và owner phê duyệt.
+5. Không đưa audio/PCM/chart export/numeric vào Git; không dùng 6 bài `reserve` và 5 bản thu `transfer` để tinh chỉnh.
+
+## 2. Bảng cổng PASS/FAIL
+
+Mỗi cổng con phải **PASS**; thiếu bằng chứng là **NOT RUN/BLOCKED**, không được coi là PASS.
+
+### G1 — Kỹ thuật & tái lập (Technical)
+
+| Mã | Điều kiện PASS | Bằng chứng bắt buộc | Trạng thái hiện tại |
+|---|---|---|---|
+| **T1** | `npm run typecheck`, `npm test`, `npm run build`, `npm run release:local` đều PASS trên commit phát hành; build/release tái lập cùng SHA gói; worker/standalone và SDK mẫu hoạt động. | Log lệnh + SHA gói; chạy lại trên commit dùng để đổi nhãn. | **PASS một phần:** tại HEAD `e7538cb` (chỉ tài liệu sau commit code `44bbc48`): `typecheck` PASS, **373/373 test PASS**; Phase F đã ghi build/release:local 2 lần cùng SHA, SDK/pack PASS — cần chạy lại `build`/`release:local` trên commit phát hành cuối. |
+| **T2** | `clarity-4` khớp bit-for-bit snapshot đã lưu (`notesHash` + `keys`) đủ 4 mức trên mọi nguồn có snapshot (tối thiểu 24 bài exact-SHA + Galaxy 200–220 s; 30 bài của Phase D đạt 120/120); mọi revision cũ gọi lại được, `clarity-4` không đổi; trace bật/tắt giống nhau. | Audit snapshot + so SHA nguồn/PCM; log so khóa. | **PASS theo bằng chứng hiện có:** Phase D 120/120 chart; Round 6B xác minh `the-first-dawn` + `mutilator` đủ 4 mức (SHA nguồn/PCM + `notesHash`/keys) và trace==untraced; `audit-v3-clarity --subdivide --verify` PASS. Chạy lại trên commit phát hành cuối. |
+| **T3** | Hình học an toàn trên mọi chart kiểm tra: `sorted`, `0` collision, `0` nốt trùng thời điểm–cùng làn, LN ≥150 ms, khoảng nhả ≥80 ms, trần 18 phím/giây kín, không thêm nốt ngoài bằng chứng; giữ đối chứng cũ: Volatile 20–44 s giữ positive `41.841 ms` Hard/Expert và không có head trong ±25 ms quanh `42.439`/`43.208`; Galaxy 200–220 s đủ `137/137` Hard/Expert, `unsupported ≤ 9` (Hard) / `≤ 17` (Expert), không có nốt thiếu hỗ trợ ở `217,075 s` Hard / `330,126 s` Expert. | Báo cáo hình học + audit/round 5/6B; kiểm tra trên chart trình duyệt export. | **PASS theo bằng chứng hiện có** (Phase D/F, Round 5, Round 6B; 8 chart browser hợp lệ: 0 collision, hold ngắn nhất 245–308 ms; Galaxy 137/137). |
+| **T4** | Tương thích save/replay/RF-USP, worker/standalone, `V1`/`V2` không đổi; đường quay lui về `V2` còn nguyên. | Test + kiểm tra gói/SDK. | **PASS theo Phase E/F**; xác nhận lại trên commit phát hành cuối. |
+| **T5** | Đóng băng phạm vi: không thay đổi `src/`, `tests/`, snapshot/revision sau mốc khóa; không có audio/PCM/JSON export trong Git; `V2` vẫn mặc định, `V3` vẫn Experimental tới quyết định. | `git diff`/`git status`, kiểm tra worktree. | **PASS** (HEAD `e7538cb` chỉ thêm tài liệu `research/v3-round6/`). |
+
+### G2 — Trình duyệt, gói phát hành & đồng bộ (Browser/Build)
+
+| Mã | Điều kiện PASS | Bằng chứng bắt buộc | Trạng thái hiện tại |
+|---|---|---|---|
+| **B1** | Ma trận **3 trình duyệt × 3 bản**: Chromium, Firefox, WebKit × Web, Full, Lite đều PASS các luồng: import MP3, sinh V3, hủy, lưu/mở lại, chơi phím, replay, seek, pause giữa LN, đổi tốc độ 0.5×, đổi hướng/kích thước, chạm, pack, lỗi lưu/replay. | Log từng ma trận; giữ lượt đầu khi máy tải. | **FAIL/NOT RUN:** Chromium Web/Full/Lite PASS (Phase E); Firefox Lite A/B Galaxy Hard PASS (SUBDIVISION); **Firefox Web/Full và WebKit Web/Full/Lite chưa chạy**; WebKit Full từng FAIL timeout >9 s — cần kết quả mới. |
+| **B2** | Giữ nguyên ngưỡng hiệu năng: pack ≤9 s, tích hợp V3 ≤20 s; cold start, chuyển nguồn, bộ nhớ và batch 10/100 không hồi quy so với baseline đã ghi; ghi cả lần lỗi. | Log hiệu năng 3 trình duyệt × 3 bản. | **PASS phần Chromium đã đo; NOT RUN phần Firefox/WebKit** (Phase E/F). |
+| **B3** | Đo đồng bộ/seek trên thiết bị thật: sau khi tua, sai số thời gian không tăng quá 5 ms ở bất kỳ mốc nào và giảm ≥10 ms ở mốc sau tua (chuẩn `FIREFOX.md`), hoặc đo tín hiệu đầu ra theo giao thức Linux PulseAudio/parec; nếu không đo được thì ghi BLOCKED rõ. | Báo cáo đo trên Chrome/Firefox/WebKit hoặc thiết bị thật. | **NOT RUN/BLOCKED** (Phase E/F chưa đo tín hiệu đầu ra; chưa có kết quả seek Firefox/WebKit đầy đủ). |
+| **B4** | Gói phát hành cuối: build Web/Lite/Full từ commit phát hành, xác minh ZIP/hash, tạo mẫu SDK, dựng lại pack từ nguồn trùng byte; không sửa `dist/` ngoài build chuẩn. | Log build + SHA. | **PASS lịch sử Phase F**; thực hiện lại sau khi các cổng khác PASS. |
+
+### G3 — Cảm nhận người chơi & chất lượng chart (Player-facing)
+
+| Mã | Điều kiện PASS | Bằng chứng bắt buộc | Trạng thái hiện tại |
+|---|---|---|---|
+| **P1** | Bộ đại diện **4 bài × Hard/Expert = 8 lượt** (`lionheart-parade`, `the-first-dawn`, `mutilator`, `the-snow-queen`) do người chơi thật chơi đủ: **không có lỗi `rõ`/`chặn`**; bài đối chứng `lionheart-parade` không có lỗi cảm nhận; `the-first-dawn`/`mutilator` chỉ được lỗi `nhẹ` (sớm/muộn/hụt) và phải ghi loại lỗi. | Báo cáo theo mẫu `HUMAN_VALIDATION.md` §5 + 8 JSON export. | **PASS phần cốt lõi:** owner xác nhận chơi đủ 8 lượt; nhận xét “chart tốt rồi, tiến triển tốt”; lỗi chỉ **“nhẹ”** ở `the-first-dawn` + `mutilator` (sớm/muộn/hụt), không báo ở `the-snow-queen`/`lionheart-parade` (`HUMAN_VALIDATION.md` §9.4). |
+| **P2** | Trên **chart trình duyệt export** Hard/Expert: hợp lệ cấu trúc; mọi head lệch khỏi tâm Flux/Network tham chiếu (ghi rõ là so sánh chéo bộ giải mã) **không vượt 70 ms** (cửa sổ PERFECT); số mốc >16 ms được ghi rõ, không trộn với snapshot FFmpeg. | Bảng `HUMAN_VALIDATION.md` §9 + `TRACE_REPORT.md` §5; nếu có chart mới thì lặp lại quy trình. | **PASS:** 8 JSON hợp lệ (sorted, 0 collision, hold ngắn nhất 245–308 ms); lệch tối đa trên chart browser: `the-first-dawn` 51,2/57,0 ms, `mutilator` 58,6/53,5 ms, `the-snow-queen` 64,6/64,6 ms, `lionheart-parade` 54,4/0 ms (đều ≤70 ms); số mốc >16 ms ghi rõ: 11/14, 27/27, 38/30, 1/0. |
+| **P3** | Giới hạn đã biết được ghi trong release notes/changelog trước khi đổi nhãn: lỗi nhẹ `the-first-dawn`/`mutilator` + cơ chế `broad` (Round 6B); chênh lệch FFmpeg ↔ trình duyệt; proxy residuals `the-snow-queen` dù người chơi không báo; Volatile Reaction hai tiếng hụt lịch sử `30,379 s`/`43,208 s`; nêu rõ cổng tăng F1/reserve không áp dụng vì không tạo revision mới. | Release notes + xác nhận của owner. | **CHƯA ĐẠT:** nội dung có trong `TRACE_REPORT.md`/`HUMAN_VALIDATION.md` nhưng chưa có release notes và chưa có xác nhận chấp nhận giới hạn của owner. |
+| **P4** | A/B người thật **V2 vs V3 `clarity-4`** trên thiết bị thật (tối thiểu MacBook 2018 và Redmi Note 14 4G hoặc thiết bị owner chỉ định), cùng thiết bị âm thanh/offset/seed/1×/balanced, đổi thứ tự, thử **Volatile Reaction 20–44 s** và **Galaxy Collapse 200–220 s** từ đầu và sau tua: V3 không có lỗi `rõ`/`chặn`, không kém V2 rõ rệt về cảm giác, và Volatile `30,379/43,208 s` không bị xếp `rõ`/`chặn` (nếu bị thì FAIL, trừ khi owner ra quyết định ngoại lệ bằng văn bản). | Báo cáo A/B từng thiết bị kèm ngày, trình duyệt, loa/tai nghe, offset, kết quả từng bài/đoạn. | **NOT RUN** (Phase E/F chưa chạy; chưa có kết quả người chơi cho Volatile/Galaxy trên thiết bị thật). |
+| **P5** | Hồ sơ bằng chứng người chơi đủ trường tối thiểu: người chơi, ngày, thiết bị/OS, trình duyệt/phiên bản, loa/tai nghe, offset, scroll speed, phím, cấu hình V3; ghi `Mean hit error`/`Timing spread`/phân bố nếu màn Results có; với lỗi `rõ`/`chặn` phải có timestamp để truy nguyên. Thiếu metadata tối thiểu thì phiên đó chỉ là tín hiệu sơ bộ, không tính là chứng nhận Stable. | Bản ghi phiên test ngoài Git hoặc trích dẫn trong báo cáo. | **PARTIAL:** đã có người chơi thật, đủ 8 lượt, bài/mức/loại/mức độ lỗi; **thiếu** thiết bị/OS, trình duyệt/phiên bản, loa/tai nghe, thời gian, `Mean hit error`/`Timing spread` (owner chưa cung cấp). Cần bổ sung tối thiểu thiết bị + trình duyệt + loa/tai nghe cho phiên đã chơi, hoặc chạy lại phiên có ghi chép. |
+
+### G4 — Quyết định & phát hành (Decision)
+
+| Mã | Điều kiện PASS | Trạng thái hiện tại |
+|---|---|---|
+| **D1** | Toàn bộ G1, G2, G3 PASS (không có NOT RUN/BLOCKED/FAIL). | **CHƯA ĐẠT** — G2, G3 còn cổng mở. |
+| **D2** | Owner phê duyệt bằng văn bản việc đổi `V3` sang mặc định/nhãn Stable (và phát hành v0.6.0 nếu có), kèm release notes liệt kê giới hạn đã biết, đường quay lui V2, và quyền push/merge/tag/deploy riêng. | **PENDING** — owner đã chốt hướng dừng sửa thuật toán và giao chốt tiêu chí; chưa phê duyệt đổi nhãn/mặc định. |
+
+## 3. Đối tượng KHÔNG phải cổng Stable lần này
+
+- Không yêu cầu tăng F1 ±25 ms, giảm `early+late`, hay tăng `joint hit` so với `clarity-4` (vì không tạo revision mới); không chấm lại H1/H2/H1H2.
+- Không yêu cầu `clarity-4` thắng `clarity-3` trên 6 bài `reserve`; ghi đây là kết quả lịch sử của revision, không phải điều kiện cho việc đóng băng `clarity-4`.
+- Không đòi người chơi chơi lại từng checkpoint; chỉ chơi các phiên kiểm tra ở P1/P4.
+- Không đòi sửa các mốc lệch proxy còn lại của `the-first-dawn` (Nhóm C) hay `mutilator` (A/B/C/D) trong khuôn khổ này.
+
+## 4. Kết luận hiện tại và việc còn thiếu
+
+**Verdict tạm thời:** `clarity-4` **chưa đạt Stable** (G2 FAIL/NOT RUN, G3 PARTIAL, G4 PENDING), nhưng **đủ điều kiện làm ứng viên Stable đóng băng** — phần lớn cổng kỹ thuật và tín hiệu người chơi cốt lõi đã đạt; không còn nhu cầu sửa thuật toán theo quyết định owner.
+
+**Việc còn thiếu tối thiểu (không sửa `src/`):**
+1. **Bổ sung metadata phiên người chơi đã chạy** (thiết bị/OS, trình duyệt/phiên bản, loa/tai nghe, `Mean hit error`/`Timing spread` nếu có) — hoặc chạy lại 4 bài × Hard/Expert trên bản build cuối có ghi chép. *(P5/P1)*
+2. **Hoàn tất ma trận trình duyệt 3×3** (nhất là Firefox Web/Full và WebKit Web/Full/Lite, gồm WebKit Full từng quá 9 s) + đo seek/đồng bộ theo `FIREFOX.md`. *(B1/B2/B3)*
+3. **A/B người thật V2 vs V3 trên thiết bị thật** (MacBook 2018 + Redmi Note 14 4G), gồm Volatile Reaction 20–44 s và Galaxy Collapse 200–220 s từ đầu và sau tua. *(P4)*
+4. **Rerun đầy đủ** `typecheck`, `npm test`, `build`, `release:local`, snapshot audit trên commit phát hành cuối; ghi SHA gói. *(T1/T2/T3/T4/B4)*
+5. **Viết release notes giới hạn đã biết** và xin owner phê duyệt đổi nhãn/mặc định. *(P3/D2)*
+
+Nếu bất kỳ mục nào trong P1/P4 ghi nhận lỗi `rõ` hoặc `chặn`, hoặc chart trình duyệt có head lệch >70 ms, hoặc ma trận trình duyệt/hiệu năng FAIL → **Stable = FAIL**; quay lại quyết định owner trước khi làm gì thêm (không tự mở lại sửa thuật toán).
