@@ -320,3 +320,16 @@ Cách đếm: mỗi mốc lỗi proxy Round 5 (`early`/`late`) được dóng v�
 **Đọc theo thang §5:** `rõ` = “làm khựng tay / lệch nhịp rõ ràng”. Đây là lỗi **chất lượng chart** (hụt long note ở nhiều đoạn nên có), không phải lỗi thời điểm (sớm/muộn), và nằm ở **đúng đoạn bắt buộc** của P4 (Volatile 28,1–44,6 s) trên **bản V3**. Ghi chú “không ảnh hưởng trải nghiệm chơi” là ngữ cảnh giảm nhẹ nhưng theo `STABLE_CRITERIA.md` §1.2 / P4, lỗi `rõ` ở cổng bắt buộc = **FAIL** trừ khi owner ra **quyết định ngoại lệ bằng văn bản**.
 
 **Chấm P4: FAIL (theo tiêu chí đã khóa).** Cần owner quyết định: (a) ra quyết định ngoại lệ bằng văn bản, chấp nhận lỗi `rõ` này làm giới hạn đã biết (ghi release notes P3), hoặc (b) giữ FAIL và mở lại hướng xử lý hụt long note (cần owner cho phép mở lại phát triển — `clarity-4` đang đóng băng, không tự sửa `src/`). Đồng thời cần bổ sung cảm nhận Galaxy V2 vs V3 và Results A/B nếu có.
+
+### 11.2. Quyết định của owner (2027-01-02, qua item 2)
+
+Sau khi xem báo cáo chẩn đoán `VOLATILE_HOLDS_REPORT.md` (Chromium headless, Hard, đúng MP3 chuẩn: trong 28,1–44,6 s V2 có **2 hold** 31,648–31,995 s và 33,612–33,844 s; V3 có **1 hold** 29,810–30,097 s), owner chốt:
+
+> “Chấp nhận giới hạn đã biết, giữ V3 đóng băng (không mở lại sửa); tôi xác nhận xếp mức nhẹ theo thang.”
+
+Diễn giải:
+
+- Owner **xác nhận lại mức `nhẹ`** theo thang `HUMAN_VALIDATION.md` §5 cho lỗi V3 thiếu long note ở Volatile Reaction 28,1–44,6 s (không làm khựng tay/lệch nhịp rõ ràng, không ảnh hưởng trải nghiệm chơi). Vì vậy P4 **không còn lỗi `rõ`/`chặn`**.
+- **Giữ `clarity-4` đóng băng** — không mở lại phát triển, không sửa `src/`, không tạo revision mới.
+- Ghi **giới hạn đã biết** vào release notes (P3): bản V3 có ít long note hơn V2 ở đoạn Volatile Reaction 28,1–44,6 s (V2 2 hold vs V3 1 hold trên chart Chromium Hard), mức `nhẹ`, không ảnh hưởng trải nghiệm chơi; kèm ghi chú chart Chromium khác snapshot `clarity-4` của `volatile-reaction` (946 vs 918 keys, chỉ 197 tuple trùng; khác decoder).
+- Hồ sơ A/B còn thiếu để đủ trường P4/P5: cảm nhận chi tiết Galaxy Collapse 200–220 s (V2 vs V3), xác nhận cùng loa / offset 0 / seed 1337 / Balanced / 1.00× / thứ tự / từ đầu & sau tua, ảnh Results; thiết bị thứ hai (Redmi Note 14 4G) **NOT RUN** do giao diện mobile lỗi — ghi giới hạn nếu chưa patch kịp.
