@@ -254,3 +254,14 @@ Cách đếm: mỗi mốc lỗi proxy Round 5 (`early`/`late`) được dóng v�
 - Chỉ có 1 câu phản hồi chung của owner; không có timestamp lỗi cảm nhận, thiết bị/trình duyệt/loa-tai nghe, hay `Results` (`Mean hit error`, `Timing spread`, đã chơi hết cả 4 bài × 2 mức hay chưa).
 - 8 JSON được export từ trình duyệt của owner (không ghi lại user-agent/phiên bản); phân tích không chạy lại được đúng bản PCM trình duyệt đó trong môi trường nghiên cứu, nên “còn lệch/đã khớp” là đối chiếu timestamp với tâm Flux/Network của snapshot FFmpeg.
 - **Khuyến nghị cho mọi phân tích chất lượng sau này:** dùng chart trình duyệt (hoặc đối chiếu song song cả hai bộ giải mã) thay vì chỉ snapshot FFmpeg; không dùng audio `reserve`/`transfer` cho đến khi có giao thức mới.
+
+### 9.4. Xác nhận bổ sung của owner (hỏi tiếp sau câu “Có, nhưng chỉ nhẹ”)
+
+- Owner xác nhận đã chơi **đủ 8 lượt (4 bài × Hard/Expert)**.
+- Lỗi nhẹ cảm nhận được chỉ nằm ở **`the-first-dawn`** và **`mutilator`**; không chọn `the-snow-queen` hay bài đối chứng `lionheart-parade`.
+- Cảm giác chính: **nốt tới sớm, nốt tới muộn, hụt nốt** — chưa có timestamp/đoạn cụ thể, chưa có `Mean hit error`/`Timing spread`.
+
+**Ý nghĩa cho Gate 0:** tín hiệu người chơi đã định vị đúng **2 bài có cụm lỗi proxy Round 5** (`the-first-dawn` non-hold late/early, `mutilator` non-hold dày hai phía) và không báo ở đối chứng `lionheart-parade`; loại cảm giác (sớm/muộn/hụt) khớp với proxy. Tuy nhiên mức độ chỉ **“nhẹ”**, chưa phải “rõ” như điều kiện 1 của Gate 0, và chưa có timestamp để dóng từng mốc:
+
+- **Không đủ để thử biến thể / mở revision mới.**
+- **Đủ để chạy Round 6B trace-only** (không sửa mã, không thử patch) trên đúng 2 bài, kết hợp 8 JSON trình duyệt, để xem có một cơ chế chiếm `≥60%` không; nếu không có thì STOP.
