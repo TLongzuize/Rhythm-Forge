@@ -265,3 +265,21 @@ Cách đếm: mỗi mốc lỗi proxy Round 5 (`early`/`late`) được dóng v�
 
 - **Không đủ để thử biến thể / mở revision mới.**
 - **Đủ để chạy Round 6B trace-only** (không sửa mã, không thử patch) trên đúng 2 bài, kết hợp 8 JSON trình duyệt, để xem có một cơ chế chiếm `≥60%` không; nếu không có thì STOP.
+
+## 10. Metadata phiên chơi và ảnh Results (bổ sung 2027-01-02)
+
+**Cấu hình phiên 8 lượt (owner cung cấp):** trình duyệt **Cốc Cốc 162.0.102 (bản chính thức) (x86_64)**; máy **MacBook Pro 2018**; **macOS 14 Sonoma**; **loa mặc định**. Chưa ghi `Global timing offset` (coi như mặc định 0 ms), `Note scroll speed`, phím bấm; ngày theo ngày nhận 2027-01-02 (ảnh không hiện ngày).
+
+**5 ảnh màn Results owner gửi** (owner nói “chỉ có mấy ảnh này thôi”; A/B V2–V3 đang test riêng):
+
+| Bài / mức | Điểm | Accuracy | Grade | Miss | Mean hit error | Timing spread | Consistency | Phân bố | Combo recovery |
+|---|---:|---:|---|---:|---:|---:|---:|---|---:|
+| `lionheart-parade` Hard *(ảnh 1, không hiện tên bài/điểm; nhận dạng nhờ Holds 28 inputs khớp 28 hold và Reading 1.092 inputs khớp 1.094 notes của chart Hard)* | — | — | S | — | **−14,81 ms** (Early) | 30,48 ms | 72,29% | lệch Early | 100% |
+| `lionheart-parade` Expert | 809.128 | 95,65% | S | 7 | **−5,54 ms** (Early) | 38,84 ms | 64,69% | lệch Early | 100% |
+| `the-first-dawn` Hard | 957.680 | 99,38% | SS | 4 | **−7,07 ms** (Early) | 23,45 ms | 78,68% | lệch Early | 100% |
+| `mutilator` Hard | 882.866 | 97,53% | S | 4 | **−8,36 ms** (Early) | 33,86 ms | 69,22% | lệch Early | 100% |
+| `the-snow-queen` Hard | 913.084 | 98,50% | S | 4 | **−6,57 ms** (Early) | 28,9 ms | 73,73% | lệch Early | 100% |
+
+- Ba ảnh có đồng hồ góc trên: 15:44:07 (`mutilator` Hard), 15:44:32 (`the-first-dawn` Hard), 15:44:53 (`lionheart-parade` Expert); ảnh 1 và 5 không hiện giờ/điểm.
+- **Thiếu ảnh Results của 3 lượt Expert:** `the-first-dawn` Expert, `mutilator` Expert, `the-snow-queen` Expert.
+- **Đọc số liệu:** cả 5 ảnh đều có `Mean hit error` âm (`Early`, −5,54…−14,81 ms), `Timing spread` 23,45–38,84 ms, `Miss` 4–7. Đây là thống kê **thời điểm bấm của người chơi so với đồng hồ chart**, không phải độ lệch nốt chart so với tâm nhạc (P2). Xu hướng Early xuất hiện cả ở bài đối chứng sạch `lionheart-parade` (−5,54 / −14,81 ms) và `the-snow-queen` (−6,57 ms), không phải ngoại lệ riêng của `the-first-dawn` (−7,07 ms) hay `mutilator` (−8,36 ms); vì vậy **không quy trực tiếp cho lỗi chart V3** — có thể do offset thiết bị/người chơi/thói quen bấm sớm, và cần A/B V2–V3 cùng điều kiện để tách. Không thay đổi P1/P2; P5 cập nhật: có Results cho 5/8 lượt.
