@@ -65,12 +65,76 @@ Galaxy Collapse có sẵn đúng SHA `3f9ff06b882be0d6e556e4e66ce68122bb81e85a0a
 
 `browser-v3-blind.cjs chromium` chạy Volatile Hard 20–44 s trên Lite companion trong `/tmp/rf-matrix/AB.html`: V3/V2 seed 17,175, hai lượt và export cục bộ PASS. Đây là luồng tự động, không có rating người chơi; log `/tmp/rf-matrix/b1-blind-chromium-volatile-hard.log`.
 
+## B1/B2 bổ sung trên HEAD `3fc463e`
+
+Đo bổ sung ngày 2027-01-02 trên `3fc463e60f2a724d1d1362ada4e6c3197192fe59`, nhánh `codex/v060-generator-v3`. So với HEAD `7261f06`, `src/` và `tests/` không đổi; các trang Full/Lite vẫn có SHA đã ghi ở trên. Web phục vụ `dist/` ở `http://127.0.0.1:4175/` (server đã tắt), không dùng cổng owner đang chạy. Log/lệnh bổ sung đều ở `/tmp/rf-b1b2/`.
+
+### B1 — UI seek trong đủ 9 ô
+
+Chạy luồng `intro Skip` của `browser-v050-seek-resume.cjs` qua runner tạm `/tmp/rf-b1b2/seek-resume-matrix.cjs`: cài pack test, vào game, bấm thanh `osu-skip`, bấm Pause khi `audio.seeking` đang true, xác nhận seeked đến trước pause event, vị trí đóng băng lệch đích dưới 150 ms và resume tiến tiếp. **PASS 9/9**; vị trí đóng băng xấp xỉ 6 s ở từng ô. Thời gian dưới là toàn bộ lệnh Playwright cho ô đó.
+
+| Browser | Bản | Seek | Lượt | Vị trí đóng băng → resume | Log |
+|---|---|---:|---:|---:|---|
+| Chromium | Web | PASS | 10.302 s | 6.006 → 6.079 s | `/tmp/rf-b1b2/seek-chromium-web.log` |
+| Chromium | Full | PASS | 11.013 s | 6.005 → 6.075 s | `/tmp/rf-b1b2/seek-chromium-full.log` |
+| Chromium | Lite | PASS | 8.847 s | 6.002 → 6.063 s | `/tmp/rf-b1b2/seek-chromium-lite.log` |
+| Firefox | Web | PASS | 15.460 s | 6.000 → 6.073 s | `/tmp/rf-b1b2/seek-firefox-web.log` |
+| Firefox | Full | PASS | 12.514 s | 6.000 → 6.070 s | `/tmp/rf-b1b2/seek-firefox-full.log` |
+| Firefox | Lite | PASS | 13.904 s | 6.000 → 6.069 s | `/tmp/rf-b1b2/seek-firefox-lite.log` |
+| WebKit | Web | PASS | 11.102 s | 6.005 → 6.110 s | `/tmp/rf-b1b2/seek-webkit-web.log` |
+| WebKit | Full | PASS | 11.083 s | 6.000 → 6.109 s | `/tmp/rf-b1b2/seek-webkit-full.log` |
+| WebKit | Lite | PASS | 9.919 s | 6.006 → 6.076 s | `/tmp/rf-b1b2/seek-webkit-lite.log` |
+
+### B1 — chạy lại các lỗi đã giữ
+
+- Chromium touch: lỗi đầu cũ ở `/tmp/rf-matrix/b1-input-chromium-web-touch-first.log` vẫn được giữ. Chạy lại trên `3fc463e` PASS, mọi `dispatchError`/`recordError` 0 ms; log `/tmp/rf-b1b2/chromium-touch.log` (11.672 s).
+- WebKit mouse: chạy lại hai lượt trên HEAD này vẫn FAIL ở assertion timing. `event.timeStamp` lệch origin với `performance.now()` khoảng 820,500,415,000 ms; game vẫn chấm và replay ghi quanh 2.65–3.83 s. Log `/tmp/rf-b1b2/webkit-mouse.log` và `webkit-mouse-retry.log`; hai log lỗi cũ `/tmp/rf-matrix/b1-input-webkit-web-mouse*.log` vẫn giữ.
+- WebKit Galaxy: lệnh thử đầu dùng thiếu file trong thư mục `/tmp` và dừng ENOENT trước khi mở browser (`/tmp/rf-b1b2/webkit-galaxy.log`). Sau khi copy MP3 SHA đúng vào `/tmp/rf-b1b2/`, hai lần browser chạy thật vẫn FAIL ở assertion `Native analysis never started` (progress 12 không được quan sát) dù probe cũ đã ghi đủ chart đã lưu. Log `/tmp/rf-b1b2/webkit-galaxy-retry.log` và `webkit-galaxy-retry2.log`; log cũ ở `/tmp/rf-matrix/b1-decode-webkit-web-galaxy*.log` được giữ.
+
+### B2 — batch, cold start, source switch và memory
+
+`browser-v3-acceptance.cjs` batch trên Chromium Web đã đo ở lần trước; Firefox và WebKit Web mới chạy cùng fixture, đều PASS, warm x10/x100 kiểm tra chart trùng chart gốc:
+
+| Browser | x1 | Warm x10 | Warm x100 | Lượt batch | Log |
+|---|---:|---:|---:|---:|---|
+| Chromium | 1.113 s | 3.234 s | 34.389 s | 81.957 s | `/tmp/rf-matrix/b2-chromium-web-batch-first.log` |
+| Firefox | 1.168 s | 3.398 s | 31.458 s | 83.915 s | `/tmp/rf-b1b2/batch-firefox-web.log` |
+| WebKit | 1.435 s | 2.978 s | 28.633 s | 77.956 s | `/tmp/rf-b1b2/batch-webkit-web.log` |
+
+Các lượt acceptance 3×3 chạy lại với RSS sampler mỗi 0.5 s. DCL và nguồn đầu/đổi nguồn đo riêng bằng runner `source-switch-matrix.cjs`; source switch là thay fixture WAV bằng Volatile MP3 và chờ `.source-details`. `RSS peak` là tổng RSS của tiến trình Node Playwright cùng các tiến trình con trong cả lượt acceptance, không phải heap của tab. Số tiến trình ở peak: Chromium 7, Firefox 9, WebKit 3.
+
+| Browser | Bản | Mode | V3 x1 | RSS peak tree | Tổng lượt acceptance | Lệnh/log |
+|---|---|---|---:|---:|---:|---|
+| Chromium | Web | `stall` | 0.964 s | 932.4 MiB | 43.889 s | `/tmp/rf-b1b2/b2-chromium-web-retry.log` |
+| Chromium | Full | `with-pack` | 0.954 s | 949.7 MiB | 45.977 s | `/tmp/rf-b1b2/b2-chromium-full.log` |
+| Chromium | Lite | `with-pack` | 0.974 s | 962.2 MiB | 45.935 s | `/tmp/rf-b1b2/b2-chromium-lite.log` |
+| Firefox | Web | `stall` | 0.959 s | 1,129.6 MiB | 48.051 s | `/tmp/rf-b1b2/b2-firefox-web.log` |
+| Firefox | Full | `with-pack` | 0.992 s | 1,127.5 MiB | 50.210 s | `/tmp/rf-b1b2/b2-firefox-full.log` |
+| Firefox | Lite | `with-pack` | 0.956 s | 1,131.0 MiB | 51.170 s | `/tmp/rf-b1b2/b2-firefox-lite.log` |
+| WebKit | Web | `stall` | 1.413 s | 186.0 MiB | 45.347 s | `/tmp/rf-b1b2/b2-webkit-web.log` |
+| WebKit | Full | `with-pack` | 1.406 s | 186.9 MiB | 48.367 s | `/tmp/rf-b1b2/b2-webkit-full.log` |
+| WebKit | Lite | `with-pack` | 1.404 s | 187.3 MiB | 48.203 s | `/tmp/rf-b1b2/b2-webkit-lite.log` |
+
+| Browser | Bản | Browser launch | DCL | Ready sau Skip | WAV → MP3 source switch | Log |
+|---|---|---:|---:|---:|---:|---|
+| Chromium | Web | 487 ms | 532 ms | 594 ms | 17 ms | `/tmp/rf-b1b2/source-chromium-web.log` |
+| Chromium | Full | 248 ms | 971 ms | 600 ms | 35 ms | `/tmp/rf-b1b2/source-chromium-full.log` |
+| Chromium | Lite | 223 ms | 327 ms | 575 ms | 17 ms | `/tmp/rf-b1b2/source-chromium-lite.log` |
+| Firefox | Web | 1,193 ms | 993 ms | 544 ms | 61 ms | `/tmp/rf-b1b2/source-firefox-web.log` |
+| Firefox | Full | 967 ms | 1,238 ms | 539 ms | 27 ms | `/tmp/rf-b1b2/source-firefox-full.log` |
+| Firefox | Lite | 1,023 ms | 707 ms | 561 ms | 54 ms | `/tmp/rf-b1b2/source-firefox-lite.log` |
+| WebKit | Web | 293 ms | 1,334 ms | 573 ms | 33 ms | `/tmp/rf-b1b2/source-webkit-web.log` |
+| WebKit | Full | 246 ms | 954 ms | 436 ms | 28 ms | `/tmp/rf-b1b2/source-webkit-full.log` |
+| WebKit | Lite | 222 ms | 245 ms | 469 ms | 29 ms | `/tmp/rf-b1b2/source-webkit-lite.log` |
+
+Một lần B2 đầu dừng ngay trước khi chạy test vì runner thiếu `NODE_PATH` cho Playwright (`/tmp/rf-b1b2/b2-chromium-web.log`, exit 1, không khởi chạy browser); lượt Chromium Web trong bảng là retry sau khi đặt `NODE_PATH=/tmp/rf-matrix/pw/node_modules`. Probe memory rút gọn WebKit thất bại ở cả ba bản (ứng dụng báo `Save your chart edits before generating again`); lần thử rút gọn có thêm rejection check sau đó timeout khi chờ `.inline-error` trên WebKit Web. Log `/tmp/rf-b1b2/memory-webkit-{web,full,lite}.log` và `memory-webkit-web-retry.log`. Bảng RSS dùng sampler trên toàn bộ acceptance 3×3 thay thế probe rút gọn đó; cả ba lượt WebKit acceptance hoàn chỉnh PASS. Không có baseline RSS theo phương pháp này cho cả ba engine trong repo; baseline Chromium worker-cache trong `CLARITY.md` đo JavaScript heap khác phạm vi. Vì RSS cộng tiến trình và engine có topology khác nhau, không kết luận hồi quy/không hồi quy RAM từ so sánh ngang engine. Các lượt pack vẫn PASS và thời gian cài trước đó là 193–882 ms/9 ô (ngưỡng 9 s); V3 x1 mới đều 0.954–1.413 s/9 ô (ngưỡng 20 s). Chưa có baseline RSS tương ứng để đánh giá điều kiện “không hồi quy” B2.
+
 ## B1/B2/B3 verdict và giới hạn
 
 | Cổng | Kết quả mới | Phạm vi còn thiếu / lỗi giữ lại |
 |---|---|---|
-| B1 | **NOT RUN (chưa đủ điều kiện PASS)**. 9/9 acceptance, 9/9 pack lifecycle, 6/6 pause/resume và Volatile decode pass 9/9. | Không chạy UI seek thật cho đủ 9 ô. Chromium touch lượt đầu có lỗi rồi retry pass; WebKit mouse probe không cùng time origin; WebKit Galaxy decoder probe lặp lỗi thiếu progress 12. Các lỗi này đều giữ log, dù không làm hỏng 9 lượt acceptance. |
-| B2 | **NOT RUN đầy đủ**; cổng cứng quan sát được pass: pack 193–882 ms/9 ô (ngưỡng 9 s), V3 x1 1.030–2.094 s/9 ô (ngưỡng 20 s), DOMContentLoaded 688–3,814 ms. Chromium Web batch ×10/×100 3.234/34.389 s. | Không đo heap/memory trên 3×3 và không chạy batch ×10/×100 ngoài Chromium Web; vì vậy chưa xác nhận toàn bộ điều kiện không hồi quy memory/batch của B2. |
+| B1 | **NOT RUN / chưa chứng nhận toàn cổng.** UI seek mới PASS 9/9; acceptance/pack/playback và Volatile decode cũng pass. | Chromium touch chạy lại trên `3fc463e` PASS, nhưng WebKit mouse diagnostic vẫn FAIL hai lượt do time origin và Galaxy WebKit decoder diagnostic FAIL hai lượt ở progress 12 sau khi chart được lưu. Chưa có probe hợp lệ thay thế cho hai kết quả này; xem addendum. |
+| B2 | **NOT RUN đầy đủ**; các phép đo mới đều chạy, pack và V3 x1 dưới ngưỡng; batch 10/100 PASS cả Chromium/Firefox/WebKit Web. | RSS tree đã đo 3×3, cùng cold start, source switch, nhưng chưa có baseline RSS cùng phương pháp cho kết luận no-regression; topology tiến trình khác nhau. Giữ NOT RUN thay vì suy từ số RSS tuyệt đối. |
 | B3 | **BLOCKED / NOT RUN**. | Giao thức `measure-v3-media.py` cần Linux PulseAudio/parec, GNU timeout, Python Playwright/NumPy/SciPy. Host là macOS Darwin; các công cụ/dependency đều thiếu, nên không có số đo đầu ra sau seek. Hai file MP3 Volatile/Galaxy đúng SHA có sẵn nhưng không gỡ được blocker môi trường. FAIL lịch sử Firefox trong `benchmarks/v3-consistency/FIREFOX.md` vẫn giữ nguyên. |
 
-Không có audio/PCM/chart export/log/numeric nào được ghi vào Git. Không sửa source, tests, snapshot, revision, package metadata hay nhãn: V2 vẫn mặc định, V3 vẫn Experimental. Log và fixture mới đều nằm trong `/tmp/rf-matrix/`.
+Không có audio/PCM/chart export/log/numeric nào được ghi vào Git. Không sửa source, tests, snapshot, revision, package metadata hay nhãn: V2 vẫn mặc định, V3 vẫn Experimental. Log và fixture mới đều nằm trong `/tmp/rf-matrix/` hoặc `/tmp/rf-b1b2/`.
